@@ -1,0 +1,22 @@
+# Ablations of harness RSI on HealthBench (GOAL §4.6; amendment Am40 item 6), one iteration at seed 6221 each; always
+# given together with one overlay of this folder (A2a, A1, A2b, A3a, A6; A3b is defined for MAQuE only):
+#   bash hrsi/scripts/ablate.sh run hrsi/configs/ablations/healthbench.yaml hrsi/configs/ablations/<ID>.yaml --seed 6221 \
+#     --name healthbench-abl-<ID>-s6221    (launcher: <RAID>/runs/hrsi/phase4_abl.sh; mechanism: hrsi/ablate.py)
+# Same as hrsi/configs/healthbench.yaml except: R_max (3, Am41), base URLs from endpoints.yaml of this folder, the
+# cutoff (GOAL §4.8 schedules ablations 12-23 to 01-06) and the `ablation` block.
+bench: healthbench
+stack: [../../../hbench/configs/stack_L/healthbench.yaml, ../../../hbench/configs/stack_L/doctor.yaml, endpoints.yaml]
+reflector: [../../../hbench/configs/stack_L/reflector.yaml, endpoints.yaml]
+sizes: {b: 32, K: 4, N: 4, n_screen: 150, n_confirm: 300}
+# Am41 (2026-12-05): every ablation iteration is capped at 3 rounds (the main configs keep r_max 10). All six main
+# iterations stopped after 3 rounds, so 3 rounds is the length the ablations are compared at; an ablation that accepts
+# edits (A2a, A2b) would otherwise run up to 10 rounds. The loop checks r_max before patience, so every ablation run
+# freezes with stop_reason "r_max"; rounds.jsonl shows whether any edit was accepted. r_max is part of the run key
+# (not of the main-run code hash): change it only before a run directory exists.
+r_max: 3
+patience: 3
+cutoff: "2027-01-02T23:59:00-05:00"
+bank_top_frac: 0.30
+server_gpus: 2
+concurrency: {rollouts: 48}
+ablation: {id: null, gate: full, signal: null, start: official}

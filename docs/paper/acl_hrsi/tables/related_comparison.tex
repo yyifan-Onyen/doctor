@@ -1,0 +1,27 @@
+% Source: .agent/GOAL.md §1 ("与最近邻工作的区别"), with metadata in .agent/SURVEY.md §11-§13.
+% EvoClinician's reflector: checked on 2026-12-05 in the paper's full text (https://arxiv.org/html/2601.22964v1). The
+% Evolver is a separate agent; the paper names four backbones for the Actor and nowhere states the Evolver's model
+% (its Appendix C.1 only asks that a run log it), hence "model not stated".
+\begin{table*}[t]
+    \caption{Nearest prior work. ``Same-base RL doctor'': whether the method is compared with a released RL-trained doctor on the same base model. ``Listening'': whether the work tests that the agent's next question depends on the patient's answer.}
+    \label{tab:related}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{L{0.14\textwidth}L{0.15\textwidth}L{0.11\textwidth}L{0.19\textwidth}L{0.1\textwidth}L{0.12\textwidth}c}
+        \toprule
+        \textbf{Work} & \textbf{What changes} & \textbf{Reflector} & \textbf{Iteration signal} & \textbf{Sealed test} & \textbf{Same-base RL doctor} & \textbf{Listening} \\
+        \midrule
+        Doctor-R1~\citep{lai2026doctor} & weights + experience retrieval & -- & per-turn 8-dimension reward from a Qwen3-8B judge & unofficial subsets & -- & no \\
+        GEPA~\citep{agrawal2026gepa} & module instructions & same model (incl.\ Qwen3-8B) & score + textual feedback & yes & own LoRA-GRPO, not multi-turn inquiry & no \\
+        ACE~\citep{zhang2026agentic} & itemized playbook & same model & ground truth / execution feedback & offline: yes & no & no \\
+        TCM-SEA~\citep{wang2026learning} & skill document & same model & expert analysis + LLM judge, held-in/held-out gate & yes (141 cases) & no & no \\
+        Self-Harness~\citep{zhang2026self}, GRASP~\citep{moll2026grasp} & harness files, skill library & same model & verifier; improve without regression & partly / yes & no & no \\
+        HASE~\citep{luo2026harness} & weights + harness (RL) & same model (Qwen3-8B) & task reward + validation gate & yes & is RL & no \\
+        Medical\-RSI~\citep{wang2026medicalrsi} & weights + harness (RL-trained improver) & same model & task success & yes & is RL & no \\
+        EvoClinician~\citep{he2026evoclinician} & rules + memory on the test stream & Evolver agent (model not stated) & ground truth + process labels & no & no & no \\
+        Training-Free GRPO~\citep{cai2025training} & experience library & same model & within-group contrast & yes & only RL models on other bases & no \\
+        \midrule
+        \method{} (ours) & prompt + conditional rules + experience bank + inquiry workflow & the same frozen Qwen3-8B & local near-verifiable signals; two-stage paired gate & yes; test judges never in the loop & yes: Doctor-R1, released weights re-run & yes \\
+        \bottomrule
+    \end{tabular}
+\end{table*}

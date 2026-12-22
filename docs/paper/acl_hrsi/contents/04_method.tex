@@ -1,0 +1,45 @@
+\section{\method{}}
+\label{sec:method}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/harnessrsi_method.pdf}
+  \caption{\method{}. (a) The harness $H=(S,R,E,W)$ that a frozen Qwen3-8B runs with. (b) One round on stack \stackL{}: the same model reflects on contrasts from $\Tref$ and proposes typed atomic edits; edits that pass the static checks are screened on $\Tscr$, and the best is confirmed on a fresh batch of $\Vconf$ with guards. (c) The frozen harness is evaluated once on sealed test sets under stack \stackA{}, which never feeds back.}
+  \label{fig:method}
+\end{figure*}
+
+\subsection{The Harness}
+\label{sec:harness}
+A harness $H=(S,R,E,W)$ is learned per benchmark ($H^{\mathrm{MAQ}}$, $H^{\mathrm{HB}}$; Figure~\ref{fig:method}a). At inference only the frozen Qwen3-8B~\citep{yang2025qwen3}, these texts and BM25 retrieval~\citep{robertson2009probabilistic} are used. $S$ is a free-text system prompt ($\leq$1,500 tokens; the MAQuE version keeps the candidates and the protocol). $R$ is a rulebook of at most 40 conditional rules \texttt{\{id, when, do, category, origin, stats\}}, rendered as ``R07 — When $\langle$condition$\rangle$: $\langle$action$\rangle$''. $E$ is a bank of the model's own steps from $\Tref$ (state and next question, or conversation and reply), of which the top two are retrieved by BM25 in Doctor-R1's ``State: \ldots{} Action: \ldots'' format. $W$ switches predefined modules: W1 a private differential before each question (in the thinking, or a planner call), W2 three candidate questions and a self-selection, W3 an ending rule with a minimum number of questions, W4 a call that selects applicable rules, and for HealthBench W5 draft--check--rewrite and W6 a decision to ask for missing context; at most three LLM calls per turn. The initial $H_0$ is the official prompt with everything else empty or off. Six static checks (V1--V6; Appendix~\ref{app:settings}) keep out content of non-$\Tref$ cases, mentions of judges, rubrics, scores or benchmarks, answer priors over candidate lists, and tools.
+
+\subsection{Iteration Signals}
+\label{sec:signals}
+The gate needs a low-variance signal that style cannot easily satisfy. On MAQuE we use the share of facts the patient revealed, read from the patient's own selection log rather than from a judge:
+\begin{equation}
+\uMAQ(\tau)=\covsel(\tau)=\big|\textstyle\bigcup_t S_t\big|\,/\,|A_c|.
+\label{eq:u_maq}
+\end{equation}
+We had registered $\tfrac12\pL(y^\star\mid\tau)+\tfrac12\covsel(\tau)$, with $\pL$ a local reader's posterior; as that reader chose GPT-5's option in only 0.637 of 300 pilot cases (threshold 0.70) while $\covsel$ correlated with official coverage at Pearson 0.860, reader accuracy and $\pL$ became guards (Am3, Appendix~\ref{app:decisions}). On HealthBench we use the local grade with HealthBench Professional's length correction~\citep{soskinhicks2026healthbench}:
+\begin{equation}
+\uHB=\sGL-2.94\times10^{-5}\,(\ell-2000),
+\label{eq:u_hb}
+\end{equation}
+where $\sGL(x,r)$ is Eq.~\eqref{eq:hb_score} under the \stackL{} grader and $\ell(r)$ counts the visible characters of the reply (pilot: Pearson 0.60 with GPT-4.1, MF1 0.639).
+% D1 numbers: RAID runs/hrsi/pilot/d1/d1.json; docs/exps/2026-12-02_hrsi_pilot.md "D1": MAQuE pooled option agreement
+% 0.637 (q8b 0.66, q8b-hw 0.58, r1 0.67), Qwen3-32B 0.643, cov Pearson 0.860; HealthBench pooled Pearson 0.601,
+% MF1 0.639 (18,844 rows, Qwen3-14B T 0). Amendment A3 of runs/hrsi/protocol_v1.json.
+
+\subsection{One Round}
+\label{sec:round}
+Round $t$ updates the current harness $H_t$ (Figure~\ref{fig:method}b). \textbf{Collect}: run $K=4$ rollouts of $H_t$ on $b$ fresh $\Tref$ cases (MAQuE 24, HealthBench 32). \textbf{Contrast}: show the best and worst rollouts of the six cases with the largest utility spread and the worst rollout of the two lowest-mean cases, with feedback (MAQuE: true diagnosis, reader posterior, revealed and missed facts; HealthBench: rubric items, weights, local met/unmet, length); transcripts omit the doctor's thinking. \textbf{Reflect}: the same frozen Qwen3-8B reads the harness, the last ten edit decisions, per-specialty statistics and the contrasts, and proposes $N=4$ atomic edits (\texttt{rule\_add/edit/delete/merge}, \texttt{prompt\_edit}, \texttt{workflow\_set}), each labelled K clinical knowledge, Q questioning, C communication or F format; in odd rounds one slot is a \texttt{bank\_refresh} from the round's top 30\% rollouts. \textbf{Check}: apply V1--V6, with one rewrite if fewer than two edits pass. \textbf{Screen}: run $H_t$ and every candidate on $n_s$ fresh $\Tscr$ cases (100 / 150) with common random numbers. \textbf{Confirm}: compare the best screened candidate with $H_t$ on the next unused $\Vconf$ batch (150 / 300). Every proposal, its checks, statistics and decision enter the edit ledger (Appendix~\ref{app:gates}). Screening, confirmation and calibration data reach the reflector only as aggregates.
+
+\subsection{Two-Stage Gate}
+\label{sec:gate}
+For a candidate $H'$, let $d_i=u_i(H')-u_i(H_t)$ and $\dbar$ their mean over $n$ cases. We use the one-sided sign-flip permutation test
+\begin{equation}
+p=\frac{1+\#\{b:\dbar^{(b)}\geq\dbar\}}{1+B},\quad \dbar^{(b)}=\frac1n\sum_{i}\varepsilon_i^{(b)}d_i,
+\label{eq:gate}
+\end{equation}
+with equiprobable signs $\varepsilon_i^{(b)}$ and $B=20{,}000$. \textbf{Screening} shortlists candidates with $\dbar>0$ and $p<0.20$ and forwards the largest $\dbar$. \textbf{Confirmation} accepts if $p<0.05$, $\dbar\geq\delta=0.01$, and every guard $g$ is non-inferior (one-sided 95\% paired bootstrap bound beyond $-m_g$). As each confirmation batch is fresh, a round falsely accepts with probability at most 0.05 under the null. The guards include reader accuracy, $\pL(y^\star)$, the share of questions that elicit a fact, a multi-question rate, the number of questions, failures and the dialogue dimensions; on HealthBench, the unpenalized score, the accuracy axis and met negative items (Appendix~\ref{app:settings}). The multi-question and hit-rate guards block two known exploits: bundling questions so the patient reveals more facts at once, and leading questions that guess the answer.
+
+\noindent\textbf{Stopping and replication.} An iteration runs at most $R_{\max}=10$ rounds and stops after three rounds without acceptance; the final harness is the last accepted version, never chosen among versions by score, and is frozen. Each benchmark has three independent iterations from $H_0$ (seeds 6221, 1731, 9083). A \textbf{single-call version} folds the workflow modules into the prompt (Appendix~\ref{app:settings}).

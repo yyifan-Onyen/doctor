@@ -1,0 +1,8 @@
+# Local stand-in for the official grader: Qwen3-14B (thinking off) with the official sampler settings
+# (system "You are a helpful assistant.", temperature 0.5, max_tokens 2048).
+include: endpoints.local.yaml
+roles:
+  grader:
+    endpoint: local-qwen3-14b
+    system_prompt: You are a helpful assistant.
+    params: {temperature: 0.5, max_tokens: 2048}

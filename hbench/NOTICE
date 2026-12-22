@@ -1,0 +1,38 @@
+hbench (digital_doctor) — third-party notices
+===========================================
+
+hbench/vendor/ contains code COPIED (not imported) from the projects below, modified for hbench. Every copied
+file starts with a header naming the upstream URL, the commit, the sha256 of the original file and the
+modifications; `python -m hbench selftest` re-checks those hashes against the pinned clones in
+/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/downloads/.
+
+1. MAQuE — https://github.com/gonglinlu/MAQuE
+   Commit 78590f86b4a132b4f21c90932cc6e646ed9513e8 (2026-11-22), Apache License 2.0
+   (full text: third_party_licenses/MAQuE-LICENSE.txt; the repository has no NOTICE file).
+   Copied: src/dialogue_manager.py, src/doctor/{base,doctor_history}.py,
+           src/patient/{base,patient_default,patient_select,patient_language,patient_emotion}.py,
+           src/evaluators/{task_success,info_quality,dialog_manage,experience,efficiency}.py,
+           src/utils/{config_loader,logger}.py  ->  hbench/vendor/maque/...
+   Changes (also stated in each file header): imports point to hbench/vendor/maque/utils/myutils.py, a
+   re-implementation of upstream's AIClient interface on top of hbench's OpenAI-compatible role clients (not a
+   copy); DoctorHistory renders its system prompt from a harness file whose default reproduces upstream's prompt
+   byte for byte; four nested f-strings that need Python >= 3.12 were rewritten for Python 3.11 with identical
+   output; log_one_case returns its record. Not copied: main.py, maque.py, evaluators/evaluator.py (replaced by
+   hbench/maque_runner.py), doctor_{check,cot,rerank}.py.
+   Data (not copied into the repository): data/profiles/maque_patients.jsonl, sha256
+   e6197e9f9899f564e5856af7c97e3307ec8e78ef2a1328d753b37b13ab425970, read from the pinned clone.
+
+2. simple-evals — https://github.com/openai/simple-evals
+   Commit 652c89d0ca9df547706735883097e9537d40dc47 (2026-04-22), MIT License, Copyright (c) 2024 OpenAI
+   (full text: third_party_licenses/simple-evals-LICENSE.txt).
+   Copied: healthbench_eval.py (sha256 b763d8c1f53ecd165f0d170a32bc948216b3dfeadafe238b2083328e1af4b2df) ->
+   hbench/vendor/simple_evals/healthbench_eval.py (excerpt: data URLs, GRADER_TEMPLATE, RubricItem, scoring,
+   clipped-mean aggregation, grade_sample as a function); the constant OPENAI_SYSTEM_MESSAGE_API from
+   sampler/chat_completion_sampler.py. The grading logic is unchanged since the HealthBench release commit
+   5e623c2b400af62a1278e23595f95b0853d7fe8a; the 2026 changes only add optional input paths and length adjustment.
+   Data (not copied into the repository; URLs and hashes in hbench/README.md): HealthBench oss_eval, hard and
+   consensus JSONL files from openaipublic.blob.core.windows.net/simple-evals/healthbench/.
+
+hbench/harness/doctor_r1_policy.txt transcribes the "Policy Model Prompt (Doctor Agent)" of Lai et al.,
+Doctor-R1 (arXiv 2510.04284, Appendix H); the Doctor-R1 code is MIT-licensed (github.com/thu-unicorn/Doctor-R1),
+no code from it is included.

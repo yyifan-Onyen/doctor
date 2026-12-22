@@ -1,0 +1,4 @@
+# A3b (GOAL §4.6), MAQuE only: the iteration signal is binary accuracy, u = 1 if the L reader's argmax (Qwen3-14B option
+# logprobs, both orders) is the true diagnosis, else 0. Guards unchanged; the reflection prompt's definition of quality
+# follows the signal. Question: what does a low-variance (continuous) signal buy?
+ablation: {id: A3b, signal: {maque: correct}}

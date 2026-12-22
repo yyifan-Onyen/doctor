@@ -1,0 +1,5 @@
+# Stack A (open reproduction and analysis, GOAL §2.4): local gpt-oss-120b for every role.
+endpoints:
+  hrsi-gpt-oss-120b:
+    base_url: [http://127.0.0.1:18820/v1]
+    model: hrsi-gpt-oss-120b

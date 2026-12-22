@@ -1,0 +1,5 @@
+method,steps,tokens_per_epoch,epochs,rows,plain,card,training_mean
+static_collector,24,3072,4,48,2,46,9.458333333333334
+random_selection,24,3072,4,48,11,37,8.3125
+unguided_pool,24,3072,4,48,48,0,8.895833333333334
+r2,24,3072,4,48,18,30,9.291666666666666

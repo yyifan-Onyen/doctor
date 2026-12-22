@@ -1,0 +1,11 @@
+# Stack A for HealthBench: gpt-oss-120b grader with the official template, reasoning low, T 0.
+include: endpoints.yaml
+healthbench:
+  grader_view: official
+  max_parse_retries: 2   # GOAL §2.4 stack A: at most two retries (at T 1.0, new seed: hbench/stack_a.py)
+roles:
+  grader:
+    endpoint: hrsi-gpt-oss-120b
+    system_prompt: You are a helpful assistant.
+    params: {temperature: 0, max_tokens: 4096}
+    extra_body: {reasoning_effort: low}

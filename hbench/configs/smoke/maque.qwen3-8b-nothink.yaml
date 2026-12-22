@@ -1,0 +1,3 @@
+# Smoke test 2026-12-02: maque with the qwen3-8b-nothink doctor and local Qwen3-14B (thinking off) judges.
+include: [../maque.base.yaml, ../maque.judges-local.yaml, ../doctor.qwen3-8b-nothink.yaml]
+run_name: smoke-maque-qwen3-8b-nothink

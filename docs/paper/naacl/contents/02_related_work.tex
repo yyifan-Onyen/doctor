@@ -1,0 +1,29 @@
+\section{Related Work}
+\label{sec:related_work}
+
+\subsection{Learning from Verified Model Outputs}
+\label{sec:learning_from_verified_outputs}
+
+STaR trains on model-generated rationales associated with correct answers \citep{zelikman2022star}. ReST$^{\mathrm{EM}}$ repeatedly samples solutions, filters them using verification feedback, and fine-tunes on retained samples \citep{singh2024selftraining}. Our collection and SFT loop follows this family of methods. In interviews, a successful question can earn a high reward even when the later response ignores the answer. Requiring success on both members of a counterfactual pair makes that distinction testable.
+
+\subsection{Experience Abstraction and Skill Induction}
+\label{sec:experience_abstraction}
+
+Natural-language experience can provide reusable guidance beyond individual demonstrations. AutoGuide generates conditional guidelines from offline experience and selects them according to the current context \citep{NEURIPS2024_d8efbb5d}. In dialogue, \citet{choubey-etal-2025-turning} extract service workflows from historical conversations and evaluate their use in simulated interactions. METRO induces strategy actions and planning structure from expert transcripts for non-collaborative dialogue \citep{yang-etal-2026-metro}, while PRINCIPLES constructs strategy memory through synthetic self-play \citep{kim-etal-2025-principles}. Our earlier demonstration pipeline uses retrospective skill labels and a separate prefix-only check. The synthetic study uses explicitly authored skills so their presence at collection and inference can be controlled.
+
+\subsection{Skill-augmented Learning and Agent Behavior}
+\label{sec:skill_augmented_learning}
+
+Skills can guide inference, construct training data, or become part of a learned parameterization. SKT verifies synthetic tasks and skill-using trajectories before supervised fine-tuning, with external skills still available during evaluation \citep{tan2026sktskillusetrainingscale}. SkillRL combines experience-based skill discovery with reinforcement learning and recursive library evolution \citep{xia2026skillrlevolvingagentsrecursive}. Skill-to-LoRA instead trains skill-specific adapters on demonstrations generated with skill documents, replacing the full runtime text with a matching adapter \citep{zhang2026skilltolorausingskillslearning}. DoctorRSI uses an authored interview prompt during rollout collection and tests whether the resulting behavior persists under ordinary input. A prompt-only reference measures how much guidance the untrained model can already follow.
+
+\subsection{Strategy-grounded Therapeutic Dialogue}
+\label{sec:therapeutic_dialogue}
+
+\citet{sun-etal-2025-rethinking} predict motivational interviewing strategies and condition response generation on them. CAMI connects client-state inference, topic exploration, and response generation to support motivational interviewing \citep{yang-etal-2025-cami}. These studies motivate explicit links between dialogue context and therapeutic action. We manipulate a single fact in the patient's account to isolate adaptation to feedback within a local episode.
+
+\subsection{Evaluation of Mental-health Dialogue Systems}
+\label{sec:dialogue_evaluation}
+
+Evaluating professional dialogue requires separating appropriate strategy choice from skillful implementation. The Cognitive Therapy Rating Scale makes this distinction within a behaviorally anchored assessment \citep{beck2011ctrs}; our research rubric adapts this principle rather than claiming equivalence to clinical certification. \citet{badawi-etal-2026-trust} examine agreement between automatic evaluation and expert judgments in mental-health dialogue, motivating dimension-specific calibration. MHSafeEval evaluates safety at the interaction level, where risks can develop across turns \citep{lee-etal-2026-mhsafeeval}. DoctorRSI evaluates how the doctor elicits and uses information across a three-turn interview. Skill-label agreement is a diagnostic measure, and simulated dialogue performance is not evidence of patient benefit.
+
+Interactive diagnostic benchmarks already measure proactive questioning and diagnostic outcomes \citep{liu-etal-2025-interactive}. EviMed measures the coverage of individual pieces of evidence during consultation \citep{long-wei-2026-strong}. Our controlled comparison asks whether changing one disclosed fact about the very same action changes the interviewer's interpretation. The paired outcome also identifies a failure that coverage alone cannot detect: a doctor can ask both relevant questions and give the same account to both patients.

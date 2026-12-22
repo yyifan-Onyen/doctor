@@ -1,0 +1,15 @@
+# Stack L for MAQuE (GOAL §2.4): patient = Qwen3-14B patient_emotion at T 0; reader = option-letter logprobs over
+# both option orders (hbench/lstack.py); dimension judge = Qwen3-14B at T 0 (adherence, coherence, clarity, empathy;
+# confirmation stage only). Coverage and relevance come from the patient's selection log.
+# Pilot decision D1 (runs/hrsi/pilot_decisions.json): the reader's argmax agreed with GPT-5 on 0.637 of 300 pilot
+# cases (< 0.70); Qwen3-32B, re-run on the same dialogues as the rule prescribes, reached only 0.643. The gate's
+# utility is therefore cov_sel alone (coordinator decision 2026-12-02) and the reader is a guard only; it stays
+# Qwen3-14B (amendment A3: 32B gave no gain and the GPU allocation shrank to GPUs 0-3).
+include: endpoints.yaml
+maque:
+  patient: patient_emotion
+  max_questions: 10
+roles:
+  patient: {endpoint: hrsi-qwen3-14b, params: {temperature: 0, max_tokens: 2048}, allow_empty: true, log_messages: false}
+  reader:  {endpoint: hrsi-qwen3-14b, log_messages: false}
+  judge:   {endpoint: hrsi-qwen3-14b, params: {temperature: 0, max_tokens: 2048}, allow_empty: true, log_messages: false}

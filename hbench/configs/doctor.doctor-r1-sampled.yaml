@@ -1,0 +1,11 @@
+# Doctor-R1 with the sampling of its own generation_config.json (= Qwen3 thinking-mode defaults: temperature 0.6,
+# top_p 0.95, top_k 20). Not the paper's evaluation setting (temperature 0, doctor.doctor-r1.yaml); added after the
+# 2026-12-02 smoke test, where greedy thinking looped until max_tokens on some MAQuE turns.
+include: endpoints.local.yaml
+roles:
+  doctor:
+    endpoint: local-doctor-r1
+    chat_template_kwargs: null
+    answer_tag: answer
+    params: {temperature: 0.6, top_p: 0.95, top_k: 20, min_p: 0, max_tokens: 8192}
+    empty_retries: 2

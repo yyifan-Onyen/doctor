@@ -1,0 +1,5 @@
+# A3a (GOAL §4.6, §2.5): the iteration signal is the L judge instead of the near-verifiable one. MAQuE: u = mean of the
+# Qwen3-14B judge's adherence, coherence, clarity and empathy (each / 5), judged in every stage; HealthBench: u = local
+# score s without the length penalty. Guards unchanged; the reflection prompt's definition of quality follows the signal
+# (hrsi/ablate.py QUALITY_TEXT). Question: does a near-verifiable signal transfer better?
+ablation: {id: A3a, signal: {maque: judge_mean, healthbench: s}}

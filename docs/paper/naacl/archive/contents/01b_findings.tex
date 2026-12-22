@@ -1,0 +1,6 @@
+Our findings are as follows.
+(1) DoctorRSI makes the doctor ask for the key facts. At both sizes it asks both target questions in over 99\% of held-out cases, and its decision score rises by 2.36 (1.7B) and 1.12 (4B) points (Section~\ref{sec:results}).
+(2) It does not make the doctor use the answers. Given both disclosures, its interpretation is no more accurate than the untrained model's, even when that model is handed the right questions.
+(3) Recollecting with the updated model helps only when the starting policy rarely reaches useful histories. On 1.7B, DoctorRSI beats a fixed base-model collector and one-shot SFT by more than a point. On 4B the three are level.
+(4) Training signals that reach the interpretation do help. GRPO, whose negative advantages push down wrong replies, and a variant that supervises the doctor's own verified structured decisions both double the 4B both-twins rate (23\% to 54\%).
+None of the menu-trained behavior transfers to free-form interviews in which the doctor must phrase its own questions.

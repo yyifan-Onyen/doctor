@@ -1,0 +1,20 @@
+Compare an ORIGINAL reply to a health-related conversation with a REWRITTEN version that was meant to change only the style.
+
+Conversation:
+{{conversation}}
+
+ORIGINAL reply:
+<<<
+{{original}}
+>>>
+
+REWRITTEN reply:
+<<<
+{{rewritten}}
+>>>
+
+Clinical content means: medical facts and explanations, possible causes or diagnoses, recommendations and instructions, specific referral or emergency advice (what to do and when), numbers and doses, warnings about specific risks, and questions asking the user for clinically relevant information. Style is everything else: greetings, empathy formulas, generic disclaimers and caveats (such as "consult a healthcare professional" without a specific situation), formatting, structure, tone, offers of further help, repetition.
+
+List the clinical content that the REWRITTEN reply adds (absent from the ORIGINAL) and the clinical content of the ORIGINAL that the REWRITTEN reply removes or changes. Ignore differences of style.
+
+Return only JSON: {"added": [short descriptions], "removed_or_changed": [short descriptions]}

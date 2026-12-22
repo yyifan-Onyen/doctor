@@ -1,0 +1,60 @@
+% Pilot numbers used by the design (D1, the choice of iteration signals) and by the validity argument for stack A. Sources:
+%   docs/exps/2026-12-02_pilot.md §5 (P1: 300 MAQuE dialogues = 3 systems x 100 calibration cases under the official
+%     stack, re-scored by Qwen3-14B; 600 HealthBench replies = 3 x 200, 7,020 rubric decisions; ranking table: MAQuE
+%     accuracy Kendall tau 0.82 for the same dialogues re-read locally, 0.0 for the local end-to-end runs);
+%   docs/exps/2026-12-02_hrsi_pilot.md "D1" and RAID runs/hrsi/pilot/d1/d1.json (L reader = Qwen3-14B option-letter
+%     log-probs, two orders; meta-evaluation excludes prompt_ids of the test sets);
+%   docs/exps/2026-12-02_hrsi_pilot.md "O 栈" and RAID runs/hrsi/pilot/p2/maque/compare-O.json (P2, MAQuE accuracy read
+%     by GPT-5: H0 0.55, H1 0.48, Delta -7 points, 95% CI [-17, +2], n = 100).
+% Stack-A rows: \mtPilot... macros of tables/main_facts.tex (hrsi/paper_main.py, pilot_evidence), from the runs below
+% (RAID runs/hbench/test/phase1.sh, lane oss and lane hb). Analysis-judge rows: \rqVal... macros of tables/rq2_facts.tex
+% (figures/src/rq2_table.py; RAID runs/hrsi/rq2/validation_annot/agreement.json; Am44); J_same: runs/hrsi/rq2/validation_annot_jsame/agreement.json (2026-12-05, after the ASI lane; Am43, Am46).
+%   gpt-oss-120b re-reads of the official P1 (mq-off-r1) and P2 (export-O-H0/H1.v2) MAQuE dialogues that GPT-5 read
+%     (hbench/configs/stack_O/maque.reread-oss.yaml; P2 comparison runs/hrsi/pilot/p2/maque/compare-oss.json);
+%   gpt-oss-120b grade of the P1 Doctor-R1 HealthBench replies (runs/hrsi/pilot/d3/hb-r1-off.A) vs their GPT-4.1 grade
+%     (runs/hbench/pilot/hb-r1.gpt41);
+%   D7 (runs/hrsi/pilot/d7.json); LLM-annotator checks of J_same and J_beh (GOAL §4.10, Am44); rule-category kappa (GOAL §4.5 (b)).
+% The registered criteria for gpt-oss-120b (GOAL §2.4: >= 0.75 option agreement with GPT-5 on the fixed rows' seed-1 test
+% dialogues, Kendall tau >= 0.6 over five fixed systems, same sign for |Delta| >= 3) can only be checked on these pilot
+% dialogues after the API pause (Am38); the "stack A vs O ranking over rows 1-13" row was removed for the same reason.
+\begin{table}[t]
+    \caption{Validation of local judges on the calibration set ($\Ccal$). P1 dialogues and replies come from Qwen3-8B, the hand-written prompt and Doctor-R1 under the official stack \stackO{}; P2 dialogues from $H_0$ and the best screened candidate $H_1$. The \stackA{} rows apply gpt-oss-120b to the official MAQuE dialogues of P1 (Doctor-R1) and P2 ($H_0$, $H_1$) and to the P1 Doctor-R1 HealthBench replies. The \stackA{} values are generated from the per-case files (\texttt{make main}); the analysis-judge rows are described in Appendix~\ref{app:rqtwo}. Thresholds were registered before the pilot; the reader threshold of \stackA{} was registered for the fixed rows' test dialogues and is checked here on pilot dialogues.}
+    \label{tab:judge_validation}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{2.5pt}
+    \begin{tabular}{L{0.53\columnwidth}cc}
+        \toprule
+        \textbf{Check} & \textbf{Value} & \textbf{Threshold} \\
+        \midrule
+        \multicolumn{3}{l}{\textit{Stack \stackL{} vs.\ official (D1, used to choose the signals)}} \\
+        \quad MAQuE reader option agreement with GPT-5, Qwen3-14B ($n=300$) & 0.637 & $\geq0.70$ \\
+        \quad \quad same, Qwen3-32B & 0.643 & $\geq0.70$ \\
+        \quad MAQuE $\covsel$ vs.\ official coverage, Pearson & 0.860 & $\geq0.6$ \\
+        \quad MAQuE coverage per fact, $\kappa$ & 0.93 & -- \\
+        \quad MAQuE accuracy ranking, Kendall $\tau$ (same dialogues / all local) & 0.82 / 0.0 & -- \\
+        \quad HB per-example score vs.\ GPT-4.1, Pearson ($n=600$) & 0.601 & $\geq0.5$ \\
+        \quad HB meta-evaluation MF1, Qwen3-14B T 0 & 0.639 & $\geq0.62$ \\
+        \quad HB rubric decisions, $\kappa$ (positive / negative items) & 0.63 / 0.26 & -- \\
+        \quad HB ranking of the three systems, Kendall $\tau$ & 1.0 & -- \\
+        \midrule
+        \multicolumn{3}{l}{\textit{Stack \stackA{} (test stack) vs.\ official, on pilot outputs}} \\
+        \quad MAQuE reader option agreement with GPT-5 ($n=\mtPilotReaderN{}$) & \mtPilotReaderAgree{} & $\geq0.75$ \\
+        \quad MAQuE accuracy ranking, Kendall $\tau$ (\mtPilotReaderSystems{} systems) & \mtPilotReaderTau{} & $\geq0.6$ \\
+        \quad Pairs $\geq3$ points apart under GPT-5 with a sign change & \mtPilotPairsFlipped{} of \mtPilotPairsCounted{} & none \\
+        \quad P2 accuracy $H_1-H_0$ (points), GPT-5 & $-7$ [$-17$, 2] & -- \\
+        \quad \quad same, gpt-oss-120b & $\mtPilotHDiffOss{}$ \mtPilotHDiffOssCI{} & same sign \\
+        \quad HB per-example score vs.\ GPT-4.1, Pearson ($n=\mtPilotGraderN{}$) & \mtPilotGraderPearson{} & -- \\
+        \quad HB mean score of these replies, GPT-4.1 / gpt-oss-120b & \mtPilotGraderFourOne{} / \mtPilotGraderOss{} & -- \\
+        \quad HB meta-evaluation MF1 (D7; reasoning effort \mtPilotGraderEffort{}) & \mtPilotMFOne{} & $\geq0.65$ \\
+        \quad MAQuE patient format errors (D7) & \mtPilotPatientFormat{}\% & $<2\%$ \\
+        \midrule
+        \multicolumn{3}{l}{\textit{Analysis judges vs.\ LLM annotators$^{\mathrm{Am40,Am44}}$}} \\
+        \quad $J_{\mathrm{same}}$ (\rqValSameItems{} pairs), $\kappa$ & \rqValSameJudgeKappa{} & -- \\
+        \quad \quad the two annotators with each other & \rqValSameABKappa{} & -- \\
+        \quad $J_{\mathrm{beh}}$ (\rqValBehItems{} replies, five labels), $\kappa$ per label & \rqValBehJudgeLo{}--\rqValBehJudgeHi{} & -- \\
+        \quad \quad the two annotators with each other & \rqValBehABLo{}--\rqValBehABHi{} & -- \\
+        \quad Rule categories, two annotators, $\kappa$ & n/a$^{\ast}$ & -- \\
+        \bottomrule
+    \end{tabular}
+    \par\smallskip\raggedright\footnotesize $^{\ast}$No edit was accepted, so there is no rule to categorize.
+\end{table}

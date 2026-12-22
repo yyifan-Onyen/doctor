@@ -1,0 +1,10 @@
+In a medical consultation, a doctor asked a patient a question and the patient answered.
+
+Doctor's question: "{{question}}"
+Patient's answer: "{{answer}}"
+
+The patient's answer conveys this fact about the patient: "{{fact}}"
+
+Rewrite the patient's answer so that it states the OPPOSITE of this fact: negate or contradict it (for example "I have had a fever" becomes "I haven't had any fever"). Change nothing else: keep every other piece of information, the same speaking style, tone and length, and add no new medical information. If the fact is conveyed only implicitly, make the negated version equally natural.
+
+Return only the rewritten answer, without quotation marks or comments.

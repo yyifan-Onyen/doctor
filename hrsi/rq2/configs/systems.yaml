@@ -1,0 +1,60 @@
+# RQ2 systems (GOAL §4.4; amendment Am40 item 4): Qwen3-8B official prompt (row 1 = harness RSI: every frozen RSI
+# harness equals H_0, Am37/Am40), hand-written v1 (row 2), Doctor-R1 (row 3, D3 prompt), GEPA run seed 6221 (row 7).
+# Stack-A test outputs (Am38/Am40 item 3: A instead of O). Placeholders: ${TEST} = <RAID>/runs/hbench/test,
+# ${RUNS} = <RAID>/runs/hrsi; {split} = id | x (MAQuE Test-ID / Test-X), {sub} = main | hard (HealthBench), {seed}.
+# Fixed rows: the doctor of the next-question resampling (ASI) is read from the seed-1 Test-ID run's config.json
+# (its own decoding and harness), with the endpoints of --doctor-endpoints. Learning rows: the frozen harness of the
+# learning run (hrsi.harness, workflow modules included) with doctor_configs; a run whose frozen harness equals H_0 is
+# row 1 (Am37) and is not analysed separately ("identical system").
+base: row1          # reference system of every contrast (Qwen3-8B, official prompt)
+rsi_is: row1        # harness RSI (Am37/Am40): E2, E4, E6 are 0 by identity
+doctor_r1: row3     # Doctor-R1: E1, E3, E5
+systems:
+  row1:
+    label: "Qwen3-8B, official prompt (row 1; = harness RSI, Am37/Am40)"
+    row: 1
+    maque:
+      seeds: [1, 2, 3]
+      dialogues: ${TEST}/mq-{split}-row1-s{seed}.A
+      grades: ${TEST}/mq-{split}-row1-s{seed}.A
+    healthbench:
+      seeds: [1, 2, 3]
+      replies: ${TEST}/hb-{sub}-row1-s{seed}
+      grades: ${TEST}/hb-{sub}-row1-s{seed}.A
+  row2:
+    label: "Qwen3-8B + hand-written clinical prompt v1 (row 2)"
+    row: 2
+    maque:
+      seeds: [1, 2, 3]
+      dialogues: ${TEST}/mq-{split}-row2-s{seed}.A
+      grades: ${TEST}/mq-{split}-row2-s{seed}.A
+    healthbench:
+      seeds: [1]
+      replies: ${TEST}/hb-{sub}-row2-s{seed}
+      grades: ${TEST}/hb-{sub}-row2-s{seed}.A
+  row3:
+    label: "Doctor-R1, D3 prompt (row 3)"
+    row: 3
+    maque:
+      seeds: [1, 2, 3]
+      dialogues: ${TEST}/mq-{split}-row3-s{seed}.A
+      grades: ${TEST}/mq-{split}-row3-s{seed}.A
+    healthbench:
+      seeds: [1]
+      replies: ${TEST}/hb-{sub}-row3-s{seed}
+      grades: ${TEST}/hb-{sub}-row3-s{seed}.A
+  gepa6221:
+    label: "Qwen3-8B + GEPA, run seed 6221 (row 7, test seed 1)"
+    row: 7
+    maque:
+      learning_run: ${RUNS}/maque-gepa-s6221
+      doctor_configs: [hbench/configs/stack_L/doctor.yaml]
+      seeds: [1]
+      dialogues: ${TEST}/learn/r-maque-gepa-s6221/mq-{split}-A/export
+      grades: ${TEST}/learn/r-maque-gepa-s6221/mq-{split}-A/grade
+      rollouts: ${TEST}/learn/r-maque-gepa-s6221/mq-{split}-A/rollouts/generations.jsonl
+    healthbench:
+      learning_run: ${RUNS}/healthbench-gepa-s6221
+      seeds: [1]
+      replies: ${TEST}/learn/r-hb-gepa-s6221/hb-{sub}/export
+      grades: ${TEST}/learn/r-hb-gepa-s6221/hb-{sub}/grade-A

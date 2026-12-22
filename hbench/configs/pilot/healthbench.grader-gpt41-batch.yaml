@@ -1,0 +1,7 @@
+# Official HealthBench grader (gpt-4.1-2025-04-14, system "You are a helpful assistant.", temperature 0.5,
+# max_tokens 2048) sent through the OpenAI Batch API (50% price); bad-JSON grades are retried live.
+include: ../healthbench.grader-official.yaml
+healthbench:
+  grader_batch:
+    enabled: true
+    poll_s: 60

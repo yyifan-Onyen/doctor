@@ -1,0 +1,4 @@
+# Doctor-R1 training prompt adapted to HealthBench (GOAL §2.3 candidate b; hbench/harness_adapted/SOURCES.md).
+roles:
+  doctor:
+    harness: hbench/harness_adapted/doctor_r1_policy_healthbench.txt

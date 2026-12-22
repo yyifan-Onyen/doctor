@@ -1,0 +1,29 @@
+\section{Introduction}
+\label{sec:intro}
+
+The same action can serve opposite purposes. A patient who reopens a confirmation email might need a collection code, or might want to quiet a doubt that they ordered the wrong item. A useful follow-up first asks for the purpose and then lets the explanation change with the answer. A doctor model can therefore fail in two places: it may not ask for the key facts, or it may ask and then respond the same way whatever the patient says.
+
+Our earlier free-form study shows why the two failures must be separated (Appendix~\ref{app:free}). On a 0--10 composite score, two rounds of self-training improved a 4B doctor by 3.40 points, but eliciting the action and its purpose accounted for 3.08 of them and the final reply only 0.31, with an interval spanning zero. A fixed script that asks both questions and thanks every patient identically scored 4.38, and swapping the endings of two opposite-purpose interviews changed the score by 0.04. A high composite score does not show that the doctor used the answer.
+
+We therefore build \emph{paired} interviews (Section~\ref{sec:task}). The two cases of a pair share the opening, the question menus and every distractor; only one patient disclosure about the target object differs. A structured interpretation is scored exactly against a hidden case key and earns credit only for facts the patient actually disclosed in the public dialogue. Both members of a pair must be right before we credit the doctor with changing its explanation with the evidence. No learned judge enters the primary score.
+
+\begin{figure*}[t]
+\centering
+\small
+\begin{tabular}{p{.19\textwidth}p{.345\textwidth}p{.345\textwidth}}
+\hline
+ & Patient A & Patient B \\
+\hline
+Shared opening & \multicolumn{2}{p{.71\textwidth}}{At music practice the patient looked at a page tab and a metronome dial. They want to understand the moment with the page tab.} \\
+Why did you look? & \emph{I needed to mark the bar where the duet starts.} & \emph{I already had what I needed. What sent me back was wanting to feel certain I'd done it right.} \\
+What happened later? & \multicolumn{2}{p{.71\textwidth}}{\emph{The next thing I remember clearly is another look at it before we left.}} \\
+Supported interpretation & Practical purpose, later returned & Sought reassurance, later returned \\
+\hline
+\end{tabular}
+\caption{One training pair. The public opening is abbreviated and the reason for patient A is excerpted. Later behavior and the facts about the metronome dial are identical across the two interviews. Exchanging the two fully informed interpretations loses six of ten points. A reply that conveys neither fact earns zero even after both questions.}
+\label{fig:grounded-pair}
+\end{figure*}
+
+This task lets a doctor practice: it can collect its own interviews, select them with the case key and train on what it selected. DoctorRSI (Section~\ref{sec:method}) iterates this loop, letting each updated doctor collect the next round so that the training data follow the current policy. We ask whether, using only fixed feedback from simulated cases and no human demonstrations, such iterative self-training makes the doctor both ask for the key facts and change its interpretation with the answer, and whether recollecting with the updated model beats prompting with explicit reasoning (ReAct), one-shot rejection-sampling SFT and GRPO on the same reward at matched collection budget.
+
+\input{contents/01b_findings}

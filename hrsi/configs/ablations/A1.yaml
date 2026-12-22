@@ -1,0 +1,5 @@
+# A1 (GOAL §4.6): the reflector is Qwen3-32B (same family as the doctor; a different family from the stack-O and stack-A
+# judges) instead of the doctor's own Qwen3-8B. Gate, signal, start and everything else as in the main runs.
+# Question: is same-model reflection the bottleneck?
+reflector: [../../../hbench/configs/stack_L/reflector.yaml, reflector.qwen3-32b.yaml, endpoints.yaml]
+ablation: {id: A1}

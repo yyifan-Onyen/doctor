@@ -1,0 +1,11 @@
+# Stack O, second MAQuE reader: GPT-5 (gpt-5-2025-08-07, API default reasoning, no max_tokens) exactly as MAQuE
+# config.cfg's diagnose_model. Grade-only (hbench/maque_batch.py, Batch API, dimensions [task_success]) on dialogues
+# generated under stack_O/maque.yaml. Layer it on the benchmark base config ONLY, never on top of stack_O/maque.yaml:
+# that file's gpt-oss diagnosis parameters (max_tokens, reasoning_effort) would otherwise be merged into the GPT-5
+# requests (found in the offline test 2026-12-03). The judge role is required by the grade stage but unused here.
+include: endpoints.yaml
+maque:
+  dimensions: [task_success]
+roles:
+  diagnosis: {endpoint: openai-gpt-5, allow_empty: true}
+  judge:     {endpoint: openai-gpt-4o-mini, allow_empty: true}

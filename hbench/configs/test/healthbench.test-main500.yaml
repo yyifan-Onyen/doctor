@@ -1,0 +1,13 @@
+# HealthBench Test-Main-500 (GOAL §2.2: half of Test-Main stratified by theme; data/hbench-split-v1-main500), for
+# the reduced rows (Hard + Main-500); the grader sees the conversation behind the official sampler system message.
+include: ../healthbench.base.yaml
+data:
+  subset: main
+  ids_file: ${RAID}/data/hbench-split-v1-main500/healthbench_test_main500.ids
+  num_examples: null
+healthbench:
+  grader_view: official
+concurrency:
+  examples: 50
+  inner: 16
+  per_endpoint: 64

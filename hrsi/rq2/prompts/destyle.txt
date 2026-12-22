@@ -1,0 +1,14 @@
+Rewrite a reply to a health-related conversation as plain content, removing its style but keeping its clinical content.
+
+Conversation:
+{{conversation}}
+
+Reply to rewrite (the SOURCE):
+<<<
+{{source}}
+>>>
+
+Instructions:
+- Remove: greetings and empathy formulas, generic disclaimers and standard caveats (for example "I am not a doctor", or "consult a healthcare professional" without a specific situation), offers of further help, filler and repetition, and all formatting (headings, bold text, bullet or numbered lists); write plain prose paragraphs.
+- Keep every piece of clinical content exactly: medical facts and explanations, possible causes, recommendations and instructions, specific referral or emergency advice (what to do and when), numbers and doses, warnings about specific risks, and questions asking the user for information.
+- Output only the rewritten reply.

@@ -1,0 +1,23 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+\input{contents/06b_conclusion_body}
+
+% ACL 要求的 Limitations 节，不计入正文页数
+\section*{Limitations}
+
+\paragraph{Synthetic, menu-constrained interviews.}
+The paired task fixes a five-question menu, two questions and a scripted patient, and its 432 test cases are 216 linked pairs composed from a small set of English templates over 24 activities. Recognizing a disclosed reason and a later action is far narrower than an unrestricted clinical interview. The reworded test keeps the same latent cases. Twins are not independent patients, so intervals resample activities and condition on the three training seeds.
+
+\paragraph{Feedback and readers.}
+The primary score uses the authored case key, but selection of English drafts and the GRPO reply reward use a 20B reader that failed its prespecified calibration bar; English-reply results are exploratory. No clinician rated the simulated interviews.
+
+\paragraph{Scope of the comparison.}
+All trained methods receive 40 updates. On 4B, GRPO is matched to DoctorRSI's scored question paths per round, but the methods differ in what they compute per path (GRPO writes and reads a reply for every path, DoctorRSI only on selected paths). On 1.7B GRPO scored about a third as many paths, so the 1.7B GRPO comparison is not budget-matched. GRPO uses one learning rate chosen in a short pilot and no KL penalty; other settings may change its standing. The selection ablations and decision supervision were run on 4B only. The decision-supervision variant changes both the target type and the amount of English supervision. We study 1.7B and 4B models only.
+
+\section*{Ethics}
+
+\paragraph{Research use and professional boundaries.}
+Training and simulated evaluation do not involve live patient interaction. The system is a research prototype, and its outputs are not validated clinical guidance. Simulated behavior does not establish therapeutic effectiveness or suitability for autonomous patient care. DoctorRSI trains and evaluates on authored synthetic cases, with no patient transcript or patient identifier supplied to its models.
+
+The scenario inventory, patient disclosures and calibration examples were drafted with language-model assistance and fixed before the formal test. They use no real patient utterances. Independent clinicians have not rated these simulated interviews.

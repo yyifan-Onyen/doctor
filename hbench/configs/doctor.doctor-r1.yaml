@@ -1,0 +1,11 @@
+# Doctor-R1 (unicornftk/Doctor-R1 @ fd015dbe) as documented: vLLM, temperature 0.0 (App. C.2), the benchmark's
+# official prompt (App. H "Evaluation Prompt"), default chat template (thinking on: the model was trained to
+# write <think>...</think><answer>...</answer>), no experience retrieval (the experience bank is not released).
+include: endpoints.local.yaml
+roles:
+  doctor:
+    endpoint: local-doctor-r1
+    chat_template_kwargs: null
+    answer_tag: answer
+    params: {temperature: 0, max_tokens: 8192}
+    empty_retries: 0     # greedy decoding: a retry would reproduce the same empty reply

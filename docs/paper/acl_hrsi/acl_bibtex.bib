@@ -1,0 +1,635 @@
+% Bibliography of HarnessRSI.tex: only entries that the paper cites.
+% Rules (docs/citation.md):
+%   - Key = first-author surname + year + first content word of the title (lower case, no hyphens).
+%   - Each entry states its source above it. "SURVEY" = digital_doctor/.agent/SURVEY.md (line of the entry's heading):
+%     venue, year and arXiv id of such an entry are taken from there. Every arXiv-backed entry was checked on
+%     2026-12-05 against arXiv's BibTeX export (https://arxiv.org/bibtex/<id>): title and first author agree for all of
+%     them, and the author lists are the exported ones ("% Authors:" line). Entries with "% BibTeX source:" and
+%     "% Paper source:" lines were taken from the official export named there (rules of
+%     virtual_patient/docs/paper/AGENTS.md). Entries copied from the sister paper
+%     (virtual_patient/docs/paper/acl_bibtex.bib) keep its verified fields; "OpenAI and others" abbreviates the
+%     model card's author list.
+%   - Venues stated only by SURVEY (not by an official export) are the authors' statements as read there.
+
+% ============================================================================ doctor agents, RL, benchmarks
+% Copied from virtual_patient/docs/paper/acl_bibtex.bib (OpenReview BibTeX via Wayback snapshot). SURVEY line 593.
+@inproceedings{lai2026doctor,
+title={{Doctor-R1}: Mastering Clinical Inquiry with Experiential Agentic Reinforcement Learning},
+author={Yunghwei Lai and Kaiming Liu and Ziyue Wang and Weizhi Ma and Yang Liu},
+booktitle={The Fourteenth International Conference on Learning Representations},
+year={2026},
+url={https://openreview.net/forum?id=vQGHTyL0Jw}
+}
+
+% BibTeX source: https://arxiv.org/bibtex/2509.24958 (retrieved 2026-12-05; only the key is changed to the house style)
+% Paper source: https://arxiv.org/abs/2509.24958v2 (v1 2025-09-29, v2 2025-10-28; no journal reference on arXiv). SURVEY line 763.
+@misc{gong2025dialogue,
+      title={The Dialogue That Heals: A Comprehensive Evaluation of Doctor Agents' Inquiry Capability},
+      author={Linlu Gong and Ante Wang and Yunghwei Lai and Weizhi Ma and Yang Liu},
+      year={2025},
+      eprint={2509.24958},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2509.24958},
+}
+
+% SURVEY line 771: "Arora et al. (OpenAI), arXiv:2505.08775v1 (2025-05-13)".
+% Authors: https://arxiv.org/bibtex/2505.08775 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@misc{arora2025healthbench,
+  title={{HealthBench}: Evaluating Large Language Models Towards Improved Human Health},
+  author={Rahul K. Arora and Jason Wei and Rebecca Soskin Hicks and Preston Bowman and Joaquin Qui{\~n}onero-Candela and Foivos Tsimpourlas and Michael Sharman and Meghan Shah and Andrea Vallone and Alex Beutel and Johannes Heidecke and Karan Singhal},
+  year={2025},
+  eprint={2505.08775},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2505.08775}
+}
+
+% SURVEY line 885: "Soskin Hicks et al. (OpenAI), arXiv:2604.27470v1 (2026-04)".
+% Authors: https://arxiv.org/bibtex/2604.27470 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@misc{soskinhicks2026healthbench,
+  title={{HealthBench} Professional: Evaluating Large Language Models on Real Clinician Chats},
+  author={Rebecca Soskin Hicks and Mikhail Trofimov and Dominick Lim and Rahul K. Arora and Foivos Tsimpourlas and Preston Bowman and Michael Sharman and Chi Tong and Kavin Karthik and Arnav Dugar and Akshay Jagadeesh and Khaled Saab and Johannes Heidecke and Ashley Alexander and Nate Gross and Karan Singhal},
+  year={2026},
+  eprint={2604.27470},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2604.27470}
+}
+
+% BibTeX source: https://arxiv.org/bibtex/2505.19630v3 (retrieved 2026-12-05). Changes: key to the house style; year 2025
+%   instead of the exported 2026 (the export uses the year of the latest revision, v4 of 2026-04-30; the cited v3 was
+%   submitted 2025-10-14, v1 2025-05-26, per the submission history); braces around the system name; url with the version.
+% Paper source: https://arxiv.org/abs/2505.19630v3. v4 is retitled "Real-World Doctor Agent with Proactive Consultation
+%   through Multi-Agent Reinforcement Learning" and adds an author; the paper cites v3, the version SURVEY (line 605)
+%   read. arXiv shows no journal or conference reference, so no proceedings version is cited.
+@misc{feng2025doctoragent,
+      title={{DoctorAgent-RL}: A Multi-Agent Collaborative Reinforcement Learning System for Multi-Turn Clinical Dialogue},
+      author={Yichun Feng and Jiawei Wang and Lu Zhou and Zhen Lei and Yixue Li},
+      year={2025},
+      eprint={2505.19630},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2505.19630v3},
+}
+
+% SURVEY line 611: "Baichuan-M2 Team (Dou et al.), technical report, arXiv:2509.02208v1 (2025-09)".
+% Authors: https://arxiv.org/bibtex/2509.02208 (retrieved 2026-12-05) lists the team first (exported as "M2 Team") and
+%   then its members (Chengfeng Dou and others); the entry keeps the team as corporate author, as on the paper.
+@misc{dou2025baichuan,
+  title={{Baichuan-M2}: Scaling Medical Capability with Large Verifier System},
+  author={{Baichuan-M2 Team}},
+  year={2025},
+  eprint={2509.02208},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2509.02208}
+}
+
+% SURVEY line 629: "Ding et al., ACL 2026; arXiv:2508.13514v2".
+% Authors: https://arxiv.org/bibtex/2508.13514 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{ding2026promed,
+  title={{ProMed}: Shapley Information Gain Guided Reinforcement Learning for Proactive Medical {LLMs}},
+  author={Hongxin Ding and Baixiang Huang and Yue Fang and Weibin Liao and Xinke Jiang and Jinyang Zhang and Yinghao Zhu and Zheng Li and Liantao Ma and Junfeng Zhao and Yasha Wang},
+  booktitle={Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year={2026},
+  eprint={2508.13514},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2508.13514}
+}
+
+% SURVEY line 659: "Liévin et al. (Google), arXiv:2608.07418v2 (2026-10)".
+% Authors: https://arxiv.org/bibtex/2608.07418 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@misc{lievin2026residencyrl,
+  title={{ResidencyRL}: Reinforcement Learning in Simulated Clinical Environments},
+  author={Valentin Li{\'e}vin and Samuel Schmidgall and Tim Strother and Alex Bijamov and Akshay Goel and Anil Palepu and Chunjong Park and Vahid Balazadeh and Min Woo Sun and Marius Guerard and Justin Chen and Dave Steiner and Vikram Dhillon and Ibrahim Azar and Akhil Mehta and Nicholas Spetsieris and Shilpan Shah and Maen Abdelrahim and Amit Dahiya and Yun Liu and Katherine Chou and Yossi Matias and Avinatan Hassidim and Dale R. Webster and Quoc V. Le and Raia Hadsell and Joelle Barral and Carey Radebaugh and Aleksandra Faust and Shekoofeh Azizi and Mike Schaekermann and Po-Hsuan Cameron Chen and Tao Tu and David Racz and Lin Yang},
+  year={2026},
+  eprint={2608.07418},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2608.07418}
+}
+
+% SURVEY line 691: "Saab et al., arXiv:2505.04653v1 (2025-05); journal version Nature Medicine 32(5):1726-1736 (2026-05)".
+% Authors: https://arxiv.org/bibtex/2505.04653 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@misc{saab2025advancing,
+  title={Advancing Conversational Diagnostic {AI} with Multimodal Reasoning},
+  author={Khaled Saab and Jan Freyberg and Chunjong Park and Tim Strother and Yong Cheng and Wei-Hung Weng and David G. T. Barrett and David Stutz and Nenad Tomasev and Anil Palepu and Valentin Li{\'e}vin and Yash Sharma and Roma Ruparel and Abdullah Ahmed and Elahe Vedadi and Kimberly Kanada and Cian Hughes and Yun Liu and Geoff Brown and Yang Gao and Sean Li and S. Sara Mahdavi and James Manyika and Katherine Chou and Yossi Matias and Avinatan Hassidim and Dale R. Webster and Pushmeet Kohli and S. M. Ali Eslami and Jo{\"e}lle Barral and Adam Rodman and Vivek Natarajan and Mike Schaekermann and Tao Tu and Alan Karthikesalingam and Ryutaro Tanno},
+  year={2025},
+  eprint={2505.04653},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2505.04653},
+  note={Journal version: Nature Medicine 32(5):1726--1736, 2026}
+}
+
+% SURVEY line 811: "Nori et al., arXiv:2506.22405v2 (2025-06)".
+% Authors: https://arxiv.org/bibtex/2506.22405 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@misc{nori2025sequential,
+  title={Sequential Diagnosis with Language Models},
+  author={Harsha Nori and Mayank Daswani and Christopher Kelly and Scott Lundberg and Marco Tulio Ribeiro and Marc Wilson and Xiaoxuan Liu and Viknesh Sounderajah and Jonathan Carlson and Matthew P Lungren and Bay Gross and Peter Hames and Mustafa Suleyman and Dominic King and Eric Horvitz},
+  year={2025},
+  eprint={2506.22405},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2506.22405}
+}
+
+% SURVEY line 717: "Zhang et al., arXiv:2607.18999v2 (2026-07)".
+% Authors: https://arxiv.org/bibtex/2607.18999 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@misc{zhang2026medddc,
+  title={{MedDDC-Eval}: Diagnosis-Decoupled Evaluation of Multi-Turn Medical Consultation Agents},
+  author={Guofeng Zhang and Yizeng Quan and Huaiyi Fang and Jianwei Lv and Jinyao Liu and Xunxu Duan and Lening An and Yu Ouyang and Junfeng Wang},
+  year={2026},
+  eprint={2607.18999},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2607.18999}
+}
+
+% SURVEY line 723: "Han et al., COLM 2026; arXiv:2604.08788v2".
+% Authors: https://arxiv.org/bibtex/2604.08788 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{han2026medconceal,
+  title={{MedConceal}: A Benchmark for Clinical Hidden-Concern Reasoning Under Partial Observability},
+  author={Yikun Han and Joey Chan and Jingyuan Chen and Mengting Ai and Simo Du and Yue Guo},
+  booktitle={Conference on Language Modeling (COLM)},
+  year={2026},
+  eprint={2604.08788},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2604.08788}
+}
+
+% Copied from virtual_patient/docs/paper/acl_bibtex.bib (ACL Anthology BibTeX). SURVEY line 823.
+@inproceedings{lai2026patient,
+    title = "{Patient-Zero}: Scaling Synthetic Patient Agents to Real-World Distributions without Real Patient Data",
+    author = "Lai, Yunghwei  and
+      Wang, Ziyue  and
+      Ma, Weizhi  and
+      Liu, Yang",
+    editor = "Lee, Hung-Yi  and
+      Dev, Sunipa  and
+      Li, Junyi Jessy  and
+      Elliott, Desmond",
+    booktitle = "Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing",
+    month = oct,
+    year = "2026",
+    address = "Budapest, Hungary",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2026.emnlp-main.1149/",
+    doi = "10.18653/2026.emnlp-main.1149",
+    pages = "26339--26365",
+    ISBN = "979-8-89176-459-0"
+}
+
+% ============================================================================ rewards, judges, length, contamination
+% SURVEY line 729: "Gunjal et al., ICLR 2026; arXiv:2507.17746v2".
+% Authors: https://arxiv.org/bibtex/2507.17746 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{gunjal2026rubrics,
+  title={Rubrics as Rewards: Reinforcement Learning Beyond Verifiable Domains},
+  author={Anisha Gunjal and Anthony Wang and Elaine Lau and Vaskar Nath and Yunzhong He and Bing Liu and Sean Hendryx},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2026},
+  eprint={2507.17746},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2507.17746}
+}
+
+% SURVEY line 735: "Mahmoud et al., NeurIPS 2026; arXiv:2605.12474v1".
+% Authors: https://arxiv.org/bibtex/2605.12474 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{mahmoud2026reward,
+  title={Reward Hacking in Rubric-Based Reinforcement Learning},
+  author={Anas Mahmoud and MohammadHossein Rezaei and Zihao Wang and Anisha Gunjal and Bing Liu and Yunzhong He},
+  booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+  year={2026},
+  eprint={2605.12474},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2605.12474}
+}
+
+% SURVEY line 741: "Singhal et al., COLM 2024; arXiv:2310.03716v2".
+% Authors: https://arxiv.org/bibtex/2310.03716 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{singhal2024long,
+  title={A Long Way to Go: Investigating Length Correlations in {RLHF}},
+  author={Prasann Singhal and Tanya Goyal and Jiacheng Xu and Greg Durrett},
+  booktitle={Conference on Language Modeling (COLM)},
+  year={2024},
+  eprint={2310.03716},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2310.03716}
+}
+
+% SURVEY line 891: "Pombal et al., COLM 2026; arXiv:2604.06996v3".
+% Authors: https://arxiv.org/bibtex/2604.06996 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{pombal2026self,
+  title={Self-Preference Bias in Rubric-Based Evaluation of Large Language Models},
+  author={Jos{\'e} Pombal and Ricardo Rei and Andr{\'e} F. T. Martins},
+  booktitle={Conference on Language Modeling (COLM)},
+  year={2026},
+  eprint={2604.06996},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2604.06996}
+}
+
+% SURVEY line 897: "Farrow et al., NeurIPS 2026 GenAI4Health Workshop; arXiv:2609.12718v2".
+% Authors: https://arxiv.org/bibtex/2609.12718 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{farrow2026when,
+  title={When Rubrics Fail: Hallucinations Reveal Blind Spots in Medical {AI} Evaluation},
+  author={Griffin Farrow and Lily Sijia Li and Jack Johnson and Tingyan Wang and Philip Torr and William Bolton and Fabio J. Fehr},
+  booktitle={NeurIPS 2026 GenAI4Health Workshop},
+  year={2026},
+  eprint={2609.12718},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2609.12718}
+}
+
+% SURVEY line 903: "Ye et al., arXiv:2509.25534v1 (2025-09)".
+% Authors: https://arxiv.org/bibtex/2509.25534 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@misc{ye2025self,
+  title={Self-Rewarding Rubric-Based Reinforcement Learning for Open-Ended Reasoning},
+  author={Zhiling Ye and Yun Yue and Haowen Wang and Xudong Han and Jiadi Jiang and Cheng Wei and Lei Fan and Jiaxin Liang and Shuowen Zhang and Ji Li and Chunxiao Guo and Jian Wang and Peng Wei and Jinjie Gu},
+  year={2025},
+  eprint={2509.25534},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2509.25534}
+}
+
+% Copied from virtual_patient/docs/paper/acl_bibtex.bib (NeurIPS proceedings BibTeX). SURVEY line 917.
+@inproceedings{panickssery2024llm,
+ author = {Panickssery, Arjun and Bowman, Samuel R. and Feng, Shi},
+ booktitle = {Advances in Neural Information Processing Systems},
+ doi = {10.52202/079017-2197},
+ editor = {A. Globerson and L. Mackey and D. Belgrave and A. Fan and U. Paquet and J. Tomczak and C. Zhang},
+ pages = {68772--68802},
+ publisher = {Curran Associates, Inc.},
+ title = {{LLM} Evaluators Recognize and Favor Their Own Generations},
+ url = {https://proceedings.neurips.cc/paper_files/paper/2024/file/7f1f0218e45f5414c79c0679633e47bc-Paper-Conference.pdf},
+ volume = {37},
+ year = {2024}
+}
+
+% SURVEY line 941: "Gallifant et al., Findings of EMNLP 2024; arXiv:2406.12066v2" (RABBITS).
+% Authors: https://arxiv.org/bibtex/2406.12066 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{gallifant2024language,
+  title={Language Models are Surprisingly Fragile to Drug Names in Biomedical Benchmarks},
+  author={Jack Gallifant and Shan Chen and Pedro Moreira and Nikolaj Munch and Mingye Gao and Jackson Pond and Leo Anthony Celi and Hugo Aerts and Thomas Hartvigsen and Danielle Bitterman},
+  booktitle={Findings of the Association for Computational Linguistics: EMNLP 2024},
+  year={2024},
+  eprint={2406.12066},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2406.12066}
+}
+
+% SURVEY line 877: "Zhu et al., arXiv:2611.22241v1 (2026-11)".
+% Authors: https://arxiv.org/bibtex/2611.22241 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@misc{zhu2026where,
+  title={Where Does Hindsight Enter Clinical Agent Benchmarks? {A}n Audit of Simulators and Case Construction},
+  author={Meilu Zhu and Xiaohan Li and Axiu Mao},
+  year={2026},
+  eprint={2611.22241},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2611.22241}
+}
+
+% ============================================================================ prompt, harness and memory optimization
+% SURVEY line 1066: "Lakshya A Agrawal et al., ICLR 2026 (Oral); arXiv:2507.19457v2".
+% Authors: https://arxiv.org/bibtex/2507.19457 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{agrawal2026gepa,
+  title={{GEPA}: Reflective Prompt Evolution Can Outperform Reinforcement Learning},
+  author={Lakshya A Agrawal and Shangyin Tan and Dilara Soylu and Noah Ziems and Rishi Khare and Krista Opsahl-Ong and Arnav Singhvi and Herumb Shandilya and Michael J Ryan and Meng Jiang and Christopher Potts and Koushik Sen and Alexandros G. Dimakis and Ion Stoica and Dan Klein and Matei Zaharia and Omar Khattab},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2026},
+  eprint={2507.19457},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2507.19457}
+}
+
+% SURVEY line 1226: "Qizheng Zhang et al., ICLR 2026; arXiv:2510.04618v3".
+% Authors: https://arxiv.org/bibtex/2510.04618 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{zhang2026agentic,
+  title={Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models},
+  author={Qizheng Zhang and Changran Hu and Shubhangi Upasani and Boyuan Ma and Fenglu Hong and Vamsidhar Kamanuru and Jay Rainton and Chen Wu and Mengmeng Ji and Hanchen Li and Urmish Thakker and James Zou and Kunle Olukotun},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2026},
+  eprint={2510.04618},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2510.04618}
+}
+
+% BibTeX source: https://doi.org/10.1038/s41586-025-08661-4 with "Accept: application/x-bibtex" (Crossref, retrieved
+%   2026-12-05). Changes: key to the house style; braces around AI; ISSN, publisher and month omitted; the arXiv id of
+%   the preprint (TextGrad, arXiv:2406.07496) kept from SURVEY line 1074.
+% Paper source: https://doi.org/10.1038/s41586-025-08661-4 (Nature 639(8055):609-616, 2025-03-19).
+@article{yuksekgonul2025optimizing,
+  title={Optimizing generative {AI} by backpropagating language model feedback},
+  author={Yuksekgonul, Mert and Bianchi, Federico and Boen, Joseph and Liu, Sheng and Lu, Pan and Huang, Zhi and Guestrin, Carlos and Zou, James},
+  journal={Nature},
+  volume={639},
+  number={8055},
+  pages={609--616},
+  year={2025},
+  doi={10.1038/s41586-025-08661-4},
+  eprint={2406.07496},
+  archivePrefix={arXiv}
+}
+}
+
+% SURVEY line 1082: "Krista Opsahl-Ong et al., EMNLP 2024; arXiv:2406.11695v2" (MIPROv2).
+% Authors: https://arxiv.org/bibtex/2406.11695 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{opsahlong2024optimizing,
+  title={Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs},
+  author={Krista Opsahl-Ong and Michael J Ryan and Josh Purtell and David Broman and Christopher Potts and Matei Zaharia and Omar Khattab},
+  booktitle={Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  year={2024},
+  eprint={2406.11695},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2406.11695}
+}
+
+% SURVEY line 1202: "Yoonho Lee et al., COLM 2026; arXiv:2603.28052v1".
+% Authors: https://arxiv.org/bibtex/2603.28052 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{lee2026meta,
+  title={{Meta-Harness}: End-to-End Optimization of Model Harnesses},
+  author={Yoonho Lee and Roshen Nair and Qizheng Zhang and Kangwook Lee and Omar Khattab and Chelsea Finn},
+  booktitle={Conference on Language Modeling (COLM)},
+  year={2026},
+  eprint={2603.28052},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2603.28052}
+}
+
+% SURVEY line 1212: "Hangfan Zhang et al., arXiv:2606.09498v3 (2026-06)".
+% Authors: https://arxiv.org/bibtex/2606.09498 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@misc{zhang2026self,
+  title={{Self-Harness}: Harnesses That Improve Themselves},
+  author={Hangfan Zhang and Shao Zhang and Kangcong Li and Chen Zhang and Yang Chen and Yiqun Zhang and Lei Bai and Shuyue Hu},
+  year={2026},
+  eprint={2606.09498},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2606.09498}
+}
+
+% BibTeX source: https://aclanthology.org/2026.emnlp-main.452.bib (retrieved 2026-12-05; only the key is changed)
+% Paper source: https://aclanthology.org/2026.emnlp-main.452/ (EMNLP 2026 main conference; preprint arXiv:2605.29668v3). SURVEY line 992.
+@inproceedings{moll2026grasp,
+    title = "{GRASP}: Gated Regression-Aware Skill Proposer for Self-Improving {LLM} Agents",
+    author = "Moll, Johannes  and
+      Corbeil, Jean-Philippe  and
+      Pan, Jiazhen  and
+      Hadamitzky, Martin  and
+      Rueckert, Daniel  and
+      Adams, Lisa C.  and
+      Bressem, Keno",
+    editor = "Lee, Hung-Yi  and
+      Dev, Sunipa  and
+      Li, Junyi Jessy  and
+      Elliott, Desmond",
+    booktitle = "Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing",
+    month = oct,
+    year = "2026",
+    address = "Budapest, Hungary",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2026.emnlp-main.452/",
+    doi = "10.18653/2026.emnlp-main.452",
+    pages = "10390--10415",
+    ISBN = "979-8-89176-459-0"
+}
+
+% SURVEY line 968: "Ye Wang et al., arXiv:2610.40663v1 (2026-10)" (TCM-SEA).
+% Authors: https://arxiv.org/bibtex/2610.40663 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@misc{wang2026learning,
+  title={Learning from Expert-Corrected Misdiagnoses: A Self-Evolving Consultation Agent for Traditional {Chinese} Medicine after Failed Treatment},
+  author={Ye Wang and Zhikang Lin and Jia Liu and Tianle Zhang and Nanyue Wang},
+  year={2026},
+  eprint={2610.40663},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2610.40663}
+}
+
+% SURVEY line 976: "Yufei He et al., arXiv:2601.22964v1 (2026-01)".
+% Authors: https://arxiv.org/bibtex/2601.22964 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@misc{he2026evoclinician,
+  title={{EvoClinician}: A Self-Evolving Agent for Multi-Turn Medical Diagnosis via Test-Time Evolutionary Learning},
+  author={Yufei He and Juncheng Liu and Zhiyuan Hu and Yulin Chen and Yue Liu and Yuan Sui and Yibo Li and Nuo Chen and Jun Hu and Bryan Hooi and Xinxing Xu and Jiang Bian},
+  year={2026},
+  eprint={2601.22964},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2601.22964}
+}
+
+% SURVEY line 1000: "Haoran Sun et al., NeurIPS 2026; arXiv:2606.09365v4" (SkeMex).
+% Authors: https://arxiv.org/bibtex/2606.09365 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{sun2026experience,
+  title={Experience Makes Skillful: Enabling Generalizable Medical Agent Reasoning via Self-Evolving Skill Memory},
+  author={Haoran Sun and Wenjie Li and Yujie Zhang and Zekai Lin and Fanrui Zhang and Kaitao Chen and Xingqi He and Yichen Li and Mianxin Liu and Lei Liu and Yankai Jiang},
+  booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+  year={2026},
+  eprint={2606.09365},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2606.09365}
+}
+
+% SURVEY line 1048: "Ziqing Wang et al., arXiv:2611.26806v1 (2026-11-19)".
+% Authors: https://arxiv.org/bibtex/2611.26806 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@misc{wang2026medicalrsi,
+  title={{MedicalRSI}: Medical Recursive Self-Improving Agents via Clinical Model-Harness Co-Evolution},
+  author={Ziqing Wang and Hamid Palangi and Lili Zhao and Kaize Ding},
+  year={2026},
+  eprint={2611.26806},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2611.26806}
+}
+
+% SURVEY line 1056: "Junde Wu et al., arXiv:2609.24838v1 (2026-09)".
+% Authors: https://arxiv.org/bibtex/2609.24838 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@misc{wu2026medrsi,
+  title={{MedRSI}: Recursive Self-Improvement for Medical Agents via Clinically Aligned Self-Evolution},
+  author={Junde Wu and Jiayuan Zhu and Minghao Hu and Fenglin Liu and Jiazhen Pan},
+  year={2026},
+  eprint={2609.24838},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2609.24838}
+}
+
+% SURVEY line 1250: "Yuzheng Cai et al. (Youtu-Agent Team), arXiv:2510.08191v1 (2025-10)".
+% Authors: https://arxiv.org/bibtex/2510.08191 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@misc{cai2025training,
+  title={Training-Free Group Relative Policy Optimization},
+  author={Yuzheng Cai and Siqi Cai and Yuchen Shi and Zihan Xu and Lichao Chen and Yulei Qin and Xiaoyu Tan and Gang Li and Zongyi Li and Haojia Lin and Yong Mao and Ke Li and Xing Sun},
+  year={2025},
+  eprint={2510.08191},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2510.08191}
+}
+
+% SURVEY line 1270: "Andrew Zhao et al., AAAI 2024; arXiv:2308.10144v3".
+% Authors: https://arxiv.org/bibtex/2308.10144 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{zhao2024expel,
+  title={{ExpeL}: {LLM} Agents Are Experiential Learners},
+  author={Andrew Zhao and Daniel Huang and Quentin Xu and Matthieu Lin and Yong-Jin Liu and Gao Huang},
+  booktitle={AAAI Conference on Artificial Intelligence},
+  year={2024},
+  eprint={2308.10144},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2308.10144}
+}
+
+% SURVEY line 1276: "Yao Fu et al., NeurIPS 2024; arXiv:2403.08978v2".
+% Authors: https://arxiv.org/bibtex/2403.08978 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{fu2024autoguide,
+  title={{AutoGuide}: Automated Generation and Selection of Context-Aware Guidelines for Large Language Model Agents},
+  author={Yao Fu and Dong-Ki Kim and Jaekyeom Kim and Sungryull Sohn and Lajanugen Logeswaran and Kyunghoon Bae and Honglak Lee},
+  booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+  year={2024},
+  eprint={2403.08978},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2403.08978}
+}
+
+% SURVEY line 1282: "Noah Shinn et al., NeurIPS 2023; arXiv:2303.11366v4".
+% Authors: https://arxiv.org/bibtex/2303.11366 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{shinn2023reflexion,
+  title={Reflexion: Language Agents with Verbal Reinforcement Learning},
+  author={Noah Shinn and Federico Cassano and Edward Berman and Ashwin Gopinath and Karthik Narasimhan and Shunyu Yao},
+  booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+  year={2023},
+  eprint={2303.11366},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2303.11366}
+}
+
+% SURVEY line 1306: "Dilara Soylu et al., EMNLP 2024; arXiv:2407.10930v2" (BetterTogether).
+% Authors: https://arxiv.org/bibtex/2407.10930 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{soylu2024fine,
+  title={Fine-Tuning and Prompt Optimization: Two Great Steps that Work Better Together},
+  author={Dilara Soylu and Christopher Potts and Omar Khattab},
+  booktitle={Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  year={2024},
+  eprint={2407.10930},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2407.10930}
+}
+
+% SURVEY line 1314: "Noah Ziems et al., ACM CAIS 2026; arXiv:2508.04660v2" (mmGRPO).
+% Authors: https://arxiv.org/bibtex/2508.04660 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{ziems2026composing,
+  title={Composing Policy Gradients and Prompt Optimization for Language Model Programs},
+  author={Noah Ziems and Dilara Soylu and Lakshya A Agrawal and Isaac Miller and Liheng Lai and Chen Qian and Kaiqiang Song and Meng Jiang and Dan Klein and Matei Zaharia and Karel D'Oosterlinck and Christopher Potts and Omar Khattab},
+  booktitle={ACM CAIS 2026},
+  year={2026},
+  eprint={2508.04660},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2508.04660}
+}
+
+% SURVEY line 1322: "Haochen Luo et al., arXiv:2607.03935v1 (2026-07)" (HASE).
+% Authors: https://arxiv.org/bibtex/2607.03935 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@misc{luo2026harness,
+  title={Harness-Aware Self-Evolving: Co-Evolving Model Weights, Harness, and Task Solutions},
+  author={Haochen Luo and Yi Huang and Sichun Luo and Fengyuan Liu and Lei Li and Zefa Hu and Junlan Feng and Qi Liu},
+  year={2026},
+  eprint={2607.03935},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2607.03935}
+}
+
+% SURVEY line 1338: "Rishabh Tiwari et al., arXiv:2605.12484v3 (2026-05)" (FST).
+% Authors: https://arxiv.org/bibtex/2605.12484 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@misc{tiwari2026learning,
+  title={Learning, Fast and Slow: Towards {LLMs} That Adapt Continually},
+  author={Rishabh Tiwari and Kusha Sareen and Lakshya A Agrawal and Joseph E. Gonzalez and Matei Zaharia and Kurt Keutzer and Inderjit S Dhillon and Rishabh Agarwal and Devvrit Khatri},
+  year={2026},
+  eprint={2605.12484},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2605.12484}
+}
+
+% SURVEY line 1368: "Jie Huang et al., ICLR 2024; arXiv:2310.01798v2".
+% Authors: https://arxiv.org/bibtex/2310.01798 (arXiv's BibTeX export, latest version, retrieved 2026-12-05); other fields as stated above.
+@inproceedings{huang2024large,
+  title={Large Language Models Cannot Self-Correct Reasoning Yet},
+  author={Jie Huang and Xinyun Chen and Swaroop Mishra and Huaixiu Steven Zheng and Adams Wei Yu and Xinying Song and Denny Zhou},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2024},
+  eprint={2310.01798},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2310.01798}
+}
+
+% BibTeX source: https://arxiv.org/bibtex/2607.12227 (retrieved 2026-12-05; only the key is changed)
+% Paper source: https://arxiv.org/abs/2607.12227v4 (v1 2026-07-14, v4 2026-10-05; no journal reference on arXiv). SURVEY line 1364.
+@misc{wang2026rethinking,
+      title={Rethinking the Evaluation of Harness Evolution for Agents},
+      author={Yike Wang and Huaisheng Zhu and Zhengyu Hu and Yige Yuan and Zhengyu Chen and Shakti Senthil and Hannaneh Hajishirzi and Yulia Tsvetkov and Noah A. Smith and Pradeep Dasigi and Teng Xiao},
+      year={2026},
+      eprint={2607.12227},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2607.12227},
+}
+
+% BibTeX source: https://arxiv.org/bibtex/2609.02889 (retrieved 2026-12-05; the key is changed and braces protect the
+%   capitals of LLM and of the word after the question mark; no other change)
+% Paper source: https://arxiv.org/abs/2609.02889v1 (single version; arXiv comment "17 pages"; no journal reference). SURVEY line 1364.
+@misc{nguyen2026where,
+      title={Where Does Harness-Optimization Value Live? {L}ocalized Gains and the Budget-Splitting Trap in Self-Evolving {LLM} Agents},
+      author={Michael Nguyen and Wei Chen Tan and Nurul Aisyah Hassan and Arvind Raman and Li Hua Lim and Ahmad Faiz Razak},
+      year={2026},
+      eprint={2609.02889},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2609.02889},
+}
+
+% ============================================================================ models, serving, statistics, retrieval
+% Copied from virtual_patient/docs/paper/acl_bibtex.bib (arXiv BibTeX, verified there). Not in SURVEY.
+@misc{yang2025qwen3,
+      title={{Qwen3} Technical Report},
+      author={An Yang and Anfeng Li and Baosong Yang and Beichen Zhang and Binyuan Hui and Bo Zheng and Bowen Yu and Chang Gao and Chengen Huang and Chenxu Lv and Chujie Zheng and Dayiheng Liu and Fan Zhou and Fei Huang and Feng Hu and Hao Ge and Haoran Wei and Huan Lin and Jialong Tang and Jian Yang and Jianhong Tu and Jianwei Zhang and Jianxin Yang and Jiaxi Yang and Jing Zhou and Jingren Zhou and Junyang Lin and Kai Dang and Keqin Bao and Kexin Yang and Le Yu and Lianghao Deng and Mei Li and Mingfeng Xue and Mingze Li and Pei Zhang and Peng Wang and Qin Zhu and Rui Men and Ruize Gao and Shixuan Liu and Shuang Luo and Tianhao Li and Tianyi Tang and Wenbiao Yin and Xingzhang Ren and Xinyu Wang and Xinyu Zhang and Xuancheng Ren and Yang Fan and Yang Su and Yichang Zhang and Yinger Zhang and Yu Wan and Yuqiong Liu and Zekun Wang and Zeyu Cui and Zhenru Zhang and Zhipeng Zhou and Zihan Qiu},
+      year={2025},
+      eprint={2505.09388},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2505.09388},
+}
+
+% Copied from virtual_patient/docs/paper/acl_bibtex.bib (Crossref BibTeX, verified there). Not in SURVEY.
+@inproceedings{kwon2023efficient, series={SOSP {\textquoteright}23}, title={Efficient Memory Management for Large Language Model Serving with {PagedAttention}}, url={http://dx.doi.org/10.1145/3600006.3613165}, DOI={10.1145/3600006.3613165}, booktitle={Proceedings of the 29th Symposium on Operating Systems Principles}, publisher={ACM}, author={Kwon, Woosuk and Li, Zhuohan and Zhuang, Siyuan and Sheng, Ying and Zheng, Lianmin and Yu, Cody Hao and Gonzalez, Joseph and Zhang, Hao and Stoica, Ion}, year={2023}, month=Oct, pages={611--626}, collection={SOSP {\textquoteright}23} }
+
+% Copied from virtual_patient/docs/paper/acl_bibtex.bib (arXiv BibTeX, verified there; author list shortened here to
+% the group and "others" to keep the file small — restore the full list from the sister bib if required). Not in SURVEY.
+@misc{openai2025gpt,
+      title={gpt-oss-120b \& gpt-oss-20b Model Card},
+      author={OpenAI and others},
+      year={2025},
+      eprint={2508.10925},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2508.10925},
+}
+
+% BibTeX source: none retrievable. The article has no Crossref DOI, and JSTOR (https://www.jstor.org/stable/4615733),
+%   zbMATH and DBLP refused automated access on 2026-12-05; the entry is typed by hand.
+% Paper source: https://www.jstor.org/stable/4615733. Volume 6, number 2, pages 65-70 agree between the JSTOR record as
+%   returned by a web search ("Vol. 6, No. 2 (1979), pp. 65-70"), OpenAlex (https://openalex.org/W2121044470: volume 6,
+%   pages 65-70) and the citation in Wikipedia's article on the Holm-Bonferroni method (6 (2): 65-70, JSTOR 4615733).
+@article{holm1979simple,
+  title={A Simple Sequentially Rejective Multiple Test Procedure},
+  author={Holm, Sture},
+  journal={Scandinavian Journal of Statistics},
+  volume={6},
+  number={2},
+  pages={65--70},
+  year={1979},
+  url={https://www.jstor.org/stable/4615733}
+}
+
+% BibTeX source: https://doi.org/10.1561/1500000019 with "Accept: application/x-bibtex" (Crossref, retrieved 2026-12-05).
+%   Changes: key to the house style; the registered-trademark sign dropped from the journal name; publisher, ISSN and
+%   month omitted; volume, number and pages corrected from the export's 4, 1-2, 1-174 to 3, 4, 333-389, which is what
+%   the publication prints on its title page ("Vol. 3, No. 4 (2009) 333-389",
+%   https://staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf) and what the publisher lists
+%   (https://www.nowpublishers.com/article/Details/INR-019, "Vol 3 > Issue 4").
+% Paper source: https://www.nowpublishers.com/article/Details/INR-019
+@article{robertson2009probabilistic,
+  title={The Probabilistic Relevance Framework: {BM25} and Beyond},
+  author={Robertson, Stephen and Zaragoza, Hugo},
+  journal={Foundations and Trends in Information Retrieval},
+  volume={3},
+  number={4},
+  pages={333--389},
+  year={2009},
+  doi={10.1561/1500000019}
+}

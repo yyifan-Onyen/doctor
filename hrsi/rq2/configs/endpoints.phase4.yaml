@@ -1,0 +1,20 @@
+# Phase-4 RQ2 servers (runs/hrsi/phase4_rq2.sh), GPU 1, each served under every model name the doctor and grader
+# configs use (so only base_url changes): rq2-qwen3-8b :18821 (qwen3-8b, hrsi-qwen3-8b), rq2-doctor-r1 :18822
+# (doctor-r1, hrsi-doctor-r1), rq2-qwen3-14b :18823 (hrsi-qwen3-14b; stack-L HealthBench grader of GOAL §4.4 (h)).
+# gpt-oss-120b keeps its stack-A endpoint (hbench/configs/stack_A/endpoints.yaml, :18820).
+endpoints:
+  local-qwen3-8b:
+    base_url: http://127.0.0.1:18821/v1
+    model: qwen3-8b
+  hrsi-qwen3-8b:
+    base_url: [http://127.0.0.1:18821/v1]
+    model: hrsi-qwen3-8b
+  local-doctor-r1:
+    base_url: http://127.0.0.1:18822/v1
+    model: doctor-r1
+  hrsi-doctor-r1:
+    base_url: [http://127.0.0.1:18822/v1]
+    model: hrsi-doctor-r1
+  hrsi-qwen3-14b:
+    base_url: [http://127.0.0.1:18823/v1]
+    model: hrsi-qwen3-14b

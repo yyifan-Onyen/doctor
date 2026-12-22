@@ -1,0 +1,150 @@
+{
+  "date": "2026-09-28",
+  "note": "Frozen manifests remain unchanged. Resolve listed legacy paths explicitly and verify their expected hash against the target before reuse. Current hashes reflect this reorganization; changed documents are not byte-identical historical snapshots. The current_sha256 values in the 2026-09-28 mappings are snapshots from that migration, not hashes of later revisions. See workspace_flattening_20261111 for the project root and agent_cleanup_20261129 for the current documentation paths.",
+  "mappings": [
+    {
+      "old": ".agent/README.md",
+      "new": ".agent/docs/README.md",
+      "original_sha256": "7c5f6ba8f8cc6f45ce78693c8b17f9fcb51cf6d0daca797e0fdde1b2c41bec30",
+      "current_sha256": "90e9db53aa1cbf95eaa1e5e3ae427a931eccbe64d4e44cb3deb506cccd331315"
+    },
+    {
+      "old": ".agent/progress.md",
+      "new": ".agent/docs/progress.md",
+      "original_sha256": "847f73472ed31235a25777c514765bc9b91f4539d074df3339761dfd57991f30",
+      "current_sha256": "77cc8461dd9ed10e20f3239f0f1d8914358fc2ca7dfff92c4770f5c3523d7f21"
+    },
+    {
+      "old": ".agent/separation.json",
+      "new": ".agent/docs/separation.json",
+      "original_sha256": "7d7bdc012459f20015467a860339a6626a04f441a08b358f573d42ddd32828ff",
+      "current_sha256": "7d7bdc012459f20015467a860339a6626a04f441a08b358f573d42ddd32828ff"
+    },
+    {
+      "old": ".agent/doc/experiment-history.md",
+      "new": ".agent/docs/experiment-history.md",
+      "original_sha256": "2796224fc9cbcf9eedf8eb36a1527f4d0a13cfd7d8bc9aefb210e83ea24dfdfc",
+      "current_sha256": "00fa3471def2ae28261c390b39ade77ff58ac8ab8a110ad76d31d848db12f7d6"
+    },
+    {
+      "old": ".agent/doc/survey.md",
+      "new": ".agent/docs/survey.md",
+      "original_sha256": "f49ef12cd64ff73e15074e6c06b736b25f9fa4c336763da5525ce432d806953d",
+      "current_sha256": "f49ef12cd64ff73e15074e6c06b736b25f9fa4c336763da5525ce432d806953d"
+    },
+    {
+      "old": ".agent/doc/environment-and-experiments.md",
+      "new": ".agent/docs/environment-and-experiments.md",
+      "original_sha256": "38f3de88cc10e4b7a8a7c5e876e21bd1c1696834825f41e8b0bc1966be9c8b37",
+      "current_sha256": "81922136f0a3926c56c17f7acaf896c1fef3df1956342d0f566a166655ae17be"
+    },
+    {
+      "old": ".agent/doc/implement-method.md",
+      "new": ".agent/docs/implement-method.md",
+      "original_sha256": "0c89918b3570a91035246dc770befa95a5b643a940dbfb2a84124f166c911657",
+      "current_sha256": "fbe6bb66a5c6970f967ded05de8336126e000032a59e471abd50c64d85323d38"
+    },
+    {
+      "old": ".agent/doc/goal.md",
+      "new": ".agent/docs/goal.md",
+      "original_sha256": "05ea84c5b97bdba091b57dd8a0df82995c6631a3740245b68fdcedea8d1a2b5a",
+      "current_sha256": "05ea84c5b97bdba091b57dd8a0df82995c6631a3740245b68fdcedea8d1a2b5a"
+    },
+    {
+      "old": ".agent/doc/evaluation_rubric.md",
+      "new": ".agent/docs/evaluation_rubric.md",
+      "original_sha256": "655427663b53b0b82306a97e31949ae2f70ab45682d680d1d21e1f3682798c61",
+      "current_sha256": "655427663b53b0b82306a97e31949ae2f70ab45682d680d1d21e1f3682798c61"
+    },
+    {
+      "old": ".agent/doc/environment.md",
+      "new": ".agent/docs/environment.md",
+      "original_sha256": "26a5b014588728e2edd66a17c81041e92e09dca76f62d1b202338cb81cf823b7",
+      "current_sha256": "11d0b8c60eb8c1a6d721e0b30e89d80f556a47ddf3f324089a6c8a2c82804a73"
+    }
+  ],
+  "maintenance_artifacts": {
+    "old": ".agent/res/",
+    "new": "stage1_label/artifacts/agent_maintenance/res/"
+  },
+  "workspace_flattening_20261111": {
+    "date": "2026-11-11",
+    "previous_roots": [
+      "/home/local/PARTNERS/yz646/virtual_clinic/digital_doctor/digital_doctor_research",
+      "/home/local/PARTNERS/yz646/digital_doctor/digital_doctor_research",
+      "/home/local/PARTNERS/yz646/digital_doctor/../digital_doctor_research"
+    ],
+    "project_root": "/home/local/PARTNERS/yz646/virtual_clinic/digital_doctor",
+    "entry_points": {
+      "AGENTS.md": ".agent/AGENTS.md",
+      "README.md": ".agent/README.md"
+    },
+    "removed_outer_entries": [
+      "AGENTS.md",
+      "README.md",
+      "digital_doctor.code-workspace"
+    ],
+    "editor": "Open the project root directly; the old multi-root workspace was obsolete.",
+    "preserved": "Git metadata, credentials, source data, frozen manifests, historical reports, model outputs and upstream source were moved without rewriting their contents. Historical absolute paths remain provenance and must be explicitly remapped and hash-verified before reuse.",
+    "environment_repairs": "Only installed path references and their package RECORD hashes were updated in the project .venv and dedicated doctor environment; no packages were installed.",
+    "audit": "build/layout_flatten_20261111/",
+    "verification": {
+      "offline_tests": "160/161 passed before and after migration; the same pre-existing LlamaFactory checkout version mismatch remains.",
+      "command_entrypoints": "All four CLI entrypoints, pip, venv activation and both environments' project import paths passed checks from an unrelated working directory.",
+      "documentation": "59 local Markdown links verified.",
+      "sources": "2 frozen manifests and 23 source mappings hash-verified after relocation.",
+      "details": "build/layout_flatten_20261111/verification.json"
+    }
+  },
+  "agent_docs_flattening_20261129": {
+    ".agent/README.md": "README.md",
+    ".agent/docs/README.md": ".agent/INDEX.md",
+    ".agent/docs/environment-and-experiments.md": ".agent/environment-and-experiments.md",
+    ".agent/docs/environment.md": ".agent/environment.md",
+    ".agent/docs/evaluation_rubric.md": ".agent/evaluation_rubric.md",
+    ".agent/docs/experiment-history.md": ".agent/experiment-history.md",
+    ".agent/docs/goal.md": ".agent/goal.md",
+    ".agent/docs/implement-method.md": ".agent/implement-method.md",
+    ".agent/docs/path-migrations.json": ".agent/path-migrations.json",
+    ".agent/docs/progress.md": ".agent/progress.md",
+    ".agent/docs/separation.json": ".agent/separation.json",
+    ".agent/docs/survey.md": ".agent/survey.md"
+  },
+  "agent_cleanup_20261129": {
+    ".agent/AGENTS.md": "AGENTS.md",
+    ".agent/INDEX.md": "docs/README.md",
+    ".agent/goal.md": ".agent/GOAL.md",
+    ".agent/survey.md": ".agent/SURVEY.md",
+    ".agent/environment-and-experiments.md": "docs/environment-and-experiments.md",
+    ".agent/environment.md": "docs/environment.md",
+    ".agent/evaluation_rubric.md": "docs/evaluation_rubric.md",
+    ".agent/experiment-history.md": "docs/experiment-history.md",
+    ".agent/implement-method.md": "docs/implement-method.md",
+    ".agent/progress.md": "docs/progress.md",
+    ".agent/path-migrations.json": "docs/path-migrations.json",
+    ".agent/separation.json": "docs/separation.json"
+  },
+  "docs_consolidation_20261130": {
+    "date": "2026-11-30",
+    "note": "Paper sources and stage reports moved under docs/. Historical records keep their original path text.",
+    "paper/naacl": "docs/paper/naacl",
+    "report/2026-10-05汇报.md": "docs/report/2026-10-05汇报.md",
+    "deleted": {
+      "note": "TACT-era material removed at user request; backup tarball under RAID tmp/cleanup_20261130/docs_readme_before_cleanup.tar.gz",
+      "paths": [
+        "docs/implement-method.md",
+        "docs/evaluation_rubric.md",
+        "docs/experiment-history.md",
+        "docs/environment-and-experiments.md",
+        "docs/exps/2026-09-25..2026-10-13 (8 TACT reports)",
+        "docs/report/",
+        "docs/paper/figure/",
+        "docs/paper/archive/",
+        "docs/paper/naacl/contents/{03_tact_overview,03_preliminaries,04_method,05_experiments,08_appendix}.tex",
+        "docs/paper/naacl/figures/{teaser,method}.{pdf,png}",
+        "docs/paper/naacl/scripts/{build_ppt_figures,build_method_preview}.py",
+        "docs/paper/naacl/{TACT,naacl}.* build outputs"
+      ]
+    }
+  }
+}

@@ -1,0 +1,36 @@
+\section{DoctorRSI}
+\label{sec:method}
+
+DoctorRSI repeatedly lets the current doctor collect interviews on fresh cases, selects them with the case key and fine-tunes on the selected behavior. Its premise is that what the doctor asks determines which histories it can learn from next: an updated doctor asks different questions, reaches histories the base model rarely visits, and the next round's data follow the current policy.
+
+\subsection{Collection}
+\label{sec:collection}
+
+In round $r=0,\dots,R-1$ the current doctor $\pi_{\theta_r}$ answers a fresh set of training configurations $X_r$. For each configuration it samples $K=3$ question paths at temperature 0.85, one with the plain system prompt $P_{\mathrm{sys}}$ and two with an interview prompt $P_{\mathrm{card}}$ that asks it to track the chosen detail and to keep the initial reason separate from the later behavior. Each path also produces a structured interpretation $\hat y^{(k)}$, used only for selection.
+
+\subsection{Selection}
+\label{sec:selection}
+
+We keep $e^\star=\arg\max_k S(c,q^{(k)},\hat y^{(k)})$ (ties prefer the plain prompt, then the lower index) only if $S(e^\star)=10$, i.e.\ both attributes were asked and interpreted correctly. Configurations are consumed in batches of 128 until 2,560 interviews are selected; we record the configurations and paths actually scored. On $e^\star$ the doctor writes two English drafts at temperature 0.75, one per prompt. A training reader (20B, few-shot, direct decoding) codes both attributes and we keep the valid draft with the higher reply score $Q$ (ties prefer the plain prompt). The doctor never sees the key.
+
+\subsection{Supervision}
+\label{sec:supervision}
+
+Selected interviews are serialized with the plain prompt only. The loss covers the two question letters and the selected English reply (including the end token); patient turns, menus, the request and the structured options are masked. The structured interpretation never appears in the training sequence, so the decision itself is not directly supervised: any gain in the decision score must come from learning what to ask and how to respond. We verify token by token that training and inference prefixes agree and that the mask covers only doctor tokens.
+
+\subsection{Iteration}
+\label{sec:iteration}
+
+\begin{equation}
+    \begin{gathered}
+        \mathcal T_r=\mathrm{Rollout}(\pi_{\theta_r},X_r),\quad\mathcal S_r=\mathrm{Select}(\mathcal T_r),\\
+        \theta_{r+1}=\mathrm{SFT}(\theta_r,\mathcal S_r).
+    \end{gathered}
+    \label{eq:iteration}
+\end{equation}
+LoRA \citep{hu2022lora} continues from the previous adapter. Each round trains one pass over its 2,560 interviews with an effective batch of 256, i.e.\ ten updates; with $R=4$ the final model $\theta_4$ has received 40 updates. Because every example is used once, the trained model stays close to the collector and the next round's data remain near the current policy.
+
+\subsection{Decision Supervision (Variant)}
+\label{sec:decision_supervision}
+
+To test whether directly exposing verified decisions helps, a last-round variant starts from the same $\theta_{R-1}$ and uses exactly the interviews selected for the ordinary last round. A pair qualifies when both twins were selected. In each activity we take half of the qualifying pairs by a fixed hash and replace their English reply target with the collector's own correct structured choice; all other examples and the number of updates are unchanged. This changes both the exposure to verified decisions and the amount of English supervision.

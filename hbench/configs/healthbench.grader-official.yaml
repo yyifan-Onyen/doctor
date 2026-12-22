@@ -1,0 +1,8 @@
+# Official HealthBench grader (simple-evals): gpt-4.1-2025-04-14, system "You are a helpful assistant.",
+# temperature 0.5 (ChatCompletionSampler default), max_tokens 2048. Requires API authorization.
+include: endpoints.openai.yaml
+roles:
+  grader:
+    endpoint: openai-gpt-4.1
+    system_prompt: You are a helpful assistant.
+    params: {temperature: 0.5, max_tokens: 2048}

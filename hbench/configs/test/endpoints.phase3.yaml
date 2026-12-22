@@ -1,0 +1,10 @@
+# Test phase 3 (runs/hbench/test/phase3.sh; amendment Am33): one Qwen3-8B and one Doctor-R1 server on GPU 1 serve both
+# the fixed rows (endpoint names of endpoints.local.yaml, served as qwen3-8b / doctor-r1) and the learning rows (stack_L
+# names hrsi-qwen3-8b / hrsi-doctor-r1); append this file to the fixed rows' configs while those servers are up.
+endpoints:
+  local-qwen3-8b:
+    base_url: http://127.0.0.1:18811/v1
+    model: qwen3-8b
+  local-doctor-r1:
+    base_url: http://127.0.0.1:18817/v1
+    model: doctor-r1

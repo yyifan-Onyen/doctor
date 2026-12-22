@@ -1,0 +1,38 @@
+% Sources: hrsi/configs/{maque,healthbench}.yaml (sizes, r_max, patience, cutoff, bank_top_frac); hrsi/harness.py (LIMITS,
+% BM25, modules, EXTRA_CALLS); hrsi/gate.py (B_PERM 20000, B_BOOT 5000, P_SCREEN 0.20, P_CONFIRM 0.05, DELTA 0.01);
+% hrsi/rollout.py (MAQUE_GUARDS, HB_GUARDS); hrsi/edits.py (V1-V6); hrsi/reflect.py (MAX_INPUT_TOKENS 20000);
+% hbench/configs/stack_L/{doctor,reflector}.yaml (decoding). Frozen in RAID runs/hrsi/protocol_v1.json.
+\begin{table*}[t]
+    \caption{Harness limits, iteration settings, gate and guards, and decoding of \method{}. Values are identical for the three iterations of a benchmark; where MAQuE and HealthBench differ, both are given as MAQuE / HealthBench.}
+    \label{tab:hyperparameters}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{L{0.2\textwidth}L{0.3\textwidth}|L{0.2\textwidth}L{0.22\textwidth}}
+        \toprule
+        \textbf{Setting} & \textbf{Value} & \textbf{Setting} & \textbf{Value} \\
+        \midrule
+        \multicolumn{2}{l|}{\textit{Harness $H=(S,R,E,W)$}} & \multicolumn{2}{l}{\textit{Gate}} \\
+        System prompt $S$ & $\leq$1,500 tokens & Permutation test & one-sided sign flip, $B=20{,}000$ \\
+        Rulebook $R$ & $\leq$40 rules, $\leq$3,000 tokens & Screening shortlist & $\dbar>0$, $p<0.20$; largest $\dbar$ \\
+        Experience bank $E$ & $\leq$2,000 / $\leq$600 entries, $\leq$700 tokens each & Confirmation & $p<0.05$, $\dbar\geq\delta=0.01$ \\
+        Retrieval & BM25 ($k_1$ 1.5, $b$ 0.75), top 2 & Guard test & paired bootstrap, $B=5{,}000$, one-sided 95\% \\
+        Retrieval query & candidates + last 2 Q/A / last user message & Random numbers & seeded by (seed, round, stage) \\
+        Harness text per call & $\leq$6,000 tokens & \multicolumn{2}{l}{\textit{Guards $m_g$ (MAQuE)}} \\
+        LLM calls per turn/reply & $\leq$3 (H$_0$: 1) & reader accuracy / $\pL(y^\star)$ & $-0.03$ / $-0.02$ \\
+        Modules & W1--W4 / W4--W6 & $\covsel$ / hit rate & $-0.01$ / $-0.03$ \\
+        \cline{1-2}
+        \multicolumn{2}{l|}{\textit{Iteration}} & multi-question rate & $+0.03$ \\
+        Reflection batch $b\times K$ & 24$\times$4 / 32$\times$4 & \#questions / turn failures & $+1.0$ / $+0.01$ \\
+        Contrasts & 6 largest spread (best + worst) + 2 lowest mean & adherence, coherence, clarity, empathy & $-0.05$ each \\
+        Edits per round $N$ & 4 (odd rounds: 1 \texttt{bank\_refresh}, top 30\%) & \multicolumn{2}{l}{\textit{Guards $m_g$ (HealthBench)}} \\
+        Screening $n_s$ & 100 / 150 cases from $\Tscr$ & unpenalized local score $\sGL$ & $-0.01$ \\
+        Confirmation $n_c$ & 150 / 300 cases from $\Vconf$ & accuracy-axis score & $-0.02$ \\
+        Rounds & $R_{\max}=10$, patience 3, cutoff 2026-12-16 23:59 ET & met negative items / failures & $+0.01$ / $+0.01$ \\
+        \cline{3-4}
+        Budget per iteration & $\leq$8,960 consultations / $\leq$14,780 replies & \multicolumn{2}{l}{\textit{Decoding (vLLM 0.22.1, context 32,768)}} \\
+        Seeds & 6221, 1731, 9083 & Doctor (all Qwen) & thinking, T 0.6, top-$p$ 0.95, top-$k$ 20, min-$p$ 0, $\leq$12,288 tokens \\
+        Reflector & same Qwen3-8B, input $\leq$20k tokens & Reflector & same sampling, $\leq$8,192 tokens \\
+        Utility & $\covsel$ / Eq.~\eqref{eq:u_hb} & Local judges (Qwen3-14B) & no thinking, T 0 \\
+        \bottomrule
+    \end{tabular}
+\end{table*}

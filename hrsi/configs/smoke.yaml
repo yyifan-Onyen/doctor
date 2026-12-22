@@ -1,0 +1,5 @@
+# Smoke test sizes (tiny): checks the whole round on stack L; never used for decisions.
+sizes: {b: 3, K: 2, N: 4, n_screen: 6, n_confirm: 8}
+r_max: 2
+patience: 3
+concurrency: {rollouts: 24}

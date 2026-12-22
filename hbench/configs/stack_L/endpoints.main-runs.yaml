@@ -1,0 +1,15 @@
+# Stack L (GOAL §2.4): local vLLM servers of the harness-RSI runs (hbench/scripts/serve.sh, names hrsi-*; registry
+# <RAID>/tmp/hbench-logs/servers.tsv and <RAID>/runs/hrsi/servers.tsv). base_url may be a list (round-robin replicas).
+endpoints:
+  hrsi-qwen3-8b:         # Qwen/Qwen3-8B @ b968826d: doctor and reflector (thinking on)
+    # weighted round-robin: each replica is listed in proportion to its KV cache (226k, 122k, 122k tokens; amendment
+    # 2026-12-02T23:2x, after the 1:1 split queued requests on the small replicas)
+    base_url: [http://127.0.0.1:18811/v1, http://127.0.0.1:18812/v1, http://127.0.0.1:18811/v1, http://127.0.0.1:18816/v1]   # GPUs 1, 0, 1, 2
+    model: hrsi-qwen3-8b
+  hrsi-qwen3-14b:        # Qwen/Qwen3-14B @ 40c06982: patient, reader, judge, HealthBench grader (thinking off)
+    # weighted 5:1 by KV cache (GPU 3: 254k tokens, GPU 0: 45k tokens)
+    base_url: [http://127.0.0.1:18813/v1, http://127.0.0.1:18813/v1, http://127.0.0.1:18813/v1, http://127.0.0.1:18814/v1, http://127.0.0.1:18813/v1, http://127.0.0.1:18813/v1]   # GPUs 3, 3, 3, 0, 3, 3
+    model: hrsi-qwen3-14b
+    chat_template_kwargs: {enable_thinking: false}
+# hrsi-qwen3-32b (Qwen/Qwen3-32B @ 9216db57, bf16, TP 2 on GPUs 0,2, port 18815) served only for the D1 re-run on the
+# pilot dialogues, 2026-12-02 22:18-22:24; stopped (no role uses it).

@@ -1,0 +1,15 @@
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Qwen3-1.7B} & \multicolumn{2}{c}{Qwen3-4B} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Reference & Decision & Both twins (\%) & Decision & Both twins (\%) \\
+\midrule
+Vanilla & 1.99 & 1.9 & 5.44 & 14.8 \\
+Vanilla + interview prompt & 2.09 & 0.5 & 6.32 & 25.9 \\
+DoctorRSI & 4.35 & 4.5 & 6.56 & 23.3 \\
+DoctorRSI + interview prompt & 4.16 & 3.7 & 7.04 & 33.2 \\
+Oracle questions & 3.71 & 2.8 & 6.68 & 24.1 \\
+Always first option & 1.32 & 0.0 & 2.25 & 2.3 \\
+gpt-oss-20b doctor & 5.79 & 19.0 & 5.76 & 19.0 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,12 @@
+# Stack O for HealthBench: gpt-4.1-2025-04-14 grader with the official template at T 0.5, system "You are a helpful
+# assistant.", through the Batch API (50% price); bad-JSON grades are retried live.
+include: endpoints.yaml
+healthbench:
+  grader_view: official
+  max_parse_retries: 10
+  grader_batch: {enabled: true, poll_s: 60}
+roles:
+  grader:
+    endpoint: openai-gpt-4.1
+    system_prompt: You are a helpful assistant.
+    params: {temperature: 0.5, max_tokens: 2048}

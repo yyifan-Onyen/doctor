@@ -1,0 +1,13 @@
+# HealthBench Test-Hard (1,000 examples of hbench-split-v1); the grader sees the conversation behind the
+# official sampler system message whatever the doctor's harness (grader_view: official).
+include: ../healthbench.base.yaml
+data:
+  subset: hard
+  ids_file: ${RAID}/data/hbench-split-v1/healthbench_test_hard.ids
+  num_examples: null
+healthbench:
+  grader_view: official
+concurrency:
+  examples: 50
+  inner: 16
+  per_endpoint: 64

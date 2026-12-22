@@ -1,0 +1,18 @@
+# MAQuE protocol as in MAQuE config.cfg @ 78590f86: doctor_history doctor, patient_emotion patient, 10 questions,
+# all five dimensions, no incremental diagnosis; data = the first num_cases cases from start_index.
+benchmark: maque
+data:
+  path: ${RAID}/downloads/MAQuE/data/profiles/maque_patients.jsonl   # sha256 e6197e9f...b425970, 2,880 cases
+  start_index: 0
+  num_cases: 10
+maque:
+  max_questions: 10
+  patient: patient_emotion          # patient_default | patient_select | patient_language | patient_emotion
+  dimensions: [task_success, info_quality, dialog_manage, efficiency, experience]
+  incremental_diagnosis: false
+roles:
+  doctor:
+    harness: hbench/harness/maque_official.txt
+concurrency:
+  examples: 10        # cases in flight
+  per_endpoint: 64    # concurrent requests per base_url

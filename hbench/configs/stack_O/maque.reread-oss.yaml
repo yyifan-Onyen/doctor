@@ -1,0 +1,9 @@
+# Stack O main MAQuE reader only: gpt-oss-120b (reasoning medium) re-reads saved dialogues, dimension task_success,
+# no paid call (the judge role is required by the grade stage but unused; pointed at the local server). Layer on the
+# benchmark base config, e.g. pilot/maque.pilot.yaml or test/maque.test-id.yaml, with --stage grade --generations-from.
+include: endpoints.yaml
+maque:
+  dimensions: [task_success]
+roles:
+  diagnosis: {endpoint: hrsi-gpt-oss-120b, params: {temperature: null, max_tokens: 8192}, extra_body: {reasoning_effort: medium}, allow_empty: true}
+  judge:     {endpoint: hrsi-gpt-oss-120b, params: {temperature: 0, max_tokens: 4096}, extra_body: {reasoning_effort: low}, allow_empty: true}

@@ -1,0 +1,21 @@
+# Official OpenAI models, pinned to dated snapshots (2026-12-02, pilot). A run that uses them needs
+# OPENAI_API_KEY in the process environment, HBENCH_ALLOW_REMOTE=1 and HBENCH_REMOTE_BUDGET_USD (per-process cap,
+# USD at list price; prices in hbench/cost.py); otherwise hbench refuses before sending anything. Every attempt
+# records the model id that answered (response field `model`). OpenAI rejects vLLM-only keys, so these endpoints
+# set no chat_template_kwargs. Retirement dates (deprecations page, 2026-12-02): gpt-5-2025-08-07 2026-12-11;
+# gpt-4.1-2025-04-14 and gpt-4o-mini-2024-07-18 2027-01-14.
+endpoints:
+  openai-gpt-4.1:        # HealthBench grader in simple-evals (gpt-4.1-2025-04-14)
+    base_url: https://api.openai.com/v1
+    model: gpt-4.1-2025-04-14
+    api_key_env: OPENAI_API_KEY
+  openai-gpt-4o-mini:    # MAQuE config.cfg: patient and judge model ("gpt-4o-mini" = this snapshot on 2026-12-02)
+    base_url: https://api.openai.com/v1
+    model: gpt-4o-mini-2024-07-18
+    api_key_env: OPENAI_API_KEY
+  openai-gpt-5:          # MAQuE config.cfg: diagnose_model ("gpt-5" = this snapshot on 2026-12-02)
+    base_url: https://api.openai.com/v1
+    model: gpt-5-2025-08-07
+    api_key_env: OPENAI_API_KEY
+    params: {temperature: null}   # reasoning model: only the default temperature is accepted (upstream sends 0);
+                                  # no reasoning_effort is sent, i.e. the API default (medium)

@@ -1,0 +1,12 @@
+# Harness RSI on MAQuE (GOAL §3.3, §3.7): stack L only, no OpenAI calls. run_name and seed are set on the command line
+# (main runs: maque-rsi-s<seed>, seeds 6221 / 1731 / 9083).
+bench: maque
+stack: [../../hbench/configs/stack_L/maque.yaml, ../../hbench/configs/stack_L/doctor.yaml]
+reflector: [../../hbench/configs/stack_L/reflector.yaml]
+sizes: {b: 24, K: 4, N: 4, n_screen: 100, n_confirm: 150}
+r_max: 10
+patience: 3
+cutoff: "2026-12-16T23:59:00-05:00"
+bank_top_frac: 0.30
+server_gpus: 2
+concurrency: {rollouts: 48}

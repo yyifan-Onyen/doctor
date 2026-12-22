@@ -1,0 +1,6 @@
+# Pilot doctor: Doctor-R1 (unicornftk/Doctor-R1 @ fd015dbe), template default (thinking on), <answer> extraction,
+# same sampling as doctor.q8b.yaml (= its own generation_config.json), per-request seeds from seed 0.
+include: ../doctor.doctor-r1-sampled.yaml
+roles:
+  doctor:
+    sampling_seed: 0

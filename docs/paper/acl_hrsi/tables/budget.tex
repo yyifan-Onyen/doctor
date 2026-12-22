@@ -1,0 +1,42 @@
+% OpenAI API spend, final under the API pause (RAID runs/hrsi/amendments.jsonl Am38 and Am38-corr, 2026-12-03).
+% Source: RAID runs/hbench/pilot/cost_ledger.jsonl (usage returned by the API at list price, Batch at half price, failed
+% and retried calls included; latest entry per run key):
+%   P1  mq-off-q8b 1.083040 + mq-off-q8b-hw 1.070557 + mq-off-r1 1.052693 = 3.206290;
+%       aborted first attempts (_aborted/mq-off-*.attempt1-empty-patient) 0.007043 + 0.000983 + 0.047828 = 0.055854;
+%       hb-q8b.gpt41 4.691017 + hb-q8b-hw.gpt41 3.782671 + hb-r1.gpt41 4.706078 = 13.179766;  P1 = 16.441910
+%   P2  hrsi-p2-mq-H0.gen 0.146294 + hrsi-p2-mq-H1.gen 0.142235 = 0.288529;
+%       hrsi-p2-mq-H0.off 0.926403 + hrsi-p2-mq-H1.off 0.928770 = 1.855173;
+%       hrsi-p2-hb-H0.gpt41 4.657937; hrsi-p2-hb-H1.gpt41 1.563946 (854 graded items, runs/hbench/api_stop/report.json);
+%       P2 = 8.365585
+%   api-ping 0.000815;  total 24.808310 (Am38 spend_usd.total 24.80831; formal ledger 0).
+% Superseded plans (not results): GOAL §4.7 central estimate 885 (B0 35); D4 re-estimate 838 (pilot_decisions.json);
+% Am21 projection about 582 (Am23); all void since Am38.
+\begin{table}[t]
+    \caption{OpenAI API spend (US\$). The official stack was used only in the pilot; on 2026-12-03 we paused the API, and the test phase made no paid call. The registered budget (cap 1,000 including the pilot, central estimate 885, re-estimated at 838 after the pilot) was not used further.}
+    \label{tab:budget}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{2.5pt}
+    \begin{tabular}{L{0.78\columnwidth}r}
+        \toprule
+        \textbf{Item} & \textbf{US\$} \\
+        \midrule
+        \multicolumn{2}{l}{\textit{P1: three systems on $\Ccal$}} \\
+        \quad MAQuE: 4o-mini patient and judges, GPT-5 reader ($3\times100$ cases) & 3.21 \\
+        \quad MAQuE: first attempt, aborted (empty patient replies counted as failures) & 0.06 \\
+        \quad HealthBench: GPT-4.1 grader, Batch API ($3\times2{,}340$ items) & 13.18 \\
+        \quad subtotal & 16.44 \\
+        \midrule
+        \multicolumn{2}{l}{\textit{P2: $H_0$ and $H_1$ of the pilot round on $\Ccal$}} \\
+        \quad MAQuE: 4o-mini patient ($2\times100$ dialogues) & 0.29 \\
+        \quad MAQuE: GPT-5 reader and 4o-mini judges & 1.86 \\
+        \quad HealthBench: GPT-4.1 grader, Batch API, $H_0$ (2,340 items) & 4.66 \\
+        \quad HealthBench: same, $H_1$ (854 of 2,340 items; stopped by the pause) & 1.56 \\
+        \quad subtotal & 8.37 \\
+        \midrule
+        Connectivity test & $<$0.01 \\
+        Test phase & 0 \\
+        \midrule
+        Total & 24.81 \\
+        \bottomrule
+    \end{tabular}
+\end{table}

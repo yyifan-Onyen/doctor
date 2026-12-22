@@ -1,0 +1,8 @@
+# Pilot 2026-12-02: MAQuE protocol (maque.base.yaml) on the 100 pilot cases of hbench-split-v1 (drawn from the
+# validation pool, stratified by source x specialty; never test). 50 dialogues in flight per run.
+include: ../maque.base.yaml
+data:
+  ids_file: ${RAID}/data/hbench-split-v1/maque_pilot.ids
+concurrency:
+  examples: 50
+  per_endpoint: 64

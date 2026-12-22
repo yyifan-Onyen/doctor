@@ -1,0 +1,6 @@
+# Qwen3-8B doctor for the test phase: Qwen3 thinking sampling, max_tokens 12288 (pilot decision D5), sampling seed
+# set per run (--set roles.doctor.sampling_seed=S, S = 1, 2, 3).
+include: ../doctor.qwen3-8b-think-sampled.yaml
+roles:
+  doctor:
+    params: {max_tokens: 12288}

@@ -1,0 +1,15 @@
+# Stack-L replicas of the ablation runs (GOAL §4.6; Am40 item 6; Am43, Am45): abl01-qwen3-8b :18831 (GPU 1, util 0.55) and
+# abl01-qwen3-14b :18833 (GPU 0, util 0.80), hbench/scripts/serve.sh. Written by <RAID>/runs/hrsi/phase4_abl01b.sh at 2026-12-05T08:50:55-05:00;
+# only the configs of this folder include it (hbench/configs/stack_L/endpoints.yaml is never touched). base_url is not
+# part of a run key; the ablation runs re-read this file at the start of every round.
+endpoints:
+  hrsi-qwen3-8b:         # Qwen/Qwen3-8B @ b968826d: doctor and reflector (thinking on)
+    base_url: [http://127.0.0.1:18831/v1]
+    model: hrsi-qwen3-8b
+  hrsi-qwen3-14b:        # Qwen/Qwen3-14B @ 40c06982: patient, reader, judge, HealthBench grader (thinking off)
+    base_url: [http://127.0.0.1:18833/v1]
+    model: hrsi-qwen3-14b
+    chat_template_kwargs: {enable_thinking: false}
+  hrsi-qwen3-32b:        # Qwen/Qwen3-32B @ 9216db57: the A1 reflector; not served in this placement (A1 not run, Am43)
+    base_url: [http://127.0.0.1:18835/v1]
+    model: hrsi-qwen3-32b

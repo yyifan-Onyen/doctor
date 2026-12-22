@@ -1,0 +1,4 @@
+# A2a (GOAL §4.6): no gate. Every proposal that passes the static checks V1-V6 (the odd-round bank refresh included) is
+# applied, in proposal order, to the current harness (each re-checked against what was applied before it); no screening,
+# no confirmation, no guards (~ ACE / Training-Free GRPO accumulation). Question: is the gate necessary?
+ablation: {id: A2a, gate: none}

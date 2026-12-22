@@ -1,0 +1,14 @@
+You are an experienced clinician annotating a diagnostic case.
+
+Candidate diagnoses (numbered):
+{{choices}}
+
+The correct diagnosis is candidate {{answer_no}}: {{answer}}
+
+Below are atomic facts about this patient, numbered:
+{{facts}}
+
+For each fact, decide which candidate diagnoses it SUPPORTS (makes more likely) and which candidate diagnoses it is INCONSISTENT WITH (makes less likely or argues against), using standard clinical knowledge. Most facts bear on few candidates: list a candidate only when the fact clearly bears on it. Facts that fit every candidate about equally (for example most demographics, or findings common to all candidates) get two empty lists.
+
+Return only a JSON list with one object per fact, in the order given and covering every fact:
+[{"id": 1, "supports": [candidate numbers], "inconsistent": [candidate numbers]}, ...]

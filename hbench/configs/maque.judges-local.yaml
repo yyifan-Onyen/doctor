@@ -1,0 +1,9 @@
+# Local stand-ins for MAQuE's patient (gpt-4o-mini), diagnosis (gpt-5) and judge (gpt-4o-mini) models:
+# Qwen3-14B with thinking off. temperature 0 as upstream AIClient; max_tokens is a safety cap (upstream sets none).
+include: endpoints.local.yaml
+# allow_empty: an empty reply is an answer (upstream semantics), not a failed call (added 2026-12-02 after the
+# first official pilot attempt failed cases on select_info's legitimate empty answers).
+roles:
+  patient:   {endpoint: local-qwen3-14b, params: {temperature: 0, max_tokens: 2048}, allow_empty: true}
+  diagnosis: {endpoint: local-qwen3-14b, params: {temperature: 0, max_tokens: 2048}, allow_empty: true}
+  judge:     {endpoint: local-qwen3-14b, params: {temperature: 0, max_tokens: 2048}, allow_empty: true}

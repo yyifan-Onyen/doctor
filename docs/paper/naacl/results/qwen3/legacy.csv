@@ -1,0 +1,17 @@
+size,split,method,assigned,scored,total,elicitation,response
+1.7B,original,Vanilla,48,48,3.4583,0.625,2.8333
+1.7B,original,DoctorRSI,144,143,2.988,0.6313,2.3567
+1.7B,original,SFT,144,144,3.2014,0.5278,2.6736
+1.7B,original,GRPO,144,144,2.1667,0.2778,1.8889
+1.7B,confirmation,Vanilla,24,24,2.0417,0,2.0417
+1.7B,confirmation,DoctorRSI,72,72,2.9583,0.25,2.7083
+1.7B,confirmation,SFT,72,72,2.8472,0.1111,2.7361
+1.7B,confirmation,GRPO,72,72,2.7361,0.1667,2.5694
+4B,original,Vanilla,48,48,4.0417,0.3333,3.7083
+4B,original,DoctorRSI,144,143,3.197,0.2639,2.9331
+4B,original,SFT,144,144,3.8194,0.4444,3.375
+4B,original,GRPO,144,144,3.2361,0.0694,3.1667
+4B,confirmation,Vanilla,24,24,4.875,1.25,3.625
+4B,confirmation,DoctorRSI,72,72,2.8889,0.2222,2.6667
+4B,confirmation,SFT,72,68,4.2639,0.5556,3.7083
+4B,confirmation,GRPO,72,72,3.5972,0.1111,3.4861

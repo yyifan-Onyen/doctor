@@ -1,0 +1,11 @@
+# Stack O for MAQuE: patient and dimension judge = gpt-4o-mini-2024-07-18 at T 0 (MAQuE config.cfg); main reader
+# (diagnosis) = gpt-oss-120b, reasoning medium, for every row; GPT-5 as a second reader is stack_O/maque.diagnosis-gpt5.yaml
+# (a separate grade stage on the same dialogues, before 2026-12-10).
+include: endpoints.yaml
+maque:
+  patient: patient_emotion
+  max_questions: 10
+roles:
+  patient:   {endpoint: openai-gpt-4o-mini, allow_empty: true}
+  diagnosis: {endpoint: hrsi-gpt-oss-120b, params: {temperature: null, max_tokens: 8192}, extra_body: {reasoning_effort: medium}, allow_empty: true}
+  judge:     {endpoint: openai-gpt-4o-mini, allow_empty: true}

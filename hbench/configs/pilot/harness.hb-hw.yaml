@@ -1,0 +1,4 @@
+# Handwritten clinical prompt v1 for HealthBench replies (frozen 2026-12-02 before the pilot; hbench/prompts/README.md).
+roles:
+  doctor:
+    harness: hbench/prompts/healthbench_reply_v1.txt

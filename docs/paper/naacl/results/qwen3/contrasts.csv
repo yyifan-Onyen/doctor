@@ -1,0 +1,316 @@
+split,size,a,b,metric,mean,lo,hi
+test,1.7B,DoctorRSI,Vanilla,decision,2.3596,2.1481,2.5679
+test,1.7B,DoctorRSI,Vanilla,twins,2.6235,0.1543,5.0926
+test,1.7B,DoctorRSI,Vanilla,asked_both,72.5309,67.2068,77.4691
+test,1.7B,DoctorRSI,Vanilla,prose,4.554,4.1404,4.9444
+test,1.7B,DoctorRSI,Vanilla,prose_twins,34.2593,29.784,38.5802
+test,1.7B,DoctorRSI,SFT,decision,1.2145,0.9429,1.483
+test,1.7B,DoctorRSI,SFT,twins,1.6975,-0.3086,3.858
+test,1.7B,DoctorRSI,SFT,asked_both,25.2315,18.9815,31.5586
+test,1.7B,DoctorRSI,SFT,prose,2.0972,1.5617,2.625
+test,1.7B,DoctorRSI,SFT,prose_twins,20.5247,13.7346,26.6975
+test,1.7B,DoctorRSI,GRPO,decision,0.2377,0.0139,0.4444
+test,1.7B,DoctorRSI,GRPO,twins,1.3889,-0.7716,3.5494
+test,1.7B,DoctorRSI,GRPO,asked_both,0.0,-0.9259,0.8488
+test,1.7B,DoctorRSI,GRPO,prose,-1.5833,-1.8148,-1.3596
+test,1.7B,DoctorRSI,GRPO,prose_twins,-32.5617,-36.4198,-28.7037
+test,1.7B,DoctorRSI,ReAct,decision,1.679,1.3302,2.0201
+test,1.7B,DoctorRSI,ReAct,twins,3.5494,1.2346,5.8642
+test,1.7B,DoctorRSI,ReAct,asked_both,64.892,59.4136,70.0617
+test,1.7B,DoctorRSI,ReAct,prose,4.3688,4.0478,4.716
+test,1.7B,DoctorRSI,ReAct,prose_twins,33.3333,28.3951,38.1173
+test,1.7B,DoctorRSI,Fixed collector,decision,1.3148,1.0941,1.5525
+test,1.7B,DoctorRSI,Fixed collector,twins,2.3148,0.3086,4.4753
+test,1.7B,DoctorRSI,Fixed collector,asked_both,33.3333,27.7006,39.2747
+test,1.7B,DoctorRSI,Fixed collector,prose,2.5602,2.0802,3.0324
+test,1.7B,DoctorRSI,Fixed collector,prose_twins,23.1481,17.284,28.858
+test,1.7B,SFT,Fixed collector,decision,0.1003,-0.071,0.2793
+test,1.7B,SFT,Fixed collector,twins,0.6173,-0.3086,1.6975
+test,1.7B,SFT,Fixed collector,asked_both,8.1019,4.7068,12.037
+test,1.7B,SFT,Fixed collector,prose,0.463,0.2438,0.6806
+test,1.7B,SFT,Fixed collector,prose_twins,2.6235,-0.6173,5.5556
+test,1.7B,DoctorRSI,Vanilla + interview prompt,decision,2.2577,2.0278,2.5093
+test,1.7B,DoctorRSI,Vanilla + interview prompt,twins,4.0123,2.0062,6.0185
+test,1.7B,DoctorRSI,Vanilla + interview prompt,asked_both,71.142,65.0463,77.2377
+test,1.7B,DoctorRSI,Vanilla + interview prompt,prose,3.9475,3.446,4.4336
+test,1.7B,DoctorRSI,Vanilla + interview prompt,prose_twins,30.0926,24.2284,35.6481
+test,1.7B,DoctorRSI + interview prompt,DoctorRSI,decision,-0.1836,-0.358,0.0062
+test,1.7B,DoctorRSI + interview prompt,DoctorRSI,twins,-0.7716,-2.6235,0.9259
+test,1.7B,DoctorRSI + interview prompt,DoctorRSI,asked_both,0.2315,0.0,0.6173
+test,1.7B,DoctorRSI + interview prompt,DoctorRSI,prose,0.4213,0.1929,0.6528
+test,1.7B,DoctorRSI + interview prompt,DoctorRSI,prose_twins,7.0988,2.7778,11.7284
+test,1.7B,DoctorRSI R1,Vanilla,decision,0.1111,-0.0988,0.338
+test,1.7B,DoctorRSI R1,Vanilla,twins,0.0,-1.3889,1.3889
+test,1.7B,DoctorRSI R1,Vanilla,asked_both,2.1605,-1.7747,6.4043
+test,1.7B,DoctorRSI R1,Vanilla,prose,0.3719,0.0556,0.6867
+test,1.7B,DoctorRSI R1,Vanilla,prose_twins,1.8519,-1.2346,4.784
+test,1.7B,DoctorRSI,DoctorRSI R1,decision,2.2485,2.054,2.4321
+test,1.7B,DoctorRSI,DoctorRSI R1,twins,2.6235,0.1543,5.0926
+test,1.7B,DoctorRSI,DoctorRSI R1,asked_both,70.3704,65.4321,75.1543
+test,1.7B,DoctorRSI,DoctorRSI R1,prose,4.1821,3.7886,4.5679
+test,1.7B,DoctorRSI,DoctorRSI R1,prose_twins,32.4074,27.4691,37.037
+test,4B,DoctorRSI,Vanilla,decision,1.1173,0.6636,1.5988
+test,4B,DoctorRSI,Vanilla,twins,8.4877,3.2407,13.5802
+test,4B,DoctorRSI,Vanilla,asked_both,30.3241,23.8426,37.037
+test,4B,DoctorRSI,Vanilla,prose,1.3349,0.7855,1.858
+test,4B,DoctorRSI,Vanilla,prose_twins,10.4938,3.3951,17.284
+test,4B,DoctorRSI,SFT,decision,-0.0787,-0.2855,0.1265
+test,4B,DoctorRSI,SFT,twins,-3.3951,-6.9444,0.3086
+test,4B,DoctorRSI,SFT,asked_both,5.0926,2.7778,7.6389
+test,4B,DoctorRSI,SFT,prose,-0.0679,-0.4028,0.284
+test,4B,DoctorRSI,SFT,prose_twins,-2.4691,-8.9506,4.1667
+test,4B,DoctorRSI,GRPO,decision,-1.6111,-2.0015,-1.2423
+test,4B,DoctorRSI,GRPO,twins,-31.3272,-37.3457,-25.1543
+test,4B,DoctorRSI,GRPO,asked_both,0,0.0,0.0
+test,4B,DoctorRSI,GRPO,prose,-1.7562,-2.0586,-1.4506
+test,4B,DoctorRSI,GRPO,prose_twins,-34.2593,-40.5864,-28.2407
+test,4B,DoctorRSI,ReAct,decision,1.3858,0.8719,1.875
+test,4B,DoctorRSI,ReAct,twins,5.2469,-1.6975,12.037
+test,4B,DoctorRSI,ReAct,asked_both,40.7407,34.2593,46.9907
+test,4B,DoctorRSI,ReAct,prose,1.8858,1.4877,2.2762
+test,4B,DoctorRSI,ReAct,prose_twins,18.8272,13.7346,24.0741
+test,4B,DoctorRSI,Fixed collector,decision,-0.1327,-0.375,0.0988
+test,4B,DoctorRSI,Fixed collector,twins,-5.0926,-9.2593,-1.0802
+test,4B,DoctorRSI,Fixed collector,asked_both,6.25,3.6265,9.1821
+test,4B,DoctorRSI,Fixed collector,prose,0.0586,-0.2639,0.3781
+test,4B,DoctorRSI,Fixed collector,prose_twins,-0.1543,-5.4012,5.0926
+test,4B,SFT,Fixed collector,decision,-0.054,-0.1466,0.0432
+test,4B,SFT,Fixed collector,twins,-1.6975,-3.5494,0.3086
+test,4B,SFT,Fixed collector,asked_both,1.1574,0.0772,2.392
+test,4B,SFT,Fixed collector,prose,0.1265,-0.0062,0.267
+test,4B,SFT,Fixed collector,prose_twins,2.3148,-0.7716,5.5556
+test,4B,DoctorRSI,Vanilla + interview prompt,decision,0.233,-0.1883,0.6605
+test,4B,DoctorRSI,Vanilla + interview prompt,twins,-2.6235,-7.716,2.0062
+test,4B,DoctorRSI,Vanilla + interview prompt,asked_both,14.5833,9.4907,20.1389
+test,4B,DoctorRSI,Vanilla + interview prompt,prose,0.1914,-0.2207,0.6157
+test,4B,DoctorRSI,Vanilla + interview prompt,prose_twins,0.3086,-6.6358,7.0988
+test,4B,DoctorRSI + interview prompt,DoctorRSI,decision,0.4846,0.2948,0.6744
+test,4B,DoctorRSI + interview prompt,DoctorRSI,twins,9.8765,6.0185,13.7346
+test,4B,DoctorRSI + interview prompt,DoctorRSI,asked_both,-0.0772,-0.2315,0.0
+test,4B,DoctorRSI + interview prompt,DoctorRSI,prose,0.3472,0.2052,0.4969
+test,4B,DoctorRSI + interview prompt,DoctorRSI,prose_twins,6.6358,3.7037,9.5679
+test,4B,Decision supervision,DoctorRSI,decision,1.7562,1.4799,2.0309
+test,4B,Decision supervision,DoctorRSI,twins,31.0185,26.5432,35.4938
+test,4B,Decision supervision,DoctorRSI,asked_both,-0.1543,-0.463,0.0
+test,4B,Decision supervision,DoctorRSI,prose,0.0123,-0.0895,0.1157
+test,4B,Decision supervision,DoctorRSI,prose_twins,0.3086,-2.0062,2.4691
+test,4B,w/o selection,DoctorRSI,decision,-1.6605,-1.8904,-1.4136
+test,4B,w/o selection,DoctorRSI,twins,-8.642,-12.3457,-5.2469
+test,4B,w/o selection,DoctorRSI,asked_both,-45.216,-49.7685,-40.8951
+test,4B,w/o selection,DoctorRSI,prose,-2.5432,-2.9892,-2.071
+test,4B,w/o selection,DoctorRSI,prose_twins,-21.2963,-27.4691,-15.2778
+test,4B,w/o full-score filter,DoctorRSI,decision,-0.7809,-0.9691,-0.5941
+test,4B,w/o full-score filter,DoctorRSI,twins,-6.3272,-9.4136,-3.2407
+test,4B,w/o full-score filter,DoctorRSI,asked_both,-15.2778,-17.9784,-12.3457
+test,4B,w/o full-score filter,DoctorRSI,prose,-0.5123,-0.8287,-0.1836
+test,4B,w/o full-score filter,DoctorRSI,prose_twins,-1.6975,-6.4815,2.9321
+test,4B,w/o collection prompt,DoctorRSI,decision,-0.1883,-0.3225,-0.0448
+test,4B,w/o collection prompt,DoctorRSI,twins,-4.0123,-6.4815,-1.5432
+test,4B,w/o collection prompt,DoctorRSI,asked_both,-2.9321,-4.321,-1.6204
+test,4B,w/o collection prompt,DoctorRSI,prose,-0.1404,-0.3287,0.0509
+test,4B,w/o collection prompt,DoctorRSI,prose_twins,-2.4691,-6.3272,1.3889
+test,4B,DoctorRSI R1,Vanilla,decision,0.9336,0.5895,1.3009
+test,4B,DoctorRSI R1,Vanilla,twins,8.7963,4.784,13.1173
+test,4B,DoctorRSI R1,Vanilla,asked_both,17.5926,11.6512,23.534
+test,4B,DoctorRSI R1,Vanilla,prose,1.233,0.8642,1.6096
+test,4B,DoctorRSI R1,Vanilla,prose_twins,11.5741,6.0185,17.284
+test,4B,DoctorRSI,DoctorRSI R1,decision,0.1836,-0.1327,0.5247
+test,4B,DoctorRSI,DoctorRSI R1,twins,-0.3086,-4.784,4.1667
+test,4B,DoctorRSI,DoctorRSI R1,asked_both,12.7315,9.1049,16.5123
+test,4B,DoctorRSI,DoctorRSI R1,prose,0.1019,-0.2701,0.4907
+test,4B,DoctorRSI,DoctorRSI R1,prose_twins,-1.0802,-6.3272,4.321
+dev,1.7B,DoctorRSI,Vanilla,decision,2.4074,1.8519,3.1111
+dev,1.7B,DoctorRSI,Vanilla,twins,6.4815,3.2407,9.2593
+dev,1.7B,DoctorRSI,Vanilla,asked_both,67.8241,62.037,73.3796
+dev,1.7B,DoctorRSI,Vanilla,prose,4.287,3.8102,4.8009
+dev,1.7B,DoctorRSI,Vanilla,prose_twins,30.5556,22.2222,40.2778
+dev,1.7B,DoctorRSI,SFT,decision,1.1389,0.5787,1.6667
+dev,1.7B,DoctorRSI,SFT,twins,6.4815,3.2407,9.2593
+dev,1.7B,DoctorRSI,SFT,asked_both,21.0648,14.5833,28.4722
+dev,1.7B,DoctorRSI,SFT,prose,1.7731,1.3704,2.1852
+dev,1.7B,DoctorRSI,SFT,prose_twins,24.537,16.2037,31.9444
+dev,1.7B,DoctorRSI,GRPO,decision,0.8333,0.4444,1.2778
+dev,1.7B,DoctorRSI,GRPO,twins,1.8519,-2.3148,6.0185
+dev,1.7B,DoctorRSI,GRPO,asked_both,-0.463,-1.3889,0.0
+dev,1.7B,DoctorRSI,GRPO,prose,-1.5648,-1.9861,-1.1528
+dev,1.7B,DoctorRSI,GRPO,prose_twins,-28.2407,-36.1111,-19.4444
+dev,1.7B,DoctorRSI,ReAct,decision,2.1019,1.4398,2.8287
+dev,1.7B,DoctorRSI,ReAct,twins,6.4815,3.2407,9.2593
+dev,1.7B,DoctorRSI,ReAct,asked_both,68.5185,60.4167,76.8519
+dev,1.7B,DoctorRSI,ReAct,prose,4.5509,3.6759,5.3472
+dev,1.7B,DoctorRSI,ReAct,prose_twins,34.7222,24.537,44.9074
+dev,1.7B,DoctorRSI,Fixed collector,decision,1.0,0.4028,1.5648
+dev,1.7B,DoctorRSI,Fixed collector,twins,6.4815,3.2407,9.2593
+dev,1.7B,DoctorRSI,Fixed collector,asked_both,26.8519,19.213,34.7222
+dev,1.7B,DoctorRSI,Fixed collector,prose,2.3657,2.1019,2.7176
+dev,1.7B,DoctorRSI,Fixed collector,prose_twins,26.8519,18.5185,35.6481
+dev,1.7B,SFT,Fixed collector,decision,-0.1389,-0.5463,0.1435
+dev,1.7B,SFT,Fixed collector,twins,0,0.0,0.0
+dev,1.7B,SFT,Fixed collector,asked_both,5.787,1.1574,10.6481
+dev,1.7B,SFT,Fixed collector,prose,0.5926,0.2361,0.9676
+dev,1.7B,SFT,Fixed collector,prose_twins,2.3148,-1.3889,6.0185
+dev,1.7B,DoctorRSI,Vanilla + interview prompt,decision,2.9213,2.3519,3.4722
+dev,1.7B,DoctorRSI,Vanilla + interview prompt,twins,6.4815,3.2407,9.2593
+dev,1.7B,DoctorRSI,Vanilla + interview prompt,asked_both,71.2963,62.5,79.6296
+dev,1.7B,DoctorRSI,Vanilla + interview prompt,prose,3.7731,3.1759,4.4028
+dev,1.7B,DoctorRSI,Vanilla + interview prompt,prose_twins,30.5556,18.5185,42.5926
+dev,1.7B,DoctorRSI + interview prompt,DoctorRSI,decision,-0.2731,-0.5185,-0.0741
+dev,1.7B,DoctorRSI + interview prompt,DoctorRSI,twins,-2.7778,-5.0926,-0.463
+dev,1.7B,DoctorRSI + interview prompt,DoctorRSI,asked_both,0.463,0.0,1.3889
+dev,1.7B,DoctorRSI + interview prompt,DoctorRSI,prose,0.1991,-0.0926,0.4907
+dev,1.7B,DoctorRSI + interview prompt,DoctorRSI,prose_twins,4.1667,0.9259,7.8704
+dev,1.7B,DoctorRSI R1,Vanilla,decision,0.2176,-0.2083,0.5648
+dev,1.7B,DoctorRSI R1,Vanilla,twins,0,0.0,0.0
+dev,1.7B,DoctorRSI R1,Vanilla,asked_both,5.3241,-1.6204,11.8056
+dev,1.7B,DoctorRSI R1,Vanilla,prose,0.5278,-0.0648,1.0648
+dev,1.7B,DoctorRSI R1,Vanilla,prose_twins,-1.3889,-6.4815,4.1667
+dev,1.7B,DoctorRSI,DoctorRSI R1,decision,2.1898,1.6157,2.8102
+dev,1.7B,DoctorRSI,DoctorRSI R1,twins,6.4815,3.2407,9.2593
+dev,1.7B,DoctorRSI,DoctorRSI R1,asked_both,62.5,53.7037,71.2963
+dev,1.7B,DoctorRSI,DoctorRSI R1,prose,3.7593,3.0694,4.4861
+dev,1.7B,DoctorRSI,DoctorRSI R1,prose_twins,31.9444,22.2222,42.1296
+dev,4B,DoctorRSI,Vanilla,decision,0.7824,-0.0463,1.4769
+dev,4B,DoctorRSI,Vanilla,twins,0.9259,-8.7963,9.7222
+dev,4B,DoctorRSI,Vanilla,asked_both,22.9167,13.1944,32.6389
+dev,4B,DoctorRSI,Vanilla,prose,0.9676,0.0694,2.0185
+dev,4B,DoctorRSI,Vanilla,prose_twins,11.1111,0.9259,20.3704
+dev,4B,DoctorRSI,SFT,decision,-0.0463,-0.5648,0.2824
+dev,4B,DoctorRSI,SFT,twins,-0.9259,-8.7963,4.6296
+dev,4B,DoctorRSI,SFT,asked_both,4.3981,0.9259,9.0278
+dev,4B,DoctorRSI,SFT,prose,-0.412,-0.9769,0.1019
+dev,4B,DoctorRSI,SFT,prose_twins,-5.0926,-14.3519,3.2407
+dev,4B,DoctorRSI,GRPO,decision,-1.537,-1.8287,-1.2454
+dev,4B,DoctorRSI,GRPO,twins,-31.4815,-36.1111,-27.3148
+dev,4B,DoctorRSI,GRPO,asked_both,0,0.0,0.0
+dev,4B,DoctorRSI,GRPO,prose,-1.7037,-2.2176,-1.2407
+dev,4B,DoctorRSI,GRPO,prose_twins,-28.2407,-35.1852,-21.7593
+dev,4B,DoctorRSI,ReAct,decision,1.0324,0.3426,1.6991
+dev,4B,DoctorRSI,ReAct,twins,9.2593,0.463,16.2037
+dev,4B,DoctorRSI,ReAct,asked_both,32.6389,27.0833,38.8889
+dev,4B,DoctorRSI,ReAct,prose,1.1898,0.6667,1.6991
+dev,4B,DoctorRSI,ReAct,prose_twins,9.7222,-2.3148,22.2222
+dev,4B,DoctorRSI,Fixed collector,decision,-0.0093,-0.5324,0.3843
+dev,4B,DoctorRSI,Fixed collector,twins,-0.9259,-8.3333,5.5556
+dev,4B,DoctorRSI,Fixed collector,asked_both,6.4815,2.0833,11.5741
+dev,4B,DoctorRSI,Fixed collector,prose,-0.1852,-0.7731,0.3472
+dev,4B,DoctorRSI,Fixed collector,prose_twins,-2.7778,-12.037,6.0185
+dev,4B,SFT,Fixed collector,decision,0.037,-0.1944,0.213
+dev,4B,SFT,Fixed collector,twins,0.0,-2.7778,2.7778
+dev,4B,SFT,Fixed collector,asked_both,2.0833,0.463,3.7037
+dev,4B,SFT,Fixed collector,prose,0.2269,-0.0093,0.4769
+dev,4B,SFT,Fixed collector,prose_twins,2.3148,-3.7037,7.8704
+dev,4B,DoctorRSI,Vanilla + interview prompt,decision,-0.0509,-0.8241,0.7037
+dev,4B,DoctorRSI,Vanilla + interview prompt,twins,-7.4074,-18.0556,2.7778
+dev,4B,DoctorRSI,Vanilla + interview prompt,asked_both,11.1111,5.5556,16.6667
+dev,4B,DoctorRSI,Vanilla + interview prompt,prose,0.1065,-0.6528,0.8194
+dev,4B,DoctorRSI,Vanilla + interview prompt,prose_twins,2.7778,-10.6481,16.2037
+dev,4B,DoctorRSI + interview prompt,DoctorRSI,decision,0.3981,0.0787,0.7917
+dev,4B,DoctorRSI + interview prompt,DoctorRSI,twins,6.4815,0.463,12.963
+dev,4B,DoctorRSI + interview prompt,DoctorRSI,asked_both,0,0.0,0.0
+dev,4B,DoctorRSI + interview prompt,DoctorRSI,prose,0.2315,0.1296,0.338
+dev,4B,DoctorRSI + interview prompt,DoctorRSI,prose_twins,1.8519,-2.7778,6.0185
+dev,4B,Decision supervision,DoctorRSI,decision,1.8935,1.6944,2.0694
+dev,4B,Decision supervision,DoctorRSI,twins,37.5,31.4815,43.5185
+dev,4B,Decision supervision,DoctorRSI,asked_both,0,0.0,0.0
+dev,4B,Decision supervision,DoctorRSI,prose,-0.0417,-0.2685,0.1435
+dev,4B,Decision supervision,DoctorRSI,prose_twins,-1.3889,-6.9444,4.1667
+dev,4B,w/o selection,DoctorRSI,decision,-1.3519,-1.8333,-0.875
+dev,4B,w/o selection,DoctorRSI,twins,-2.7778,-11.5741,5.5556
+dev,4B,w/o selection,DoctorRSI,asked_both,-40.5093,-47.6852,-32.8704
+dev,4B,w/o selection,DoctorRSI,prose,-2.5509,-3.088,-2.0139
+dev,4B,w/o selection,DoctorRSI,prose_twins,-23.6111,-32.4074,-14.8148
+dev,4B,w/o full-score filter,DoctorRSI,decision,-0.8565,-1.3565,-0.4028
+dev,4B,w/o full-score filter,DoctorRSI,twins,-4.6296,-10.1852,0.9259
+dev,4B,w/o full-score filter,DoctorRSI,asked_both,-16.4352,-24.3056,-9.4907
+dev,4B,w/o full-score filter,DoctorRSI,prose,-0.6204,-1.2454,-0.0324
+dev,4B,w/o full-score filter,DoctorRSI,prose_twins,-4.1667,-13.8889,6.4815
+dev,4B,w/o collection prompt,DoctorRSI,decision,-0.1898,-0.4167,0.0324
+dev,4B,w/o collection prompt,DoctorRSI,twins,-2.7778,-5.0926,-0.463
+dev,4B,w/o collection prompt,DoctorRSI,asked_both,-2.3148,-4.1667,-0.463
+dev,4B,w/o collection prompt,DoctorRSI,prose,0.0046,-0.3611,0.4028
+dev,4B,w/o collection prompt,DoctorRSI,prose_twins,-0.9259,-8.7963,6.9444
+dev,4B,DoctorRSI R1,Vanilla,decision,0.5139,0.0,1.0463
+dev,4B,DoctorRSI R1,Vanilla,twins,0.9259,-7.8704,8.7963
+dev,4B,DoctorRSI R1,Vanilla,asked_both,9.9537,5.5556,14.5833
+dev,4B,DoctorRSI R1,Vanilla,prose,1.0833,0.5278,1.6713
+dev,4B,DoctorRSI R1,Vanilla,prose_twins,15.2778,6.4815,23.1481
+dev,4B,DoctorRSI,DoctorRSI R1,decision,0.2685,-0.2315,0.7222
+dev,4B,DoctorRSI,DoctorRSI R1,twins,0.0,-4.6296,5.0926
+dev,4B,DoctorRSI,DoctorRSI R1,asked_both,12.963,6.0185,18.9815
+dev,4B,DoctorRSI,DoctorRSI R1,prose,-0.1157,-0.7407,0.5139
+dev,4B,DoctorRSI,DoctorRSI R1,prose_twins,-4.1667,-10.1852,1.3889
+stress,1.7B,DoctorRSI,Vanilla,decision,2.1111,1.7778,2.4491
+stress,1.7B,DoctorRSI,Vanilla,twins,5.4012,3.2407,7.716
+stress,1.7B,DoctorRSI,Vanilla,asked_both,63.966,57.7932,69.8302
+stress,1.7B,DoctorRSI,Vanilla,prose,3.1127,2.7145,3.4506
+stress,1.7B,DoctorRSI,Vanilla,prose_twins,8.0247,4.6296,10.9568
+stress,1.7B,DoctorRSI,SFT,decision,1.0,0.7145,1.2917
+stress,1.7B,DoctorRSI,SFT,twins,3.858,1.2346,6.6358
+stress,1.7B,DoctorRSI,SFT,asked_both,19.7531,15.8179,23.8426
+stress,1.7B,DoctorRSI,SFT,prose,1.3981,1.1759,1.6404
+stress,1.7B,DoctorRSI,SFT,prose_twins,3.858,1.2346,6.3272
+stress,1.7B,DoctorRSI,GRPO,decision,0.4599,0.1991,0.7253
+stress,1.7B,DoctorRSI,GRPO,twins,3.5494,1.2346,6.1728
+stress,1.7B,DoctorRSI,GRPO,asked_both,-0.0772,-1.3889,1.2346
+stress,1.7B,DoctorRSI,GRPO,prose,-2.6343,-2.9475,-2.358
+stress,1.7B,DoctorRSI,GRPO,prose_twins,-42.7469,-47.5309,-38.1173
+stress,1.7B,DoctorRSI,ReAct,decision,1.8333,1.3889,2.3071
+stress,1.7B,DoctorRSI,ReAct,twins,3.5494,1.5432,5.7099
+stress,1.7B,DoctorRSI,ReAct,asked_both,59.7994,54.3981,65.2778
+stress,1.7B,DoctorRSI,ReAct,prose,2.7793,2.4306,3.1049
+stress,1.7B,DoctorRSI,ReAct,prose_twins,8.0247,5.0926,10.8025
+stress,1.7B,DoctorRSI,Fixed collector,decision,1.1127,0.8395,1.3827
+stress,1.7B,DoctorRSI,Fixed collector,twins,3.7037,0.7716,6.6358
+stress,1.7B,DoctorRSI,Fixed collector,asked_both,24.6142,20.679,28.7037
+stress,1.7B,DoctorRSI,Fixed collector,prose,1.6667,1.4151,1.9074
+stress,1.7B,DoctorRSI,Fixed collector,prose_twins,5.4012,3.0864,7.716
+stress,1.7B,SFT,Fixed collector,decision,0.1127,-0.0448,0.2639
+stress,1.7B,SFT,Fixed collector,twins,-0.1543,-1.3889,0.9259
+stress,1.7B,SFT,Fixed collector,asked_both,4.8611,1.7747,7.9475
+stress,1.7B,SFT,Fixed collector,prose,0.2685,0.0556,0.4722
+stress,1.7B,SFT,Fixed collector,prose_twins,1.5432,-0.463,3.5494
+stress,1.7B,DoctorRSI,Vanilla + interview prompt,decision,2.0278,1.7238,2.3256
+stress,1.7B,DoctorRSI,Vanilla + interview prompt,twins,5.8642,3.3951,8.642
+stress,1.7B,DoctorRSI,Vanilla + interview prompt,asked_both,53.5494,46.9136,59.7222
+stress,1.7B,DoctorRSI,Vanilla + interview prompt,prose,1.7191,1.2824,2.125
+stress,1.7B,DoctorRSI,Vanilla + interview prompt,prose_twins,1.0802,-3.0864,5.2469
+stress,4B,DoctorRSI,Vanilla,decision,0.5586,0.25,0.9028
+stress,4B,DoctorRSI,Vanilla,twins,4.4753,0.3086,8.9506
+stress,4B,DoctorRSI,Vanilla,asked_both,21.2191,15.2778,27.8549
+stress,4B,DoctorRSI,Vanilla,prose,1.3441,1.0586,1.6404
+stress,4B,DoctorRSI,Vanilla,prose_twins,4.784,0.463,8.7963
+stress,4B,DoctorRSI,SFT,decision,-0.2855,-0.5355,-0.0509
+stress,4B,DoctorRSI,SFT,twins,-6.1728,-10.6481,-1.8519
+stress,4B,DoctorRSI,SFT,asked_both,4.0123,1.929,6.4043
+stress,4B,DoctorRSI,SFT,prose,0.1898,-0.1497,0.5262
+stress,4B,DoctorRSI,SFT,prose_twins,-1.6975,-6.9444,3.2407
+stress,4B,DoctorRSI,GRPO,decision,-1.1188,-1.4136,-0.8302
+stress,4B,DoctorRSI,GRPO,twins,-21.2963,-27.1605,-15.2778
+stress,4B,DoctorRSI,GRPO,asked_both,1.929,0.1543,3.9352
+stress,4B,DoctorRSI,GRPO,prose,-2.2793,-2.5741,-1.946
+stress,4B,DoctorRSI,GRPO,prose_twins,-44.5988,-49.6914,-39.5062
+stress,4B,DoctorRSI,ReAct,decision,0.9198,0.4599,1.3426
+stress,4B,DoctorRSI,ReAct,twins,2.1605,-4.6296,8.9506
+stress,4B,DoctorRSI,ReAct,asked_both,27.2377,21.142,33.5648
+stress,4B,DoctorRSI,ReAct,prose,1.3164,0.8025,1.8179
+stress,4B,DoctorRSI,ReAct,prose_twins,5.7099,-0.463,11.2654
+stress,4B,DoctorRSI,Fixed collector,decision,-0.2454,-0.4892,0.0031
+stress,4B,DoctorRSI,Fixed collector,twins,-5.7099,-10.8025,-0.7716
+stress,4B,DoctorRSI,Fixed collector,asked_both,5.2469,2.9321,7.7932
+stress,4B,DoctorRSI,Fixed collector,prose,0.2562,-0.0046,0.5231
+stress,4B,DoctorRSI,Fixed collector,prose_twins,1.0802,-2.9321,5.0926
+stress,4B,SFT,Fixed collector,decision,0.0401,-0.0648,0.1435
+stress,4B,SFT,Fixed collector,twins,0.463,-2.1605,2.9321
+stress,4B,SFT,Fixed collector,asked_both,1.2346,0.0772,2.4691
+stress,4B,SFT,Fixed collector,prose,0.0664,-0.1343,0.2778
+stress,4B,SFT,Fixed collector,prose_twins,2.7778,-0.6173,6.1728
+stress,4B,DoctorRSI,Vanilla + interview prompt,decision,-0.1265,-0.4383,0.1759
+stress,4B,DoctorRSI,Vanilla + interview prompt,twins,-8.0247,-13.4259,-2.9321
+stress,4B,DoctorRSI,Vanilla + interview prompt,asked_both,13.5802,8.8735,18.5957
+stress,4B,DoctorRSI,Vanilla + interview prompt,prose,0.3117,-0.0093,0.6358
+stress,4B,DoctorRSI,Vanilla + interview prompt,prose_twins,0.1543,-5.7099,6.0185
+stress,4B,Decision supervision,DoctorRSI,decision,1.233,1.0293,1.4444
+stress,4B,Decision supervision,DoctorRSI,twins,22.8395,18.5185,27.4691
+stress,4B,Decision supervision,DoctorRSI,asked_both,-0.6173,-1.466,0.0772
+stress,4B,Decision supervision,DoctorRSI,prose,-0.2114,-0.3781,-0.0571
+stress,4B,Decision supervision,DoctorRSI,prose_twins,-2.0062,-4.784,0.463

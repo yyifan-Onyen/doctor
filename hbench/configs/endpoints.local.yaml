@@ -1,0 +1,12 @@
+# Local vLLM servers (hbench/scripts/serve.sh, 2026-12-02). Ports are fixed by convention; see hbench/README.md.
+endpoints:
+  local-qwen3-8b:        # Qwen/Qwen3-8B @ b968826d, GPU 6
+    base_url: http://127.0.0.1:18801/v1
+    model: qwen3-8b
+  local-doctor-r1:       # unicornftk/Doctor-R1 @ fd015dbe, GPU 7
+    base_url: http://127.0.0.1:18802/v1
+    model: doctor-r1
+  local-qwen3-14b:       # Qwen/Qwen3-14B @ 40c06982, GPU 5 (local patient / diagnosis / judge / grader)
+    base_url: http://127.0.0.1:18803/v1
+    model: qwen3-14b
+    chat_template_kwargs: {enable_thinking: false}

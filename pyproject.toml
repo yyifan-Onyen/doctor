@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "doctor-rsi"
+version = "0.2.0"
+description = "DoctorRSI: iterative self-training of doctor models in paired simulated interviews."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+drsi = "drsi.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["drsi*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"drsi" = ["*.sh", "README.md"]
+"drsi.grounded" = ["*.sh", "*.tsv"]
+"drsi.grounded.supplement" = ["rules.md"]

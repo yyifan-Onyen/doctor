@@ -1,0 +1,24 @@
+% Sources: .agent/GOAL.md §2.2; docs/exps/2026-12-02_pilot.md §1 (hbench-split-v1, frozen 2026-12-02 21:18, seed 20261202,
+% hbench/split_v1.py); docs/exps/2026-12-02_hrsi_pools.md (hrsi-pools-v1, frozen 21:50, hbench/pools_v1.py, --verify passed).
+\begin{table}[t]
+    \caption{Splits (\texttt{hbench-split-v1}) and iteration pools (\texttt{hrsi-pools-v1}), frozen before any learning run. ``Content seen by'': who sees case content; all other pools reach the reflector only as aggregate statistics. Psychiatry: MAQuE Test-ID 36, Test-X 17 cases.}
+    \label{tab:splits}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{2.2pt}
+    \begin{tabular}{lrrL{0.31\columnwidth}}
+        \toprule
+        \textbf{Set} & \textbf{MAQuE} & \textbf{HB} & \textbf{Content seen by / use} \\
+        \midrule
+        \multicolumn{4}{l}{\textit{Test (sealed)}} \\
+        \quad Test-ID / Test-Main & 500 & 1,000 & nobody until freezing; primary endpoints \\
+        \quad Test-X / Test-Hard & 417 & 1,000 & Patient-Zero source / official Hard \\
+        \midrule
+        \multicolumn{4}{l}{\textit{Iteration pools (from train and val)}} \\
+        \quad $\Tref$ reflection & 400 & 600 & reflector; experience bank; GEPA/ACE training set \\
+        \quad $\Tscr$ screening & 376 & 600 & stage 1 of the gate; GEPA validation (150 / 300) \\
+        \quad $\Vconf$ confirmation & 1,083 & 1,600 & stage 2, a fresh batch per round \\
+        \quad $\Ccal$ calibration & 100 & 200 & pilot; per-version checks on \stackL{} and \stackA{}; never in acceptance \\
+        \quad quarantined & 4 & 0 & twins of test cases; unused \\
+        \bottomrule
+    \end{tabular}
+\end{table}

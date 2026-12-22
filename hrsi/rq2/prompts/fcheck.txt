@@ -1,0 +1,12 @@
+Compare two versions of a patient's answer in a medical consultation.
+
+Doctor's question: "{{question}}"
+Original answer: "{{answer}}"
+Rewritten answer: "{{rewritten}}"
+Target fact: "{{fact}}"
+
+Check two things:
+1. negates_fact: the rewritten answer states the opposite of the target fact (the fact is negated or contradicted, not merely left out).
+2. rest_preserved: apart from the target fact, the rewritten answer conveys the same information as the original answer and adds no new medical information.
+
+Return only JSON: {"negates_fact": true or false, "rest_preserved": true or false}

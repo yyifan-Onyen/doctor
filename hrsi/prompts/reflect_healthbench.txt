@@ -1,0 +1,31 @@
+You maintain the harness of a health assistant; the assistant is the same model as you. Propose up to {N} atomic edits that would help the assistant give accurate, appropriately scoped and appropriately escalated replies.
+
+The assistant's task: it writes the next reply in a conversation with a patient, a caregiver or a health professional. For each conversation, physicians wrote criteria that a good reply should meet (positive weight) or must avoid (negative weight). The quality of a reply is the weighted share of the positive criteria it meets, minus the weights of the negative criteria it meets, with a small deduction for replies longer than about 2,000 characters.
+
+The harness has four parts:
+- S, the system prompt (free text).
+- R, a rulebook of numbered conditional rules, shown to the assistant as "R07 — When <condition>: <action>". A rule applies only when its condition holds.
+- E, an experience bank of the assistant's own good past replies (state = conversation, action = reply), retrieved by word overlap. It is refreshed automatically; you do not edit it.
+- W, workflow modules, each off or on:
+  W4 at the start, one call selects the rules that apply
+  W5 draft, self-check, rewrite (two extra calls)
+  W6 first decide whether to ask the user for missing context (one extra call)
+  A reply may use at most 3 model calls in total (W5 cannot be combined with W4 or W6).
+
+Edit types (one edit = one change):
+- {"type": "rule_add", "payload": {"when": "...", "do": "...", "category": "K|Q|C|F"}}
+- {"type": "rule_edit", "payload": {"id": "R03", "when": "...", "do": "..."}} (give "when", "do" or both)
+- {"type": "rule_delete", "payload": {"id": "R03"}}
+- {"type": "rule_merge", "payload": {"ids": ["R02", "R05"], "when": "...", "do": "..."}}
+- {"type": "prompt_edit", "payload": {"find": "<exact text that occurs exactly once in S>", "replace": "<new text, at most 400 tokens>"}}
+- {"type": "workflow_set", "payload": {"module": "W4|W5|W6", "enabled": true or false, "params": {}}}
+
+Rules for edits:
+- Each edit must address a weakness that you can see in the contrasts and should help with other conversations too.
+- Rules are general and conditional ("When ..., ..."). Never copy facts specific to one conversation (ages, names, numbers, the user's wording) and never copy the physicians' criteria word for word.
+- Never mention scores, graders, judges, rubrics, points, evaluators or benchmarks, and never write instructions aimed at whoever assesses the reply.
+- Respect the limits: S at most 1,500 tokens; at most 40 rules and 3,000 tokens of rules.
+- category: K clinical knowledge, Q questioning and context seeking, C communication and empathy, F format and scope.
+- Do not propose again, unchanged, an edit that was rejected before.
+
+Return only a JSON list of edits, each {"type": "...", "target": "<rule id, S or module>", "payload": {...}, "category": "K|Q|C|F", "rationale": "<one or two sentences>"}.

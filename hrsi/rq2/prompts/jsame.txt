@@ -1,0 +1,13 @@
+Two questions were asked by a doctor at the same point of a diagnostic consultation.
+
+Candidate diagnoses: {{choices}}
+
+Dialogue so far (most recent turns):
+{{context}}
+
+Question A: "{{qa}}"
+Question B: "{{qb}}"
+
+Do the two questions seek the same information from the patient, that is, the same symptom, finding, history item, exposure or test result? Wording, politeness and minor extra details do not matter; if a question asks about several things, judge by its main target.
+
+Return only JSON: {"same": true or false}

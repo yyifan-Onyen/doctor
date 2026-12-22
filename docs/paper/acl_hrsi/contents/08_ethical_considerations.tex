@@ -1,0 +1,10 @@
+\section*{Ethical Considerations}
+\label{sec:ethical_considerations}
+
+\noindent\textbf{Data.} We use only public benchmarks: HealthBench (released with OpenAI's simple-evals) and MAQuE (Apache-2.0), whose cases are synthetic or derived from public medical question sets. No real patient takes part and no personal health information is processed. In the pilot only, public benchmark data were sent to the OpenAI API for the official judges, with the approval of the principal investigator (US\$24.81 in total); all test evaluations run on local open-weight models.
+
+\noindent\textbf{Intended use.} The doctor agents studied here, including the harnesses that the ablations learned, are research artifacts for studying evaluation and self-improvement in simulated consultations. They must not be used for diagnosis, triage or treatment. High scores on HealthBench or MAQuE do not establish clinical safety; in this paper the HealthBench score rises with the length of a reply. A learned harness can encode the biases of the frozen model and of the local judges; the static checks block leakage of evaluation data and judge-directed wording but not every unsafe instruction (the one rule the full gate accepted contains a medically wrong example; Appendix~\ref{app:cases}), and we release the full edit ledger so that each rule can be inspected.
+
+\noindent\textbf{Release.} We will release code, every harness version, the edit ledgers, and dialogues and scores under the benchmarks' licenses, together with the configuration of stack \stackA{}, which uses only open weights, so that every test number can be reproduced.
+
+\noindent\textbf{Use of AI assistants.} We used Claude (Anthropic) to write the code, to run the experiments and analyses, and to draft and revise this paper. Claude models were also the LLM annotators of the two judge checks, the behaviour labels and the same-question judge (Appendix~\ref{app:rqtwo}). Nobody annotated data by hand, and no clinician reviewed any output.

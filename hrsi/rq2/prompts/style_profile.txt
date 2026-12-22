@@ -1,0 +1,5 @@
+Here are several replies written by one AI assistant to different health-related conversations.
+
+{{exemplars}}
+
+Describe this assistant's writing STYLE, not its medical content, precisely enough that another writer could imitate it: the opening (for example empathy formulas or greetings), the overall structure, headings and formatting (markdown, bold text, bullet or numbered lists), disclaimers and standard caveats, the closing (for example offers of further help or questions back to the user), tone and register, sentence length, and typical length. Use a bullet list. Do not mention any medical facts.

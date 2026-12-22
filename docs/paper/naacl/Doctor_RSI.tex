@@ -1,0 +1,98 @@
+\documentclass[11pt]{article}
+
+% Change "review" to "final" to generate the final (sometimes called camera-ready) version.
+% Change to "preprint" to generate a non-anonymous version with page numbers.
+\usepackage[review]{acl}
+
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+% For Vietnamese characters
+% \usepackage[T5]{fontenc}
+% See https://www.latex-project.org/help/documentation/encguide.pdf for other character sets
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+% This is not strictly necessary, and may be commented out,
+% but it will improve the layout of the manuscript,
+% and will typically save some space.
+\usepackage{microtype}
+
+% This is also not strictly necessary, and may be commented out.
+% However, it will improve the aesthetics of text in
+% the typewriter font.
+\usepackage{inconsolata}
+
+%Including images in your LaTeX document requires adding
+%additional package(s)
+\usepackage{graphicx}
+
+% If the title and author information does not fit in the area allocated, uncomment the following
+%
+%\setlength\titlebox{<dim>}
+%
+% and set <dim> to something 5cm or larger.
+
+% Import customized packages.
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{dsfont}
+\usepackage{amsthm}
+\usepackage{fvextra}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{marvosym}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{tcolorbox}
+\usepackage{mleftright}
+
+% Setup customized settings.
+\mleftright
+\tcbuselibrary{breakable}
+\newtheorem{theorem}{Theorem}
+
+% Define customized commands.
+\newcommand{\hlfirst}[1]{\begingroup\setlength{\fboxsep}{0.5pt}\colorbox[HTML]{CFE2FF}{#1}\endgroup}
+\newcommand{\hlsecond}[1]{\begingroup\setlength{\fboxsep}{0.5pt}\colorbox[HTML]{E8F1FF}{#1}\endgroup}
+\newcommand{\YIFAN}[1]{\textcolor{red}{[Yifan: #1]}}
+\newcommand{\yifan}[1]{\textcolor{blue}{[Yifan: #1]}}
+\newcommand{\XIANGYUAN}[1]{\textcolor{red}{[Xiangyuan: #1]}}
+\newcommand{\xiangyuan}[1]{\textcolor{blue}{[Xiangyuan: #1]}}
+
+\title{DoctorRSI: Learning to Ask Is Not Learning to Listen}
+
+\author{First Author \\
+  Affiliation / Address line 1 \\
+  \texttt{email@domain} \\\And
+  Second Author \\
+  Affiliation / Address line 1 \\
+  \texttt{email@domain} \\}
+
+\begin{document}
+\maketitle
+
+\input{contents/00_abstract}
+
+\input{contents/01_introduction}
+\input{contents/02_related_work}
+\input{contents/03_preliminaries}
+\input{contents/04_method}
+\input{contents/05_experiments}
+\input{contents/06_conclusion}
+
+\input{contents/07_limitations}
+\input{contents/08_ethical_considerations}
+% \input{contents/09_acknowledgments}
+
+\bibliography{acl_bibtex}
+
+\appendix
+\input{contents/10_appendix}
+
+\end{document}

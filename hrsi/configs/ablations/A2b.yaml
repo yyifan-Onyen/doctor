@@ -1,0 +1,5 @@
+# A2b (GOAL §4.6): screening only. The best shortlisted screening candidate (d_bar > 0, p < 0.20 on the n_screen
+# fresh-drawn screening cases) is accepted without a confirmation batch and without guards (~ GRASP / Self-Harness
+# gating). Afterwards `ablate.sh replicate` re-measures every accepted version against its parent on the calibration
+# pool (replication rate). Question: does the fresh confirmation sample prevent false acceptances?
+ablation: {id: A2b, gate: screen_only}

@@ -1,0 +1,6 @@
+# Pilot doctor: Qwen3-8B, thinking on, Qwen3 thinking-mode sampling (T 0.6, top_p 0.95, top_k 20, min_p 0),
+# max_tokens 8192, up to 2 retries on an empty visible reply, one seed: per-request seeds derived from seed 0.
+include: ../doctor.qwen3-8b-think-sampled.yaml
+roles:
+  doctor:
+    sampling_seed: 0

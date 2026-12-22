@@ -1,0 +1,23 @@
+% Source: .agent/GOAL.md §2.4; hbench/configs/stack_{L,O,A}/*.yaml (stack A: hbench/configs/stack_A/{maque,healthbench}.yaml,
+% parse retry hbench/stack_a.py, amendment Am33). Stack O was used only in the pilot (P1, P2: docs/exps/2026-12-02_pilot.md,
+% docs/exps/2026-12-02_hrsi_pilot.md; MAQuE reader GPT-5 there, amendment Am4). Since the API pause (RAID
+% runs/hrsi/amendments.jsonl Am38, 2026-12-03) every test row is on stack A: RAID runs/hbench/test/phase{1,3}.sh.
+\begin{table}[t]
+    \caption{The three evaluation stacks. Stack \stackO{} was used only in the pilot, on the calibration set; since the OpenAI API was paused on 2026-12-03, every test row runs on stack \stackA{}. Snapshots: \texttt{gpt-4o-mini-2024-07-18} (4o-mini), \texttt{gpt-4.1-2025-04-14}, \texttt{gpt-5-2025-08-07}. Qwen3-14B runs with thinking off; gpt-oss-120b with the given reasoning effort, and a reply it fails to format is re-asked at temperature 1.0 with a new seed, at most twice. All MAQuE patients use the \texttt{patient\_emotion} variant; the HealthBench grader always uses the official template.}
+    \label{tab:stacks}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{2.2pt}
+    \begin{tabular}{L{0.16\columnwidth}L{0.25\columnwidth}L{0.25\columnwidth}L{0.25\columnwidth}}
+        \toprule
+        \textbf{Role} & \textbf{\stackL{}: iteration} & \textbf{\stackO{}: official (pilot only)} & \textbf{\stackA{}: test and analysis} \\
+        \midrule
+        MAQuE patient & Qwen3-14B, T 0 & 4o-mini, T 0 & gpt-oss-120b, low, T 0 \\
+        MAQuE reader & Qwen3-14B option-letter log-probs, two orders & GPT-5, API defaults & gpt-oss-120b, medium \\
+        MAQuE judge & Qwen3-14B, T 0 & 4o-mini, T 0 & gpt-oss-120b, low, T 0 \\
+        HB grader & Qwen3-14B, T 0 & GPT-4.1, T 0.5, Batch API & gpt-oss-120b, low$^{a}$, T 0 \\
+        \midrule
+        Used for & gate, reflection feedback, GEPA/ACE feedback, experience selection & pilot rounds P1 and P2; decision D1 & every test row; D3; ablations; analyses \\
+        \bottomrule
+    \end{tabular}
+    \par\smallskip\raggedright\footnotesize $^{a}$Medium if the meta-evaluation MF1 at low effort is below 0.65 (decision D7).
+\end{table}

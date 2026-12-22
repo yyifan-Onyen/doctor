@@ -1,0 +1,6 @@
+# DOCTOR_CFG of the stack-A tests of the ablation runs (hrsi/scripts/test_row.sh ... hrsi/configs/ablations/doctor.test.yaml
+# A ...; launcher <RAID>/runs/hrsi/phase4_abl.sh): hbench/configs/stack_L/doctor.yaml (Qwen3-8B, thinking on, T 0.6,
+# max_tokens 12288) with the Qwen3-8B replicas of endpoints.yaml, so the tests do not depend on
+# hbench/configs/stack_L/endpoints.yaml, which other phases rewrite. The stack-A roles (gpt-oss-120b :18820) come from
+# hbench/configs/stack_A as for every learning row.
+include: [../../../hbench/configs/stack_L/doctor.yaml, endpoints.yaml]

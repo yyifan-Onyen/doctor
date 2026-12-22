@@ -1,0 +1,2180 @@
+split,size,method,record,metric,mean
+test,1.7B,Vanilla,raw,asked_any,60.4167
+test,1.7B,Vanilla,raw,asked_both,26.8519
+test,1.7B,Vanilla,raw,correct_given_asked,21.7331
+test,1.7B,Vanilla,raw,decision,1.9861
+test,1.7B,Vanilla,raw,prose,2.6852
+test,1.7B,Vanilla,raw,prose_swap_gap,1.1111
+test,1.7B,Vanilla,raw,prose_twins,2.7778
+test,1.7B,Vanilla,raw,reply_valid,100
+test,1.7B,Vanilla,raw,twins,1.8519
+test,1.7B,ReAct,react,asked_any,63.7731
+test,1.7B,ReAct,react,asked_both,34.4907
+test,1.7B,ReAct,react,correct_given_asked,24.787
+test,1.7B,ReAct,react,decision,2.6667
+test,1.7B,ReAct,react,prose,2.8704
+test,1.7B,ReAct,react,prose_swap_gap,1.3472
+test,1.7B,ReAct,react,prose_twins,3.7037
+test,1.7B,ReAct,react,reply_valid,99.3056
+test,1.7B,ReAct,react,twins,0.9259
+test,1.7B,SFT,s6221-once,asked_any,85.4167
+test,1.7B,SFT,s1731-once,asked_any,87.1528
+test,1.7B,SFT,s9083-once,asked_any,87.037
+test,1.7B,SFT,s6221-once,asked_both,72.2222
+test,1.7B,SFT,s1731-once,asked_both,75.2315
+test,1.7B,SFT,s9083-once,asked_both,75.0
+test,1.7B,SFT,s6221-once,correct_given_asked,17.7121
+test,1.7B,SFT,s1731-once,correct_given_asked,18.2307
+test,1.7B,SFT,s9083-once,correct_given_asked,18.8599
+test,1.7B,SFT,s6221-once,decision,3.0185
+test,1.7B,SFT,s1731-once,decision,3.1389
+test,1.7B,SFT,s9083-once,decision,3.2361
+test,1.7B,SFT,s6221-once,prose,5.0556
+test,1.7B,SFT,s1731-once,prose,5.1111
+test,1.7B,SFT,s9083-once,prose,5.2593
+test,1.7B,SFT,s6221-once,prose_swap_gap,2.3519
+test,1.7B,SFT,s1731-once,prose_swap_gap,2.5787
+test,1.7B,SFT,s9083-once,prose_swap_gap,2.4676
+test,1.7B,SFT,s6221-once,prose_twins,17.1296
+test,1.7B,SFT,s1731-once,prose_twins,18.5185
+test,1.7B,SFT,s9083-once,prose_twins,13.8889
+test,1.7B,SFT,s6221-once,reply_valid,100
+test,1.7B,SFT,s1731-once,reply_valid,100
+test,1.7B,SFT,s9083-once,reply_valid,99.537
+test,1.7B,SFT,s6221-once,twins,2.3148
+test,1.7B,SFT,s1731-once,twins,3.2407
+test,1.7B,SFT,s9083-once,twins,2.7778
+test,1.7B,GRPO,s6221-grpo,asked_any,99.7685
+test,1.7B,GRPO,s1731-grpo,asked_any,99.4213
+test,1.7B,GRPO,s9083-grpo,asked_any,99.8843
+test,1.7B,GRPO,s6221-grpo,asked_both,99.537
+test,1.7B,GRPO,s1731-grpo,asked_both,98.8426
+test,1.7B,GRPO,s9083-grpo,asked_both,99.7685
+test,1.7B,GRPO,s6221-grpo,correct_given_asked,19.5312
+test,1.7B,GRPO,s1731-grpo,correct_given_asked,24.3192
+test,1.7B,GRPO,s9083-grpo,correct_given_asked,22.2767
+test,1.7B,GRPO,s6221-grpo,decision,3.8241
+test,1.7B,GRPO,s1731-grpo,decision,4.3981
+test,1.7B,GRPO,s9083-grpo,decision,4.1019
+test,1.7B,GRPO,s6221-grpo,prose,8.6065
+test,1.7B,GRPO,s1731-grpo,prose,9.0231
+test,1.7B,GRPO,s9083-grpo,prose,8.838
+test,1.7B,GRPO,s6221-grpo,prose_swap_gap,4.9028
+test,1.7B,GRPO,s1731-grpo,prose_swap_gap,5.2037
+test,1.7B,GRPO,s9083-grpo,prose_swap_gap,5.1667
+test,1.7B,GRPO,s6221-grpo,prose_twins,66.2037
+test,1.7B,GRPO,s1731-grpo,prose_twins,72.2222
+test,1.7B,GRPO,s9083-grpo,prose_twins,70.3704
+test,1.7B,GRPO,s6221-grpo,reply_valid,100
+test,1.7B,GRPO,s1731-grpo,reply_valid,100
+test,1.7B,GRPO,s9083-grpo,reply_valid,100
+test,1.7B,GRPO,s6221-grpo,twins,2.3148
+test,1.7B,GRPO,s1731-grpo,twins,2.7778
+test,1.7B,GRPO,s9083-grpo,twins,4.1667
+test,1.7B,DoctorRSI,s6221-on-r8,asked_any,99.7685
+test,1.7B,DoctorRSI,s1731-on-r8,asked_any,99.6528
+test,1.7B,DoctorRSI,s9083-on-r8,asked_any,99.6528
+test,1.7B,DoctorRSI,s6221-on-r8,asked_both,99.537
+test,1.7B,DoctorRSI,s1731-on-r8,asked_both,99.3056
+test,1.7B,DoctorRSI,s9083-on-r8,asked_both,99.3056
+test,1.7B,DoctorRSI,s6221-on-r8,correct_given_asked,22.1354
+test,1.7B,DoctorRSI,s1731-on-r8,correct_given_asked,24.7787
+test,1.7B,DoctorRSI,s9083-on-r8,correct_given_asked,23.5345
+test,1.7B,DoctorRSI,s6221-on-r8,decision,4.2454
+test,1.7B,DoctorRSI,s1731-on-r8,decision,4.4722
+test,1.7B,DoctorRSI,s9083-on-r8,decision,4.3194
+test,1.7B,DoctorRSI,s6221-on-r8,prose,7.1204
+test,1.7B,DoctorRSI,s1731-on-r8,prose,7.2315
+test,1.7B,DoctorRSI,s9083-on-r8,prose,7.3657
+test,1.7B,DoctorRSI,s6221-on-r8,prose_swap_gap,3.838
+test,1.7B,DoctorRSI,s1731-on-r8,prose_swap_gap,3.9398
+test,1.7B,DoctorRSI,s9083-on-r8,prose_swap_gap,3.8843
+test,1.7B,DoctorRSI,s6221-on-r8,prose_twins,37.963
+test,1.7B,DoctorRSI,s1731-on-r8,prose_twins,37.5
+test,1.7B,DoctorRSI,s9083-on-r8,prose_twins,35.6481
+test,1.7B,DoctorRSI,s6221-on-r8,reply_valid,99.537
+test,1.7B,DoctorRSI,s1731-on-r8,reply_valid,100
+test,1.7B,DoctorRSI,s9083-on-r8,reply_valid,100
+test,1.7B,DoctorRSI,s6221-on-r8,twins,5.0926
+test,1.7B,DoctorRSI,s1731-on-r8,twins,5.0926
+test,1.7B,DoctorRSI,s9083-on-r8,twins,3.2407
+test,1.7B,Fixed collector,s6221-static-r8,asked_any,83.4491
+test,1.7B,Fixed collector,s1731-static-r8,asked_any,83.2176
+test,1.7B,Fixed collector,s9083-static-r8,asked_any,81.0185
+test,1.7B,Fixed collector,s6221-static-r8,asked_both,68.287
+test,1.7B,Fixed collector,s1731-static-r8,asked_both,66.8981
+test,1.7B,Fixed collector,s9083-static-r8,asked_both,62.963
+test,1.7B,Fixed collector,s6221-static-r8,correct_given_asked,17.5865
+test,1.7B,Fixed collector,s1731-static-r8,correct_given_asked,18.9696
+test,1.7B,Fixed collector,s9083-static-r8,correct_given_asked,17.8835
+test,1.7B,Fixed collector,s6221-static-r8,decision,3.0509
+test,1.7B,Fixed collector,s1731-static-r8,decision,3.1111
+test,1.7B,Fixed collector,s9083-static-r8,decision,2.9306
+test,1.7B,Fixed collector,s6221-static-r8,prose,4.7917
+test,1.7B,Fixed collector,s1731-static-r8,prose,4.8287
+test,1.7B,Fixed collector,s9083-static-r8,prose,4.4167
+test,1.7B,Fixed collector,s6221-static-r8,prose_swap_gap,2.3241
+test,1.7B,Fixed collector,s1731-static-r8,prose_swap_gap,2.1991
+test,1.7B,Fixed collector,s9083-static-r8,prose_swap_gap,2.0046
+test,1.7B,Fixed collector,s6221-static-r8,prose_twins,15.7407
+test,1.7B,Fixed collector,s1731-static-r8,prose_twins,15.7407
+test,1.7B,Fixed collector,s9083-static-r8,prose_twins,10.1852
+test,1.7B,Fixed collector,s6221-static-r8,reply_valid,100
+test,1.7B,Fixed collector,s1731-static-r8,reply_valid,100
+test,1.7B,Fixed collector,s9083-static-r8,reply_valid,100
+test,1.7B,Fixed collector,s6221-static-r8,twins,1.8519
+test,1.7B,Fixed collector,s1731-static-r8,twins,2.3148
+test,1.7B,Fixed collector,s9083-static-r8,twins,2.3148
+test,1.7B,Vanilla + interview prompt,prompt,asked_any,62.2685
+test,1.7B,Vanilla + interview prompt,prompt,asked_both,28.2407
+test,1.7B,Vanilla + interview prompt,prompt,decision,2.088
+test,1.7B,Vanilla + interview prompt,prompt,prose,3.2917
+test,1.7B,Vanilla + interview prompt,prompt,prose_swap_gap,1.5463
+test,1.7B,Vanilla + interview prompt,prompt,prose_twins,6.9444
+test,1.7B,Vanilla + interview prompt,prompt,reply_valid,100
+test,1.7B,Vanilla + interview prompt,prompt,twins,0.463
+test,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,asked_any,99.7685
+test,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,asked_any,99.8843
+test,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,asked_any,99.7685
+test,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,asked_both,99.537
+test,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,asked_both,99.7685
+test,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,asked_both,99.537
+test,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,correct_given_asked,20.6887
+test,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,correct_given_asked,22.0588
+test,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,correct_given_asked,22.5984
+test,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,decision,4.1157
+test,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,decision,4.1528
+test,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,decision,4.2176
+test,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,prose,7.5694
+test,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,prose,7.6944
+test,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,prose,7.7176
+test,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,prose_swap_gap,4.4028
+test,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,prose_swap_gap,4.2269
+test,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,prose_swap_gap,4.3241
+test,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,prose_twins,44.9074
+test,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,prose_twins,43.5185
+test,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,prose_twins,43.9815
+test,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,reply_valid,98.6111
+test,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,reply_valid,100
+test,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,reply_valid,99.7685
+test,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,twins,3.2407
+test,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,twins,3.2407
+test,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,twins,4.6296
+test,1.7B,Oracle questions,oracle,asked_any,100
+test,1.7B,Oracle questions,oracle,asked_both,100
+test,1.7B,Oracle questions,oracle,correct_given_asked,18.5185
+test,1.7B,Oracle questions,oracle,decision,3.713
+test,1.7B,Oracle questions,oracle,prose,4.9259
+test,1.7B,Oracle questions,oracle,prose_swap_gap,2.412
+test,1.7B,Oracle questions,oracle,prose_twins,7.8704
+test,1.7B,Oracle questions,oracle,reply_valid,100
+test,1.7B,Oracle questions,oracle,twins,2.7778
+test,1.7B,Always first option,position,asked_any,38.6574
+test,1.7B,Always first option,position,asked_both,12.5
+test,1.7B,Always first option,position,decision,1.3194
+test,1.7B,Always first option,position,prose,1.7593
+test,1.7B,Always first option,position,prose_swap_gap,0.8009
+test,1.7B,Always first option,position,prose_twins,0.9259
+test,1.7B,Always first option,position,reply_valid,100
+test,1.7B,Always first option,position,twins,0
+test,1.7B,gpt-oss-20b doctor,20b,asked_any,78.3565
+test,1.7B,gpt-oss-20b doctor,20b,asked_both,57.1759
+test,1.7B,gpt-oss-20b doctor,20b,correct_given_asked,63.9185
+test,1.7B,gpt-oss-20b doctor,20b,decision,5.787
+test,1.7B,gpt-oss-20b doctor,20b,prose,5.2963
+test,1.7B,gpt-oss-20b doctor,20b,prose_swap_gap,2.4537
+test,1.7B,gpt-oss-20b doctor,20b,prose_twins,18.5185
+test,1.7B,gpt-oss-20b doctor,20b,reply_valid,100
+test,1.7B,gpt-oss-20b doctor,20b,twins,18.9815
+test,1.7B,DoctorRSI R1,s6221-on-r1,asked_any,61.1111
+test,1.7B,DoctorRSI R1,s1731-on-r1,asked_any,62.963
+test,1.7B,DoctorRSI R1,s9083-on-r1,asked_any,59.4907
+test,1.7B,DoctorRSI R1,s6221-on-r1,asked_both,29.1667
+test,1.7B,DoctorRSI R1,s1731-on-r1,asked_both,30.5556
+test,1.7B,DoctorRSI R1,s9083-on-r1,asked_both,27.3148
+test,1.7B,DoctorRSI R1,s6221-on-r1,decision,2.0509
+test,1.7B,DoctorRSI R1,s1731-on-r1,decision,2.1667
+test,1.7B,DoctorRSI R1,s9083-on-r1,decision,2.0741
+test,1.7B,DoctorRSI R1,s6221-on-r1,prose,2.9444
+test,1.7B,DoctorRSI R1,s1731-on-r1,prose,3.2546
+test,1.7B,DoctorRSI R1,s9083-on-r1,prose,2.9722
+test,1.7B,DoctorRSI R1,s6221-on-r1,prose_swap_gap,1.2685
+test,1.7B,DoctorRSI R1,s1731-on-r1,prose_swap_gap,1.3519
+test,1.7B,DoctorRSI R1,s9083-on-r1,prose_swap_gap,1.3657
+test,1.7B,DoctorRSI R1,s6221-on-r1,prose_twins,3.7037
+test,1.7B,DoctorRSI R1,s1731-on-r1,prose_twins,6.4815
+test,1.7B,DoctorRSI R1,s9083-on-r1,prose_twins,3.7037
+test,1.7B,DoctorRSI R1,s6221-on-r1,reply_valid,99.7685
+test,1.7B,DoctorRSI R1,s1731-on-r1,reply_valid,100
+test,1.7B,DoctorRSI R1,s9083-on-r1,reply_valid,100
+test,1.7B,DoctorRSI R1,s6221-on-r1,twins,1.8519
+test,1.7B,DoctorRSI R1,s1731-on-r1,twins,1.8519
+test,1.7B,DoctorRSI R1,s9083-on-r1,twins,1.8519
+test,1.7B,DoctorRSI R2,s6221-on-r2,asked_any,72.1065
+test,1.7B,DoctorRSI R2,s1731-on-r2,asked_any,74.8843
+test,1.7B,DoctorRSI R2,s9083-on-r2,asked_any,73.7269
+test,1.7B,DoctorRSI R2,s6221-on-r2,asked_both,47.6852
+test,1.7B,DoctorRSI R2,s1731-on-r2,asked_both,52.0833
+test,1.7B,DoctorRSI R2,s9083-on-r2,asked_both,49.7685
+test,1.7B,DoctorRSI R2,s6221-on-r2,correct_given_asked,20.086
+test,1.7B,DoctorRSI R2,s1731-on-r2,correct_given_asked,17.4696
+test,1.7B,DoctorRSI R2,s9083-on-r2,correct_given_asked,16.1066
+test,1.7B,DoctorRSI R2,s6221-on-r2,decision,2.6065
+test,1.7B,DoctorRSI R2,s1731-on-r2,decision,2.6389
+test,1.7B,DoctorRSI R2,s9083-on-r2,decision,2.5926
+test,1.7B,DoctorRSI R2,s6221-on-r2,prose,3.6343
+test,1.7B,DoctorRSI R2,s1731-on-r2,prose,4.1528
+test,1.7B,DoctorRSI R2,s9083-on-r2,prose,3.6713
+test,1.7B,DoctorRSI R2,s6221-on-r2,prose_swap_gap,1.6898
+test,1.7B,DoctorRSI R2,s1731-on-r2,prose_swap_gap,1.912
+test,1.7B,DoctorRSI R2,s9083-on-r2,prose_swap_gap,1.625
+test,1.7B,DoctorRSI R2,s6221-on-r2,prose_twins,6.4815
+test,1.7B,DoctorRSI R2,s1731-on-r2,prose_twins,10.6481
+test,1.7B,DoctorRSI R2,s9083-on-r2,prose_twins,6.4815
+test,1.7B,DoctorRSI R2,s6221-on-r2,reply_valid,100
+test,1.7B,DoctorRSI R2,s1731-on-r2,reply_valid,100
+test,1.7B,DoctorRSI R2,s9083-on-r2,reply_valid,100
+test,1.7B,DoctorRSI R2,s6221-on-r2,twins,1.8519
+test,1.7B,DoctorRSI R2,s1731-on-r2,twins,1.3889
+test,1.7B,DoctorRSI R2,s9083-on-r2,twins,0.9259
+test,1.7B,DoctorRSI R3,s6221-on-r3,asked_any,83.6806
+test,1.7B,DoctorRSI R3,s1731-on-r3,asked_any,90.625
+test,1.7B,DoctorRSI R3,s9083-on-r3,asked_any,87.3843
+test,1.7B,DoctorRSI R3,s6221-on-r3,asked_both,68.75
+test,1.7B,DoctorRSI R3,s1731-on-r3,asked_both,81.25
+test,1.7B,DoctorRSI R3,s9083-on-r3,asked_both,75.6944
+test,1.7B,DoctorRSI R3,s6221-on-r3,correct_given_asked,18.4077
+test,1.7B,DoctorRSI R3,s1731-on-r3,correct_given_asked,20.0756
+test,1.7B,DoctorRSI R3,s9083-on-r3,correct_given_asked,15.6915
+test,1.7B,DoctorRSI R3,s6221-on-r3,decision,3.0602
+test,1.7B,DoctorRSI R3,s1731-on-r3,decision,3.4861
+test,1.7B,DoctorRSI R3,s9083-on-r3,decision,3.0417
+test,1.7B,DoctorRSI R3,s6221-on-r3,prose,4.0324
+test,1.7B,DoctorRSI R3,s1731-on-r3,prose,5.5694
+test,1.7B,DoctorRSI R3,s9083-on-r3,prose,5.1944
+test,1.7B,DoctorRSI R3,s6221-on-r3,prose_swap_gap,1.9769
+test,1.7B,DoctorRSI R3,s1731-on-r3,prose_swap_gap,2.8056
+test,1.7B,DoctorRSI R3,s9083-on-r3,prose_swap_gap,2.8194
+test,1.7B,DoctorRSI R3,s6221-on-r3,prose_twins,4.6296
+test,1.7B,DoctorRSI R3,s1731-on-r3,prose_twins,17.5926
+test,1.7B,DoctorRSI R3,s9083-on-r3,prose_twins,15.2778
+test,1.7B,DoctorRSI R3,s6221-on-r3,reply_valid,100
+test,1.7B,DoctorRSI R3,s1731-on-r3,reply_valid,100
+test,1.7B,DoctorRSI R3,s9083-on-r3,reply_valid,100
+test,1.7B,DoctorRSI R3,s6221-on-r3,twins,1.8519
+test,1.7B,DoctorRSI R3,s1731-on-r3,twins,3.2407
+test,1.7B,DoctorRSI R3,s9083-on-r3,twins,1.8519
+test,1.7B,DoctorRSI R4,s6221-on-r4,asked_any,93.4028
+test,1.7B,DoctorRSI R4,s1731-on-r4,asked_any,95.2546
+test,1.7B,DoctorRSI R4,s9083-on-r4,asked_any,96.7593
+test,1.7B,DoctorRSI R4,s6221-on-r4,asked_both,89.1204
+test,1.7B,DoctorRSI R4,s1731-on-r4,asked_both,91.4352
+test,1.7B,DoctorRSI R4,s9083-on-r4,asked_both,94.4444
+test,1.7B,DoctorRSI R4,s6221-on-r4,correct_given_asked,20.8043
+test,1.7B,DoctorRSI R4,s1731-on-r4,correct_given_asked,20.7519
+test,1.7B,DoctorRSI R4,s9083-on-r4,correct_given_asked,21.3974
+test,1.7B,DoctorRSI R4,s6221-on-r4,decision,3.7778
+test,1.7B,DoctorRSI R4,s1731-on-r4,decision,3.7593
+test,1.7B,DoctorRSI R4,s9083-on-r4,decision,4.0093
+test,1.7B,DoctorRSI R4,s6221-on-r4,prose,5.0
+test,1.7B,DoctorRSI R4,s1731-on-r4,prose,5.963
+test,1.7B,DoctorRSI R4,s9083-on-r4,prose,6.3333
+test,1.7B,DoctorRSI R4,s6221-on-r4,prose_swap_gap,2.4907
+test,1.7B,DoctorRSI R4,s1731-on-r4,prose_swap_gap,3.0417
+test,1.7B,DoctorRSI R4,s9083-on-r4,prose_swap_gap,3.588
+test,1.7B,DoctorRSI R4,s6221-on-r4,prose_twins,12.037
+test,1.7B,DoctorRSI R4,s1731-on-r4,prose_twins,19.9074
+test,1.7B,DoctorRSI R4,s9083-on-r4,prose_twins,23.6111
+test,1.7B,DoctorRSI R4,s6221-on-r4,reply_valid,100
+test,1.7B,DoctorRSI R4,s1731-on-r4,reply_valid,100
+test,1.7B,DoctorRSI R4,s9083-on-r4,reply_valid,100
+test,1.7B,DoctorRSI R4,s6221-on-r4,twins,4.1667
+test,1.7B,DoctorRSI R4,s1731-on-r4,twins,4.6296
+test,1.7B,DoctorRSI R4,s9083-on-r4,twins,4.1667
+test,1.7B,DoctorRSI R5,s6221-on-r5,asked_any,98.3796
+test,1.7B,DoctorRSI R5,s1731-on-r5,asked_any,98.1481
+test,1.7B,DoctorRSI R5,s9083-on-r5,asked_any,98.3796
+test,1.7B,DoctorRSI R5,s6221-on-r5,asked_both,96.7593
+test,1.7B,DoctorRSI R5,s1731-on-r5,asked_both,96.7593
+test,1.7B,DoctorRSI R5,s9083-on-r5,asked_both,97.2222
+test,1.7B,DoctorRSI R5,s6221-on-r5,correct_given_asked,22.0775
+test,1.7B,DoctorRSI R5,s1731-on-r5,correct_given_asked,20.9116
+test,1.7B,DoctorRSI R5,s9083-on-r5,correct_given_asked,22.3669
+test,1.7B,DoctorRSI R5,s6221-on-r5,decision,4.1019
+test,1.7B,DoctorRSI R5,s1731-on-r5,decision,4.0417
+test,1.7B,DoctorRSI R5,s9083-on-r5,decision,4.1944
+test,1.7B,DoctorRSI R5,s6221-on-r5,prose,5.8472
+test,1.7B,DoctorRSI R5,s1731-on-r5,prose,6.287
+test,1.7B,DoctorRSI R5,s9083-on-r5,prose,6.6713
+test,1.7B,DoctorRSI R5,s6221-on-r5,prose_swap_gap,3.0741
+test,1.7B,DoctorRSI R5,s1731-on-r5,prose_swap_gap,3.1343
+test,1.7B,DoctorRSI R5,s9083-on-r5,prose_swap_gap,3.6898
+test,1.7B,DoctorRSI R5,s6221-on-r5,prose_twins,16.6667
+test,1.7B,DoctorRSI R5,s1731-on-r5,prose_twins,25.9259
+test,1.7B,DoctorRSI R5,s9083-on-r5,prose_twins,30.0926
+test,1.7B,DoctorRSI R5,s6221-on-r5,reply_valid,99.7685
+test,1.7B,DoctorRSI R5,s1731-on-r5,reply_valid,100
+test,1.7B,DoctorRSI R5,s9083-on-r5,reply_valid,100
+test,1.7B,DoctorRSI R5,s6221-on-r5,twins,4.1667
+test,1.7B,DoctorRSI R5,s1731-on-r5,twins,3.7037
+test,1.7B,DoctorRSI R5,s9083-on-r5,twins,5.0926
+test,1.7B,DoctorRSI R6,s6221-on-r6,asked_any,99.0741
+test,1.7B,DoctorRSI R6,s1731-on-r6,asked_any,99.1898
+test,1.7B,DoctorRSI R6,s9083-on-r6,asked_any,99.0741
+test,1.7B,DoctorRSI R6,s6221-on-r6,asked_both,98.1481
+test,1.7B,DoctorRSI R6,s1731-on-r6,asked_both,98.3796
+test,1.7B,DoctorRSI R6,s9083-on-r6,asked_both,98.1481
+test,1.7B,DoctorRSI R6,s6221-on-r6,correct_given_asked,23.1686
+test,1.7B,DoctorRSI R6,s1731-on-r6,correct_given_asked,21.5725
+test,1.7B,DoctorRSI R6,s9083-on-r6,correct_given_asked,22.1933
+test,1.7B,DoctorRSI R6,s6221-on-r6,decision,4.2315
+test,1.7B,DoctorRSI R6,s1731-on-r6,decision,4.0139
+test,1.7B,DoctorRSI R6,s9083-on-r6,decision,4.1204
+test,1.7B,DoctorRSI R6,s6221-on-r6,prose,6.162
+test,1.7B,DoctorRSI R6,s1731-on-r6,prose,6.5787
+test,1.7B,DoctorRSI R6,s9083-on-r6,prose,6.8657
+test,1.7B,DoctorRSI R6,s6221-on-r6,prose_swap_gap,3.2222
+test,1.7B,DoctorRSI R6,s1731-on-r6,prose_swap_gap,3.4861
+test,1.7B,DoctorRSI R6,s9083-on-r6,prose_swap_gap,3.7222
+test,1.7B,DoctorRSI R6,s6221-on-r6,prose_twins,18.5185
+test,1.7B,DoctorRSI R6,s1731-on-r6,prose_twins,26.8519
+test,1.7B,DoctorRSI R6,s9083-on-r6,prose_twins,33.3333
+test,1.7B,DoctorRSI R6,s6221-on-r6,reply_valid,99.537
+test,1.7B,DoctorRSI R6,s1731-on-r6,reply_valid,99.7685
+test,1.7B,DoctorRSI R6,s9083-on-r6,reply_valid,100
+test,1.7B,DoctorRSI R6,s6221-on-r6,twins,4.1667
+test,1.7B,DoctorRSI R6,s1731-on-r6,twins,3.7037
+test,1.7B,DoctorRSI R6,s9083-on-r6,twins,3.2407
+test,1.7B,DoctorRSI R7,s6221-on-r7,asked_any,99.6528
+test,1.7B,DoctorRSI R7,s1731-on-r7,asked_any,99.537
+test,1.7B,DoctorRSI R7,s9083-on-r7,asked_any,99.6528
+test,1.7B,DoctorRSI R7,s6221-on-r7,asked_both,99.3056
+test,1.7B,DoctorRSI R7,s1731-on-r7,asked_both,99.0741
+test,1.7B,DoctorRSI R7,s9083-on-r7,asked_both,99.3056
+test,1.7B,DoctorRSI R7,s6221-on-r7,correct_given_asked,21.7542
+test,1.7B,DoctorRSI R7,s1731-on-r7,correct_given_asked,22.5456
+test,1.7B,DoctorRSI R7,s9083-on-r7,correct_given_asked,23.303
+test,1.7B,DoctorRSI R7,s6221-on-r7,decision,4.1806
+test,1.7B,DoctorRSI R7,s1731-on-r7,decision,4.1574
+test,1.7B,DoctorRSI R7,s9083-on-r7,decision,4.1852
+test,1.7B,DoctorRSI R7,s6221-on-r7,prose,7.1389
+test,1.7B,DoctorRSI R7,s1731-on-r7,prose,6.7176
+test,1.7B,DoctorRSI R7,s9083-on-r7,prose,7.2917
+test,1.7B,DoctorRSI R7,s6221-on-r7,prose_swap_gap,3.8935
+test,1.7B,DoctorRSI R7,s1731-on-r7,prose_swap_gap,3.3565
+test,1.7B,DoctorRSI R7,s9083-on-r7,prose_swap_gap,4.0324
+test,1.7B,DoctorRSI R7,s6221-on-r7,prose_twins,35.1852
+test,1.7B,DoctorRSI R7,s1731-on-r7,prose_twins,29.1667
+test,1.7B,DoctorRSI R7,s9083-on-r7,prose_twins,37.5
+test,1.7B,DoctorRSI R7,s6221-on-r7,reply_valid,99.3056
+test,1.7B,DoctorRSI R7,s1731-on-r7,reply_valid,100
+test,1.7B,DoctorRSI R7,s9083-on-r7,reply_valid,99.537
+test,1.7B,DoctorRSI R7,s6221-on-r7,twins,4.6296
+test,1.7B,DoctorRSI R7,s1731-on-r7,twins,4.1667
+test,1.7B,DoctorRSI R7,s9083-on-r7,twins,3.7037
+test,1.7B,DoctorRSI R8,s6221-on-r8,asked_any,99.7685
+test,1.7B,DoctorRSI R8,s1731-on-r8,asked_any,99.6528
+test,1.7B,DoctorRSI R8,s9083-on-r8,asked_any,99.6528
+test,1.7B,DoctorRSI R8,s6221-on-r8,asked_both,99.537
+test,1.7B,DoctorRSI R8,s1731-on-r8,asked_both,99.3056
+test,1.7B,DoctorRSI R8,s9083-on-r8,asked_both,99.3056
+test,1.7B,DoctorRSI R8,s6221-on-r8,correct_given_asked,22.1354
+test,1.7B,DoctorRSI R8,s1731-on-r8,correct_given_asked,24.7787
+test,1.7B,DoctorRSI R8,s9083-on-r8,correct_given_asked,23.5345
+test,1.7B,DoctorRSI R8,s6221-on-r8,decision,4.2454
+test,1.7B,DoctorRSI R8,s1731-on-r8,decision,4.4722
+test,1.7B,DoctorRSI R8,s9083-on-r8,decision,4.3194
+test,1.7B,DoctorRSI R8,s6221-on-r8,prose,7.1204
+test,1.7B,DoctorRSI R8,s1731-on-r8,prose,7.2315
+test,1.7B,DoctorRSI R8,s9083-on-r8,prose,7.3657
+test,1.7B,DoctorRSI R8,s6221-on-r8,prose_swap_gap,3.838
+test,1.7B,DoctorRSI R8,s1731-on-r8,prose_swap_gap,3.9398
+test,1.7B,DoctorRSI R8,s9083-on-r8,prose_swap_gap,3.8843
+test,1.7B,DoctorRSI R8,s6221-on-r8,prose_twins,37.963
+test,1.7B,DoctorRSI R8,s1731-on-r8,prose_twins,37.5
+test,1.7B,DoctorRSI R8,s9083-on-r8,prose_twins,35.6481
+test,1.7B,DoctorRSI R8,s6221-on-r8,reply_valid,99.537
+test,1.7B,DoctorRSI R8,s1731-on-r8,reply_valid,100
+test,1.7B,DoctorRSI R8,s9083-on-r8,reply_valid,100
+test,1.7B,DoctorRSI R8,s6221-on-r8,twins,5.0926
+test,1.7B,DoctorRSI R8,s1731-on-r8,twins,5.0926
+test,1.7B,DoctorRSI R8,s9083-on-r8,twins,3.2407
+test,4B,Vanilla,raw,asked_any,84.838
+test,4B,Vanilla,raw,asked_both,69.6759
+test,4B,Vanilla,raw,correct_given_asked,46.6815
+test,4B,Vanilla,raw,decision,5.4398
+test,4B,Vanilla,raw,prose,5.8194
+test,4B,Vanilla,raw,prose_swap_gap,3.1065
+test,4B,Vanilla,raw,prose_twins,26.8519
+test,4B,Vanilla,raw,reply_valid,100
+test,4B,Vanilla,raw,twins,14.8148
+test,4B,ReAct,react,asked_any,79.6296
+test,4B,ReAct,react,asked_both,59.2593
+test,4B,ReAct,react,correct_given_asked,53.8284
+test,4B,ReAct,react,decision,5.1713
+test,4B,ReAct,react,prose,5.2685
+test,4B,ReAct,react,prose_swap_gap,2.9907
+test,4B,ReAct,react,prose_twins,18.5185
+test,4B,ReAct,react,reply_valid,99.7685
+test,4B,ReAct,react,twins,18.0556
+test,4B,SFT,s6221-once,asked_any,97.5694
+test,4B,SFT,s1731-once,asked_any,97.1065
+test,4B,SFT,s9083-once,asked_any,97.6852
+test,4B,SFT,s6221-once,asked_both,95.1389
+test,4B,SFT,s1731-once,asked_both,94.213
+test,4B,SFT,s9083-once,asked_both,95.3704
+test,4B,SFT,s6221-once,correct_given_asked,50.6786
+test,4B,SFT,s1731-once,correct_given_asked,52.0822
+test,4B,SFT,s9083-once,correct_given_asked,50.8382
+test,4B,SFT,s6221-once,decision,6.6065
+test,4B,SFT,s1731-once,decision,6.6713
+test,4B,SFT,s9083-once,decision,6.6296
+test,4B,SFT,s6221-once,prose,7.1389
+test,4B,SFT,s1731-once,prose,7.1019
+test,4B,SFT,s9083-once,prose,7.4259
+test,4B,SFT,s6221-once,prose_swap_gap,3.8981
+test,4B,SFT,s1731-once,prose_swap_gap,3.7454
+test,4B,SFT,s9083-once,prose_swap_gap,3.787
+test,4B,SFT,s6221-once,prose_twins,39.8148
+test,4B,SFT,s1731-once,prose_twins,38.8889
+test,4B,SFT,s9083-once,prose_twins,40.7407
+test,4B,SFT,s6221-once,reply_valid,100
+test,4B,SFT,s1731-once,reply_valid,100
+test,4B,SFT,s9083-once,reply_valid,100
+test,4B,SFT,s6221-once,twins,25.9259
+test,4B,SFT,s1731-once,twins,27.3148
+test,4B,SFT,s9083-once,twins,26.8519
+test,4B,GRPO,s6221-grpo,asked_any,100
+test,4B,GRPO,s1731-grpo,asked_any,100
+test,4B,GRPO,s9083-grpo,asked_any,100
+test,4B,GRPO,s6221-grpo,asked_both,100
+test,4B,GRPO,s1731-grpo,asked_both,100
+test,4B,GRPO,s9083-grpo,asked_both,100
+test,4B,GRPO,s6221-grpo,correct_given_asked,72.9167
+test,4B,GRPO,s1731-grpo,correct_given_asked,82.8704
+test,4B,GRPO,s9083-grpo,correct_given_asked,58.3333
+test,4B,GRPO,s6221-grpo,decision,8.2917
+test,4B,GRPO,s1731-grpo,decision,8.9352
+test,4B,GRPO,s9083-grpo,decision,7.2778
+test,4B,GRPO,s6221-grpo,prose,9.3611
+test,4B,GRPO,s1731-grpo,prose,8.662
+test,4B,GRPO,s9083-grpo,prose,8.7083
+test,4B,GRPO,s6221-grpo,prose_swap_gap,5.4398
+test,4B,GRPO,s1731-grpo,prose_swap_gap,5.0833
+test,4B,GRPO,s9083-grpo,prose_swap_gap,4.8148
+test,4B,GRPO,s6221-grpo,prose_twins,82.8704
+test,4B,GRPO,s1731-grpo,prose_twins,61.1111
+test,4B,GRPO,s9083-grpo,prose_twins,70.8333
+test,4B,GRPO,s6221-grpo,reply_valid,100
+test,4B,GRPO,s1731-grpo,reply_valid,100
+test,4B,GRPO,s9083-grpo,reply_valid,100
+test,4B,GRPO,s6221-grpo,twins,55.5556
+test,4B,GRPO,s1731-grpo,twins,70.3704
+test,4B,GRPO,s9083-grpo,twins,37.963
+test,4B,DoctorRSI,s6221-on-r8,asked_any,100
+test,4B,DoctorRSI,s1731-on-r8,asked_any,100
+test,4B,DoctorRSI,s9083-on-r8,asked_any,100
+test,4B,DoctorRSI,s6221-on-r8,asked_both,100
+test,4B,DoctorRSI,s1731-on-r8,asked_both,100
+test,4B,DoctorRSI,s9083-on-r8,asked_both,100
+test,4B,DoctorRSI,s6221-on-r8,correct_given_asked,45.6019
+test,4B,DoctorRSI,s1731-on-r8,correct_given_asked,52.0833
+test,4B,DoctorRSI,s9083-on-r8,correct_given_asked,47.4537
+test,4B,DoctorRSI,s6221-on-r8,decision,6.3565
+test,4B,DoctorRSI,s1731-on-r8,decision,6.8194
+test,4B,DoctorRSI,s9083-on-r8,decision,6.4954
+test,4B,DoctorRSI,s6221-on-r8,prose,6.9398
+test,4B,DoctorRSI,s1731-on-r8,prose,7.3704
+test,4B,DoctorRSI,s9083-on-r8,prose,7.1528
+test,4B,DoctorRSI,s6221-on-r8,prose_swap_gap,3.4306
+test,4B,DoctorRSI,s1731-on-r8,prose_swap_gap,3.7824
+test,4B,DoctorRSI,s9083-on-r8,prose_swap_gap,3.5185
+test,4B,DoctorRSI,s6221-on-r8,prose_twins,35.1852
+test,4B,DoctorRSI,s1731-on-r8,prose_twins,41.2037
+test,4B,DoctorRSI,s9083-on-r8,prose_twins,35.6481
+test,4B,DoctorRSI,s6221-on-r8,reply_valid,100
+test,4B,DoctorRSI,s1731-on-r8,reply_valid,100
+test,4B,DoctorRSI,s9083-on-r8,reply_valid,100
+test,4B,DoctorRSI,s6221-on-r8,twins,20.8333
+test,4B,DoctorRSI,s1731-on-r8,twins,28.7037
+test,4B,DoctorRSI,s9083-on-r8,twins,20.3704
+test,4B,Fixed collector,s6221-static-r8,asked_any,96.9907
+test,4B,Fixed collector,s1731-static-r8,asked_any,96.9907
+test,4B,Fixed collector,s9083-static-r8,asked_any,96.6435
+test,4B,Fixed collector,s6221-static-r8,asked_both,93.9815
+test,4B,Fixed collector,s1731-static-r8,asked_both,93.9815
+test,4B,Fixed collector,s9083-static-r8,asked_both,93.287
+test,4B,Fixed collector,s6221-static-r8,correct_given_asked,53.1872
+test,4B,Fixed collector,s1731-static-r8,correct_given_asked,53.4961
+test,4B,Fixed collector,s9083-static-r8,correct_given_asked,52.771
+test,4B,Fixed collector,s6221-static-r8,decision,6.7176
+test,4B,Fixed collector,s1731-static-r8,decision,6.7083
+test,4B,Fixed collector,s9083-static-r8,decision,6.6435
+test,4B,Fixed collector,s6221-static-r8,prose,7.2361
+test,4B,Fixed collector,s1731-static-r8,prose,7.2176
+test,4B,Fixed collector,s9083-static-r8,prose,6.8333
+test,4B,Fixed collector,s6221-static-r8,prose_swap_gap,3.8519
+test,4B,Fixed collector,s1731-static-r8,prose_swap_gap,3.8935
+test,4B,Fixed collector,s9083-static-r8,prose_swap_gap,3.6296
+test,4B,Fixed collector,s6221-static-r8,prose_twins,38.8889
+test,4B,Fixed collector,s1731-static-r8,prose_twins,39.3519
+test,4B,Fixed collector,s9083-static-r8,prose_twins,34.2593
+test,4B,Fixed collector,s6221-static-r8,reply_valid,100
+test,4B,Fixed collector,s1731-static-r8,reply_valid,100
+test,4B,Fixed collector,s9083-static-r8,reply_valid,100
+test,4B,Fixed collector,s6221-static-r8,twins,27.7778
+test,4B,Fixed collector,s1731-static-r8,twins,28.7037
+test,4B,Fixed collector,s9083-static-r8,twins,28.7037
+test,4B,Decision supervision,s6221-decision-r8,asked_any,100
+test,4B,Decision supervision,s1731-decision-r8,asked_any,100
+test,4B,Decision supervision,s9083-decision-r8,asked_any,99.7685
+test,4B,Decision supervision,s6221-decision-r8,asked_both,100
+test,4B,Decision supervision,s1731-decision-r8,asked_both,100
+test,4B,Decision supervision,s9083-decision-r8,asked_both,99.537
+test,4B,Decision supervision,s6221-decision-r8,correct_given_asked,67.3611
+test,4B,Decision supervision,s1731-decision-r8,correct_given_asked,78.9352
+test,4B,Decision supervision,s9083-decision-r8,correct_given_asked,73.7269
+test,4B,Decision supervision,s6221-decision-r8,decision,7.9213
+test,4B,Decision supervision,s1731-decision-r8,decision,8.7176
+test,4B,Decision supervision,s9083-decision-r8,decision,8.3009
+test,4B,Decision supervision,s6221-decision-r8,prose,6.963
+test,4B,Decision supervision,s1731-decision-r8,prose,7.4306
+test,4B,Decision supervision,s9083-decision-r8,prose,7.1065
+test,4B,Decision supervision,s6221-decision-r8,prose_swap_gap,3.4954
+test,4B,Decision supervision,s1731-decision-r8,prose_swap_gap,3.9444
+test,4B,Decision supervision,s9083-decision-r8,prose_swap_gap,3.5
+test,4B,Decision supervision,s6221-decision-r8,prose_twins,33.7963
+test,4B,Decision supervision,s1731-decision-r8,prose_twins,44.4444
+test,4B,Decision supervision,s9083-decision-r8,prose_twins,34.7222
+test,4B,Decision supervision,s6221-decision-r8,reply_valid,100
+test,4B,Decision supervision,s1731-decision-r8,reply_valid,100
+test,4B,Decision supervision,s9083-decision-r8,reply_valid,100
+test,4B,Decision supervision,s6221-decision-r8,twins,45.8333
+test,4B,Decision supervision,s1731-decision-r8,twins,61.1111
+test,4B,Decision supervision,s9083-decision-r8,twins,56.0185
+test,4B,Vanilla + interview prompt,prompt,asked_any,92.7083
+test,4B,Vanilla + interview prompt,prompt,asked_both,85.4167
+test,4B,Vanilla + interview prompt,prompt,correct_given_asked,54.7542
+test,4B,Vanilla + interview prompt,prompt,decision,6.3241
+test,4B,Vanilla + interview prompt,prompt,prose,6.963
+test,4B,Vanilla + interview prompt,prompt,prose_swap_gap,3.8796
+test,4B,Vanilla + interview prompt,prompt,prose_twins,37.037
+test,4B,Vanilla + interview prompt,prompt,reply_valid,100
+test,4B,Vanilla + interview prompt,prompt,twins,25.9259
+test,4B,DoctorRSI + interview prompt,s6221-on-r8-card,asked_any,100
+test,4B,DoctorRSI + interview prompt,s1731-on-r8-card,asked_any,99.8843
+test,4B,DoctorRSI + interview prompt,s9083-on-r8-card,asked_any,100
+test,4B,DoctorRSI + interview prompt,s6221-on-r8-card,asked_both,100
+test,4B,DoctorRSI + interview prompt,s1731-on-r8-card,asked_both,99.7685
+test,4B,DoctorRSI + interview prompt,s9083-on-r8-card,asked_both,100
+test,4B,DoctorRSI + interview prompt,s6221-on-r8-card,correct_given_asked,52.5463
+test,4B,DoctorRSI + interview prompt,s1731-on-r8-card,correct_given_asked,56.3998
+test,4B,DoctorRSI + interview prompt,s9083-on-r8-card,correct_given_asked,56.713
+test,4B,DoctorRSI + interview prompt,s6221-on-r8-card,decision,6.838
+test,4B,DoctorRSI + interview prompt,s1731-on-r8-card,decision,7.1065
+test,4B,DoctorRSI + interview prompt,s9083-on-r8-card,decision,7.1806
+test,4B,DoctorRSI + interview prompt,s6221-on-r8-card,prose,7.375
+test,4B,DoctorRSI + interview prompt,s1731-on-r8-card,prose,7.7917
+test,4B,DoctorRSI + interview prompt,s9083-on-r8-card,prose,7.338
+test,4B,DoctorRSI + interview prompt,s6221-on-r8-card,prose_swap_gap,3.787
+test,4B,DoctorRSI + interview prompt,s1731-on-r8-card,prose_swap_gap,4.2176
+test,4B,DoctorRSI + interview prompt,s9083-on-r8-card,prose_swap_gap,3.7037
+test,4B,DoctorRSI + interview prompt,s6221-on-r8-card,prose_twins,41.6667
+test,4B,DoctorRSI + interview prompt,s1731-on-r8-card,prose_twins,49.537
+test,4B,DoctorRSI + interview prompt,s9083-on-r8-card,prose_twins,40.7407
+test,4B,DoctorRSI + interview prompt,s6221-on-r8-card,reply_valid,100
+test,4B,DoctorRSI + interview prompt,s1731-on-r8-card,reply_valid,100
+test,4B,DoctorRSI + interview prompt,s9083-on-r8-card,reply_valid,100
+test,4B,DoctorRSI + interview prompt,s6221-on-r8-card,twins,30.5556
+test,4B,DoctorRSI + interview prompt,s1731-on-r8-card,twins,34.7222
+test,4B,DoctorRSI + interview prompt,s9083-on-r8-card,twins,34.2593
+test,4B,Oracle questions,oracle,asked_any,100
+test,4B,Oracle questions,oracle,asked_both,100
+test,4B,Oracle questions,oracle,correct_given_asked,49.3056
+test,4B,Oracle questions,oracle,decision,6.6806
+test,4B,Oracle questions,oracle,prose,7.0185
+test,4B,Oracle questions,oracle,prose_swap_gap,3.625
+test,4B,Oracle questions,oracle,prose_twins,37.037
+test,4B,Oracle questions,oracle,reply_valid,100
+test,4B,Oracle questions,oracle,twins,24.0741
+test,4B,Always first option,position,asked_any,38.6574
+test,4B,Always first option,position,asked_both,12.5
+test,4B,Always first option,position,decision,2.2546
+test,4B,Always first option,position,prose,2.1389
+test,4B,Always first option,position,prose_swap_gap,0.9444
+test,4B,Always first option,position,prose_twins,4.6296
+test,4B,Always first option,position,reply_valid,100
+test,4B,Always first option,position,twins,2.3148
+test,4B,gpt-oss-20b doctor,20b,asked_any,78.3565
+test,4B,gpt-oss-20b doctor,20b,asked_both,57.1759
+test,4B,gpt-oss-20b doctor,20b,correct_given_asked,64.3815
+test,4B,gpt-oss-20b doctor,20b,decision,5.7639
+test,4B,gpt-oss-20b doctor,20b,prose,5.2315
+test,4B,gpt-oss-20b doctor,20b,prose_swap_gap,2.3796
+test,4B,gpt-oss-20b doctor,20b,prose_twins,17.1296
+test,4B,gpt-oss-20b doctor,20b,reply_valid,100
+test,4B,gpt-oss-20b doctor,20b,twins,18.9815
+test,4B,DoctorRSI R1,s6221-on-r1,asked_any,93.8657
+test,4B,DoctorRSI R1,s1731-on-r1,asked_any,93.287
+test,4B,DoctorRSI R1,s9083-on-r1,asked_any,93.75
+test,4B,DoctorRSI R1,s6221-on-r1,asked_both,87.7315
+test,4B,DoctorRSI R1,s1731-on-r1,asked_both,86.5741
+test,4B,DoctorRSI R1,s9083-on-r1,asked_both,87.5
+test,4B,DoctorRSI R1,s6221-on-r1,correct_given_asked,51.5307
+test,4B,DoctorRSI R1,s1731-on-r1,correct_given_asked,52.0327
+test,4B,DoctorRSI R1,s9083-on-r1,correct_given_asked,53.8702
+test,4B,DoctorRSI R1,s6221-on-r1,decision,6.3472
+test,4B,DoctorRSI R1,s1731-on-r1,decision,6.3241
+test,4B,DoctorRSI R1,s9083-on-r1,decision,6.4491
+test,4B,DoctorRSI R1,s6221-on-r1,prose,7.0463
+test,4B,DoctorRSI R1,s1731-on-r1,prose,7.0972
+test,4B,DoctorRSI R1,s9083-on-r1,prose,7.0139
+test,4B,DoctorRSI R1,s6221-on-r1,prose_swap_gap,3.8148
+test,4B,DoctorRSI R1,s1731-on-r1,prose_swap_gap,3.8148
+test,4B,DoctorRSI R1,s9083-on-r1,prose_swap_gap,3.7917
+test,4B,DoctorRSI R1,s6221-on-r1,prose_twins,37.5
+test,4B,DoctorRSI R1,s1731-on-r1,prose_twins,38.4259
+test,4B,DoctorRSI R1,s9083-on-r1,prose_twins,39.3519
+test,4B,DoctorRSI R1,s6221-on-r1,reply_valid,100
+test,4B,DoctorRSI R1,s1731-on-r1,reply_valid,100
+test,4B,DoctorRSI R1,s9083-on-r1,reply_valid,100
+test,4B,DoctorRSI R1,s6221-on-r1,twins,22.2222
+test,4B,DoctorRSI R1,s1731-on-r1,twins,23.6111
+test,4B,DoctorRSI R1,s9083-on-r1,twins,25.0
+test,4B,DoctorRSI R2,s6221-on-r2,asked_any,94.9074
+test,4B,DoctorRSI R2,s1731-on-r2,asked_any,96.5278
+test,4B,DoctorRSI R2,s9083-on-r2,asked_any,96.2963
+test,4B,DoctorRSI R2,s6221-on-r2,asked_both,89.8148
+test,4B,DoctorRSI R2,s1731-on-r2,asked_both,93.0556
+test,4B,DoctorRSI R2,s9083-on-r2,asked_both,92.5926
+test,4B,DoctorRSI R2,s6221-on-r2,correct_given_asked,49.7149
+test,4B,DoctorRSI R2,s1731-on-r2,correct_given_asked,51.0117
+test,4B,DoctorRSI R2,s9083-on-r2,correct_given_asked,49.5893
+test,4B,DoctorRSI R2,s6221-on-r2,decision,6.3102
+test,4B,DoctorRSI R2,s1731-on-r2,decision,6.5417
+test,4B,DoctorRSI R2,s9083-on-r2,decision,6.4722
+test,4B,DoctorRSI R2,s6221-on-r2,prose,6.9213
+test,4B,DoctorRSI R2,s1731-on-r2,prose,7.4028
+test,4B,DoctorRSI R2,s9083-on-r2,prose,7.2083
+test,4B,DoctorRSI R2,s6221-on-r2,prose_swap_gap,3.6065
+test,4B,DoctorRSI R2,s1731-on-r2,prose_swap_gap,3.9954
+test,4B,DoctorRSI R2,s9083-on-r2,prose_swap_gap,3.9259
+test,4B,DoctorRSI R2,s6221-on-r2,prose_twins,35.1852
+test,4B,DoctorRSI R2,s1731-on-r2,prose_twins,46.7593
+test,4B,DoctorRSI R2,s9083-on-r2,prose_twins,40.2778
+test,4B,DoctorRSI R2,s6221-on-r2,reply_valid,100
+test,4B,DoctorRSI R2,s1731-on-r2,reply_valid,100
+test,4B,DoctorRSI R2,s9083-on-r2,reply_valid,100
+test,4B,DoctorRSI R2,s6221-on-r2,twins,22.6852
+test,4B,DoctorRSI R2,s1731-on-r2,twins,23.6111
+test,4B,DoctorRSI R2,s9083-on-r2,twins,22.2222
+test,4B,DoctorRSI R3,s6221-on-r3,asked_any,97.338
+test,4B,DoctorRSI R3,s1731-on-r3,asked_any,98.0324
+test,4B,DoctorRSI R3,s9083-on-r3,asked_any,98.2639
+test,4B,DoctorRSI R3,s6221-on-r3,asked_both,94.6759
+test,4B,DoctorRSI R3,s1731-on-r3,asked_both,96.0648
+test,4B,DoctorRSI R3,s9083-on-r3,asked_both,96.5278
+test,4B,DoctorRSI R3,s6221-on-r3,correct_given_asked,48.8269
+test,4B,DoctorRSI R3,s1731-on-r3,correct_given_asked,51.685
+test,4B,DoctorRSI R3,s9083-on-r3,correct_given_asked,47.7533
+test,4B,DoctorRSI R3,s6221-on-r3,decision,6.5139
+test,4B,DoctorRSI R3,s1731-on-r3,decision,6.6806
+test,4B,DoctorRSI R3,s9083-on-r3,decision,6.4722
+test,4B,DoctorRSI R3,s6221-on-r3,prose,7.5509
+test,4B,DoctorRSI R3,s1731-on-r3,prose,7.6481
+test,4B,DoctorRSI R3,s9083-on-r3,prose,7.5046
+test,4B,DoctorRSI R3,s6221-on-r3,prose_swap_gap,4.0694
+test,4B,DoctorRSI R3,s1731-on-r3,prose_swap_gap,4.0602
+test,4B,DoctorRSI R3,s9083-on-r3,prose_swap_gap,3.9954
+test,4B,DoctorRSI R3,s6221-on-r3,prose_twins,44.4444
+test,4B,DoctorRSI R3,s1731-on-r3,prose_twins,46.7593
+test,4B,DoctorRSI R3,s9083-on-r3,prose_twins,43.5185
+test,4B,DoctorRSI R3,s6221-on-r3,reply_valid,100
+test,4B,DoctorRSI R3,s1731-on-r3,reply_valid,100
+test,4B,DoctorRSI R3,s9083-on-r3,reply_valid,100
+test,4B,DoctorRSI R3,s6221-on-r3,twins,22.2222
+test,4B,DoctorRSI R3,s1731-on-r3,twins,27.3148
+test,4B,DoctorRSI R3,s9083-on-r3,twins,22.6852
+test,4B,DoctorRSI R4,s6221-on-r4,asked_any,98.3796
+test,4B,DoctorRSI R4,s1731-on-r4,asked_any,98.4954
+test,4B,DoctorRSI R4,s9083-on-r4,asked_any,98.1481
+test,4B,DoctorRSI R4,s6221-on-r4,asked_both,96.7593
+test,4B,DoctorRSI R4,s1731-on-r4,asked_both,96.9907
+test,4B,DoctorRSI R4,s9083-on-r4,asked_both,96.2963
+test,4B,DoctorRSI R4,s6221-on-r4,correct_given_asked,48.4852
+test,4B,DoctorRSI R4,s1731-on-r4,correct_given_asked,52.0476
+test,4B,DoctorRSI R4,s9083-on-r4,correct_given_asked,45.5729
+test,4B,DoctorRSI R4,s6221-on-r4,decision,6.4954
+test,4B,DoctorRSI R4,s1731-on-r4,decision,6.7639
+test,4B,DoctorRSI R4,s9083-on-r4,decision,6.2685
+test,4B,DoctorRSI R4,s6221-on-r4,prose,7.2917
+test,4B,DoctorRSI R4,s1731-on-r4,prose,7.662
+test,4B,DoctorRSI R4,s9083-on-r4,prose,7.3287
+test,4B,DoctorRSI R4,s6221-on-r4,prose_swap_gap,3.6713
+test,4B,DoctorRSI R4,s1731-on-r4,prose_swap_gap,4.1528
+test,4B,DoctorRSI R4,s9083-on-r4,prose_swap_gap,3.8519
+test,4B,DoctorRSI R4,s6221-on-r4,prose_twins,38.4259
+test,4B,DoctorRSI R4,s1731-on-r4,prose_twins,46.2963
+test,4B,DoctorRSI R4,s9083-on-r4,prose_twins,40.7407
+test,4B,DoctorRSI R4,s6221-on-r4,reply_valid,100
+test,4B,DoctorRSI R4,s1731-on-r4,reply_valid,100
+test,4B,DoctorRSI R4,s9083-on-r4,reply_valid,100
+test,4B,DoctorRSI R4,s6221-on-r4,twins,20.8333
+test,4B,DoctorRSI R4,s1731-on-r4,twins,26.8519
+test,4B,DoctorRSI R4,s9083-on-r4,twins,18.0556
+test,4B,DoctorRSI R5,s6221-on-r5,asked_any,98.7269
+test,4B,DoctorRSI R5,s1731-on-r5,asked_any,98.8426
+test,4B,DoctorRSI R5,s9083-on-r5,asked_any,98.8426
+test,4B,DoctorRSI R5,s6221-on-r5,asked_both,97.4537
+test,4B,DoctorRSI R5,s1731-on-r5,asked_both,97.6852
+test,4B,DoctorRSI R5,s9083-on-r5,asked_both,97.6852
+test,4B,DoctorRSI R5,s6221-on-r5,correct_given_asked,44.5108
+test,4B,DoctorRSI R5,s1731-on-r5,correct_given_asked,51.5129
+test,4B,DoctorRSI R5,s9083-on-r5,correct_given_asked,43.6921
+test,4B,DoctorRSI R5,s6221-on-r5,decision,6.25
+test,4B,DoctorRSI R5,s1731-on-r5,decision,6.7407
+test,4B,DoctorRSI R5,s9083-on-r5,decision,6.2269
+test,4B,DoctorRSI R5,s6221-on-r5,prose,7.1296
+test,4B,DoctorRSI R5,s1731-on-r5,prose,7.5972
+test,4B,DoctorRSI R5,s9083-on-r5,prose,7.1574
+test,4B,DoctorRSI R5,s6221-on-r5,prose_swap_gap,3.5833
+test,4B,DoctorRSI R5,s1731-on-r5,prose_swap_gap,3.9259
+test,4B,DoctorRSI R5,s9083-on-r5,prose_swap_gap,3.537
+test,4B,DoctorRSI R5,s6221-on-r5,prose_twins,38.8889
+test,4B,DoctorRSI R5,s1731-on-r5,prose_twins,46.2963
+test,4B,DoctorRSI R5,s9083-on-r5,prose_twins,37.5
+test,4B,DoctorRSI R5,s6221-on-r5,reply_valid,100
+test,4B,DoctorRSI R5,s1731-on-r5,reply_valid,100
+test,4B,DoctorRSI R5,s9083-on-r5,reply_valid,100
+test,4B,DoctorRSI R5,s6221-on-r5,twins,16.6667
+test,4B,DoctorRSI R5,s1731-on-r5,twins,25.9259
+test,4B,DoctorRSI R5,s9083-on-r5,twins,16.2037
+test,4B,DoctorRSI R6,s6221-on-r6,asked_any,99.537
+test,4B,DoctorRSI R6,s1731-on-r6,asked_any,98.7269
+test,4B,DoctorRSI R6,s9083-on-r6,asked_any,99.3056
+test,4B,DoctorRSI R6,s6221-on-r6,asked_both,99.0741
+test,4B,DoctorRSI R6,s1731-on-r6,asked_both,97.4537
+test,4B,DoctorRSI R6,s9083-on-r6,asked_both,98.6111
+test,4B,DoctorRSI R6,s6221-on-r6,correct_given_asked,45.7465
+test,4B,DoctorRSI R6,s1731-on-r6,correct_given_asked,50.6304
+test,4B,DoctorRSI R6,s9083-on-r6,correct_given_asked,44.2419
+test,4B,DoctorRSI R6,s6221-on-r6,decision,6.3333
+test,4B,DoctorRSI R6,s1731-on-r6,decision,6.7037
+test,4B,DoctorRSI R6,s9083-on-r6,decision,6.2824
+test,4B,DoctorRSI R6,s6221-on-r6,prose,6.9444
+test,4B,DoctorRSI R6,s1731-on-r6,prose,7.7269
+test,4B,DoctorRSI R6,s9083-on-r6,prose,7.0278
+test,4B,DoctorRSI R6,s6221-on-r6,prose_swap_gap,3.4537
+test,4B,DoctorRSI R6,s1731-on-r6,prose_swap_gap,4.1343
+test,4B,DoctorRSI R6,s9083-on-r6,prose_swap_gap,3.4722
+test,4B,DoctorRSI R6,s6221-on-r6,prose_twins,35.6481
+test,4B,DoctorRSI R6,s1731-on-r6,prose_twins,49.0741
+test,4B,DoctorRSI R6,s9083-on-r6,prose_twins,35.1852
+test,4B,DoctorRSI R6,s6221-on-r6,reply_valid,100
+test,4B,DoctorRSI R6,s1731-on-r6,reply_valid,100
+test,4B,DoctorRSI R6,s9083-on-r6,reply_valid,100
+test,4B,DoctorRSI R6,s6221-on-r6,twins,18.5185
+test,4B,DoctorRSI R6,s1731-on-r6,twins,26.3889
+test,4B,DoctorRSI R6,s9083-on-r6,twins,18.5185
+test,4B,DoctorRSI R7,s6221-on-r7,asked_any,100
+test,4B,DoctorRSI R7,s1731-on-r7,asked_any,99.8843
+test,4B,DoctorRSI R7,s9083-on-r7,asked_any,100
+test,4B,DoctorRSI R7,s6221-on-r7,asked_both,100
+test,4B,DoctorRSI R7,s1731-on-r7,asked_both,99.7685
+test,4B,DoctorRSI R7,s9083-on-r7,asked_both,100
+test,4B,DoctorRSI R7,s6221-on-r7,correct_given_asked,45.1389
+test,4B,DoctorRSI R7,s1731-on-r7,correct_given_asked,51.988
+test,4B,DoctorRSI R7,s9083-on-r7,correct_given_asked,49.3056
+test,4B,DoctorRSI R7,s6221-on-r7,decision,6.3009
+test,4B,DoctorRSI R7,s1731-on-r7,decision,6.8426
+test,4B,DoctorRSI R7,s9083-on-r7,decision,6.625
+test,4B,DoctorRSI R7,s6221-on-r7,prose,7.213
+test,4B,DoctorRSI R7,s1731-on-r7,prose,7.463
+test,4B,DoctorRSI R7,s9083-on-r7,prose,6.75
+test,4B,DoctorRSI R7,s6221-on-r7,prose_swap_gap,3.7639
+test,4B,DoctorRSI R7,s1731-on-r7,prose_swap_gap,3.8611
+test,4B,DoctorRSI R7,s9083-on-r7,prose_swap_gap,3.2315
+test,4B,DoctorRSI R7,s6221-on-r7,prose_twins,41.2037
+test,4B,DoctorRSI R7,s1731-on-r7,prose_twins,42.5926
+test,4B,DoctorRSI R7,s9083-on-r7,prose_twins,31.4815
+test,4B,DoctorRSI R7,s6221-on-r7,reply_valid,100
+test,4B,DoctorRSI R7,s1731-on-r7,reply_valid,100
+test,4B,DoctorRSI R7,s9083-on-r7,reply_valid,100
+test,4B,DoctorRSI R7,s6221-on-r7,twins,20.3704
+test,4B,DoctorRSI R7,s1731-on-r7,twins,29.1667
+test,4B,DoctorRSI R7,s9083-on-r7,twins,24.0741
+test,4B,DoctorRSI R8,s6221-on-r8,asked_any,100
+test,4B,DoctorRSI R8,s1731-on-r8,asked_any,100
+test,4B,DoctorRSI R8,s9083-on-r8,asked_any,100
+test,4B,DoctorRSI R8,s6221-on-r8,asked_both,100
+test,4B,DoctorRSI R8,s1731-on-r8,asked_both,100
+test,4B,DoctorRSI R8,s9083-on-r8,asked_both,100
+test,4B,DoctorRSI R8,s6221-on-r8,correct_given_asked,45.6019
+test,4B,DoctorRSI R8,s1731-on-r8,correct_given_asked,52.0833
+test,4B,DoctorRSI R8,s9083-on-r8,correct_given_asked,47.4537
+test,4B,DoctorRSI R8,s6221-on-r8,decision,6.3565
+test,4B,DoctorRSI R8,s1731-on-r8,decision,6.8194
+test,4B,DoctorRSI R8,s9083-on-r8,decision,6.4954
+test,4B,DoctorRSI R8,s6221-on-r8,prose,6.9398
+test,4B,DoctorRSI R8,s1731-on-r8,prose,7.3704
+test,4B,DoctorRSI R8,s9083-on-r8,prose,7.1528
+test,4B,DoctorRSI R8,s6221-on-r8,prose_swap_gap,3.4306
+test,4B,DoctorRSI R8,s1731-on-r8,prose_swap_gap,3.7824
+test,4B,DoctorRSI R8,s9083-on-r8,prose_swap_gap,3.5185
+test,4B,DoctorRSI R8,s6221-on-r8,prose_twins,35.1852
+test,4B,DoctorRSI R8,s1731-on-r8,prose_twins,41.2037
+test,4B,DoctorRSI R8,s9083-on-r8,prose_twins,35.6481
+test,4B,DoctorRSI R8,s6221-on-r8,reply_valid,100
+test,4B,DoctorRSI R8,s1731-on-r8,reply_valid,100
+test,4B,DoctorRSI R8,s9083-on-r8,reply_valid,100
+test,4B,DoctorRSI R8,s6221-on-r8,twins,20.8333
+test,4B,DoctorRSI R8,s1731-on-r8,twins,28.7037
+test,4B,DoctorRSI R8,s9083-on-r8,twins,20.3704
+test,4B,w/o selection,s6221-on-r8,asked_any,75.1157
+test,4B,w/o selection,s1731-on-r8,asked_any,85.0694
+test,4B,w/o selection,s9083-on-r8,asked_any,66.088
+test,4B,w/o selection,s6221-on-r8,asked_both,53.4722
+test,4B,w/o selection,s1731-on-r8,asked_both,71.0648
+test,4B,w/o selection,s9083-on-r8,asked_both,39.8148
+test,4B,w/o selection,s6221-on-r8,correct_given_asked,52.5775
+test,4B,w/o selection,s1731-on-r8,correct_given_asked,51.092
+test,4B,w/o selection,s9083-on-r8,correct_given_asked,51.342
+test,4B,w/o selection,s6221-on-r8,decision,4.8611
+test,4B,w/o selection,s1731-on-r8,decision,5.7222
+test,4B,w/o selection,s9083-on-r8,decision,4.1065
+test,4B,w/o selection,s6221-on-r8,prose,4.8241
+test,4B,w/o selection,s1731-on-r8,prose,5.3009
+test,4B,w/o selection,s9083-on-r8,prose,3.7083
+test,4B,w/o selection,s6221-on-r8,prose_swap_gap,2.4074
+test,4B,w/o selection,s1731-on-r8,prose_swap_gap,2.5926
+test,4B,w/o selection,s9083-on-r8,prose_swap_gap,1.6528
+test,4B,w/o selection,s6221-on-r8,prose_twins,19.9074
+test,4B,w/o selection,s1731-on-r8,prose_twins,19.4444
+test,4B,w/o selection,s9083-on-r8,prose_twins,8.7963
+test,4B,w/o selection,s6221-on-r8,reply_valid,100
+test,4B,w/o selection,s1731-on-r8,reply_valid,100
+test,4B,w/o selection,s9083-on-r8,reply_valid,100
+test,4B,w/o selection,s6221-on-r8,twins,15.2778
+test,4B,w/o selection,s1731-on-r8,twins,20.8333
+test,4B,w/o selection,s9083-on-r8,twins,7.8704
+test,4B,w/o full-score filter,s6221-on-r8,asked_any,90.3935
+test,4B,w/o full-score filter,s1731-on-r8,asked_any,96.2963
+test,4B,w/o full-score filter,s9083-on-r8,asked_any,90.162
+test,4B,w/o full-score filter,s6221-on-r8,asked_both,81.25
+test,4B,w/o full-score filter,s1731-on-r8,asked_both,92.5926
+test,4B,w/o full-score filter,s9083-on-r8,asked_both,80.3241
+test,4B,w/o full-score filter,s6221-on-r8,correct_given_asked,42.2212
+test,4B,w/o full-score filter,s1731-on-r8,correct_given_asked,49.2022
+test,4B,w/o full-score filter,s9083-on-r8,correct_given_asked,41.7046
+test,4B,w/o full-score filter,s6221-on-r8,decision,5.4213
+test,4B,w/o full-score filter,s1731-on-r8,decision,6.4259
+test,4B,w/o full-score filter,s9083-on-r8,decision,5.4815
+test,4B,w/o full-score filter,s6221-on-r8,prose,6.2731
+test,4B,w/o full-score filter,s1731-on-r8,prose,6.8843
+test,4B,w/o full-score filter,s9083-on-r8,prose,6.7685
+test,4B,w/o full-score filter,s6221-on-r8,prose_swap_gap,3.287
+test,4B,w/o full-score filter,s1731-on-r8,prose_swap_gap,3.537
+test,4B,w/o full-score filter,s9083-on-r8,prose_swap_gap,3.537
+test,4B,w/o full-score filter,s6221-on-r8,prose_twins,33.7963
+test,4B,w/o full-score filter,s1731-on-r8,prose_twins,37.037
+test,4B,w/o full-score filter,s9083-on-r8,prose_twins,36.1111
+test,4B,w/o full-score filter,s6221-on-r8,reply_valid,100
+test,4B,w/o full-score filter,s1731-on-r8,reply_valid,100
+test,4B,w/o full-score filter,s9083-on-r8,reply_valid,100
+test,4B,w/o full-score filter,s6221-on-r8,twins,12.963
+test,4B,w/o full-score filter,s1731-on-r8,twins,25.463
+test,4B,w/o full-score filter,s9083-on-r8,twins,12.5
+test,4B,w/o collection prompt,s6221-on-r8,asked_any,98.7269
+test,4B,w/o collection prompt,s1731-on-r8,asked_any,97.5694
+test,4B,w/o collection prompt,s9083-on-r8,asked_any,99.3056
+test,4B,w/o collection prompt,s6221-on-r8,asked_both,97.4537
+test,4B,w/o collection prompt,s1731-on-r8,asked_both,95.1389
+test,4B,w/o collection prompt,s9083-on-r8,asked_both,98.6111
+test,4B,w/o collection prompt,s6221-on-r8,correct_given_asked,48.2162
+test,4B,w/o collection prompt,s1731-on-r8,correct_given_asked,41.9662
+test,4B,w/o collection prompt,s9083-on-r8,correct_given_asked,48.9873
+test,4B,w/o collection prompt,s6221-on-r8,decision,6.5324
+test,4B,w/o collection prompt,s1731-on-r8,decision,5.9769
+test,4B,w/o collection prompt,s9083-on-r8,decision,6.5972
+test,4B,w/o collection prompt,s6221-on-r8,prose,7.1991
+test,4B,w/o collection prompt,s1731-on-r8,prose,6.412
+test,4B,w/o collection prompt,s9083-on-r8,prose,7.4306
+test,4B,w/o collection prompt,s6221-on-r8,prose_swap_gap,3.6389
+test,4B,w/o collection prompt,s1731-on-r8,prose_swap_gap,3.1019
+test,4B,w/o collection prompt,s9083-on-r8,prose_swap_gap,3.9306
+test,4B,w/o collection prompt,s6221-on-r8,prose_twins,37.5
+test,4B,w/o collection prompt,s1731-on-r8,prose_twins,27.7778
+test,4B,w/o collection prompt,s9083-on-r8,prose_twins,39.3519
+test,4B,w/o collection prompt,s6221-on-r8,reply_valid,99.0741
+test,4B,w/o collection prompt,s1731-on-r8,reply_valid,100
+test,4B,w/o collection prompt,s9083-on-r8,reply_valid,100
+test,4B,w/o collection prompt,s6221-on-r8,twins,21.7593
+test,4B,w/o collection prompt,s1731-on-r8,twins,12.963
+test,4B,w/o collection prompt,s9083-on-r8,twins,23.1481
+dev,1.7B,Vanilla,raw,asked_any,62.1528
+dev,1.7B,Vanilla,raw,asked_both,31.25
+dev,1.7B,Vanilla,raw,correct_given_asked,24.1964
+dev,1.7B,Vanilla,raw,decision,2.3472
+dev,1.7B,Vanilla,raw,prose,2.8056
+dev,1.7B,Vanilla,raw,prose_swap_gap,1.5139
+dev,1.7B,Vanilla,raw,prose_twins,5.5556
+dev,1.7B,Vanilla,raw,reply_valid,100
+dev,1.7B,Vanilla,raw,twins,0
+dev,1.7B,ReAct,react,asked_any,60.4167
+dev,1.7B,ReAct,react,asked_both,30.5556
+dev,1.7B,ReAct,react,correct_given_asked,22.8274
+dev,1.7B,ReAct,react,decision,2.6528
+dev,1.7B,ReAct,react,prose,2.5417
+dev,1.7B,ReAct,react,prose_swap_gap,1.4861
+dev,1.7B,ReAct,react,prose_twins,1.3889
+dev,1.7B,ReAct,react,reply_valid,100
+dev,1.7B,ReAct,react,twins,0
+dev,1.7B,SFT,s6221-once,asked_any,89.2361
+dev,1.7B,SFT,s1731-once,asked_any,87.5
+dev,1.7B,SFT,s9083-once,asked_any,90.2778
+dev,1.7B,SFT,s6221-once,asked_both,78.4722
+dev,1.7B,SFT,s1731-once,asked_both,75.0
+dev,1.7B,SFT,s9083-once,asked_both,80.5556
+dev,1.7B,SFT,s6221-once,correct_given_asked,21.0802
+dev,1.7B,SFT,s1731-once,correct_given_asked,22.4628
+dev,1.7B,SFT,s9083-once,correct_given_asked,21.6701
+dev,1.7B,SFT,s6221-once,decision,3.6389
+dev,1.7B,SFT,s1731-once,decision,3.5
+dev,1.7B,SFT,s9083-once,decision,3.7083
+dev,1.7B,SFT,s6221-once,prose,5.1528
+dev,1.7B,SFT,s1731-once,prose,5.1528
+dev,1.7B,SFT,s9083-once,prose,5.6528
+dev,1.7B,SFT,s6221-once,prose_swap_gap,2.3194
+dev,1.7B,SFT,s1731-once,prose_swap_gap,2.3611
+dev,1.7B,SFT,s9083-once,prose_swap_gap,2.6667
+dev,1.7B,SFT,s6221-once,prose_twins,9.7222
+dev,1.7B,SFT,s1731-once,prose_twins,11.1111
+dev,1.7B,SFT,s9083-once,prose_twins,13.8889
+dev,1.7B,SFT,s6221-once,reply_valid,100
+dev,1.7B,SFT,s1731-once,reply_valid,100
+dev,1.7B,SFT,s9083-once,reply_valid,100
+dev,1.7B,SFT,s6221-once,twins,0
+dev,1.7B,SFT,s1731-once,twins,0
+dev,1.7B,SFT,s9083-once,twins,0
+dev,1.7B,GRPO,s6221-grpo-r8,asked_any,100
+dev,1.7B,GRPO,s1731-grpo-r8,asked_any,99.3056
+dev,1.7B,GRPO,s9083-grpo-r8,asked_any,100
+dev,1.7B,GRPO,s6221-grpo-r8,asked_both,100
+dev,1.7B,GRPO,s1731-grpo-r8,asked_both,98.6111
+dev,1.7B,GRPO,s9083-grpo-r8,asked_both,100
+dev,1.7B,GRPO,s6221-grpo-r8,correct_given_asked,20.1389
+dev,1.7B,GRPO,s1731-grpo-r8,correct_given_asked,20.2257
+dev,1.7B,GRPO,s9083-grpo-r8,correct_given_asked,21.5278
+dev,1.7B,GRPO,s6221-grpo-r8,decision,3.7639
+dev,1.7B,GRPO,s1731-grpo-r8,decision,3.875
+dev,1.7B,GRPO,s9083-grpo-r8,decision,4.125
+dev,1.7B,GRPO,s6221-grpo-r8,prose,8.4722
+dev,1.7B,GRPO,s1731-grpo-r8,prose,8.8194
+dev,1.7B,GRPO,s9083-grpo-r8,prose,8.6806
+dev,1.7B,GRPO,s6221-grpo-r8,prose_swap_gap,4.5556
+dev,1.7B,GRPO,s1731-grpo-r8,prose_swap_gap,5.0694
+dev,1.7B,GRPO,s9083-grpo-r8,prose_swap_gap,5.0278
+dev,1.7B,GRPO,s6221-grpo-r8,prose_twins,58.3333
+dev,1.7B,GRPO,s1731-grpo-r8,prose_twins,69.4444
+dev,1.7B,GRPO,s9083-grpo-r8,prose_twins,65.2778
+dev,1.7B,GRPO,s6221-grpo-r8,reply_valid,100
+dev,1.7B,GRPO,s1731-grpo-r8,reply_valid,100
+dev,1.7B,GRPO,s9083-grpo-r8,reply_valid,100
+dev,1.7B,GRPO,s6221-grpo-r8,twins,6.9444
+dev,1.7B,GRPO,s1731-grpo-r8,twins,4.1667
+dev,1.7B,GRPO,s9083-grpo-r8,twins,2.7778
+dev,1.7B,DoctorRSI,s6221-on-r8,asked_any,99.3056
+dev,1.7B,DoctorRSI,s1731-on-r8,asked_any,100
+dev,1.7B,DoctorRSI,s9083-on-r8,asked_any,99.3056
+dev,1.7B,DoctorRSI,s6221-on-r8,asked_both,98.6111
+dev,1.7B,DoctorRSI,s1731-on-r8,asked_both,100
+dev,1.7B,DoctorRSI,s9083-on-r8,asked_both,98.6111
+dev,1.7B,DoctorRSI,s6221-on-r8,correct_given_asked,26.1285
+dev,1.7B,DoctorRSI,s1731-on-r8,correct_given_asked,31.9444
+dev,1.7B,DoctorRSI,s9083-on-r8,correct_given_asked,25.5208
+dev,1.7B,DoctorRSI,s6221-on-r8,decision,4.4861
+dev,1.7B,DoctorRSI,s1731-on-r8,decision,5.1389
+dev,1.7B,DoctorRSI,s9083-on-r8,decision,4.6389
+dev,1.7B,DoctorRSI,s6221-on-r8,prose,7.0278
+dev,1.7B,DoctorRSI,s1731-on-r8,prose,7.3056
+dev,1.7B,DoctorRSI,s9083-on-r8,prose,6.9444
+dev,1.7B,DoctorRSI,s6221-on-r8,prose_swap_gap,4.0278
+dev,1.7B,DoctorRSI,s1731-on-r8,prose_swap_gap,3.9861
+dev,1.7B,DoctorRSI,s9083-on-r8,prose_swap_gap,3.5972
+dev,1.7B,DoctorRSI,s6221-on-r8,prose_twins,34.7222
+dev,1.7B,DoctorRSI,s1731-on-r8,prose_twins,38.8889
+dev,1.7B,DoctorRSI,s9083-on-r8,prose_twins,34.7222
+dev,1.7B,DoctorRSI,s6221-on-r8,reply_valid,99.3056
+dev,1.7B,DoctorRSI,s1731-on-r8,reply_valid,100
+dev,1.7B,DoctorRSI,s9083-on-r8,reply_valid,99.3056
+dev,1.7B,DoctorRSI,s6221-on-r8,twins,6.9444
+dev,1.7B,DoctorRSI,s1731-on-r8,twins,6.9444
+dev,1.7B,DoctorRSI,s9083-on-r8,twins,5.5556
+dev,1.7B,Fixed collector,s6221-static-r8,asked_any,87.1528
+dev,1.7B,Fixed collector,s1731-static-r8,asked_any,86.4583
+dev,1.7B,Fixed collector,s9083-static-r8,asked_any,84.7222
+dev,1.7B,Fixed collector,s6221-static-r8,asked_both,74.3056
+dev,1.7B,Fixed collector,s1731-static-r8,asked_both,72.9167
+dev,1.7B,Fixed collector,s9083-static-r8,asked_both,69.4444
+dev,1.7B,Fixed collector,s6221-static-r8,correct_given_asked,23.7475
+dev,1.7B,Fixed collector,s1731-static-r8,correct_given_asked,24.1443
+dev,1.7B,Fixed collector,s9083-static-r8,correct_given_asked,24.4395
+dev,1.7B,Fixed collector,s6221-static-r8,decision,3.8333
+dev,1.7B,Fixed collector,s1731-static-r8,decision,3.8056
+dev,1.7B,Fixed collector,s9083-static-r8,decision,3.625
+dev,1.7B,Fixed collector,s6221-static-r8,prose,4.7083
+dev,1.7B,Fixed collector,s1731-static-r8,prose,4.9167
+dev,1.7B,Fixed collector,s9083-static-r8,prose,4.5556
+dev,1.7B,Fixed collector,s6221-static-r8,prose_swap_gap,1.9861
+dev,1.7B,Fixed collector,s1731-static-r8,prose_swap_gap,2.375
+dev,1.7B,Fixed collector,s9083-static-r8,prose_swap_gap,1.8333
+dev,1.7B,Fixed collector,s6221-static-r8,prose_twins,11.1111
+dev,1.7B,Fixed collector,s1731-static-r8,prose_twins,9.7222
+dev,1.7B,Fixed collector,s9083-static-r8,prose_twins,6.9444
+dev,1.7B,Fixed collector,s6221-static-r8,reply_valid,100
+dev,1.7B,Fixed collector,s1731-static-r8,reply_valid,100
+dev,1.7B,Fixed collector,s9083-static-r8,reply_valid,100
+dev,1.7B,Fixed collector,s6221-static-r8,twins,0
+dev,1.7B,Fixed collector,s1731-static-r8,twins,0
+dev,1.7B,Fixed collector,s9083-static-r8,twins,0
+dev,1.7B,Vanilla + interview prompt,prompt,asked_any,61.1111
+dev,1.7B,Vanilla + interview prompt,prompt,asked_both,27.7778
+dev,1.7B,Vanilla + interview prompt,prompt,correct_given_asked,15.7242
+dev,1.7B,Vanilla + interview prompt,prompt,decision,1.8333
+dev,1.7B,Vanilla + interview prompt,prompt,prose,3.3194
+dev,1.7B,Vanilla + interview prompt,prompt,prose_swap_gap,1.4861
+dev,1.7B,Vanilla + interview prompt,prompt,prose_twins,5.5556
+dev,1.7B,Vanilla + interview prompt,prompt,reply_valid,100
+dev,1.7B,Vanilla + interview prompt,prompt,twins,0
+dev,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,asked_any,99.3056
+dev,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,asked_any,100
+dev,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,asked_any,100
+dev,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,asked_both,98.6111
+dev,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,asked_both,100
+dev,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,asked_both,100
+dev,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,correct_given_asked,22.5694
+dev,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,correct_given_asked,29.1667
+dev,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,correct_given_asked,20.8333
+dev,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,decision,4.2778
+dev,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,decision,4.9167
+dev,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,decision,4.25
+dev,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,prose,7.3611
+dev,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,prose,7.125
+dev,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,prose,7.3889
+dev,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,prose_swap_gap,4.25
+dev,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,prose_swap_gap,3.5972
+dev,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,prose_swap_gap,4.2639
+dev,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,prose_twins,43.0556
+dev,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,prose_twins,37.5
+dev,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,prose_twins,40.2778
+dev,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,reply_valid,98.6111
+dev,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,reply_valid,97.9167
+dev,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,reply_valid,99.3056
+dev,1.7B,DoctorRSI + interview prompt,s6221-on-r8-card,twins,2.7778
+dev,1.7B,DoctorRSI + interview prompt,s1731-on-r8-card,twins,6.9444
+dev,1.7B,DoctorRSI + interview prompt,s9083-on-r8-card,twins,1.3889
+dev,1.7B,Oracle questions,oracle,asked_any,100
+dev,1.7B,Oracle questions,oracle,asked_both,100
+dev,1.7B,Oracle questions,oracle,correct_given_asked,19.4444
+dev,1.7B,Oracle questions,oracle,decision,3.8611
+dev,1.7B,Oracle questions,oracle,prose,4.8056
+dev,1.7B,Oracle questions,oracle,prose_swap_gap,2.2917
+dev,1.7B,Oracle questions,oracle,prose_twins,9.7222
+dev,1.7B,Oracle questions,oracle,reply_valid,100
+dev,1.7B,Oracle questions,oracle,twins,0
+dev,1.7B,Always first option,position,asked_any,38.1944
+dev,1.7B,Always first option,position,asked_both,11.1111
+dev,1.7B,Always first option,position,decision,1.5556
+dev,1.7B,Always first option,position,prose,1.5139
+dev,1.7B,Always first option,position,prose_swap_gap,0.7083
+dev,1.7B,Always first option,position,prose_twins,1.3889
+dev,1.7B,Always first option,position,reply_valid,100
+dev,1.7B,Always first option,position,twins,0
+dev,1.7B,gpt-oss-20b doctor,20b,asked_any,78.125
+dev,1.7B,gpt-oss-20b doctor,20b,asked_both,56.25
+dev,1.7B,gpt-oss-20b doctor,20b,correct_given_asked,55.6507
+dev,1.7B,gpt-oss-20b doctor,20b,decision,5.5417
+dev,1.7B,gpt-oss-20b doctor,20b,prose,4.6528
+dev,1.7B,gpt-oss-20b doctor,20b,prose_swap_gap,2.5972
+dev,1.7B,gpt-oss-20b doctor,20b,prose_twins,15.2778
+dev,1.7B,gpt-oss-20b doctor,20b,reply_valid,100
+dev,1.7B,gpt-oss-20b doctor,20b,twins,18.0556
+dev,1.7B,DoctorRSI R1,s6221-on-r1,asked_any,64.5833
+dev,1.7B,DoctorRSI R1,s1731-on-r1,asked_any,67.7083
+dev,1.7B,DoctorRSI R1,s9083-on-r1,asked_any,64.9306
+dev,1.7B,DoctorRSI R1,s6221-on-r1,asked_both,34.7222
+dev,1.7B,DoctorRSI R1,s1731-on-r1,asked_both,39.5833
+dev,1.7B,DoctorRSI R1,s9083-on-r1,asked_both,35.4167
+dev,1.7B,DoctorRSI R1,s6221-on-r1,correct_given_asked,15.2232
+dev,1.7B,DoctorRSI R1,s1731-on-r1,correct_given_asked,18.3333
+dev,1.7B,DoctorRSI R1,s9083-on-r1,correct_given_asked,14.9256
+dev,1.7B,DoctorRSI R1,s6221-on-r1,decision,2.5139
+dev,1.7B,DoctorRSI R1,s1731-on-r1,decision,2.6944
+dev,1.7B,DoctorRSI R1,s9083-on-r1,decision,2.4861
+dev,1.7B,DoctorRSI R1,s6221-on-r1,prose,3.4167
+dev,1.7B,DoctorRSI R1,s1731-on-r1,prose,3.4444
+dev,1.7B,DoctorRSI R1,s9083-on-r1,prose,3.1389
+dev,1.7B,DoctorRSI R1,s6221-on-r1,prose_swap_gap,1.9167
+dev,1.7B,DoctorRSI R1,s1731-on-r1,prose_swap_gap,1.5417
+dev,1.7B,DoctorRSI R1,s9083-on-r1,prose_swap_gap,1.6528
+dev,1.7B,DoctorRSI R1,s6221-on-r1,prose_twins,4.1667
+dev,1.7B,DoctorRSI R1,s1731-on-r1,prose_twins,6.9444
+dev,1.7B,DoctorRSI R1,s9083-on-r1,prose_twins,1.3889
+dev,1.7B,DoctorRSI R1,s6221-on-r1,reply_valid,100
+dev,1.7B,DoctorRSI R1,s1731-on-r1,reply_valid,100
+dev,1.7B,DoctorRSI R1,s9083-on-r1,reply_valid,100
+dev,1.7B,DoctorRSI R1,s6221-on-r1,twins,0
+dev,1.7B,DoctorRSI R1,s1731-on-r1,twins,0
+dev,1.7B,DoctorRSI R1,s9083-on-r1,twins,0
+dev,1.7B,DoctorRSI R2,s6221-on-r2,asked_any,76.0417
+dev,1.7B,DoctorRSI R2,s1731-on-r2,asked_any,79.8611
+dev,1.7B,DoctorRSI R2,s9083-on-r2,asked_any,80.2083
+dev,1.7B,DoctorRSI R2,s6221-on-r2,asked_both,54.8611
+dev,1.7B,DoctorRSI R2,s1731-on-r2,asked_both,63.8889
+dev,1.7B,DoctorRSI R2,s9083-on-r2,asked_both,64.5833
+dev,1.7B,DoctorRSI R2,s6221-on-r2,correct_given_asked,18.75
+dev,1.7B,DoctorRSI R2,s1731-on-r2,correct_given_asked,29.3752
+dev,1.7B,DoctorRSI R2,s9083-on-r2,correct_given_asked,19.1435
+dev,1.7B,DoctorRSI R2,s6221-on-r2,decision,2.9583
+dev,1.7B,DoctorRSI R2,s1731-on-r2,decision,3.6111
+dev,1.7B,DoctorRSI R2,s9083-on-r2,decision,2.9583
+dev,1.7B,DoctorRSI R2,s6221-on-r2,prose,3.9861
+dev,1.7B,DoctorRSI R2,s1731-on-r2,prose,4.3056
+dev,1.7B,DoctorRSI R2,s9083-on-r2,prose,4.375
+dev,1.7B,DoctorRSI R2,s6221-on-r2,prose_swap_gap,2.0278
+dev,1.7B,DoctorRSI R2,s1731-on-r2,prose_swap_gap,2.0972
+dev,1.7B,DoctorRSI R2,s9083-on-r2,prose_swap_gap,2.125
+dev,1.7B,DoctorRSI R2,s6221-on-r2,prose_twins,2.7778
+dev,1.7B,DoctorRSI R2,s1731-on-r2,prose_twins,8.3333
+dev,1.7B,DoctorRSI R2,s9083-on-r2,prose_twins,8.3333
+dev,1.7B,DoctorRSI R2,s6221-on-r2,reply_valid,100
+dev,1.7B,DoctorRSI R2,s1731-on-r2,reply_valid,100
+dev,1.7B,DoctorRSI R2,s9083-on-r2,reply_valid,100
+dev,1.7B,DoctorRSI R2,s6221-on-r2,twins,0
+dev,1.7B,DoctorRSI R2,s1731-on-r2,twins,2.7778
+dev,1.7B,DoctorRSI R2,s9083-on-r2,twins,0
+dev,1.7B,DoctorRSI R3,s6221-on-r3,asked_any,88.1944
+dev,1.7B,DoctorRSI R3,s1731-on-r3,asked_any,89.9306
+dev,1.7B,DoctorRSI R3,s9083-on-r3,asked_any,89.2361
+dev,1.7B,DoctorRSI R3,s6221-on-r3,asked_both,76.3889
+dev,1.7B,DoctorRSI R3,s1731-on-r3,asked_both,79.8611
+dev,1.7B,DoctorRSI R3,s9083-on-r3,asked_both,78.4722
+dev,1.7B,DoctorRSI R3,s6221-on-r3,correct_given_asked,24.0659
+dev,1.7B,DoctorRSI R3,s1731-on-r3,correct_given_asked,34.1146
+dev,1.7B,DoctorRSI R3,s9083-on-r3,correct_given_asked,20.3199
+dev,1.7B,DoctorRSI R3,s6221-on-r3,decision,3.875
+dev,1.7B,DoctorRSI R3,s1731-on-r3,decision,4.2917
+dev,1.7B,DoctorRSI R3,s9083-on-r3,decision,3.5417
+dev,1.7B,DoctorRSI R3,s6221-on-r3,prose,4.7083
+dev,1.7B,DoctorRSI R3,s1731-on-r3,prose,5.3194
+dev,1.7B,DoctorRSI R3,s9083-on-r3,prose,5.2083
+dev,1.7B,DoctorRSI R3,s6221-on-r3,prose_swap_gap,2.4306
+dev,1.7B,DoctorRSI R3,s1731-on-r3,prose_swap_gap,2.875
+dev,1.7B,DoctorRSI R3,s9083-on-r3,prose_swap_gap,2.5556
+dev,1.7B,DoctorRSI R3,s6221-on-r3,prose_twins,6.9444
+dev,1.7B,DoctorRSI R3,s1731-on-r3,prose_twins,12.5
+dev,1.7B,DoctorRSI R3,s9083-on-r3,prose_twins,11.1111
+dev,1.7B,DoctorRSI R3,s6221-on-r3,reply_valid,100
+dev,1.7B,DoctorRSI R3,s1731-on-r3,reply_valid,100
+dev,1.7B,DoctorRSI R3,s9083-on-r3,reply_valid,100
+dev,1.7B,DoctorRSI R3,s6221-on-r3,twins,1.3889
+dev,1.7B,DoctorRSI R3,s1731-on-r3,twins,4.1667
+dev,1.7B,DoctorRSI R3,s9083-on-r3,twins,1.3889
+dev,1.7B,DoctorRSI R4,s6221-on-r4,asked_any,94.4444
+dev,1.7B,DoctorRSI R4,s1731-on-r4,asked_any,94.7917
+dev,1.7B,DoctorRSI R4,s9083-on-r4,asked_any,96.5278
+dev,1.7B,DoctorRSI R4,s6221-on-r4,asked_both,88.8889
+dev,1.7B,DoctorRSI R4,s1731-on-r4,asked_both,89.5833
+dev,1.7B,DoctorRSI R4,s9083-on-r4,asked_both,93.0556
+dev,1.7B,DoctorRSI R4,s6221-on-r4,correct_given_asked,26.8849
+dev,1.7B,DoctorRSI R4,s1731-on-r4,correct_given_asked,30.1935
+dev,1.7B,DoctorRSI R4,s9083-on-r4,correct_given_asked,24.3428
+dev,1.7B,DoctorRSI R4,s6221-on-r4,decision,4.3056
+dev,1.7B,DoctorRSI R4,s1731-on-r4,decision,4.5417
+dev,1.7B,DoctorRSI R4,s9083-on-r4,decision,4.1944
+dev,1.7B,DoctorRSI R4,s6221-on-r4,prose,5.2361
+dev,1.7B,DoctorRSI R4,s1731-on-r4,prose,5.7361
+dev,1.7B,DoctorRSI R4,s9083-on-r4,prose,6.25
+dev,1.7B,DoctorRSI R4,s6221-on-r4,prose_swap_gap,2.75
+dev,1.7B,DoctorRSI R4,s1731-on-r4,prose_swap_gap,3.0
+dev,1.7B,DoctorRSI R4,s9083-on-r4,prose_swap_gap,3.1389
+dev,1.7B,DoctorRSI R4,s6221-on-r4,prose_twins,9.7222
+dev,1.7B,DoctorRSI R4,s1731-on-r4,prose_twins,19.4444
+dev,1.7B,DoctorRSI R4,s9083-on-r4,prose_twins,23.6111
+dev,1.7B,DoctorRSI R4,s6221-on-r4,reply_valid,100
+dev,1.7B,DoctorRSI R4,s1731-on-r4,reply_valid,100
+dev,1.7B,DoctorRSI R4,s9083-on-r4,reply_valid,100
+dev,1.7B,DoctorRSI R4,s6221-on-r4,twins,2.7778
+dev,1.7B,DoctorRSI R4,s1731-on-r4,twins,5.5556
+dev,1.7B,DoctorRSI R4,s9083-on-r4,twins,4.1667
+dev,1.7B,DoctorRSI R5,s6221-on-r5,asked_any,94.7917
+dev,1.7B,DoctorRSI R5,s1731-on-r5,asked_any,96.875
+dev,1.7B,DoctorRSI R5,s9083-on-r5,asked_any,97.9167
+dev,1.7B,DoctorRSI R5,s6221-on-r5,asked_both,89.5833
+dev,1.7B,DoctorRSI R5,s1731-on-r5,asked_both,93.75
+dev,1.7B,DoctorRSI R5,s9083-on-r5,asked_both,95.8333
+dev,1.7B,DoctorRSI R5,s6221-on-r5,correct_given_asked,30.5906
+dev,1.7B,DoctorRSI R5,s1731-on-r5,correct_given_asked,28.9084
+dev,1.7B,DoctorRSI R5,s9083-on-r5,correct_given_asked,28.6064
+dev,1.7B,DoctorRSI R5,s6221-on-r5,decision,4.5417
+dev,1.7B,DoctorRSI R5,s1731-on-r5,decision,4.5417
+dev,1.7B,DoctorRSI R5,s9083-on-r5,decision,4.7361
+dev,1.7B,DoctorRSI R5,s6221-on-r5,prose,5.5694
+dev,1.7B,DoctorRSI R5,s1731-on-r5,prose,6.0
+dev,1.7B,DoctorRSI R5,s9083-on-r5,prose,5.75
+dev,1.7B,DoctorRSI R5,s6221-on-r5,prose_swap_gap,3.1528
+dev,1.7B,DoctorRSI R5,s1731-on-r5,prose_swap_gap,3.1389
+dev,1.7B,DoctorRSI R5,s9083-on-r5,prose_swap_gap,3.0556
+dev,1.7B,DoctorRSI R5,s6221-on-r5,prose_twins,18.0556
+dev,1.7B,DoctorRSI R5,s1731-on-r5,prose_twins,22.2222
+dev,1.7B,DoctorRSI R5,s9083-on-r5,prose_twins,20.8333
+dev,1.7B,DoctorRSI R5,s6221-on-r5,reply_valid,100
+dev,1.7B,DoctorRSI R5,s1731-on-r5,reply_valid,100
+dev,1.7B,DoctorRSI R5,s9083-on-r5,reply_valid,100
+dev,1.7B,DoctorRSI R5,s6221-on-r5,twins,6.9444
+dev,1.7B,DoctorRSI R5,s1731-on-r5,twins,5.5556
+dev,1.7B,DoctorRSI R5,s9083-on-r5,twins,5.5556
+dev,1.7B,DoctorRSI R6,s6221-on-r6,asked_any,98.6111
+dev,1.7B,DoctorRSI R6,s1731-on-r6,asked_any,97.9167
+dev,1.7B,DoctorRSI R6,s9083-on-r6,asked_any,98.6111
+dev,1.7B,DoctorRSI R6,s6221-on-r6,asked_both,97.2222
+dev,1.7B,DoctorRSI R6,s1731-on-r6,asked_both,95.8333
+dev,1.7B,DoctorRSI R6,s9083-on-r6,asked_both,97.2222
+dev,1.7B,DoctorRSI R6,s6221-on-r6,correct_given_asked,27.1701
+dev,1.7B,DoctorRSI R6,s1731-on-r6,correct_given_asked,29.5263
+dev,1.7B,DoctorRSI R6,s9083-on-r6,correct_given_asked,25.2976
+dev,1.7B,DoctorRSI R6,s6221-on-r6,decision,4.4722
+dev,1.7B,DoctorRSI R6,s1731-on-r6,decision,4.6806
+dev,1.7B,DoctorRSI R6,s9083-on-r6,decision,4.5972
+dev,1.7B,DoctorRSI R6,s6221-on-r6,prose,6.1667
+dev,1.7B,DoctorRSI R6,s1731-on-r6,prose,6.5
+dev,1.7B,DoctorRSI R6,s9083-on-r6,prose,5.9028
+dev,1.7B,DoctorRSI R6,s6221-on-r6,prose_swap_gap,3.3889
+dev,1.7B,DoctorRSI R6,s1731-on-r6,prose_swap_gap,3.5972
+dev,1.7B,DoctorRSI R6,s9083-on-r6,prose_swap_gap,3.2778
+dev,1.7B,DoctorRSI R6,s6221-on-r6,prose_twins,25.0
+dev,1.7B,DoctorRSI R6,s1731-on-r6,prose_twins,31.9444
+dev,1.7B,DoctorRSI R6,s9083-on-r6,prose_twins,22.2222
+dev,1.7B,DoctorRSI R6,s6221-on-r6,reply_valid,100
+dev,1.7B,DoctorRSI R6,s1731-on-r6,reply_valid,100
+dev,1.7B,DoctorRSI R6,s9083-on-r6,reply_valid,100
+dev,1.7B,DoctorRSI R6,s6221-on-r6,twins,5.5556
+dev,1.7B,DoctorRSI R6,s1731-on-r6,twins,6.9444
+dev,1.7B,DoctorRSI R6,s9083-on-r6,twins,6.9444
+dev,1.7B,DoctorRSI R7,s6221-on-r7,asked_any,98.6111
+dev,1.7B,DoctorRSI R7,s1731-on-r7,asked_any,98.6111
+dev,1.7B,DoctorRSI R7,s9083-on-r7,asked_any,99.3056
+dev,1.7B,DoctorRSI R7,s6221-on-r7,asked_both,97.2222
+dev,1.7B,DoctorRSI R7,s1731-on-r7,asked_both,97.2222
+dev,1.7B,DoctorRSI R7,s9083-on-r7,asked_both,98.6111
+dev,1.7B,DoctorRSI R7,s6221-on-r7,correct_given_asked,25.9921
+dev,1.7B,DoctorRSI R7,s1731-on-r7,correct_given_asked,28.4722
+dev,1.7B,DoctorRSI R7,s9083-on-r7,correct_given_asked,24.8264
+dev,1.7B,DoctorRSI R7,s6221-on-r7,decision,4.4722
+dev,1.7B,DoctorRSI R7,s1731-on-r7,decision,4.6389
+dev,1.7B,DoctorRSI R7,s9083-on-r7,decision,4.4306
+dev,1.7B,DoctorRSI R7,s6221-on-r7,prose,6.7639
+dev,1.7B,DoctorRSI R7,s1731-on-r7,prose,6.8056
+dev,1.7B,DoctorRSI R7,s9083-on-r7,prose,6.1944
+dev,1.7B,DoctorRSI R7,s6221-on-r7,prose_swap_gap,3.8333
+dev,1.7B,DoctorRSI R7,s1731-on-r7,prose_swap_gap,3.5972
+dev,1.7B,DoctorRSI R7,s9083-on-r7,prose_swap_gap,3.2639
+dev,1.7B,DoctorRSI R7,s6221-on-r7,prose_twins,27.7778
+dev,1.7B,DoctorRSI R7,s1731-on-r7,prose_twins,29.1667
+dev,1.7B,DoctorRSI R7,s9083-on-r7,prose_twins,22.2222
+dev,1.7B,DoctorRSI R7,s6221-on-r7,reply_valid,99.3056
+dev,1.7B,DoctorRSI R7,s1731-on-r7,reply_valid,100
+dev,1.7B,DoctorRSI R7,s9083-on-r7,reply_valid,100
+dev,1.7B,DoctorRSI R7,s6221-on-r7,twins,6.9444
+dev,1.7B,DoctorRSI R7,s1731-on-r7,twins,6.9444
+dev,1.7B,DoctorRSI R7,s9083-on-r7,twins,5.5556
+dev,1.7B,DoctorRSI R8,s6221-on-r8,asked_any,99.3056
+dev,1.7B,DoctorRSI R8,s1731-on-r8,asked_any,100
+dev,1.7B,DoctorRSI R8,s9083-on-r8,asked_any,99.3056
+dev,1.7B,DoctorRSI R8,s6221-on-r8,asked_both,98.6111
+dev,1.7B,DoctorRSI R8,s1731-on-r8,asked_both,100
+dev,1.7B,DoctorRSI R8,s9083-on-r8,asked_both,98.6111
+dev,1.7B,DoctorRSI R8,s6221-on-r8,correct_given_asked,26.1285
+dev,1.7B,DoctorRSI R8,s1731-on-r8,correct_given_asked,31.9444
+dev,1.7B,DoctorRSI R8,s9083-on-r8,correct_given_asked,25.5208
+dev,1.7B,DoctorRSI R8,s6221-on-r8,decision,4.4861
+dev,1.7B,DoctorRSI R8,s1731-on-r8,decision,5.1389
+dev,1.7B,DoctorRSI R8,s9083-on-r8,decision,4.6389
+dev,1.7B,DoctorRSI R8,s6221-on-r8,prose,7.0278
+dev,1.7B,DoctorRSI R8,s1731-on-r8,prose,7.3056
+dev,1.7B,DoctorRSI R8,s9083-on-r8,prose,6.9444
+dev,1.7B,DoctorRSI R8,s6221-on-r8,prose_swap_gap,4.0278
+dev,1.7B,DoctorRSI R8,s1731-on-r8,prose_swap_gap,3.9861
+dev,1.7B,DoctorRSI R8,s9083-on-r8,prose_swap_gap,3.5972
+dev,1.7B,DoctorRSI R8,s6221-on-r8,prose_twins,34.7222
+dev,1.7B,DoctorRSI R8,s1731-on-r8,prose_twins,38.8889
+dev,1.7B,DoctorRSI R8,s9083-on-r8,prose_twins,34.7222
+dev,1.7B,DoctorRSI R8,s6221-on-r8,reply_valid,99.3056
+dev,1.7B,DoctorRSI R8,s1731-on-r8,reply_valid,100
+dev,1.7B,DoctorRSI R8,s9083-on-r8,reply_valid,99.3056
+dev,1.7B,DoctorRSI R8,s6221-on-r8,twins,6.9444
+dev,1.7B,DoctorRSI R8,s1731-on-r8,twins,6.9444
+dev,1.7B,DoctorRSI R8,s9083-on-r8,twins,5.5556
+dev,4B,Vanilla,raw,asked_any,88.5417
+dev,4B,Vanilla,raw,asked_both,77.0833
+dev,4B,Vanilla,raw,correct_given_asked,50.2773
+dev,4B,Vanilla,raw,decision,5.9028
+dev,4B,Vanilla,raw,prose,5.9444
+dev,4B,Vanilla,raw,prose_swap_gap,3.1528
+dev,4B,Vanilla,raw,prose_twins,26.3889
+dev,4B,Vanilla,raw,reply_valid,100
+dev,4B,Vanilla,raw,twins,20.8333
+dev,4B,ReAct,react,asked_any,83.6806
+dev,4B,ReAct,react,asked_both,67.3611
+dev,4B,ReAct,react,correct_given_asked,52.5211
+dev,4B,ReAct,react,decision,5.6528
+dev,4B,ReAct,react,prose,5.7222
+dev,4B,ReAct,react,prose_swap_gap,3.3472
+dev,4B,ReAct,react,prose_twins,27.7778
+dev,4B,ReAct,react,reply_valid,100
+dev,4B,ReAct,react,twins,12.5
+dev,4B,SFT,s6221-once,asked_any,98.2639
+dev,4B,SFT,s1731-once,asked_any,97.5694
+dev,4B,SFT,s9083-once,asked_any,97.5694
+dev,4B,SFT,s6221-once,asked_both,96.5278
+dev,4B,SFT,s1731-once,asked_both,95.1389
+dev,4B,SFT,s9083-once,asked_both,95.1389
+dev,4B,SFT,s6221-once,correct_given_asked,52.3264
+dev,4B,SFT,s1731-once,correct_given_asked,53.1944
+dev,4B,SFT,s9083-once,correct_given_asked,50.8854
+dev,4B,SFT,s6221-once,decision,6.7917
+dev,4B,SFT,s1731-once,decision,6.7639
+dev,4B,SFT,s9083-once,decision,6.6389
+dev,4B,SFT,s6221-once,prose,7.3333
+dev,4B,SFT,s1731-once,prose,7.5
+dev,4B,SFT,s9083-once,prose,7.1389
+dev,4B,SFT,s6221-once,prose_swap_gap,4.0278
+dev,4B,SFT,s1731-once,prose_swap_gap,4.2361
+dev,4B,SFT,s9083-once,prose_swap_gap,4.0
+dev,4B,SFT,s6221-once,prose_twins,40.2778
+dev,4B,SFT,s1731-once,prose_twins,44.4444
+dev,4B,SFT,s9083-once,prose_twins,43.0556
+dev,4B,SFT,s6221-once,reply_valid,100
+dev,4B,SFT,s1731-once,reply_valid,100
+dev,4B,SFT,s9083-once,reply_valid,100
+dev,4B,SFT,s6221-once,twins,22.2222
+dev,4B,SFT,s1731-once,twins,23.6111
+dev,4B,SFT,s9083-once,twins,22.2222
+dev,4B,GRPO,s6221-grpo-r8,asked_any,100
+dev,4B,GRPO,s1731-grpo-r8,asked_any,100
+dev,4B,GRPO,s9083-grpo-r8,asked_any,100
+dev,4B,GRPO,s6221-grpo-r8,asked_both,100
+dev,4B,GRPO,s1731-grpo-r8,asked_both,100
+dev,4B,GRPO,s9083-grpo-r8,asked_both,100
+dev,4B,GRPO,s6221-grpo-r8,correct_given_asked,71.5278
+dev,4B,GRPO,s1731-grpo-r8,correct_given_asked,83.3333
+dev,4B,GRPO,s9083-grpo-r8,correct_given_asked,61.8056
+dev,4B,GRPO,s6221-grpo-r8,decision,8.1806
+dev,4B,GRPO,s1731-grpo-r8,decision,8.9722
+dev,4B,GRPO,s9083-grpo-r8,decision,7.5139
+dev,4B,GRPO,s6221-grpo-r8,prose,8.9167
+dev,4B,GRPO,s1731-grpo-r8,prose,8.7222
+dev,4B,GRPO,s9083-grpo-r8,prose,8.2083
+dev,4B,GRPO,s6221-grpo-r8,prose_swap_gap,5.0972
+dev,4B,GRPO,s1731-grpo-r8,prose_swap_gap,5.0
+dev,4B,GRPO,s9083-grpo-r8,prose_swap_gap,4.6667
+dev,4B,GRPO,s6221-grpo-r8,prose_twins,70.8333
+dev,4B,GRPO,s1731-grpo-r8,prose_twins,62.5
+dev,4B,GRPO,s9083-grpo-r8,prose_twins,63.8889
+dev,4B,GRPO,s6221-grpo-r8,reply_valid,100
+dev,4B,GRPO,s1731-grpo-r8,reply_valid,100
+dev,4B,GRPO,s9083-grpo-r8,reply_valid,100
+dev,4B,GRPO,s6221-grpo-r8,twins,51.3889
+dev,4B,GRPO,s1731-grpo-r8,twins,70.8333
+dev,4B,GRPO,s9083-grpo-r8,twins,37.5
+dev,4B,DoctorRSI,s6221-on-r8,asked_any,100
+dev,4B,DoctorRSI,s1731-on-r8,asked_any,100
+dev,4B,DoctorRSI,s9083-on-r8,asked_any,100
+dev,4B,DoctorRSI,s6221-on-r8,asked_both,100
+dev,4B,DoctorRSI,s1731-on-r8,asked_both,100
+dev,4B,DoctorRSI,s9083-on-r8,asked_both,100
+dev,4B,DoctorRSI,s6221-on-r8,correct_given_asked,52.0833
+dev,4B,DoctorRSI,s1731-on-r8,correct_given_asked,52.7778
+dev,4B,DoctorRSI,s9083-on-r8,correct_given_asked,45.1389
+dev,4B,DoctorRSI,s6221-on-r8,decision,6.7639
+dev,4B,DoctorRSI,s1731-on-r8,decision,6.9444
+dev,4B,DoctorRSI,s9083-on-r8,decision,6.3472
+dev,4B,DoctorRSI,s6221-on-r8,prose,6.9167
+dev,4B,DoctorRSI,s1731-on-r8,prose,7.0417
+dev,4B,DoctorRSI,s9083-on-r8,prose,6.7778
+dev,4B,DoctorRSI,s6221-on-r8,prose_swap_gap,3.4028
+dev,4B,DoctorRSI,s1731-on-r8,prose_swap_gap,3.9167
+dev,4B,DoctorRSI,s9083-on-r8,prose_swap_gap,3.8056
+dev,4B,DoctorRSI,s6221-on-r8,prose_twins,36.1111
+dev,4B,DoctorRSI,s1731-on-r8,prose_twins,37.5
+dev,4B,DoctorRSI,s9083-on-r8,prose_twins,38.8889
+dev,4B,DoctorRSI,s6221-on-r8,reply_valid,100
+dev,4B,DoctorRSI,s1731-on-r8,reply_valid,100
+dev,4B,DoctorRSI,s9083-on-r8,reply_valid,100
+dev,4B,DoctorRSI,s6221-on-r8,twins,22.2222
+dev,4B,DoctorRSI,s1731-on-r8,twins,26.3889
+dev,4B,DoctorRSI,s9083-on-r8,twins,16.6667
+dev,4B,Fixed collector,s6221-static-r8,asked_any,96.5278
+dev,4B,Fixed collector,s1731-static-r8,asked_any,97.2222
+dev,4B,Fixed collector,s9083-static-r8,asked_any,96.5278
+dev,4B,Fixed collector,s6221-static-r8,asked_both,93.0556
+dev,4B,Fixed collector,s1731-static-r8,asked_both,94.4444
+dev,4B,Fixed collector,s9083-static-r8,asked_both,93.0556
+dev,4B,Fixed collector,s6221-static-r8,correct_given_asked,53.3606
+dev,4B,Fixed collector,s1731-static-r8,correct_given_asked,53.4722
+dev,4B,Fixed collector,s9083-static-r8,correct_given_asked,48.4804
+dev,4B,Fixed collector,s6221-static-r8,decision,6.7778
+dev,4B,Fixed collector,s1731-static-r8,decision,6.8472
+dev,4B,Fixed collector,s9083-static-r8,decision,6.4583
+dev,4B,Fixed collector,s6221-static-r8,prose,7.4306
+dev,4B,Fixed collector,s1731-static-r8,prose,6.9722
+dev,4B,Fixed collector,s9083-static-r8,prose,6.8889
+dev,4B,Fixed collector,s6221-static-r8,prose_swap_gap,4.1806
+dev,4B,Fixed collector,s1731-static-r8,prose_swap_gap,3.7778
+dev,4B,Fixed collector,s9083-static-r8,prose_swap_gap,3.8333
+dev,4B,Fixed collector,s6221-static-r8,prose_twins,47.2222
+dev,4B,Fixed collector,s1731-static-r8,prose_twins,33.3333
+dev,4B,Fixed collector,s9083-static-r8,prose_twins,40.2778
+dev,4B,Fixed collector,s6221-static-r8,reply_valid,100
+dev,4B,Fixed collector,s1731-static-r8,reply_valid,100
+dev,4B,Fixed collector,s9083-static-r8,reply_valid,100
+dev,4B,Fixed collector,s6221-static-r8,twins,23.6111
+dev,4B,Fixed collector,s1731-static-r8,twins,26.3889
+dev,4B,Fixed collector,s9083-static-r8,twins,18.0556
+dev,4B,Decision supervision,s6221-decision-r8,asked_any,100
+dev,4B,Decision supervision,s1731-decision-r8,asked_any,100
+dev,4B,Decision supervision,s9083-decision-r8,asked_any,100
+dev,4B,Decision supervision,s6221-decision-r8,asked_both,100
+dev,4B,Decision supervision,s1731-decision-r8,asked_both,100
+dev,4B,Decision supervision,s9083-decision-r8,asked_both,100
+dev,4B,Decision supervision,s6221-decision-r8,correct_given_asked,74.3056
+dev,4B,Decision supervision,s1731-decision-r8,correct_given_asked,79.8611
+dev,4B,Decision supervision,s9083-decision-r8,correct_given_asked,77.0833
+dev,4B,Decision supervision,s6221-decision-r8,decision,8.4028
+dev,4B,Decision supervision,s1731-decision-r8,decision,8.7361
+dev,4B,Decision supervision,s9083-decision-r8,decision,8.5972
+dev,4B,Decision supervision,s6221-decision-r8,prose,6.625
+dev,4B,Decision supervision,s1731-decision-r8,prose,7.0
+dev,4B,Decision supervision,s9083-decision-r8,prose,6.9861
+dev,4B,Decision supervision,s6221-decision-r8,prose_swap_gap,3.2917
+dev,4B,Decision supervision,s1731-decision-r8,prose_swap_gap,3.75
+dev,4B,Decision supervision,s9083-decision-r8,prose_swap_gap,3.8194
+dev,4B,Decision supervision,s6221-decision-r8,prose_twins,30.5556
+dev,4B,Decision supervision,s1731-decision-r8,prose_twins,36.1111
+dev,4B,Decision supervision,s9083-decision-r8,prose_twins,41.6667
+dev,4B,Decision supervision,s6221-decision-r8,reply_valid,100
+dev,4B,Decision supervision,s1731-decision-r8,reply_valid,100
+dev,4B,Decision supervision,s9083-decision-r8,reply_valid,100
+dev,4B,Decision supervision,s6221-decision-r8,twins,54.1667
+dev,4B,Decision supervision,s1731-decision-r8,twins,65.2778
+dev,4B,Decision supervision,s9083-decision-r8,twins,58.3333
+dev,4B,Vanilla + interview prompt,prompt,asked_any,94.4444
+dev,4B,Vanilla + interview prompt,prompt,asked_both,88.8889
+dev,4B,Vanilla + interview prompt,prompt,correct_given_asked,56.6411
+dev,4B,Vanilla + interview prompt,prompt,decision,6.7361
+dev,4B,Vanilla + interview prompt,prompt,prose,6.8056
+dev,4B,Vanilla + interview prompt,prompt,prose_swap_gap,3.8611
+dev,4B,Vanilla + interview prompt,prompt,prose_twins,34.7222
+dev,4B,Vanilla + interview prompt,prompt,reply_valid,100
+dev,4B,Vanilla + interview prompt,prompt,twins,29.1667
+dev,4B,DoctorRSI + interview prompt,s6221-on-r8-card,asked_any,100
+dev,4B,DoctorRSI + interview prompt,s1731-on-r8-card,asked_any,100
+dev,4B,DoctorRSI + interview prompt,s9083-on-r8-card,asked_any,100
+dev,4B,DoctorRSI + interview prompt,s6221-on-r8-card,asked_both,100
+dev,4B,DoctorRSI + interview prompt,s1731-on-r8-card,asked_both,100
+dev,4B,DoctorRSI + interview prompt,s9083-on-r8-card,asked_both,100
+dev,4B,DoctorRSI + interview prompt,s6221-on-r8-card,correct_given_asked,54.8611
+dev,4B,DoctorRSI + interview prompt,s1731-on-r8-card,correct_given_asked,56.9444
+dev,4B,DoctorRSI + interview prompt,s9083-on-r8-card,correct_given_asked,56.25
+dev,4B,DoctorRSI + interview prompt,s6221-on-r8-card,decision,6.9583
+dev,4B,DoctorRSI + interview prompt,s1731-on-r8-card,decision,7.1944
+dev,4B,DoctorRSI + interview prompt,s9083-on-r8-card,decision,7.0972
+dev,4B,DoctorRSI + interview prompt,s6221-on-r8-card,prose,6.8472
+dev,4B,DoctorRSI + interview prompt,s1731-on-r8-card,prose,7.5556
+dev,4B,DoctorRSI + interview prompt,s9083-on-r8-card,prose,7.0278
+dev,4B,DoctorRSI + interview prompt,s6221-on-r8-card,prose_swap_gap,3.5694
+dev,4B,DoctorRSI + interview prompt,s1731-on-r8-card,prose_swap_gap,4.4028
+dev,4B,DoctorRSI + interview prompt,s9083-on-r8-card,prose_swap_gap,3.8194
+dev,4B,DoctorRSI + interview prompt,s6221-on-r8-card,prose_twins,34.7222
+dev,4B,DoctorRSI + interview prompt,s1731-on-r8-card,prose_twins,44.4444
+dev,4B,DoctorRSI + interview prompt,s9083-on-r8-card,prose_twins,38.8889
+dev,4B,DoctorRSI + interview prompt,s6221-on-r8-card,reply_valid,100
+dev,4B,DoctorRSI + interview prompt,s1731-on-r8-card,reply_valid,100
+dev,4B,DoctorRSI + interview prompt,s9083-on-r8-card,reply_valid,100
+dev,4B,DoctorRSI + interview prompt,s6221-on-r8-card,twins,27.7778
+dev,4B,DoctorRSI + interview prompt,s1731-on-r8-card,twins,33.3333
+dev,4B,DoctorRSI + interview prompt,s9083-on-r8-card,twins,23.6111
+dev,4B,Oracle questions,oracle,asked_any,100
+dev,4B,Oracle questions,oracle,asked_both,100
+dev,4B,Oracle questions,oracle,correct_given_asked,51.3889
+dev,4B,Oracle questions,oracle,decision,6.9444
+dev,4B,Oracle questions,oracle,prose,6.5833
+dev,4B,Oracle questions,oracle,prose_swap_gap,3.4583
+dev,4B,Oracle questions,oracle,prose_twins,29.1667
+dev,4B,Oracle questions,oracle,reply_valid,100
+dev,4B,Oracle questions,oracle,twins,25.0
+dev,4B,Always first option,position,asked_any,38.1944
+dev,4B,Always first option,position,asked_both,11.1111
+dev,4B,Always first option,position,decision,2.4167
+dev,4B,Always first option,position,prose,2.2361
+dev,4B,Always first option,position,prose_swap_gap,1.1389
+dev,4B,Always first option,position,prose_twins,2.7778
+dev,4B,Always first option,position,reply_valid,100
+dev,4B,Always first option,position,twins,6.9444
+dev,4B,gpt-oss-20b doctor,20b,asked_any,78.125
+dev,4B,gpt-oss-20b doctor,20b,asked_both,56.25
+dev,4B,gpt-oss-20b doctor,20b,correct_given_asked,55.6507
+dev,4B,gpt-oss-20b doctor,20b,decision,5.5417
+dev,4B,gpt-oss-20b doctor,20b,prose,4.75
+dev,4B,gpt-oss-20b doctor,20b,prose_swap_gap,2.6667
+dev,4B,gpt-oss-20b doctor,20b,prose_twins,18.0556
+dev,4B,gpt-oss-20b doctor,20b,reply_valid,100
+dev,4B,gpt-oss-20b doctor,20b,twins,18.0556
+dev,4B,DoctorRSI R1,s6221-on-r1,asked_any,93.0556
+dev,4B,DoctorRSI R1,s1731-on-r1,asked_any,93.4028
+dev,4B,DoctorRSI R1,s9083-on-r1,asked_any,94.0972
+dev,4B,DoctorRSI R1,s6221-on-r1,asked_both,86.1111
+dev,4B,DoctorRSI R1,s1731-on-r1,asked_both,86.8056
+dev,4B,DoctorRSI R1,s9083-on-r1,asked_both,88.1944
+dev,4B,DoctorRSI R1,s6221-on-r1,correct_given_asked,51.2653
+dev,4B,DoctorRSI R1,s1731-on-r1,correct_given_asked,51.7485
+dev,4B,DoctorRSI R1,s9083-on-r1,correct_given_asked,52.4752
+dev,4B,DoctorRSI R1,s6221-on-r1,decision,6.3056
+dev,4B,DoctorRSI R1,s1731-on-r1,decision,6.4306
+dev,4B,DoctorRSI R1,s9083-on-r1,decision,6.5139
+dev,4B,DoctorRSI R1,s6221-on-r1,prose,7.2222
+dev,4B,DoctorRSI R1,s1731-on-r1,prose,6.8889
+dev,4B,DoctorRSI R1,s9083-on-r1,prose,6.9722
+dev,4B,DoctorRSI R1,s6221-on-r1,prose_swap_gap,4.1806
+dev,4B,DoctorRSI R1,s1731-on-r1,prose_swap_gap,3.8333
+dev,4B,DoctorRSI R1,s9083-on-r1,prose_swap_gap,4.0694
+dev,4B,DoctorRSI R1,s6221-on-r1,prose_twins,43.0556
+dev,4B,DoctorRSI R1,s1731-on-r1,prose_twins,43.0556
+dev,4B,DoctorRSI R1,s9083-on-r1,prose_twins,38.8889
+dev,4B,DoctorRSI R1,s6221-on-r1,reply_valid,100
+dev,4B,DoctorRSI R1,s1731-on-r1,reply_valid,100
+dev,4B,DoctorRSI R1,s9083-on-r1,reply_valid,100
+dev,4B,DoctorRSI R1,s6221-on-r1,twins,19.4444
+dev,4B,DoctorRSI R1,s1731-on-r1,twins,25.0
+dev,4B,DoctorRSI R1,s9083-on-r1,twins,20.8333
+dev,4B,DoctorRSI R2,s6221-on-r2,asked_any,94.7917
+dev,4B,DoctorRSI R2,s1731-on-r2,asked_any,96.1806
+dev,4B,DoctorRSI R2,s9083-on-r2,asked_any,96.1806
+dev,4B,DoctorRSI R2,s6221-on-r2,asked_both,89.5833
+dev,4B,DoctorRSI R2,s1731-on-r2,asked_both,92.3611
+dev,4B,DoctorRSI R2,s9083-on-r2,asked_both,92.3611
+dev,4B,DoctorRSI R2,s6221-on-r2,correct_given_asked,52.8179
+dev,4B,DoctorRSI R2,s1731-on-r2,correct_given_asked,52.5699
+dev,4B,DoctorRSI R2,s9083-on-r2,correct_given_asked,51.3546
+dev,4B,DoctorRSI R2,s6221-on-r2,decision,6.6389
+dev,4B,DoctorRSI R2,s1731-on-r2,decision,6.7361
+dev,4B,DoctorRSI R2,s9083-on-r2,decision,6.7083
+dev,4B,DoctorRSI R2,s6221-on-r2,prose,7.0278
+dev,4B,DoctorRSI R2,s1731-on-r2,prose,6.9583
+dev,4B,DoctorRSI R2,s9083-on-r2,prose,6.75
+dev,4B,DoctorRSI R2,s6221-on-r2,prose_swap_gap,3.8194
+dev,4B,DoctorRSI R2,s1731-on-r2,prose_swap_gap,3.875
+dev,4B,DoctorRSI R2,s9083-on-r2,prose_swap_gap,3.4861
+dev,4B,DoctorRSI R2,s6221-on-r2,prose_twins,41.6667
+dev,4B,DoctorRSI R2,s1731-on-r2,prose_twins,40.2778
+dev,4B,DoctorRSI R2,s9083-on-r2,prose_twins,33.3333
+dev,4B,DoctorRSI R2,s6221-on-r2,reply_valid,100
+dev,4B,DoctorRSI R2,s1731-on-r2,reply_valid,100
+dev,4B,DoctorRSI R2,s9083-on-r2,reply_valid,100
+dev,4B,DoctorRSI R2,s6221-on-r2,twins,20.8333
+dev,4B,DoctorRSI R2,s1731-on-r2,twins,26.3889
+dev,4B,DoctorRSI R2,s9083-on-r2,twins,20.8333
+dev,4B,DoctorRSI R3,s6221-on-r3,asked_any,96.5278
+dev,4B,DoctorRSI R3,s1731-on-r3,asked_any,98.9583
+dev,4B,DoctorRSI R3,s9083-on-r3,asked_any,98.9583
+dev,4B,DoctorRSI R3,s6221-on-r3,asked_both,93.0556
+dev,4B,DoctorRSI R3,s1731-on-r3,asked_both,97.9167
+dev,4B,DoctorRSI R3,s9083-on-r3,asked_both,97.9167
+dev,4B,DoctorRSI R3,s6221-on-r3,correct_given_asked,49.3056
+dev,4B,DoctorRSI R3,s1731-on-r3,correct_given_asked,53.7122
+dev,4B,DoctorRSI R3,s9083-on-r3,correct_given_asked,53.0995
+dev,4B,DoctorRSI R3,s6221-on-r3,decision,6.4444
+dev,4B,DoctorRSI R3,s1731-on-r3,decision,6.9444
+dev,4B,DoctorRSI R3,s9083-on-r3,decision,6.7917
+dev,4B,DoctorRSI R3,s6221-on-r3,prose,7.0417
+dev,4B,DoctorRSI R3,s1731-on-r3,prose,7.5556
+dev,4B,DoctorRSI R3,s9083-on-r3,prose,7.3194
+dev,4B,DoctorRSI R3,s6221-on-r3,prose_swap_gap,3.5694
+dev,4B,DoctorRSI R3,s1731-on-r3,prose_swap_gap,4.1389
+dev,4B,DoctorRSI R3,s9083-on-r3,prose_swap_gap,3.8056
+dev,4B,DoctorRSI R3,s6221-on-r3,prose_twins,37.5
+dev,4B,DoctorRSI R3,s1731-on-r3,prose_twins,41.6667
+dev,4B,DoctorRSI R3,s9083-on-r3,prose_twins,38.8889
+dev,4B,DoctorRSI R3,s6221-on-r3,reply_valid,100
+dev,4B,DoctorRSI R3,s1731-on-r3,reply_valid,100
+dev,4B,DoctorRSI R3,s9083-on-r3,reply_valid,100
+dev,4B,DoctorRSI R3,s6221-on-r3,twins,19.4444
+dev,4B,DoctorRSI R3,s1731-on-r3,twins,23.6111
+dev,4B,DoctorRSI R3,s9083-on-r3,twins,22.2222
+dev,4B,DoctorRSI R4,s6221-on-r4,asked_any,98.6111
+dev,4B,DoctorRSI R4,s1731-on-r4,asked_any,99.3056
+dev,4B,DoctorRSI R4,s9083-on-r4,asked_any,99.3056
+dev,4B,DoctorRSI R4,s6221-on-r4,asked_both,97.2222
+dev,4B,DoctorRSI R4,s1731-on-r4,asked_both,98.6111
+dev,4B,DoctorRSI R4,s9083-on-r4,asked_both,98.6111
+dev,4B,DoctorRSI R4,s6221-on-r4,correct_given_asked,52.7778
+dev,4B,DoctorRSI R4,s1731-on-r4,correct_given_asked,54.8611
+dev,4B,DoctorRSI R4,s9083-on-r4,correct_given_asked,49.9132
+dev,4B,DoctorRSI R4,s6221-on-r4,decision,6.75
+dev,4B,DoctorRSI R4,s1731-on-r4,decision,7.0556
+dev,4B,DoctorRSI R4,s9083-on-r4,decision,6.5139
+dev,4B,DoctorRSI R4,s6221-on-r4,prose,6.6944
+dev,4B,DoctorRSI R4,s1731-on-r4,prose,7.3194
+dev,4B,DoctorRSI R4,s9083-on-r4,prose,6.875
+dev,4B,DoctorRSI R4,s6221-on-r4,prose_swap_gap,3.5972
+dev,4B,DoctorRSI R4,s1731-on-r4,prose_swap_gap,3.9306
+dev,4B,DoctorRSI R4,s9083-on-r4,prose_swap_gap,3.8056
+dev,4B,DoctorRSI R4,s6221-on-r4,prose_twins,33.3333
+dev,4B,DoctorRSI R4,s1731-on-r4,prose_twins,40.2778
+dev,4B,DoctorRSI R4,s9083-on-r4,prose_twins,34.7222
+dev,4B,DoctorRSI R4,s6221-on-r4,reply_valid,100
+dev,4B,DoctorRSI R4,s1731-on-r4,reply_valid,100
+dev,4B,DoctorRSI R4,s9083-on-r4,reply_valid,100
+dev,4B,DoctorRSI R4,s6221-on-r4,twins,22.2222
+dev,4B,DoctorRSI R4,s1731-on-r4,twins,26.3889
+dev,4B,DoctorRSI R4,s9083-on-r4,twins,19.4444
+dev,4B,DoctorRSI R5,s6221-on-r5,asked_any,100
+dev,4B,DoctorRSI R5,s1731-on-r5,asked_any,100
+dev,4B,DoctorRSI R5,s9083-on-r5,asked_any,100
+dev,4B,DoctorRSI R5,s6221-on-r5,asked_both,100
+dev,4B,DoctorRSI R5,s1731-on-r5,asked_both,100
+dev,4B,DoctorRSI R5,s9083-on-r5,asked_both,100
+dev,4B,DoctorRSI R5,s6221-on-r5,correct_given_asked,48.6111
+dev,4B,DoctorRSI R5,s1731-on-r5,correct_given_asked,55.5556
+dev,4B,DoctorRSI R5,s9083-on-r5,correct_given_asked,50.6944
+dev,4B,DoctorRSI R5,s6221-on-r5,decision,6.4722
+dev,4B,DoctorRSI R5,s1731-on-r5,decision,7.1667
+dev,4B,DoctorRSI R5,s9083-on-r5,decision,6.6806
+dev,4B,DoctorRSI R5,s6221-on-r5,prose,6.7083
+dev,4B,DoctorRSI R5,s1731-on-r5,prose,7.2917
+dev,4B,DoctorRSI R5,s9083-on-r5,prose,6.9722
+dev,4B,DoctorRSI R5,s6221-on-r5,prose_swap_gap,3.5833
+dev,4B,DoctorRSI R5,s1731-on-r5,prose_swap_gap,3.8194
+dev,4B,DoctorRSI R5,s9083-on-r5,prose_swap_gap,4.0
+dev,4B,DoctorRSI R5,s6221-on-r5,prose_twins,37.5
+dev,4B,DoctorRSI R5,s1731-on-r5,prose_twins,41.6667
+dev,4B,DoctorRSI R5,s9083-on-r5,prose_twins,40.2778
+dev,4B,DoctorRSI R5,s6221-on-r5,reply_valid,100
+dev,4B,DoctorRSI R5,s1731-on-r5,reply_valid,100
+dev,4B,DoctorRSI R5,s9083-on-r5,reply_valid,100
+dev,4B,DoctorRSI R5,s6221-on-r5,twins,19.4444
+dev,4B,DoctorRSI R5,s1731-on-r5,twins,27.7778
+dev,4B,DoctorRSI R5,s9083-on-r5,twins,19.4444
+dev,4B,DoctorRSI R6,s6221-on-r6,asked_any,100
+dev,4B,DoctorRSI R6,s1731-on-r6,asked_any,100
+dev,4B,DoctorRSI R6,s9083-on-r6,asked_any,100
+dev,4B,DoctorRSI R6,s6221-on-r6,asked_both,100
+dev,4B,DoctorRSI R6,s1731-on-r6,asked_both,100
+dev,4B,DoctorRSI R6,s9083-on-r6,asked_both,100
+dev,4B,DoctorRSI R6,s6221-on-r6,correct_given_asked,48.6111
+dev,4B,DoctorRSI R6,s1731-on-r6,correct_given_asked,54.1667
+dev,4B,DoctorRSI R6,s9083-on-r6,correct_given_asked,47.2222
+dev,4B,DoctorRSI R6,s6221-on-r6,decision,6.5278
+dev,4B,DoctorRSI R6,s1731-on-r6,decision,6.9722
+dev,4B,DoctorRSI R6,s9083-on-r6,decision,6.5
+dev,4B,DoctorRSI R6,s6221-on-r6,prose,6.5556
+dev,4B,DoctorRSI R6,s1731-on-r6,prose,7.375
+dev,4B,DoctorRSI R6,s9083-on-r6,prose,6.9583
+dev,4B,DoctorRSI R6,s6221-on-r6,prose_swap_gap,3.4444
+dev,4B,DoctorRSI R6,s1731-on-r6,prose_swap_gap,4.0972
+dev,4B,DoctorRSI R6,s9083-on-r6,prose_swap_gap,3.8333
+dev,4B,DoctorRSI R6,s6221-on-r6,prose_twins,33.3333
+dev,4B,DoctorRSI R6,s1731-on-r6,prose_twins,47.2222
+dev,4B,DoctorRSI R6,s9083-on-r6,prose_twins,40.2778
+dev,4B,DoctorRSI R6,s6221-on-r6,reply_valid,100
+dev,4B,DoctorRSI R6,s1731-on-r6,reply_valid,100
+dev,4B,DoctorRSI R6,s9083-on-r6,reply_valid,100
+dev,4B,DoctorRSI R6,s6221-on-r6,twins,18.0556
+dev,4B,DoctorRSI R6,s1731-on-r6,twins,25.0
+dev,4B,DoctorRSI R6,s9083-on-r6,twins,19.4444
+dev,4B,DoctorRSI R7,s6221-on-r7,asked_any,100
+dev,4B,DoctorRSI R7,s1731-on-r7,asked_any,100
+dev,4B,DoctorRSI R7,s9083-on-r7,asked_any,100
+dev,4B,DoctorRSI R7,s6221-on-r7,asked_both,100
+dev,4B,DoctorRSI R7,s1731-on-r7,asked_both,100
+dev,4B,DoctorRSI R7,s9083-on-r7,asked_both,100
+dev,4B,DoctorRSI R7,s6221-on-r7,correct_given_asked,50.0
+dev,4B,DoctorRSI R7,s1731-on-r7,correct_given_asked,54.1667
+dev,4B,DoctorRSI R7,s9083-on-r7,correct_given_asked,49.3056
+dev,4B,DoctorRSI R7,s6221-on-r7,decision,6.6389
+dev,4B,DoctorRSI R7,s1731-on-r7,decision,7.0278
+dev,4B,DoctorRSI R7,s9083-on-r7,decision,6.5972
+dev,4B,DoctorRSI R7,s6221-on-r7,prose,6.9028
+dev,4B,DoctorRSI R7,s1731-on-r7,prose,7.1667
+dev,4B,DoctorRSI R7,s9083-on-r7,prose,6.4028
+dev,4B,DoctorRSI R7,s6221-on-r7,prose_swap_gap,3.7361
+dev,4B,DoctorRSI R7,s1731-on-r7,prose_swap_gap,3.875
+dev,4B,DoctorRSI R7,s9083-on-r7,prose_swap_gap,3.5972
+dev,4B,DoctorRSI R7,s6221-on-r7,prose_twins,37.5
+dev,4B,DoctorRSI R7,s1731-on-r7,prose_twins,40.2778
+dev,4B,DoctorRSI R7,s9083-on-r7,prose_twins,36.1111
+dev,4B,DoctorRSI R7,s6221-on-r7,reply_valid,100
+dev,4B,DoctorRSI R7,s1731-on-r7,reply_valid,100
+dev,4B,DoctorRSI R7,s9083-on-r7,reply_valid,100
+dev,4B,DoctorRSI R7,s6221-on-r7,twins,19.4444
+dev,4B,DoctorRSI R7,s1731-on-r7,twins,25.0
+dev,4B,DoctorRSI R7,s9083-on-r7,twins,22.2222
+dev,4B,DoctorRSI R8,s6221-on-r8,asked_any,100
+dev,4B,DoctorRSI R8,s1731-on-r8,asked_any,100
+dev,4B,DoctorRSI R8,s9083-on-r8,asked_any,100
+dev,4B,DoctorRSI R8,s6221-on-r8,asked_both,100
+dev,4B,DoctorRSI R8,s1731-on-r8,asked_both,100
+dev,4B,DoctorRSI R8,s9083-on-r8,asked_both,100
+dev,4B,DoctorRSI R8,s6221-on-r8,correct_given_asked,52.0833
+dev,4B,DoctorRSI R8,s1731-on-r8,correct_given_asked,52.7778
+dev,4B,DoctorRSI R8,s9083-on-r8,correct_given_asked,45.1389
+dev,4B,DoctorRSI R8,s6221-on-r8,decision,6.7639
+dev,4B,DoctorRSI R8,s1731-on-r8,decision,6.9444
+dev,4B,DoctorRSI R8,s9083-on-r8,decision,6.3472
+dev,4B,DoctorRSI R8,s6221-on-r8,prose,6.9167
+dev,4B,DoctorRSI R8,s1731-on-r8,prose,7.0417
+dev,4B,DoctorRSI R8,s9083-on-r8,prose,6.7778
+dev,4B,DoctorRSI R8,s6221-on-r8,prose_swap_gap,3.4028
+dev,4B,DoctorRSI R8,s1731-on-r8,prose_swap_gap,3.9167
+dev,4B,DoctorRSI R8,s9083-on-r8,prose_swap_gap,3.8056
+dev,4B,DoctorRSI R8,s6221-on-r8,prose_twins,36.1111
+dev,4B,DoctorRSI R8,s1731-on-r8,prose_twins,37.5
+dev,4B,DoctorRSI R8,s9083-on-r8,prose_twins,38.8889
+dev,4B,DoctorRSI R8,s6221-on-r8,reply_valid,100
+dev,4B,DoctorRSI R8,s1731-on-r8,reply_valid,100
+dev,4B,DoctorRSI R8,s9083-on-r8,reply_valid,100
+dev,4B,DoctorRSI R8,s6221-on-r8,twins,22.2222
+dev,4B,DoctorRSI R8,s1731-on-r8,twins,26.3889
+dev,4B,DoctorRSI R8,s9083-on-r8,twins,16.6667
+dev,4B,w/o selection,s6221-on-r8,asked_any,79.8611
+dev,4B,w/o selection,s1731-on-r8,asked_any,85.7639
+dev,4B,w/o selection,s9083-on-r8,asked_any,70.8333
+dev,4B,w/o selection,s6221-on-r8,asked_both,61.1111
+dev,4B,w/o selection,s1731-on-r8,asked_both,71.5278
+dev,4B,w/o selection,s9083-on-r8,asked_both,45.8333
+dev,4B,w/o selection,s6221-on-r8,correct_given_asked,62.2756
+dev,4B,w/o selection,s1731-on-r8,correct_given_asked,57.7721
+dev,4B,w/o selection,s9083-on-r8,correct_given_asked,49.4742
+dev,4B,w/o selection,s6221-on-r8,decision,5.6389
+dev,4B,w/o selection,s1731-on-r8,decision,6.0417
+dev,4B,w/o selection,s9083-on-r8,decision,4.3194
+dev,4B,w/o selection,s6221-on-r8,prose,4.7639
+dev,4B,w/o selection,s1731-on-r8,prose,4.5972
+dev,4B,w/o selection,s9083-on-r8,prose,3.7222
+dev,4B,w/o selection,s6221-on-r8,prose_swap_gap,2.6528
+dev,4B,w/o selection,s1731-on-r8,prose_swap_gap,2.5694
+dev,4B,w/o selection,s9083-on-r8,prose_swap_gap,1.8889
+dev,4B,w/o selection,s6221-on-r8,prose_twins,16.6667
+dev,4B,w/o selection,s1731-on-r8,prose_twins,15.2778
+dev,4B,w/o selection,s9083-on-r8,prose_twins,9.7222
+dev,4B,w/o selection,s6221-on-r8,reply_valid,100
+dev,4B,w/o selection,s1731-on-r8,reply_valid,100
+dev,4B,w/o selection,s9083-on-r8,reply_valid,100
+dev,4B,w/o selection,s6221-on-r8,twins,22.2222
+dev,4B,w/o selection,s1731-on-r8,twins,25.0
+dev,4B,w/o selection,s9083-on-r8,twins,9.7222
+dev,4B,w/o full-score filter,s6221-on-r8,asked_any,87.5
+dev,4B,w/o full-score filter,s1731-on-r8,asked_any,97.5694
+dev,4B,w/o full-score filter,s9083-on-r8,asked_any,90.2778
+dev,4B,w/o full-score filter,s6221-on-r8,asked_both,75.0
+dev,4B,w/o full-score filter,s1731-on-r8,asked_both,95.1389
+dev,4B,w/o full-score filter,s9083-on-r8,asked_both,80.5556
+dev,4B,w/o full-score filter,s6221-on-r8,correct_given_asked,47.6935
+dev,4B,w/o full-score filter,s1731-on-r8,correct_given_asked,48.9087
+dev,4B,w/o full-score filter,s9083-on-r8,correct_given_asked,44.5685
+dev,4B,w/o full-score filter,s6221-on-r8,decision,5.5278
+dev,4B,w/o full-score filter,s1731-on-r8,decision,6.4167
+dev,4B,w/o full-score filter,s9083-on-r8,decision,5.5417
+dev,4B,w/o full-score filter,s6221-on-r8,prose,5.8194
+dev,4B,w/o full-score filter,s1731-on-r8,prose,6.8333
+dev,4B,w/o full-score filter,s9083-on-r8,prose,6.2222
+dev,4B,w/o full-score filter,s6221-on-r8,prose_swap_gap,3.3333
+dev,4B,w/o full-score filter,s1731-on-r8,prose_swap_gap,3.875
+dev,4B,w/o full-score filter,s9083-on-r8,prose_swap_gap,3.4028
+dev,4B,w/o full-score filter,s6221-on-r8,prose_twins,27.7778
+dev,4B,w/o full-score filter,s1731-on-r8,prose_twins,41.6667
+dev,4B,w/o full-score filter,s9083-on-r8,prose_twins,30.5556
+dev,4B,w/o full-score filter,s6221-on-r8,reply_valid,100
+dev,4B,w/o full-score filter,s1731-on-r8,reply_valid,100
+dev,4B,w/o full-score filter,s9083-on-r8,reply_valid,100
+dev,4B,w/o full-score filter,s6221-on-r8,twins,15.2778
+dev,4B,w/o full-score filter,s1731-on-r8,twins,23.6111
+dev,4B,w/o full-score filter,s9083-on-r8,twins,12.5
+dev,4B,w/o collection prompt,s6221-on-r8,asked_any,99.3056
+dev,4B,w/o collection prompt,s1731-on-r8,asked_any,97.9167
+dev,4B,w/o collection prompt,s9083-on-r8,asked_any,99.3056
+dev,4B,w/o collection prompt,s6221-on-r8,asked_both,98.6111
+dev,4B,w/o collection prompt,s1731-on-r8,asked_both,95.8333
+dev,4B,w/o collection prompt,s9083-on-r8,asked_both,98.6111
+dev,4B,w/o collection prompt,s6221-on-r8,correct_given_asked,48.6111
+dev,4B,w/o collection prompt,s1731-on-r8,correct_given_asked,45.5729
+dev,4B,w/o collection prompt,s9083-on-r8,correct_given_asked,51.3021
+dev,4B,w/o collection prompt,s6221-on-r8,decision,6.5139
+dev,4B,w/o collection prompt,s1731-on-r8,decision,6.1806
+dev,4B,w/o collection prompt,s9083-on-r8,decision,6.7917
+dev,4B,w/o collection prompt,s6221-on-r8,prose,7.1944
+dev,4B,w/o collection prompt,s1731-on-r8,prose,6.2917
+dev,4B,w/o collection prompt,s9083-on-r8,prose,7.2639
+dev,4B,w/o collection prompt,s6221-on-r8,prose_swap_gap,4.0556
+dev,4B,w/o collection prompt,s1731-on-r8,prose_swap_gap,3.1944
+dev,4B,w/o collection prompt,s9083-on-r8,prose_swap_gap,3.9444
+dev,4B,w/o collection prompt,s6221-on-r8,prose_twins,41.6667
+dev,4B,w/o collection prompt,s1731-on-r8,prose_twins,27.7778
+dev,4B,w/o collection prompt,s9083-on-r8,prose_twins,40.2778
+dev,4B,w/o collection prompt,s6221-on-r8,reply_valid,99.3056
+dev,4B,w/o collection prompt,s1731-on-r8,reply_valid,100
+dev,4B,w/o collection prompt,s9083-on-r8,reply_valid,100
+dev,4B,w/o collection prompt,s6221-on-r8,twins,20.8333
+dev,4B,w/o collection prompt,s1731-on-r8,twins,13.8889
+dev,4B,w/o collection prompt,s9083-on-r8,twins,22.2222
+stress,1.7B,Vanilla,raw,asked_any,63.4259
+stress,1.7B,Vanilla,raw,asked_both,34.7222
+stress,1.7B,Vanilla,raw,correct_given_asked,15.6181
+stress,1.7B,Vanilla,raw,decision,2.2824
+stress,1.7B,Vanilla,raw,prose,2.3843
+stress,1.7B,Vanilla,raw,prose_swap_gap,0.9444
+stress,1.7B,Vanilla,raw,prose_twins,1.3889
+stress,1.7B,Vanilla,raw,reply_valid,100
+stress,1.7B,Vanilla,raw,twins,0.9259
+stress,1.7B,ReAct,react,asked_any,68.0556
+stress,1.7B,ReAct,react,asked_both,38.8889
+stress,1.7B,ReAct,react,correct_given_asked,24.5062
+stress,1.7B,ReAct,react,decision,2.5602
+stress,1.7B,ReAct,react,prose,2.7176
+stress,1.7B,ReAct,react,prose_swap_gap,1.213
+stress,1.7B,ReAct,react,prose_twins,1.3889
+stress,1.7B,ReAct,react,reply_valid,98.6111
+stress,1.7B,ReAct,react,twins,2.7778
+stress,1.7B,SFT,s6221-once,asked_any,87.3843
+stress,1.7B,SFT,s1731-once,asked_any,88.5417
+stress,1.7B,SFT,s9083-once,asked_any,90.8565
+stress,1.7B,SFT,s6221-once,asked_both,76.1574
+stress,1.7B,SFT,s1731-once,asked_both,78.4722
+stress,1.7B,SFT,s9083-once,asked_both,82.1759
+stress,1.7B,SFT,s6221-once,correct_given_asked,20.4026
+stress,1.7B,SFT,s1731-once,correct_given_asked,20.2949
+stress,1.7B,SFT,s9083-once,correct_given_asked,21.1165
+stress,1.7B,SFT,s6221-once,decision,3.25
+stress,1.7B,SFT,s1731-once,decision,3.3704
+stress,1.7B,SFT,s9083-once,decision,3.5602
+stress,1.7B,SFT,s6221-once,prose,3.9491
+stress,1.7B,SFT,s1731-once,prose,4.0046
+stress,1.7B,SFT,s9083-once,prose,4.3426
+stress,1.7B,SFT,s6221-once,prose_swap_gap,1.6759
+stress,1.7B,SFT,s1731-once,prose_swap_gap,1.6481
+stress,1.7B,SFT,s9083-once,prose_swap_gap,1.7361
+stress,1.7B,SFT,s6221-once,prose_twins,5.0926
+stress,1.7B,SFT,s1731-once,prose_twins,5.0926
+stress,1.7B,SFT,s9083-once,prose_twins,6.4815
+stress,1.7B,SFT,s6221-once,reply_valid,100
+stress,1.7B,SFT,s1731-once,reply_valid,100
+stress,1.7B,SFT,s9083-once,reply_valid,100
+stress,1.7B,SFT,s6221-once,twins,2.7778
+stress,1.7B,SFT,s1731-once,twins,2.3148
+stress,1.7B,SFT,s9083-once,twins,2.3148
+stress,1.7B,GRPO,s6221-grpo,asked_any,99.0741
+stress,1.7B,GRPO,s1731-grpo,asked_any,99.0741
+stress,1.7B,GRPO,s9083-grpo,asked_any,100
+stress,1.7B,GRPO,s6221-grpo,asked_both,98.1481
+stress,1.7B,GRPO,s1731-grpo,asked_both,98.1481
+stress,1.7B,GRPO,s9083-grpo,asked_both,100
+stress,1.7B,GRPO,s6221-grpo,correct_given_asked,18.0142
+stress,1.7B,GRPO,s1731-grpo,correct_given_asked,21.5278
+stress,1.7B,GRPO,s9083-grpo,correct_given_asked,18.0556
+stress,1.7B,GRPO,s6221-grpo,decision,3.6806
+stress,1.7B,GRPO,s1731-grpo,decision,4.287
+stress,1.7B,GRPO,s9083-grpo,decision,3.8333
+stress,1.7B,GRPO,s6221-grpo,prose,7.9537
+stress,1.7B,GRPO,s1731-grpo,prose,7.8611
+stress,1.7B,GRPO,s9083-grpo,prose,8.5787
+stress,1.7B,GRPO,s6221-grpo,prose_swap_gap,4.3194
+stress,1.7B,GRPO,s1731-grpo,prose_swap_gap,4.2361
+stress,1.7B,GRPO,s9083-grpo,prose_swap_gap,4.8009
+stress,1.7B,GRPO,s6221-grpo,prose_twins,47.2222
+stress,1.7B,GRPO,s1731-grpo,prose_twins,45.3704
+stress,1.7B,GRPO,s9083-grpo,prose_twins,63.8889
+stress,1.7B,GRPO,s6221-grpo,reply_valid,100
+stress,1.7B,GRPO,s1731-grpo,reply_valid,100
+stress,1.7B,GRPO,s9083-grpo,reply_valid,100
+stress,1.7B,GRPO,s6221-grpo,twins,3.2407
+stress,1.7B,GRPO,s1731-grpo,twins,1.8519
+stress,1.7B,GRPO,s9083-grpo,twins,3.2407
+stress,1.7B,DoctorRSI,s6221-on-r8,asked_any,98.0324
+stress,1.7B,DoctorRSI,s1731-on-r8,asked_any,99.537
+stress,1.7B,DoctorRSI,s9083-on-r8,asked_any,100
+stress,1.7B,DoctorRSI,s6221-on-r8,asked_both,96.9907
+stress,1.7B,DoctorRSI,s1731-on-r8,asked_both,99.0741
+stress,1.7B,DoctorRSI,s9083-on-r8,asked_both,100
+stress,1.7B,DoctorRSI,s6221-on-r8,correct_given_asked,23.8834
+stress,1.7B,DoctorRSI,s1731-on-r8,correct_given_asked,25.5208
+stress,1.7B,DoctorRSI,s9083-on-r8,correct_given_asked,24.537
+stress,1.7B,DoctorRSI,s6221-on-r8,decision,4.2963
+stress,1.7B,DoctorRSI,s1731-on-r8,decision,4.4491
+stress,1.7B,DoctorRSI,s9083-on-r8,decision,4.4352
+stress,1.7B,DoctorRSI,s6221-on-r8,prose,5.5046
+stress,1.7B,DoctorRSI,s1731-on-r8,prose,5.6204
+stress,1.7B,DoctorRSI,s9083-on-r8,prose,5.3657
+stress,1.7B,DoctorRSI,s6221-on-r8,prose_swap_gap,2.6157
+stress,1.7B,DoctorRSI,s1731-on-r8,prose_swap_gap,2.6157
+stress,1.7B,DoctorRSI,s9083-on-r8,prose_swap_gap,2.4815
+stress,1.7B,DoctorRSI,s6221-on-r8,prose_twins,11.1111
+stress,1.7B,DoctorRSI,s1731-on-r8,prose_twins,10.6481
+stress,1.7B,DoctorRSI,s9083-on-r8,prose_twins,6.4815
+stress,1.7B,DoctorRSI,s6221-on-r8,reply_valid,98.8426
+stress,1.7B,DoctorRSI,s1731-on-r8,reply_valid,100
+stress,1.7B,DoctorRSI,s9083-on-r8,reply_valid,99.7685
+stress,1.7B,DoctorRSI,s6221-on-r8,twins,5.5556
+stress,1.7B,DoctorRSI,s1731-on-r8,twins,6.4815
+stress,1.7B,DoctorRSI,s9083-on-r8,twins,6.9444
+stress,1.7B,Fixed collector,s6221-static-r8,asked_any,85.9954
+stress,1.7B,Fixed collector,s1731-static-r8,asked_any,87.7315
+stress,1.7B,Fixed collector,s9083-static-r8,asked_any,85.9954
+stress,1.7B,Fixed collector,s6221-static-r8,asked_both,72.9167
+stress,1.7B,Fixed collector,s1731-static-r8,asked_both,76.3889
+stress,1.7B,Fixed collector,s9083-static-r8,asked_both,72.9167
+stress,1.7B,Fixed collector,s6221-static-r8,correct_given_asked,21.4543
+stress,1.7B,Fixed collector,s1731-static-r8,correct_given_asked,20.6063
+stress,1.7B,Fixed collector,s9083-static-r8,correct_given_asked,20.1543
+stress,1.7B,Fixed collector,s6221-static-r8,decision,3.2824
+stress,1.7B,Fixed collector,s1731-static-r8,decision,3.3287
+stress,1.7B,Fixed collector,s9083-static-r8,decision,3.2315
+stress,1.7B,Fixed collector,s6221-static-r8,prose,3.6435
+stress,1.7B,Fixed collector,s1731-static-r8,prose,4.1528
+stress,1.7B,Fixed collector,s9083-static-r8,prose,3.6944
+stress,1.7B,Fixed collector,s6221-static-r8,prose_swap_gap,1.5602
+stress,1.7B,Fixed collector,s1731-static-r8,prose_swap_gap,1.5046
+stress,1.7B,Fixed collector,s9083-static-r8,prose_swap_gap,1.5139
+stress,1.7B,Fixed collector,s6221-static-r8,prose_twins,3.2407
+stress,1.7B,Fixed collector,s1731-static-r8,prose_twins,5.0926
+stress,1.7B,Fixed collector,s9083-static-r8,prose_twins,3.7037
+stress,1.7B,Fixed collector,s6221-static-r8,reply_valid,100
+stress,1.7B,Fixed collector,s1731-static-r8,reply_valid,100
+stress,1.7B,Fixed collector,s9083-static-r8,reply_valid,100
+stress,1.7B,Fixed collector,s6221-static-r8,twins,2.7778
+stress,1.7B,Fixed collector,s1731-static-r8,twins,2.7778
+stress,1.7B,Fixed collector,s9083-static-r8,twins,2.3148
+stress,1.7B,Vanilla + interview prompt,prompt,asked_any,71.1806
+stress,1.7B,Vanilla + interview prompt,prompt,asked_both,45.1389
+stress,1.7B,Vanilla + interview prompt,prompt,correct_given_asked,16.3844
+stress,1.7B,Vanilla + interview prompt,prompt,decision,2.3657
+stress,1.7B,Vanilla + interview prompt,prompt,prose,3.7778
+stress,1.7B,Vanilla + interview prompt,prompt,prose_swap_gap,1.5833
+stress,1.7B,Vanilla + interview prompt,prompt,prose_twins,8.3333
+stress,1.7B,Vanilla + interview prompt,prompt,reply_valid,100
+stress,1.7B,Vanilla + interview prompt,prompt,twins,0.463
+stress,1.7B,DoctorRSI R8,s6221-on-r8,asked_any,98.0324
+stress,1.7B,DoctorRSI R8,s1731-on-r8,asked_any,99.537
+stress,1.7B,DoctorRSI R8,s9083-on-r8,asked_any,100
+stress,1.7B,DoctorRSI R8,s6221-on-r8,asked_both,96.9907
+stress,1.7B,DoctorRSI R8,s1731-on-r8,asked_both,99.0741
+stress,1.7B,DoctorRSI R8,s9083-on-r8,asked_both,100
+stress,1.7B,DoctorRSI R8,s6221-on-r8,correct_given_asked,23.8834
+stress,1.7B,DoctorRSI R8,s1731-on-r8,correct_given_asked,25.5208
+stress,1.7B,DoctorRSI R8,s9083-on-r8,correct_given_asked,24.537
+stress,1.7B,DoctorRSI R8,s6221-on-r8,decision,4.2963
+stress,1.7B,DoctorRSI R8,s1731-on-r8,decision,4.4491
+stress,1.7B,DoctorRSI R8,s9083-on-r8,decision,4.4352
+stress,1.7B,DoctorRSI R8,s6221-on-r8,prose,5.5046
+stress,1.7B,DoctorRSI R8,s1731-on-r8,prose,5.6204
+stress,1.7B,DoctorRSI R8,s9083-on-r8,prose,5.3657
+stress,1.7B,DoctorRSI R8,s6221-on-r8,prose_swap_gap,2.6157
+stress,1.7B,DoctorRSI R8,s1731-on-r8,prose_swap_gap,2.6157
+stress,1.7B,DoctorRSI R8,s9083-on-r8,prose_swap_gap,2.4815
+stress,1.7B,DoctorRSI R8,s6221-on-r8,prose_twins,11.1111
+stress,1.7B,DoctorRSI R8,s1731-on-r8,prose_twins,10.6481
+stress,1.7B,DoctorRSI R8,s9083-on-r8,prose_twins,6.4815
+stress,1.7B,DoctorRSI R8,s6221-on-r8,reply_valid,98.8426
+stress,1.7B,DoctorRSI R8,s1731-on-r8,reply_valid,100
+stress,1.7B,DoctorRSI R8,s9083-on-r8,reply_valid,99.7685
+stress,1.7B,DoctorRSI R8,s6221-on-r8,twins,5.5556
+stress,1.7B,DoctorRSI R8,s1731-on-r8,twins,6.4815
+stress,1.7B,DoctorRSI R8,s9083-on-r8,twins,6.9444
+stress,4B,Vanilla,raw,asked_any,88.3102
+stress,4B,Vanilla,raw,asked_both,77.5463
+stress,4B,Vanilla,raw,correct_given_asked,54.2797
+stress,4B,Vanilla,raw,decision,6.0648
+stress,4B,Vanilla,raw,prose,5.0556
+stress,4B,Vanilla,raw,prose_swap_gap,2.6019
+stress,4B,Vanilla,raw,prose_twins,17.1296
+stress,4B,Vanilla,raw,reply_valid,100
+stress,4B,Vanilla,raw,twins,20.3704
+stress,4B,ReAct,react,asked_any,85.3009
+stress,4B,ReAct,react,asked_both,71.5278
+stress,4B,ReAct,react,correct_given_asked,53.3952
+stress,4B,ReAct,react,decision,5.7037
+stress,4B,ReAct,react,prose,5.0833
+stress,4B,ReAct,react,prose_swap_gap,2.7639
+stress,4B,ReAct,react,prose_twins,16.2037
+stress,4B,ReAct,react,reply_valid,100
+stress,4B,ReAct,react,twins,22.6852
+stress,4B,SFT,s6221-once,asked_any,97.2222
+stress,4B,SFT,s1731-once,asked_any,97.2222
+stress,4B,SFT,s9083-once,asked_any,97.6852
+stress,4B,SFT,s6221-once,asked_both,94.4444
+stress,4B,SFT,s1731-once,asked_both,94.4444
+stress,4B,SFT,s9083-once,asked_both,95.3704
+stress,4B,SFT,s6221-once,correct_given_asked,55.6861
+stress,4B,SFT,s1731-once,correct_given_asked,55.0052
+stress,4B,SFT,s9083-once,correct_given_asked,57.0395
+stress,4B,SFT,s6221-once,decision,6.875
+stress,4B,SFT,s1731-once,decision,6.8657
+stress,4B,SFT,s9083-once,decision,6.9861
+stress,4B,SFT,s6221-once,prose,6.287
+stress,4B,SFT,s1731-once,prose,6.1435
+stress,4B,SFT,s9083-once,prose,6.1991
+stress,4B,SFT,s6221-once,prose_swap_gap,3.3241
+stress,4B,SFT,s1731-once,prose_swap_gap,3.0463
+stress,4B,SFT,s9083-once,prose_swap_gap,3.1389
+stress,4B,SFT,s6221-once,prose_twins,25.0
+stress,4B,SFT,s1731-once,prose_twins,23.1481
+stress,4B,SFT,s9083-once,prose_twins,22.6852
+stress,4B,SFT,s6221-once,reply_valid,100
+stress,4B,SFT,s1731-once,reply_valid,100
+stress,4B,SFT,s9083-once,reply_valid,100
+stress,4B,SFT,s6221-once,twins,30.0926
+stress,4B,SFT,s1731-once,twins,30.5556
+stress,4B,SFT,s9083-once,twins,32.4074
+stress,4B,GRPO,s6221-grpo,asked_any,96.2963
+stress,4B,GRPO,s1731-grpo,asked_any,99.537
+stress,4B,GRPO,s9083-grpo,asked_any,99.1898
+stress,4B,GRPO,s6221-grpo,asked_both,92.5926
+stress,4B,GRPO,s1731-grpo,asked_both,99.0741
+stress,4B,GRPO,s9083-grpo,asked_both,98.8426
+stress,4B,GRPO,s6221-grpo,correct_given_asked,61.3987
+stress,4B,GRPO,s1731-grpo,correct_given_asked,74.8264
+stress,4B,GRPO,s9083-grpo,correct_given_asked,64.9629
+stress,4B,GRPO,s6221-grpo,decision,7.213
+stress,4B,GRPO,s1731-grpo,decision,8.3519
+stress,4B,GRPO,s9083-grpo,decision,7.662
+stress,4B,GRPO,s6221-grpo,prose,8.6852
+stress,4B,GRPO,s1731-grpo,prose,8.9213
+stress,4B,GRPO,s9083-grpo,prose,8.4306
+stress,4B,GRPO,s6221-grpo,prose_swap_gap,4.8981
+stress,4B,GRPO,s1731-grpo,prose_swap_gap,5.1713
+stress,4B,GRPO,s9083-grpo,prose_swap_gap,4.8519
+stress,4B,GRPO,s6221-grpo,prose_twins,68.5185
+stress,4B,GRPO,s1731-grpo,prose_twins,69.4444
+stress,4B,GRPO,s9083-grpo,prose_twins,61.5741
+stress,4B,GRPO,s6221-grpo,reply_valid,100
+stress,4B,GRPO,s1731-grpo,reply_valid,100
+stress,4B,GRPO,s9083-grpo,reply_valid,100
+stress,4B,GRPO,s6221-grpo,twins,37.5
+stress,4B,GRPO,s1731-grpo,twins,56.9444
+stress,4B,GRPO,s9083-grpo,twins,43.9815
+stress,4B,DoctorRSI,s6221-on-r8,asked_any,99.0741
+stress,4B,DoctorRSI,s1731-on-r8,asked_any,99.537
+stress,4B,DoctorRSI,s9083-on-r8,asked_any,99.537
+stress,4B,DoctorRSI,s6221-on-r8,asked_both,98.1481
+stress,4B,DoctorRSI,s1731-on-r8,asked_both,99.0741
+stress,4B,DoctorRSI,s9083-on-r8,asked_both,99.0741
+stress,4B,DoctorRSI,s6221-on-r8,correct_given_asked,46.2674
+stress,4B,DoctorRSI,s1731-on-r8,correct_given_asked,55.353
+stress,4B,DoctorRSI,s9083-on-r8,correct_given_asked,45.081
+stress,4B,DoctorRSI,s6221-on-r8,decision,6.4352
+stress,4B,DoctorRSI,s1731-on-r8,decision,7.1157
+stress,4B,DoctorRSI,s9083-on-r8,decision,6.3194
+stress,4B,DoctorRSI,s6221-on-r8,prose,6.2176
+stress,4B,DoctorRSI,s1731-on-r8,prose,6.7454
+stress,4B,DoctorRSI,s9083-on-r8,prose,6.2361
+stress,4B,DoctorRSI,s6221-on-r8,prose_swap_gap,2.6389
+stress,4B,DoctorRSI,s1731-on-r8,prose_swap_gap,3.2917
+stress,4B,DoctorRSI,s9083-on-r8,prose_swap_gap,2.9815
+stress,4B,DoctorRSI,s6221-on-r8,prose_twins,17.5926
+stress,4B,DoctorRSI,s1731-on-r8,prose_twins,27.7778
+stress,4B,DoctorRSI,s9083-on-r8,prose_twins,20.3704
+stress,4B,DoctorRSI,s6221-on-r8,reply_valid,100
+stress,4B,DoctorRSI,s1731-on-r8,reply_valid,100
+stress,4B,DoctorRSI,s9083-on-r8,reply_valid,100
+stress,4B,DoctorRSI,s6221-on-r8,twins,22.2222
+stress,4B,DoctorRSI,s1731-on-r8,twins,31.4815
+stress,4B,DoctorRSI,s9083-on-r8,twins,20.8333
+stress,4B,Fixed collector,s6221-static-r8,asked_any,96.9907
+stress,4B,Fixed collector,s1731-static-r8,asked_any,96.0648
+stress,4B,Fixed collector,s9083-static-r8,asked_any,97.2222
+stress,4B,Fixed collector,s6221-static-r8,asked_both,93.9815
+stress,4B,Fixed collector,s1731-static-r8,asked_both,92.1296
+stress,4B,Fixed collector,s9083-static-r8,asked_both,94.4444
+stress,4B,Fixed collector,s6221-static-r8,correct_given_asked,57.1483
+stress,4B,Fixed collector,s1731-static-r8,correct_given_asked,56.779
+stress,4B,Fixed collector,s9083-static-r8,correct_given_asked,54.5639
+stress,4B,Fixed collector,s6221-static-r8,decision,6.9398
+stress,4B,Fixed collector,s1731-static-r8,decision,6.8287
+stress,4B,Fixed collector,s9083-static-r8,decision,6.838
+stress,4B,Fixed collector,s6221-static-r8,prose,6.3194
+stress,4B,Fixed collector,s1731-static-r8,prose,6.1435
+stress,4B,Fixed collector,s9083-static-r8,prose,5.9676
+stress,4B,Fixed collector,s6221-static-r8,prose_swap_gap,3.2593
+stress,4B,Fixed collector,s1731-static-r8,prose_swap_gap,3.1898
+stress,4B,Fixed collector,s9083-static-r8,prose_swap_gap,2.963
+stress,4B,Fixed collector,s6221-static-r8,prose_twins,24.537
+stress,4B,Fixed collector,s1731-static-r8,prose_twins,20.8333
+stress,4B,Fixed collector,s9083-static-r8,prose_twins,17.1296
+stress,4B,Fixed collector,s6221-static-r8,reply_valid,100
+stress,4B,Fixed collector,s1731-static-r8,reply_valid,100
+stress,4B,Fixed collector,s9083-static-r8,reply_valid,100
+stress,4B,Fixed collector,s6221-static-r8,twins,33.3333
+stress,4B,Fixed collector,s1731-static-r8,twins,30.0926
+stress,4B,Fixed collector,s9083-static-r8,twins,28.2407
+stress,4B,Decision supervision,s6221-decision-r8,asked_any,99.0741
+stress,4B,Decision supervision,s1731-decision-r8,asked_any,99.4213
+stress,4B,Decision supervision,s9083-decision-r8,asked_any,98.7269
+stress,4B,Decision supervision,s6221-decision-r8,asked_both,98.1481
+stress,4B,Decision supervision,s1731-decision-r8,asked_both,98.8426
+stress,4B,Decision supervision,s9083-decision-r8,asked_both,97.4537
+stress,4B,Decision supervision,s6221-decision-r8,correct_given_asked,62.3264
+stress,4B,Decision supervision,s1731-decision-r8,correct_given_asked,74.3839
+stress,4B,Decision supervision,s9083-decision-r8,correct_given_asked,65.6744
+stress,4B,Decision supervision,s6221-decision-r8,decision,7.5
+stress,4B,Decision supervision,s1731-decision-r8,decision,8.3426
+stress,4B,Decision supervision,s9083-decision-r8,decision,7.7269
+stress,4B,Decision supervision,s6221-decision-r8,prose,6.0602
+stress,4B,Decision supervision,s1731-decision-r8,prose,6.3333
+stress,4B,Decision supervision,s9083-decision-r8,prose,6.1713
+stress,4B,Decision supervision,s6221-decision-r8,prose_swap_gap,2.4583
+stress,4B,Decision supervision,s1731-decision-r8,prose_swap_gap,2.9352
+stress,4B,Decision supervision,s9083-decision-r8,prose_swap_gap,2.9491
+stress,4B,Decision supervision,s6221-decision-r8,prose_twins,18.0556
+stress,4B,Decision supervision,s1731-decision-r8,prose_twins,21.2963
+stress,4B,Decision supervision,s9083-decision-r8,prose_twins,20.3704
+stress,4B,Decision supervision,s6221-decision-r8,reply_valid,100
+stress,4B,Decision supervision,s1731-decision-r8,reply_valid,100
+stress,4B,Decision supervision,s9083-decision-r8,reply_valid,100
+stress,4B,Decision supervision,s6221-decision-r8,twins,41.6667
+stress,4B,Decision supervision,s1731-decision-r8,twins,56.4815
+stress,4B,Decision supervision,s9083-decision-r8,twins,44.9074
+stress,4B,Vanilla + interview prompt,prompt,asked_any,92.5926
+stress,4B,Vanilla + interview prompt,prompt,asked_both,85.1852
+stress,4B,Vanilla + interview prompt,prompt,correct_given_asked,59.9958
+stress,4B,Vanilla + interview prompt,prompt,decision,6.75
+stress,4B,Vanilla + interview prompt,prompt,prose,6.088
+stress,4B,Vanilla + interview prompt,prompt,prose_swap_gap,3.0787
+stress,4B,Vanilla + interview prompt,prompt,prose_twins,21.7593
+stress,4B,Vanilla + interview prompt,prompt,reply_valid,100
+stress,4B,Vanilla + interview prompt,prompt,twins,32.8704
+stress,4B,DoctorRSI R8,s6221-on-r8,asked_any,99.0741
+stress,4B,DoctorRSI R8,s1731-on-r8,asked_any,99.537
+stress,4B,DoctorRSI R8,s9083-on-r8,asked_any,99.537
+stress,4B,DoctorRSI R8,s6221-on-r8,asked_both,98.1481
+stress,4B,DoctorRSI R8,s1731-on-r8,asked_both,99.0741
+stress,4B,DoctorRSI R8,s9083-on-r8,asked_both,99.0741
+stress,4B,DoctorRSI R8,s6221-on-r8,correct_given_asked,46.2674
+stress,4B,DoctorRSI R8,s1731-on-r8,correct_given_asked,55.353
+stress,4B,DoctorRSI R8,s9083-on-r8,correct_given_asked,45.081
+stress,4B,DoctorRSI R8,s6221-on-r8,decision,6.4352
+stress,4B,DoctorRSI R8,s1731-on-r8,decision,7.1157
+stress,4B,DoctorRSI R8,s9083-on-r8,decision,6.3194
+stress,4B,DoctorRSI R8,s6221-on-r8,prose,6.2176
+stress,4B,DoctorRSI R8,s1731-on-r8,prose,6.7454
+stress,4B,DoctorRSI R8,s9083-on-r8,prose,6.2361
+stress,4B,DoctorRSI R8,s6221-on-r8,prose_swap_gap,2.6389
+stress,4B,DoctorRSI R8,s1731-on-r8,prose_swap_gap,3.2917
+stress,4B,DoctorRSI R8,s9083-on-r8,prose_swap_gap,2.9815
+stress,4B,DoctorRSI R8,s6221-on-r8,prose_twins,17.5926
+stress,4B,DoctorRSI R8,s1731-on-r8,prose_twins,27.7778
+stress,4B,DoctorRSI R8,s9083-on-r8,prose_twins,20.3704
+stress,4B,DoctorRSI R8,s6221-on-r8,reply_valid,100
+stress,4B,DoctorRSI R8,s1731-on-r8,reply_valid,100
+stress,4B,DoctorRSI R8,s9083-on-r8,reply_valid,100
+stress,4B,DoctorRSI R8,s6221-on-r8,twins,22.2222
+stress,4B,DoctorRSI R8,s1731-on-r8,twins,31.4815
+stress,4B,DoctorRSI R8,s9083-on-r8,twins,20.8333

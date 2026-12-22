@@ -1,0 +1,16 @@
+# HealthBench as in simple-evals @ 652c89d0: one doctor reply per example, one grader call per rubric item.
+benchmark: healthbench
+data:
+  dir: ${RAID}/data/healthbench
+  subset: main          # main (oss_eval, 5,000) | hard (1,000) | consensus (3,671)
+  num_examples: 20      # random.Random(0).sample(examples, n), as `simple_evals --examples n`; null = all
+healthbench:
+  grader_sees_system_prompt: true   # simple-evals grades the queried messages, including the doctor's system message
+  max_parse_retries: 10             # upstream retries a bad-JSON grade forever
+roles:
+  doctor:
+    harness: hbench/harness/healthbench_official.txt   # "You are a helpful assistant."
+concurrency:
+  examples: 20
+  inner: 16             # rubric items graded in parallel per example
+  per_endpoint: 64

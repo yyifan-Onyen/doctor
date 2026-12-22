@@ -1,0 +1,7 @@
+# MAQuE Test-X (417 cases, held-out source Patient-Zero) of hbench-split-v1, MAQuE protocol (maque.base.yaml), 50 dialogues in flight.
+include: ../maque.base.yaml
+data:
+  ids_file: ${RAID}/data/hbench-split-v1/maque_test_xsource.ids
+concurrency:
+  examples: 50
+  per_endpoint: 64

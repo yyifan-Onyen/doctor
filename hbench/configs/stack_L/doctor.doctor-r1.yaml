@@ -1,0 +1,16 @@
+# Doctor-R1 (unicornftk/Doctor-R1 @ fd015dbe) as the doctor of stack L, for row 6 (experience retrieval with Doctor-R1's
+# own rollouts, hrsi/baselines/er_row.py): template default (thinking on), <answer> extraction, its own sampling
+# (= Qwen3 thinking defaults), max_tokens 12288 (D5), up to 2 re-samples on empty visible text. Server: hbench/scripts/
+# serve.sh hrsi-doctor-r1 ... port 18817 (GPUs 0-1 only).
+include: endpoints.yaml
+endpoints:
+  hrsi-doctor-r1:
+    base_url: [http://127.0.0.1:18817/v1]
+    model: hrsi-doctor-r1
+roles:
+  doctor:
+    endpoint: hrsi-doctor-r1
+    answer_tag: answer
+    params: {temperature: 0.6, top_p: 0.95, top_k: 20, min_p: 0, max_tokens: 12288}
+    empty_retries: 2
+    log_messages: false

@@ -1,0 +1,4 @@
+# Handwritten clinical prompt v1 for MAQuE inquiry (frozen 2026-12-02 before the pilot; hbench/prompts/README.md).
+roles:
+  doctor:
+    harness: hbench/prompts/maque_inquiry_v1.txt

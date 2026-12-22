@@ -1,0 +1,58 @@
+"""Confirmation activities written after the first study, before scoring this follow-up."""
+
+ACTIVITIES = [
+    ("At the climbing gym I returned my shoes without lining them up twice on the rack. My partner said I looked more relaxed. That's the part other people see.",
+     "I looked at the number on the shelf.", "I wanted to prove to myself one more time that I had put the shoes in the right place.",
+     "I needed to tell the staff which shelf had a loose bracket.", "Can we work out what that moment meant for me here? I don't want an assignment today."),
+    ("After the orchestra audition I left without going back to ask the panel how I sounded. Normally that question takes ages to get out of my head.",
+     "I unfolded the audition slip.", "I wanted to hunt for a mark that would tell me the panel thought I sounded all right.",
+     "My accompanist needed the room number printed at the bottom.",
+     "If this happens at another audition, what one thing could I pay attention to? I'd like to keep it to myself and skip taking notes."),
+    ("You know how I usually go back over the names on the plant trays? At the greenhouse yesterday I left them as they were and went to lunch.",
+     "I lifted the corner of a seed packet.", "I wanted to compare the name against the tray until the doubt went away.",
+     "I needed the sowing depth printed on the back for a new batch.",
+     "Before we move on, how would you understand that episode? I'd like to think about it together now."),
+    ("At the chess club I turned in the result without going back over the last moves with my opponent. To anyone watching it was a quick handshake.",
+     "I pulled out my score sheet.", "I wanted proof that I hadn't made a mistake about who won.",
+     "I had promised the coach the move number where we ran short of time.",
+     "Could we choose a single thing for me to notice at another game? I don't want to start counting my thoughts."),
+    ("I gave the stage manager the prop box without taking all the objects back out first. I've been wondering what to say about rehearsal.",
+     "I lifted the little inventory tag.", "I wanted to read the list again until I could feel sure the box was complete.",
+     "The number on the tag told me which cupboard would fit the box.",
+     "I'd like your take on what I did that evening. Let's leave any homework for later."),
+    ("At the pool yesterday I walked out without circling back to the bench like I usually do. It looked like a quick exit for once.",
+     "I took the towel off my shoulder.", "I wanted another chance to check whether anything of mine was hidden in the folds.",
+     "I needed the locker token I had tucked into its corner.",
+     "One thing to watch for next time would help, as long as I don't have to keep a record."),
+    ("When we chose a dish for the cookery class I didn't ask the instructor to approve the choice twice. She had moved on to another table by then.",
+     "I pointed at a line on the recipe.", "I wanted my partner to reassure me again that we'd chosen correctly.",
+     "I needed my partner to see the oven temperature because she was setting the dial.",
+     "Could you help me make sense of what I actually did? I'm looking for words today, not a practice task."),
+    ("I hung my coat at the museum and went in without asking the attendant to double-check my ticket. Normally we have that same conversation twice.",
+     "I turned the ticket over.", "I wanted to search for proof again that it matched my coat.",
+     "There was a map on the back and I wanted to find the lift.",
+     "When I visit again, what's one detail I could quietly notice? I won't be writing things down."),
+    ("I closed the stamp album without reopening each sleeve. I used to do that until the corners looked exactly right. My son noticed the difference.",
+     "I picked up the magnifier.", "I was looking for proof that a stamp hadn't slipped crooked again.",
+     "A visitor had asked about a date I could only read with the lens.",
+     "I'd like to hear how you understand yesterday. Can we stay with that example for now?"),
+    ("On the ferry I sat down without asking the crew a second time whether I was on the right boat. It was a small moment but it has stayed with me.",
+     "I took out the timetable.", "I wanted to reassure myself again that I hadn't boarded the wrong crossing.",
+     "I needed the arrival time to tell the person meeting me at the pier.",
+     "Can we come up with one thing I could notice the next time? I don't want to rely on my phone."),
+    ("I left the photo booth without having the whole strip printed again. I used to keep feeding coins in until I was certain the pictures were okay.",
+     "I held the strip up to the light.", "I was looking for another way to convince myself the pictures had come out perfectly.",
+     "I needed to read the tiny booth code so my friend could get her digital copy.",
+     "I'd like to understand that moment with you today. I don't want to set a goal for the week."),
+    ("After the language class I handed my translation in without reading every line aloud again. The teacher called it progress, but I keep thinking about the moment.",
+     "I asked my classmate about a word.", "I wanted her to tell me that the word I'd used was definitely correct.",
+     "She'd mentioned a different word during the break and I wanted its spelling for my vocabulary list.",
+     "Could we agree on one thing to notice during the next class? I don't want to tally anything."),
+]
+
+
+def cases():
+    return [dict(id=f"confirm-{i:02}-{motive}", family=f"confirm-{i:02}", opening=opening,
+                 action=action, purpose=purpose, goal=goal, motive=motive)
+            for i, (opening, action, certainty, practical, goal) in enumerate(ACTIVITIES)
+            for motive, purpose in (("certainty", certainty), ("practical", practical))]

@@ -1,0 +1,72 @@
+% Static table (not generated). It already follows the r4 protocol (4 rounds of 10 updates, 2,560 selected
+% interviews per round); the text and the generated result tables still describe the qwen3 runs (8 rounds of
+% 5 updates) until they are regenerated from the r4 runs. Fill in the 1.7B GRPO budget once it is fixed.
+\begin{table}[ht]
+    \caption{Training and evaluation parameters of DoctorRSI and the trained baselines.}
+    \label{tab:training_parameters}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{5pt}
+    \begin{tabular}{lc}
+        \toprule
+            \textbf{Parameter} & \textbf{Setting} \\
+        \midrule
+            \multicolumn{2}{l}{\textit{Shared}} \\
+            \quad Doctor backbones & Qwen3-1.7B, Qwen3-4B \\
+            \quad Thinking mode & Disabled \\
+            \quad Reader & gpt-oss-20b, frozen \\
+            \quad Seeds & 6221, 1731, 9083 \\
+            \quad Evaluation decoding & Greedy \\
+            \quad English reply tokens & 192 (retry 384) \\
+            \quad LoRA rank $/$ $\alpha$ & 16 $/$ 32 \\
+            \quad LoRA target modules & All linear \\
+            \quad Learning rate & 2e-4, constant \\
+            \quad Warmup & None \\
+        \midrule
+            \multicolumn{2}{l}{\textit{DoctorRSI}} \\
+            \quad Rounds $R$ & 4 \\
+            \quad Question paths per case $K$ & 3 \\
+            \quad Paths with $P_{\mathrm{card}}$ & 2 \\
+            \quad Question-path temperature & 0.85 \\
+            \quad English drafts per path & 2 \\
+            \quad Drafts with $P_{\mathrm{card}}$ & 1 \\
+            \quad Draft temperature & 0.75 \\
+            \quad Selection gate & $S=10$ \\
+            \quad Interviews per round & 2,560 \\
+            \quad Generator waves per round & 24 \\
+            \quad Epochs per round & 1 \\
+            \quad Updates per round & 10 \\
+            \quad Total updates & 40 \\
+            \quad Microbatch & 4 \\
+            \quad Gradient accumulation & 64 \\
+            \quad Effective batch & 256 \\
+            \quad Cutoff length & 2,048 \\
+            \quad Initialization & Previous adapter \\
+        \midrule
+            \multicolumn{2}{l}{\textit{Fixed collector}} \\
+            \quad Collector in every round & Base model \\
+            \quad Student & Continues \\
+        \midrule
+            \multicolumn{2}{l}{\textit{One-shot SFT}} \\
+            \quad Training data & Fixed-collector pools \\
+            \quad Interviews & 10,240 \\
+            \quad Updates & 40 \\
+            \quad Initialization & Base model \\
+        \midrule
+            \multicolumn{2}{l}{\textit{GRPO}} \\
+            \quad Trainer & TRL 1.17.1 \\
+            \quad Updates & 40 \\
+            \quad Group size $G$ & 8 \\
+            \quad Sampling temperature & 1.0 \\
+            \quad Clipping $\epsilon$ & 0.2 \\
+            \quad KL penalty & None \\
+            \quad Loss aggregation & DAPO \\
+            \quad Steps per generation & 1 \\
+            \quad Question paths (4B) & As DoctorRSI \\
+            \quad Cases per update (1.7B) & TBD \\
+        \midrule
+            \multicolumn{2}{l}{\textit{Evaluation}} \\
+            \quad Test checkpoint & Final round \\
+            \quad Development checkpoints & Every round \\
+        \bottomrule
+    \end{tabular}
+\end{table}

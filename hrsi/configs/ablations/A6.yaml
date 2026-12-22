@@ -1,0 +1,4 @@
+# A6 (GOAL §4.6): the iteration starts from the hand-written prompt v1 (hbench/prompts/maque_inquiry_v1.txt,
+# healthbench_reply_v1.txt; checked against hbench/prompts/SHA256SUMS) instead of the official prompt; R, E, W start
+# empty / off as in H_0. A run frozen at this start is the row-2 system (Am37 applied to A6: no separate test).
+ablation: {id: A6, start: handwritten_v1}

@@ -1,0 +1,40 @@
+\section{Results}
+\label{sec:results}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\IfFileExists{results/qwen3/main_rows.tex}{\resizebox{\columnwidth}{!}{\input{results/qwen3/main_rows}}}{}
+\caption{Paired evidence use on 432 held-out cases (216 pairs, 24 activities). Decision is the exact structured score (0--10); both twins is the percentage of pairs whose two cases both score 10. Trained rows average three seeds; every trained method receives 40 updates. GRPO on 1.7B scored fewer question paths than DoctorRSI (Section~\ref{sec:setup}). Intervals are in Table~\ref{tab:qwen3-appendix}.}
+\label{tab:qwen3-main}
+\end{table}
+
+\input{contents/06a_findings}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\IfFileExists{results/qwen3/ablation_rows.tex}{\input{results/qwen3/ablation_rows}}{}
+\caption{Ablations (test, three seeds). $\Delta$ is the paired difference variant minus final DoctorRSI with a 95\% activity-bootstrap interval; negative values favor DoctorRSI. R$k$ rows are intermediate checkpoints of the same DoctorRSI runs (5$k$ updates). Collection ablations (a) were run at both sizes; selection and supervision ablations (b) on Qwen3-4B only.}
+\label{tab:qwen3-ablations}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\IfFileExists{results/qwen3/reference_rows.tex}{\resizebox{\columnwidth}{!}{\input{results/qwen3/reference_rows}}}{}
+\caption{Inference-only references on the test set. Oracle questions supplies both target questions, so only the interpretation is the model's. The 20B doctor is the same model in both columns.}
+\label{tab:qwen3-references}
+\end{table}
+
+\IfFileExists{figures/qwen3_dev_curve.pdf}{%
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{qwen3_dev_curve.pdf}
+\caption{Development curves (72 pairs) every five updates. Thin lines are seeds; thick lines their mean. The fixed collector shares the first five updates with DoctorRSI within each seed. The diamond is one-shot SFT after 40 updates. GRPO on 1.7B uses the capped budget.}
+\label{fig:qwen3-curve}
+\end{figure*}
+}{}

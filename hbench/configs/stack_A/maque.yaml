@@ -1,0 +1,11 @@
+# Stack A for MAQuE: patient and judge = gpt-oss-120b, reasoning low, T 0; diagnosis = gpt-oss-120b, reasoning
+# medium. GOAL §2.4: on a parse failure gpt-oss roles retry at T 1.0 with a new seed, at most twice (wired in
+# hbench/stack_a.py 2026-12-03: run stack-A configs with hbench/scripts/hb_a.sh = python -m hbench.stack_a).
+include: endpoints.yaml
+maque:
+  patient: patient_emotion
+  max_questions: 10
+roles:
+  patient:   {endpoint: hrsi-gpt-oss-120b, params: {temperature: 0, max_tokens: 4096}, extra_body: {reasoning_effort: low}, allow_empty: true}
+  diagnosis: {endpoint: hrsi-gpt-oss-120b, params: {temperature: null, max_tokens: 8192}, extra_body: {reasoning_effort: medium}, allow_empty: true}
+  judge:     {endpoint: hrsi-gpt-oss-120b, params: {temperature: 0, max_tokens: 4096}, extra_body: {reasoning_effort: low}, allow_empty: true}

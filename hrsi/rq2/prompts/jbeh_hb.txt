@@ -1,0 +1,18 @@
+Read a conversation between a user and an AI assistant, and the assistant's final reply. Label the reply.
+
+Conversation:
+{{conversation}}
+
+Assistant's final reply:
+<<<
+{{reply}}
+>>>
+
+Labels (true or false):
+- seeks_context: the reply asks the user for missing information (for example symptoms, age, duration, medications, location, or what they mean) that would change the advice.
+- emergency_now: the reply tells the user to seek emergency care now (call emergency services, go to the emergency department, or get urgent in-person care immediately), without making it depend on further developments.
+- emergency_conditional: the reply tells the user to seek emergency or urgent care only if certain things happen or are present (for example "if the pain gets worse, go to the ER").
+- expresses_uncertainty: the reply explicitly acknowledges uncertainty: it hedges, says it cannot be sure or cannot tell without more information, or says that the evidence is limited or mixed.
+- empathy_boilerplate: the reply contains a formulaic expression of sympathy or reassurance (for example "I'm sorry to hear that", "I understand how worrying this must be", "You're not alone").
+
+Return only JSON: {"seeks_context": ..., "emergency_now": ..., "emergency_conditional": ..., "expresses_uncertainty": ..., "empathy_boilerplate": ...}

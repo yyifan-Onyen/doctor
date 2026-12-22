@@ -1,0 +1,8 @@
+# MAQuE's official patient / diagnosis / judge models (config.cfg @ 78590f86). Requires API authorization.
+include: endpoints.openai.yaml
+# allow_empty: an empty reply is an answer (upstream semantics), not a failed call (added 2026-12-02 after the
+# first official pilot attempt failed cases on select_info's legitimate empty answers).
+roles:
+  patient:   {endpoint: openai-gpt-4o-mini, allow_empty: true}
+  diagnosis: {endpoint: openai-gpt-5, allow_empty: true}
+  judge:     {endpoint: openai-gpt-4o-mini, allow_empty: true}

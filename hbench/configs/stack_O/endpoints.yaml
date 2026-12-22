@@ -1,0 +1,7 @@
+# Stack O (official test, GOAL §2.4): OpenAI snapshots (paid; HBENCH_ALLOW_REMOTE=1 + HBENCH_REMOTE_BUDGET_USD and
+# the ledger cap, see hbench/README.md) plus the local gpt-oss-120b server that is the main MAQuE reader.
+include: ../endpoints.openai.yaml
+endpoints:
+  hrsi-gpt-oss-120b:     # openai/gpt-oss-120b @ b5c939de (RAID models/gpt-oss-120b-b5c939de), port by convention
+    base_url: [http://127.0.0.1:18820/v1]
+    model: hrsi-gpt-oss-120b

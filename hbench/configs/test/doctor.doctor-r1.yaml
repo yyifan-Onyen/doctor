@@ -1,0 +1,6 @@
+# Doctor-R1 for the test phase: its own sampling (= Qwen3 thinking defaults), <answer> extraction, max_tokens 12288
+# (D5), sampling seed per run (--set roles.doctor.sampling_seed=S).
+include: ../doctor.doctor-r1-sampled.yaml
+roles:
+  doctor:
+    params: {max_tokens: 12288}

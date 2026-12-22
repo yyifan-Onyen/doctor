@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+
+% Change "review" to "final" to generate the final (sometimes called camera-ready) version.
+% Change to "preprint" to generate a non-anonymous version with page numbers.
+\usepackage[review]{acl}
+
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+% For Vietnamese characters
+% \usepackage[T5]{fontenc}
+% See https://www.latex-project.org/help/documentation/encguide.pdf for other character sets
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+% This is not strictly necessary, and may be commented out,
+% but it will improve the layout of the manuscript,
+% and will typically save some space.
+\usepackage{microtype}
+
+% This is also not strictly necessary, and may be commented out.
+% However, it will improve the aesthetics of text in
+% the typewriter font.
+\usepackage{inconsolata}
+
+%Including images in your LaTeX document requires adding
+%additional package(s)
+\usepackage{graphicx}
+
+% If the title and author information does not fit in the area allocated, uncomment the following
+%
+%\setlength\titlebox{<dim>}
+%
+% and set <dim> to something 5cm or larger.
+
+% Import customized packages.
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{dsfont}
+\usepackage{amsthm}
+\usepackage{fvextra}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{marvosym}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{tcolorbox}
+\usepackage{mleftright}
+% tectonic (XeTeX) with the T1 Times fonts drops the em dash of the rendered rules ("R07 — When ..."): map it.
+\usepackage{newunicodechar}
+\newunicodechar{—}{\textemdash}
+
+% Setup customized settings.
+\mleftright
+\tcbuselibrary{breakable}
+\newtheorem{theorem}{Theorem}
+
+% Define customized commands.
+% Best / second-best marking as in the SuffiCE reference (format check of the project task list):
+% light-blue colour boxes, identical to virtual_clinic/paper/acl_latex.tex
+% (darker = best, lighter = second best).
+\newcommand{\hlfirst}[1]{\begingroup\setlength{\fboxsep}{0.5pt}\colorbox[HTML]{CFE2FF}{#1}\endgroup}
+\newcommand{\hlsecond}[1]{\begingroup\setlength{\fboxsep}{0.5pt}\colorbox[HTML]{E8F1FF}{#1}\endgroup}
+% Working name of the method (GOAL §1: not MedicalRSI / MedRSI); rename here only.
+\newcommand{\method}{HarnessRSI}
+% No placeholder macro is defined any more (2026-12-05: every cell is filled or removed). A generator that still has a
+% pending value prints an undefined macro, so the build fails instead of printing a placeholder.
+% Ragged-right paragraph column for text tables.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% Notation shared by all sections (docs/notation.md).
+\newcommand{\Tref}{\mathcal{T}_{\mathrm{ref}}}
+\newcommand{\Tscr}{\mathcal{T}_{\mathrm{scr}}}
+\newcommand{\Vconf}{\mathcal{V}_{\mathrm{conf}}}
+\newcommand{\Ccal}{\mathcal{C}_{\mathrm{cal}}}
+\newcommand{\covsel}{\mathrm{cov}_{\mathrm{sel}}}
+\newcommand{\pL}{p_{L}}
+\newcommand{\uMAQ}{u_{\mathrm{MAQ}}}
+\newcommand{\uHB}{u_{\mathrm{HB}}}
+\newcommand{\sLC}{s_{\mathrm{LC}}}
+\newcommand{\sGL}{s_{G_L}}
+\newcommand{\sMain}{\hat s_{\mathrm{Main}}}
+\newcommand{\ASI}{\mathrm{ASI}}
+\newcommand{\dbar}{\bar d}
+\newcommand{\stackL}{\textsf{L}}
+\newcommand{\stackO}{\textsf{O}}
+\newcommand{\stackA}{\textsf{A}}
+% Ledger numbers of the six frozen harness-RSI iterations (\rsi...), generated from RAID runs/hrsi/*-rsi-s*/ by
+% figures/src/rsi_rounds.py (`make rounds`); never type these numbers by hand.
+\input{tables/rsi_facts}
+% Main-table numbers on stack A (\mt...), generated from the sealed test runs by hrsi/paper_main.py (`make main`);
+% never type these numbers by hand.
+\input{tables/main_facts}
+% RQ2 numbers on stack A (\rq...), generated from RAID runs/hrsi/rq2/results by figures/src/rq2_table.py (`make rq2`);
+% never type these numbers by hand.
+\input{tables/rq2_facts}
+\input{tables/abl_facts}
+
+\title{Asking, Listening, or Pleasing the Judge? Frozen-Weight Harness Self-Improvement versus Reinforcement Learning for Doctor Agents}
+
+\author{Anonymous submission}
+
+\begin{document}
+\maketitle
+
+\input{contents/00_abstract}
+
+\input{contents/01_introduction}
+\input{contents/02_related_work}
+\input{contents/03_preliminaries}
+\input{contents/04_method}
+\input{contents/05_experiments}
+\input{contents/06_conclusion}
+
+\input{contents/07_limitations}
+\input{contents/08_ethical_considerations}
+% \input{contents/09_acknowledgments}
+
+\bibliography{acl_bibtex}
+
+\appendix
+\input{contents/10_appendix}
+
+\end{document}

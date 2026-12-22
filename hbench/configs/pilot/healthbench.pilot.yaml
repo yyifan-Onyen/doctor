@@ -1,0 +1,13 @@
+# Pilot 2026-12-02: HealthBench Main on the 200 pilot examples of hbench-split-v1 (drawn from the validation pool,
+# stratified by theme; never test). The grader sees the conversation behind the official sampler system message
+# whatever the doctor's harness (grader_view: official; identical to simple-evals for the official harness).
+include: ../healthbench.base.yaml
+data:
+  ids_file: ${RAID}/data/hbench-split-v1/healthbench_pilot.ids
+  num_examples: null
+healthbench:
+  grader_view: official
+concurrency:
+  examples: 50
+  inner: 16
+  per_endpoint: 64

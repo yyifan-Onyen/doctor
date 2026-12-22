@@ -1,0 +1,7 @@
+Below are the questions a doctor asked a patient during one consultation, numbered.
+
+{{questions}}
+
+For each question, decide whether it contains a formulaic expression of empathy or reassurance (for example "I'm sorry to hear that", "That must be difficult", "I understand", "Thank you for sharing", "Don't worry"). A plain question, even a polite one ("Could you tell me ..."), does not count.
+
+Return only a JSON list of {{n}} true/false values, one per question, in order.

@@ -1,0 +1,21 @@
+% Literature numbers, not our results. Source: .agent/harness_facts_2026-12-02.md §2 (Doctor-R1 arXiv 2510.04284 v3,
+% Tables 1-2; MAQuE arXiv 2509.24958 v2, Table 2). Internal inconsistencies of the Doctor-R1 paper: harness_facts §3.
+\begin{table}[t]
+    \caption{Numbers reported by \citet{lai2026doctor} (v3): HealthBench ``Main'' (HB) and MAQuE coverage, empathy and adherence. They are not comparable with ours: HealthBench ``Main'' is an English-filtered 500-example subset and ``Hard'' a 300-example subset, sampled by an unstated method; the MAQuE setup (cases, patient variant) is not reported and all its accuracies are integers. GPT-5 is the non-reasoning \texttt{gpt-5-chat-2025-08-07}.}
+    \label{tab:r1_reported}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{System} & \textbf{HB} & \textbf{Cov.} & \textbf{Emp.} & \textbf{Adh.} \\
+        \midrule
+        Qwen3-8B & 25.13 & -- & 43.20 & -- \\
+        Doctor-R1 & 36.29 & 38.52 & 93.80 & 70.20 \\
+        \quad w/o retrieval$^{a}$ & 31.69 & -- & -- & -- \\
+        GPT-4.1 & -- & 46.02 & 75.20 & 98.00 \\
+        GPT-5 (chat) & 46.38 & -- & 47.80 & -- \\
+        Baichuan-M2-32B & 33.16$^{b}$ & 44.59 & -- & -- \\
+        \bottomrule
+    \end{tabular}
+    \par\smallskip\raggedright\footnotesize $^{a}$Described both as a model trained without retrieval and as the same weights with retrieval switched off. $^{b}$Exceeds every theme score of the same row, which is impossible under the official per-example averaging. The same paper reports Qwen3-8B's MAQuE accuracy as 49.00, against 65.0 in the MAQuE paper~\citep{gong2025dialogue}.
+\end{table}

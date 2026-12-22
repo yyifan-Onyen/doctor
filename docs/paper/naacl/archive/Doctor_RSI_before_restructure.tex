@@ -1,0 +1,59 @@
+% !TeX program = xelatex
+\documentclass[11pt]{article}
+
+% review：匿名投稿（行号、页码）；final：camera-ready；preprint：非匿名并保留页码
+\usepackage[review]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+
+% Top-align float-only pages and columns instead of centering them vertically.
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@dblfptop}{0pt}
+\makeatother
+
+\graphicspath{{figures/}}
+
+% 标题框放不下作者信息时取消注释，且不小于 5cm
+%\setlength\titlebox{5cm}
+
+\title{DoctorRSI: Learning to Ask Is Not Learning to Listen}
+
+\author{First Author \\
+  Affiliation / Address line 1 \\
+  \texttt{email@domain} \\\And
+  Second Author \\
+  Affiliation / Address line 1 \\
+  \texttt{email@domain} \\}
+
+\begin{document}
+\maketitle
+
+\input{contents/00_abstract}
+\input{contents/01_introduction}
+\input{contents/02_related_work}
+\input{contents/03_task}
+\input{contents/04_method}
+\input{contents/05_setup}
+\input{contents/06_results}
+\input{contents/06_conclusion}
+
+\bibliography{references}
+
+\appendix
+\input{contents/07_grounded_controls}
+\input{contents/08_baselines}
+\input{contents/10_qwen3_appendix}
+\input{contents/09_free_interview}
+
+\end{document}

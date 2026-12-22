@@ -1,0 +1,45 @@
+\section{Paired Interviews with Exact Scoring}
+\label{sec:paired_interviews}
+
+\subsection{Why a Composite Score Is Not Enough}
+\label{sec:composite_score}
+
+Our first study used free-form three-turn interviews scored 0--10 by a frozen 20B judge (Appendix~\ref{app:free_interview_study}). Two rounds of self-training raised Qwen3-4B-Instruct-2507 by 3.40 points, but eliciting the action and its purpose accounted for 3.08 of them; the final reply improved by 0.31 points with an interval spanning zero. A fixed script that always asks the two questions and then thanks the patient scored 4.38, and swapping the endings of two opposite-purpose interviews changed the score by only 0.04. A high composite score therefore does not show that the doctor used the answer. We built the task below so that credit requires both asking and using.
+
+\subsection{Cases and Pairs}
+\label{sec:cases_and_pairs}
+
+Each activity names two objects, and the patient selects one target object $o$ to discuss. A case $c$ has a hidden key $y^\star=(y^\star_1,y^\star_2)$: why the patient first looked at $o$ ($y_1\in\{$practical task, seeking certainty, unresolved$\}$) and what they did afterwards ($y_2\in\{$moved on, returned, unresolved$\}$), giving nine states. A pair $(c,\tilde c)$ shares the opening, both question menus, every fact about the other object and one attribute of the target object. Only the patient's disclosure of the other attribute differs. Menu and option orders are fixed within a pair and shared across methods. All cases are synthetic English.
+
+\subsection{Interview}
+\label{sec:interview}
+
+The doctor $\pi_\theta$ sees only the public dialogue. The first message contains the opening and a menu of five questions: the initial reason and later behavior for each object, plus an unrelated question about current feelings. The doctor asks twice,
+\begin{equation}
+    \begin{gathered}
+        q_t\sim\pi_\theta(\cdot\mid H_t),\quad s_t=\mathrm{Pat}(c,q_t),\\
+        H_{t+1}=[H_t,q_t,s_t],
+    \end{gathered}
+    \label{eq:interview}
+\end{equation}
+for $t=1,2$, where $q_t$ is a menu letter and the scripted patient returns the authored answer; repeats are allowed. The patient then asks the doctor to explain, in a sentence or two, why they first looked at that detail and what they did afterwards. From the same history $H_3$ we branch two outputs that cannot see each other: a structured interpretation $\hat y$ chosen among nine shuffled options, and a patient-facing English reply $r$.
+
+\subsection{Score}
+\label{sec:score}
+
+Let $g_k\in\{0,1\}$ indicate that the question about attribute $k$ of $o$ was among $\{q_1,q_2\}$ and that $\hat y_k=y^\star_k$. The primary endpoint is
+\begin{equation}
+    S(c,q,\hat y)=4\,(g_1+g_2)+2\,g_1g_2\in\{0,4,10\}.
+    \label{eq:score}
+\end{equation}
+Asking both questions and then giving a generic answer earns 0. With full information, the correct interpretation earns 10 and the other twin's interpretation earns 4. We also report the \emph{both-twins} rate: the fraction of pairs in which both cases score 10, i.e.\ the interpretation changed with the evidence. The score uses only the case key and needs no learned judge.
+
+\subsection{English Replies}
+\label{sec:english_replies}
+
+A frozen gpt-oss-20b reader \citep{openai2025gptoss} sees only the reply and the target object and codes each attribute with a verbatim supporting quotation. On 24 fresh calibration anchors it recovered both attributes on 19, below the prespecified 90\% bar, so all English-reply scores are exploratory (Appendix~\ref{app:paired_task_controls}).
+
+\subsection{Splits}
+\label{sec:splits}
+
+Activities are split before cases are composed: 32 training, 8 development (72 pairs, 144 cases) and 24 test activities (216 pairs, 432 cases). A generator composes 1,536 new training configurations per batch from the training activities; every round draws fresh configurations and none is reused. A reworded copy of the test set replaces the opening, the target questions and both kinds of patient evidence while keeping the keys.

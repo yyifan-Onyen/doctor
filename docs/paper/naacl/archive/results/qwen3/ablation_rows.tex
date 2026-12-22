@@ -1,0 +1,19 @@
+\begin{tabular}{llccccc}
+\toprule
+ & & \multicolumn{2}{c}{Qwen3-1.7B} & \multicolumn{3}{c}{Qwen3-4B} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+Group & Variant & Decision & $\Delta$ vs.\ DoctorRSI & Decision & Both twins (\%) & $\Delta$ vs.\ DoctorRSI \\
+\midrule
+ & DoctorRSI (R8) & 4.35 & -- & 6.56 & 23.3 & -- \\
+(a) collection & Fixed collector & 3.03 & -1.31 [-1.55, -1.09] & 6.69 & 28.4 & +0.13 [-0.10, +0.38] \\
+ & DoctorRSI R1 & 2.10 & -- & 6.37 & 23.6 & -- \\
+ & DoctorRSI R2 & 2.61 & -- & 6.44 & 22.8 & -- \\
+ & DoctorRSI R4 & 3.85 & -- & 6.51 & 21.9 & -- \\
+ & DoctorRSI R6 & 4.12 & -- & 6.44 & 21.1 & -- \\
+ & One-shot SFT & 3.13 & -1.21 [-1.48, -0.94] & 6.64 & 26.7 & +0.08 [-0.13, +0.29] \\
+(b) selection & w/o selection & -- & -- & 4.90 & 14.7 & -1.66 [-1.89, -1.41] \\
+ & w/o full-score filter & -- & -- & 5.78 & 17.0 & -0.78 [-0.97, -0.59] \\
+ & w/o collection prompt & -- & -- & 6.37 & 19.3 & -0.19 [-0.32, -0.04] \\
+ & Decision supervision & -- & -- & 8.31 & 54.3 & +1.76 [+1.48, +2.03] \\
+\bottomrule
+\end{tabular}

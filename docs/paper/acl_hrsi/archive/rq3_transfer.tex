@@ -1,0 +1,34 @@
+% NOT INPUT since 2026-12-03: every harness-RSI run froze at H_0 (Am37), so these transfer and predictivity analyses are void
+% (contents/10_appendix.tex, "Transfer and Predictivity"). Kept for the record of the registered design.
+% RQ3 transfer and predictivity: .agent/GOAL.md §4.5 (f), (h). Single-call harness of seed 6221 unless stated.
+% Model transfer on stack A (Test-ID; Test-Main); the Doctor-R1 row also appears in the main table (row 13). The GPT-4.1
+% target (GOAL §4.5 (f), main-table row 12) was dropped with the API pause (Am38). Predictivity: L -> A (O dropped, Am38).
+\begin{table}[t]
+    \caption{Transfer of the learned single-call harness (RQ3, scores $\times100$, stack \stackA{}). Each target is shown without and with the harness; $\Delta$ = with $-$ without. Cross-benchmark rows move C/Q rules of $H^{\mathrm{MAQ}}$ to HealthBench and C/K rules of $H^{\mathrm{HB}}$ to MAQuE (target: Qwen3-8B with the official prompt). Patient rows re-run Test-ID with the other MAQuE patient variants. Predictivity: over the versions of seed 6221 scored on $\Ccal$.}
+    \label{tab:transfer}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{2.5pt}
+    \begin{tabular}{lcccc}
+        \toprule
+        \multirow{2}{*}{\textbf{Target}} & \multicolumn{2}{c}{\textbf{MAQuE Acc.}} & \multicolumn{2}{c}{\textbf{HB Test-Main}} \\
+        & w/o $\rightarrow$ with & $\Delta$ & w/o $\rightarrow$ with & $\Delta$ \\
+        \midrule
+        \multicolumn{5}{l}{\textit{Other doctor models}} \\
+        \quad Qwen3-4B & \todo{} $\rightarrow$ \todo{} & \todo{} & \todo{} $\rightarrow$ \todo{} & \todo{} \\
+        \quad Qwen3-14B & \todo{} $\rightarrow$ \todo{} & \todo{} & \todo{} $\rightarrow$ \todo{} & \todo{} \\
+        \quad Doctor-R1 & \todo{} $\rightarrow$ \todo{} & \todo{} & \todo{} $\rightarrow$ \todo{} & \todo{} \\
+        \midrule
+        \multicolumn{5}{l}{\textit{Other benchmark, source and patient}} \\
+        \quad cross-benchmark rules & \todo{} $\rightarrow$ \todo{} & \todo{} & \todo{} $\rightarrow$ \todo{} & \todo{} \\
+        \quad Test-X (Patient-Zero) & \todo{} $\rightarrow$ \todo{} & \todo{} & -- & -- \\
+        \quad patient \texttt{default} & \todo{} $\rightarrow$ \todo{} & \todo{} & -- & -- \\
+        \quad patient \texttt{select} & \todo{} $\rightarrow$ \todo{} & \todo{} & -- & -- \\
+        \quad patient \texttt{language} & \todo{} $\rightarrow$ \todo{} & \todo{} & -- & -- \\
+        \midrule
+        \multicolumn{5}{l}{\textit{Predictivity of the local signal (\stackL{} $\rightarrow$ \stackA{})}} \\
+        \quad Spearman $\rho$ & \multicolumn{2}{c}{\todo{}} & \multicolumn{2}{c}{\todo{}} \\
+        \quad transfer ratio & \multicolumn{2}{c}{\todo{}} & \multicolumn{2}{c}{\todo{}} \\
+        \quad confirm.$-$calibr.\ gap & \multicolumn{2}{c}{\todo{}} & \multicolumn{2}{c}{\todo{}} \\
+        \bottomrule
+    \end{tabular}
+\end{table}

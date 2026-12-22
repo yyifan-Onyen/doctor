@@ -1,0 +1,3 @@
+# Smoke test 2026-12-02 (follow-up): maque with the doctor-r1-sampled doctor and local Qwen3-14B (thinking off) judges.
+include: [../maque.base.yaml, ../maque.judges-local.yaml, ../doctor.doctor-r1-sampled.yaml]
+run_name: smoke-maque-doctor-r1-sampled

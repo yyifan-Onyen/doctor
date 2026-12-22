@@ -1,0 +1,84 @@
+% Method figure: the harness (a), one round of iteration on stack L (b), sealed evaluation on stack A (c; since the API
+% pause, amendment Am38, stack O served only the pilot).
+% Build: tectonic -X compile --outdir figures figures/src/harnessrsi_method.tex  (or `make figures`)
+\documentclass[border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+\definecolor{ink}{HTML}{202B30}
+\definecolor{quiet}{HTML}{4F6067}
+\definecolor{hair}{HTML}{ADB8B7}
+\definecolor{rust}{HTML}{854D35}
+\definecolor{peach}{HTML}{F3DFD1}
+\definecolor{blue}{HTML}{3E607A}
+\definecolor{mist}{HTML}{DEE9EF}
+\definecolor{greenink}{HTML}{325D54}
+\definecolor{celadon}{HTML}{DDEBE4}
+\definecolor{ivory}{HTML}{F7F4EC}
+\definecolor{charcoal}{HTML}{384744}
+\newcommand{\Tref}{\mathcal{T}_{\mathrm{ref}}}
+\newcommand{\Tscr}{\mathcal{T}_{\mathrm{scr}}}
+\newcommand{\Vconf}{\mathcal{V}_{\mathrm{conf}}}
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize, text=ink, line cap=round, line join=round,
+    box/.style={draw=charcoal, rounded corners=2pt, line width=.6pt, align=center, inner sep=3pt, fill=white},
+    part/.style={box, draw=hair, fill=ivory, text width=30mm, minimum height=8.5mm, align=left},
+    stage/.style={box, text width=22mm, minimum height=11.5mm},
+    gate/.style={box, draw=greenink, fill=celadon, text width=22mm, minimum height=11.5mm},
+    off/.style={box, draw=blue, fill=mist, text width=36mm, minimum height=9mm},
+    arr/.style={-{Stealth[length=3.6pt,width=3pt]}, draw=quiet, line width=.7pt},
+    acc/.style={arr, draw=greenink},
+    dasharr/.style={arr, dashed},
+    panel/.style={font=\rmfamily\bfseries\small, anchor=west},
+    note/.style={font=\sffamily\scriptsize, text=quiet, align=center}]
+
+% ------------------------------------------------------------------------------------------ (a) the harness
+\node[panel] at (-0.1, 0.05) {(a) Harness of a frozen model};
+\node[part, anchor=north west] (S) at (0, -0.45) {\textbf{$S$} system prompt\\[-1pt]{\scriptsize free text, $\leq$1.5k tokens}};
+\node[part, below=1.2mm of S] (R) {\textbf{$R$} rulebook\\[-1pt]{\scriptsize ``R07 --- When $\langle c\rangle$: $\langle a\rangle$'', $\leq$40}};
+\node[part, below=1.2mm of R] (E) {\textbf{$E$} experience bank\\[-1pt]{\scriptsize own steps from $\Tref$; BM25 top-2}};
+\node[part, below=1.2mm of E] (W) {\textbf{$W$} workflow W1--W6\\[-1pt]{\scriptsize differential, candidates, end rule, \ldots}};
+\begin{scope}[on background layer]
+  \node[draw=charcoal, rounded corners=3pt, line width=.7pt, fill=white, inner sep=2.2mm, fit=(S)(W)] (H) {};
+\end{scope}
+\node[box, below=4mm of H, text width=30mm] (M) {Qwen3-8B, frozen weights\\[-1pt]{\scriptsize thinking; $\leq$3 calls per turn}};
+\draw[arr] (H.south) -- (M.north);
+
+% ------------------------------------------------------------------------------------------ (b) one round
+\node[panel] at (4.6, 0.05) {(b) One round on stack L (local judges)};
+\node[stage, anchor=north west] (col) at (4.75, -0.55) {\textbf{Collect}\\[-1pt]{\scriptsize $b\times K$ rollouts of $H_t$ on $\Tref$}};
+\node[stage, right=4mm of col] (con) {\textbf{Contrast}\\[-1pt]{\scriptsize best vs.\ worst + feedback}};
+\node[stage, right=4mm of con] (ref) {\textbf{Reflect}\\[-1pt]{\scriptsize same Qwen3-8B;\\[-2pt]$N{=}4$ typed edits}};
+\node[stage, below=9mm of ref] (chk) {\textbf{Static checks}\\[-1pt]{\scriptsize V1--V6: leakage,\\[-2pt]judge words, priors}};
+\node[gate, below=9mm of con] (scr) {\textbf{Screen} on $\Tscr$\\[-1pt]{\scriptsize all candidates;\\[-2pt]$\bar d>0$, $p<0.20$}};
+\node[gate, below=9mm of col] (cnf) {\textbf{Confirm} on a\\[-1pt]fresh $\Vconf$ batch\\[-1pt]{\scriptsize $p<0.05$, $\bar d\geq0.01$, guards}};
+\draw[arr] (col) -- (con);
+\draw[arr] (con) -- (ref);
+\draw[arr] (ref) -- (chk);
+\draw[arr] (chk) -- (scr);
+\draw[arr] (scr) -- (cnf);
+\node[box, draw=hair, fill=ivory, below=3.5mm of cnf.south west, anchor=north west, text width=73mm, align=left] (led) {\scriptsize \textbf{Edit ledger}: every proposal with its checks, $\bar d$, $p$, guards and decision.\\Stop after $R_{\max}{=}10$ rounds or 3 rounds without acceptance.};
+\draw[dasharr, draw=hair] (cnf.south) -- (cnf.south |- led.north);
+\draw[arr] (H.east |- col.west) -- node[note, above] {$H_t$} (col.west);
+\draw[acc] (cnf.west) -- node[note, above, text=greenink] {accept} node[note, below, text=greenink] {$H_t\oplus e^\ast$} (cnf.west -| H.east);
+
+% ------------------------------------------------------------------------------------------ separation
+\draw[dashed, draw=rust, line width=.7pt] (12.95, 0.25) -- (12.95, -5.15);
+\node[note, text=rust, rotate=90, anchor=north] at (12.95, -2.45) {test judges never feed back};
+
+% ------------------------------------------------------------------------------------------ (c) sealed evaluation
+\node[panel] at (13.4, 0.05) {(c) Sealed evaluation};
+\node[box, anchor=north west, text width=36mm, minimum height=9mm] (frz) at (13.55, -0.55) {\textbf{Freeze} final version\\[-1pt]{\scriptsize hashes; test once; 3 iterations}};
+\node[box, below=3.5mm of frz, text width=36mm, minimum height=9mm] (tst) {\textbf{Sealed tests}\\[-1pt]{\scriptsize MAQuE Test-ID, Test-X; HealthBench Test-Main, Test-Hard}};
+\node[off, below=3.5mm of tst] (stk) {\textbf{Stack A}: gpt-oss-120b\\[-1pt]{\scriptsize patient, reader, judges, grader}};
+\node[box, draw=hair, fill=ivory, below=3.5mm of stk, text width=36mm] (out) {\scriptsize RQ1 effect\\RQ2 inquiry or style\\RQ3 mechanism};
+\draw[arr] (frz) -- (tst);
+\draw[arr] (tst) -- (stk);
+\draw[arr] (stk) -- (out);
+\draw[arr] (led.east) -| (13.3, -1.0) -- (frz.west |- 0,-1.0);
+\end{tikzpicture}
+\end{document}

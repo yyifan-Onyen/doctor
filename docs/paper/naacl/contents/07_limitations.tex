@@ -1,0 +1,8 @@
+\section*{Limitations}
+\label{sec:limitations}
+
+\noindent\textbf{Synthetic, menu-constrained interviews.} The paired task fixes a five-question menu, two questions and a scripted patient, and its 432 test cases are 216 linked pairs composed from a small set of English templates over 24 activities. Recognizing a disclosed reason and a later action is far narrower than an unrestricted clinical interview. The reworded test keeps the same latent cases. Twins are not independent patients, so intervals resample activities and condition on the three training seeds.
+
+\noindent\textbf{Feedback and readers.} The primary score uses the authored case key, but selection of English drafts and the GRPO reply reward use a 20B reader that failed its prespecified calibration bar; English-reply results are exploratory. No clinician rated the simulated interviews.
+
+\noindent\textbf{Scope of the comparison.} All trained methods receive 40 updates. On 4B, GRPO is matched to DoctorRSI's scored question paths per round, but the methods differ in what they compute per path (GRPO writes and reads a reply for every path, DoctorRSI only on selected paths). On 1.7B GRPO scored about a third as many paths, so the 1.7B GRPO comparison is not budget-matched. GRPO uses one learning rate chosen in a short pilot and no KL penalty; other settings may change its standing. The selection ablations and decision supervision were run on 4B only. The decision-supervision variant changes both the target type and the amount of English supervision. We study 1.7B and 4B models only.

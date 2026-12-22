@@ -1,0 +1,9 @@
+# Qwen3-8B doctor, thinking off. temperature 0 as Doctor-R1's evaluation (arXiv 2510.04284 App. C.2) and MAQuE's
+# AIClient; max_tokens 2048 as the simple-evals GPT-4.1 sampler.
+include: endpoints.local.yaml
+roles:
+  doctor:
+    endpoint: local-qwen3-8b
+    chat_template_kwargs: {enable_thinking: false}
+    params: {temperature: 0, max_tokens: 2048}
+    empty_retries: 0     # greedy decoding: a retry would reproduce the same empty reply

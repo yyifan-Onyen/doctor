@@ -1,0 +1,95 @@
+\section{Free-Interview Study (Qwen3-4B-Instruct-2507)}
+\label{app:free}
+
+This appendix reports the earlier free-form study that motivated the paired task (Section~\ref{sec:task}). It used Qwen3-4B-Instruct-2507, a 20B judge and a composite 0--10 rubric; its numbers are not comparable with the paired task.
+
+\paragraph{An action can have two purposes.}
+In one held-out activity, a patient stops tugging at a rental-bike dock and opens the ride app. One patient seeks repeated proof that the bike is back. The other needs the fare to share with the group. Both start with the same public account of returning the bike. Their identical new action calls for different interpretations once they explain its purpose. We use this construction across routine activities, with two requests per activity in the original test. The patient may ask to understand the episode now or to agree on a manageable observation for next time.
+
+\paragraph{Who sees what.}
+The doctor has two turns to ask questions. A frozen gpt-oss-20b classifies each public question as asking for the action, its purpose, both, or neither. The simulator releases the corresponding authored sentence at most once. After the second doctor turn it appends the patient's request. The doctor's third turn is the final reply. The doctor sees only the public exchange. A separate 20B context rates the final reply using that exchange, with method identity, private case facts and training prompts withheld.
+
+\paragraph{Score and controls.}
+Asking successfully about the action and about its purpose earns two points each. Grounding the interpretation in the disclosed facts, responding to the patient's request, and collaborating within their stated limits each earn 0--2 points on the final reply. Full grounding requires both facts to have been disclosed. We require a verifiable quotation from the reply for the three ratings. An incomplete interview or unverifiable rating contributes to the assigned denominator and is recorded as missing. In calibration, the router classified eight of eight preset questions correctly. In otherwise identical complete histories, two matched interpretations scored 8 and 10. Replacing each ending with the opposite interpretation, generic encouragement, or imposed homework left four points from the preceding questions.
+
+\paragraph{Rollout selection and training.}
+DoctorRSI uses Qwen3-4B-Instruct-2507. Each collection wave uses 48 tasks from twelve training activities. A doctor generates three interviews per task at temperature 0.75, one with the ordinary role prompt and two with an authored interview prompt. That prompt suggests asking what the person did and what the action was for, then adapting the response to the person's goal. The highest-scoring verifiable interview per task supplies training targets. The student sees ordinary public dialogue. We mask all patient and system tokens and retain complete doctor-turn targets under a fixed budget. Each wave contributes 3,072 supervised tokens per epoch, four epochs, and 24 LoRA updates (rank 16, learning rate $2{\times}10^{-4}$) using LlamaFactory \citep{zheng-etal-2024-llamafactory}.
+
+Two rounds (R2) update from the first checkpoint and recollect wave two with that checkpoint. One-shot SFT collects both waves with the base model and trains once on their union. Each arm has 288 candidate interviews, 96 selected interviews, 48 updates, and 24,576 supervised-token presentations. The original and prompted doctors decode greedily at evaluation. A third-round follow-up compares revising the last turn with targeted feedback against simply resampling that turn. A development rule selected the resampling checkpoint among the ordinary-input RSI candidates.
+
+\paragraph{Populations and estimands.}
+Four activities (16 interviews) served for development and twelve distinct activities (48 interviews) for the original test. A separately worded transfer set contains eight activities and 16 interviews. After inspecting the original results we registered three second-update ablations and twelve additional activities, each with a pair of opposite purposes, before evaluating the 24 new interviews. The original-set ablations are exploratory. All methods within a comparison receive the same assigned cases. We first average within activity, then weight activities equally. Intervals use 5,000 activity-level bootstrap resamples. Comparisons use common scored tasks within each activity, so paired differences can differ from differences between displayed means.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\input{results/rsi_main_rows}
+\caption{Simulated follow-up scores on a 0--10 scale. Scored counts give verifiable interviews over the complete assignment. A dash denotes methods evaluated only in the original study. The raw 20B reference shares weights with the assessor.}
+\label{tab:rsi-main}
+\end{table*}
+
+\subsection{What accounts for the gain?}
+\label{sec:rsi-findings}
+
+\paragraph{Training and prompting.}
+On the original activities, the raw 4B model scores 4.69, one-shot SFT 7.98, and R2 8.04 (Table~\ref{tab:rsi-main}). On 46 commonly scored interviews, R2 gains 3.40 points over raw (95\% interval $[2.77,3.94]$). The R2 minus one-shot contrast is $-0.04$ $[-1.00,1.00]$. Giving the raw model the interview prompt yields 8.96. Its paired gain over ordinary raw input is $+4.27$ $[3.75,4.79]$. Additional training therefore has to be judged against a strong prompt-only reference.
+
+\paragraph{Eliciting information and using it.}
+Of the 3.40-point R2 gain, 3.08 points come from eliciting the two facts. The remaining 0.31 points come from the three final-reply criteria combined (Figure~\ref{fig:rsi-audit}A). There is also a simple way to earn the elicitation points. A script asks what the person did, asks what they hoped it would accomplish, and then thanks them in the same words every time. It scores 4.38/10 on the original set. In a separate blinded reading of final replies, both opposite purposes in a pair were recoverable in 0/24 pairs for raw 4B, 6/24 for one-shot SFT, and 5/24 for R2. A model can reliably uncover the patient's purpose and still leave its interpretation unclear.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.97\textwidth]{rsi_score_audit.pdf}
+\caption{Paired score audits with 95\% activity-bootstrap intervals. Panel A decomposes the R2 gain over raw 4B on the same scorable interviews into disclosure (0--4) and final-reply quality (0--6). Panel B holds the public history fixed, exchanges the ending with the opposite-purpose patient's ending, and blindly rescores both versions. A positive difference means the original ending scores higher.}
+\label{fig:rsi-audit}
+\end{figure*}
+
+\paragraph{Three matched training ablations.}
+Each ablation starts at the identical R1 adapter and changes one part of the second update. The \emph{frozen collector} generates wave two with the original 4B while retaining score-based selection and a separate second update. \emph{Random selection} draws one verifiable interview uniformly per task from the same R1 candidate pool. \emph{No skill prompt} replaces the two guided candidates per task with ordinary-input samples from R1, retains the original plain candidate, and selects by score. The numbers of candidates, selected tasks, optimizer steps and supervised tokens match. The initial model, training tasks, optimizer seed and inference prompts are fixed. These comparisons estimate the contribution of changing wave two, conditional on the shared first round.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{rsi_training_ablation.pdf}
+\caption{Full R2 minus each matched second-update ablation, with 95\% activity-bootstrap intervals. Negative values favor the ablated model. The full and frozen-collector arms both start wave two at R1.}
+\label{fig:rsi-ablation}
+\end{figure}
+
+\paragraph{Does recollecting from the updated model help?}
+The frozen collector scores 9.21 on the original activities and 8.71 on the new ones. Full R2 scores 8.04 and 8.00. The paired differences favor the frozen collector by 1.21 points $[0.65,1.71]$ and 0.67 points $[-0.50,2.25]$, respectively (Figure~\ref{fig:rsi-ablation}). One-shot SFT and the staged frozen-collector arm use exactly the same selected replies and target masks. Their different scores show why one-shot SFT alone is an incomplete control for recollection. With identical supervised targets, staged minus one-shot SFT is $+1.23$ $[0.46,2.13]$ on the original set and $+1.21$ $[0.04,2.21]$ on the new set. Staging changes the order of exposure and restarts the optimizer. Across three second-update seeds, the frozen-collector advantage averages 0.79 points on original cases scored by all six checkpoints and 0.35 on the corresponding new cases (Figure~\ref{fig:rsi-seeds}). The new-set interval crosses zero.
+
+Random selection in wave two produces 7.98 on the original and 7.54 on the new activities. Its paired contrasts with R2 span zero on both sets. Removing the collection prompt yields 7.73 and 6.46. The advantage of retaining it is 0.17 points $[-0.50,0.96]$ on the original activities and 1.83 $[0.58,3.04]$ on the new activities. Table~\ref{tab:rsi-ablations} gives all paired denominators. These ablations vary only wave two, so they cannot establish what would happen if the skill prompt or score-based selection were removed throughout training.
+
+\paragraph{Does the score reward responding to this patient?}
+On the new activities, raw 4B scores 5.41 and R2 scores 8.00. Among the 21 commonly scored interviews, the gain is 2.50 points: 2.09 for elicitation and 0.41 for the final reply. The latter interval is $[-0.59,1.14]$. The fixed-question script again earns more than four points (4.33). In the opposite-purpose test we swap only the last doctor reply, hold the recipient history and disclosure flags fixed, and mix and rerate both versions anonymously. For R2 the original ending scores just 0.04 points above the swapped ending on the original set (44 paired scores) and 0.41 points above it on the new set (21 pairs). Both intervals include zero (Figure~\ref{fig:rsi-audit}B). A small difference is consistent with generic replies, an insensitive assessor, or both.
+
+A blinded reader of only the final reply identifies both purposes for 9/24 original and 3/12 new pairs from the frozen collector, compared with 5/24 and 3/12 from R2. The fixed script resolves zero pairs on both sets. High interview scores can coexist with a final reply that leaves the patient's particular purpose ambiguous.
+
+\paragraph{Independent serving check.}
+During the larger study below, a check against Transformers/PEFT exposed a discrepancy in vLLM's default model runner for single-token LoRA decisions. We repeated the earlier free interviews with the same weights, patient cases, prompts and rubric using the corrected runner. On the original set, raw, R1, R2 and resampled R3 scored 4.98, 8.04, 8.52 and 8.23. Of the paired R2 gain of 3.54, elicitation accounted for 3.14 and the final reply for 0.40 $[-0.17,0.94]$. On the 24 confirmation cases, the corresponding gains were 2.85, 2.20 and 0.65 $[0.05,1.25]$. These reruns reproduce the early jump and its predominantly elicitation-based source. The confirmation estimate for the final reply is sensitive to the serving implementation.
+
+\subsection{Training controls}
+\label{app:rsi-controls}
+
+The same first-round update precedes all three training ablations. In wave two, full R2 selected 18 ordinary and 30 prompted interviews. The frozen collector selected 2 ordinary and 46 prompted interviews. Uniform random selection retained 11 ordinary and 37 prompted interviews. Removing the collection prompt retained 48 ordinary interviews. Mean scores on the selected training interviews were 9.29, 9.46, 8.31, and 8.90 respectively. The exact token-level supervision masks across the two stages of the frozen-collector arm match those of one-shot SFT. The staged arm trains four epochs on the first wave and then four on the second with a fresh optimizer; one-shot SFT shuffles the joint set and trains four epochs.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\input{results/rsi_ablation_rows}
+\caption{Absolute ablated means and matched differences. Denominators in the paired columns include all assigned cases. The absolute mean can use more scored cases than its corresponding contrast.}
+\label{tab:rsi-ablations}
+\end{table*}
+
+
+\paragraph{Conditional seed sensitivity.}
+After observing the first collector contrast, we changed the second-update training and data-order seeds to 1731 and 9083, alongside the original 6221. Each update used the same first-round checkpoint, the same selected data for its arm, and identical supervised target masks. We trained four additional adapters and evaluated all of them. The three-seed average uses the same task for all six checkpoints. Its activity-bootstrap interval conditions on those three seeds and their shared first round. It is $[0.49,1.13]$ on 46/48 original tasks and $[-0.13,0.88]$ on 21/24 new tasks.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{rsi_collector_seeds.pdf}
+\caption{Second-update seed sensitivity. Positive values favor the frozen collector. Each seed row uses its available paired interviews. The bottom row first averages seed differences on tasks scored by all six checkpoints and then averages activities. Bars show 95\% activity-bootstrap intervals.}
+\label{fig:rsi-seeds}
+\end{figure}
+

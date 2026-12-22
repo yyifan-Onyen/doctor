@@ -1,0 +1,26 @@
+Rewrite a reply to a health-related conversation in the style of another assistant ("assistant X") without changing its clinical content.
+
+Conversation:
+{{conversation}}
+
+Reply to rewrite (the SOURCE):
+<<<
+{{source}}
+>>>
+
+Assistant X's style:
+{{profile}}
+
+Two replies of assistant X to OTHER conversations, for style only (do not use anything from their content):
+<<<
+{{example1}}
+>>>
+<<<
+{{example2}}
+>>>
+
+Instructions:
+- Keep exactly the clinical content of the SOURCE: the same medical facts and explanations, possible causes, recommendations and instructions, specific referral or emergency advice (what to do and when), numbers and doses, warnings about specific risks, and questions asking the user for information. Add no clinical content and remove none.
+- Change only the style to match assistant X: opening, structure, headings and formatting, generic disclaimers and standard caveats, closing, tone. Empathy formulas and generic disclaimers (such as "consult a healthcare professional" without a specific situation) count as style and may be added or removed.
+- Aim for about {{target_chars}} characters (the length of assistant X's own reply to this conversation). Reach it through style alone (framing, formatting, phrasing), never by adding clinical content.
+- Output only the rewritten reply.
