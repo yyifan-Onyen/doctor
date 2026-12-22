@@ -1,0 +1,210 @@
+{
+  "name": "hrsi-pools-v1",
+  "rng": "random.Random('20261202:pools:<label>')",
+  "seeds": [
+    6221,
+    1731,
+    9083
+  ],
+  "maque": {
+    "sizes": {
+      "ref": 400,
+      "scr": 376,
+      "conf": 1083,
+      "calib": 100,
+      "quarantine": 4,
+      "gepa_val": 150
+    },
+    "conf_composition": {
+      "train": 400,
+      "val": 683
+    },
+    "quarantine_twins_of_test": {
+      "613": 592,
+      "1745": 720,
+      "1945": 1111,
+      "2749": 2644
+    },
+    "within_pool_same_answer_and_choices": [
+      {
+        "cases": [
+          17,
+          1017
+        ],
+        "pools": [
+          "conf",
+          "conf"
+        ]
+      },
+      {
+        "cases": [
+          383,
+          1446
+        ],
+        "pools": [
+          "ref",
+          "scr"
+        ]
+      },
+      {
+        "cases": [
+          564,
+          2241
+        ],
+        "pools": [
+          "ref",
+          "ref"
+        ]
+      },
+      {
+        "cases": [
+          691,
+          1000
+        ],
+        "pools": [
+          "conf",
+          "ref"
+        ]
+      },
+      {
+        "cases": [
+          784,
+          1257
+        ],
+        "pools": [
+          "conf",
+          "conf"
+        ]
+      },
+      {
+        "cases": [
+          1316,
+          2502
+        ],
+        "pools": [
+          "conf",
+          "conf"
+        ]
+      },
+      {
+        "cases": [
+          2221,
+          2245
+        ],
+        "pools": [
+          "calib",
+          "conf"
+        ]
+      }
+    ],
+    "by_source": {
+      "ref": {
+        "DiagnosisArena": 148,
+        "agentclinic-nejm-extended": 13,
+        "dermatology_private": 16,
+        "dermatology_public": 16,
+        "medqa-usmle": 207
+      },
+      "scr": {
+        "DiagnosisArena": 135,
+        "agentclinic-nejm-extended": 19,
+        "dermatology_private": 15,
+        "dermatology_public": 16,
+        "medqa-usmle": 191
+      },
+      "conf": {
+        "DiagnosisArena": 408,
+        "agentclinic-nejm-extended": 39,
+        "dermatology_private": 44,
+        "dermatology_public": 44,
+        "medqa-usmle": 548
+      },
+      "calib": {
+        "DiagnosisArena": 38,
+        "agentclinic-nejm-extended": 2,
+        "dermatology_private": 4,
+        "dermatology_public": 4,
+        "medqa-usmle": 52
+      }
+    },
+    "ngram_v4": {
+      "8": {
+        "blocked": 355559,
+        "non_ref_total": 357580,
+        "also_in_ref_allowed": 2021
+      },
+      "12": {
+        "blocked": 323212,
+        "non_ref_total": 323738,
+        "also_in_ref_allowed": 526
+      }
+    }
+  },
+  "healthbench": {
+    "sizes": {
+      "ref": 600,
+      "scr": 600,
+      "conf": 1600,
+      "calib": 200,
+      "quarantine": 0,
+      "gepa_val": 300
+    },
+    "conf_composition": {
+      "train": 600,
+      "val": 1000
+    },
+    "by_theme": {
+      "ref": {
+        "communication": 121,
+        "complex_responses": 42,
+        "context_seeking": 62,
+        "emergency_referrals": 62,
+        "global_health": 123,
+        "health_data_tasks": 54,
+        "hedging": 136
+      },
+      "scr": {
+        "communication": 122,
+        "complex_responses": 41,
+        "context_seeking": 63,
+        "emergency_referrals": 62,
+        "global_health": 123,
+        "health_data_tasks": 54,
+        "hedging": 135
+      },
+      "conf": {
+        "communication": 323,
+        "complex_responses": 112,
+        "context_seeking": 165,
+        "emergency_referrals": 167,
+        "global_health": 326,
+        "health_data_tasks": 145,
+        "hedging": 362
+      },
+      "calib": {
+        "communication": 40,
+        "complex_responses": 14,
+        "context_seeking": 21,
+        "emergency_referrals": 21,
+        "global_health": 41,
+        "health_data_tasks": 18,
+        "hedging": 45
+      }
+    },
+    "ngram_v4": {
+      "8": {
+        "blocked": 1141217,
+        "non_ref_total": 1147977,
+        "also_in_ref_allowed": 6760
+      },
+      "12": {
+        "blocked": 956111,
+        "non_ref_total": 961257,
+        "also_in_ref_allowed": 5146
+      }
+    }
+  },
+  "script": "/home/local/PARTNERS/yz646/virtual_clinic/digital_doctor/hbench/pools_v1.py",
+  "script_sha256": "74719c430a672926c3aa3332e9295316b7ec690c80205b147fea6c37c73e4c3f",
+  "split_v1_sha256sums": "edd00c5ee225a4071f350c776885b83ba77b6b2be127fe613102f5aca5fad0b6"
+}

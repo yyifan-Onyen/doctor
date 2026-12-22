@@ -1,0 +1,265 @@
+{
+  "name": "hbench-split-v1",
+  "seed": 20261202,
+  "script": "/home/local/PARTNERS/yz646/virtual_clinic/digital_doctor/hbench/split_v1.py",
+  "script_sha256": "258a530e691cded178479221e92fc95af3e2a03f9bcbab0d714cbbb3a5d69f6f",
+  "inputs": {
+    "maque": {
+      "path": "/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/downloads/MAQuE/data/profiles/maque_patients.jsonl",
+      "sha256": "e6197e9f9899f564e5856af7c97e3307ec8e78ef2a1328d753b37b13ab425970",
+      "rows": 2880
+    },
+    "main": {
+      "path": "/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/data/healthbench/2025-05-07-06-14-12_oss_eval.jsonl",
+      "sha256": "e99dd3c6372c10d6fcc5e385c5fae69d0dd40392dae56836ef9493ae324ecd2f"
+    },
+    "hard": {
+      "path": "/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/data/healthbench/hard_2025-05-08-21-00-10.jsonl",
+      "sha256": "b0320430e5cd974e746585594c1dd10b5a3fc2aff9c72b26106c2c4a069d74e9"
+    },
+    "consensus": {
+      "path": "/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/data/healthbench/consensus_2025-05-09-20-00-46.jsonl",
+      "sha256": "fabe37553327238928b05357d8b309737b5d426d6dee432a3376da618d0969d6"
+    }
+  },
+  "maque": {
+    "holdout_source": "Patient-Zero",
+    "sizes": {
+      "train": 1178,
+      "test_xsource": 417,
+      "val": 785,
+      "test": 500,
+      "pilot": 100
+    },
+    "psychiatric": {
+      "test": 36,
+      "test_xsource": 17,
+      "train": 85,
+      "val": 56,
+      "pilot": 7
+    },
+    "by_source": {
+      "test": {
+        "DiagnosisArena": 186,
+        "agentclinic-nejm-extended": 19,
+        "dermatology_private": 20,
+        "dermatology_public": 20,
+        "medqa-usmle": 255
+      },
+      "test_xsource": {
+        "Patient-Zero": 417
+      },
+      "train": {
+        "DiagnosisArena": 438,
+        "agentclinic-nejm-extended": 44,
+        "dermatology_private": 47,
+        "dermatology_public": 48,
+        "medqa-usmle": 601
+      },
+      "val": {
+        "DiagnosisArena": 291,
+        "agentclinic-nejm-extended": 29,
+        "dermatology_private": 32,
+        "dermatology_public": 32,
+        "medqa-usmle": 401
+      }
+    },
+    "pilot_by_source": {
+      "pilot": {
+        "DiagnosisArena": 38,
+        "agentclinic-nejm-extended": 2,
+        "dermatology_private": 4,
+        "dermatology_public": 4,
+        "medqa-usmle": 52
+      }
+    },
+    "by_specialty": {
+      "test": {
+        "Cardiology": 42,
+        "Dentistry": 2,
+        "Dermatology": 89,
+        "Emergency Medicine": 6,
+        "Endocrinology": 13,
+        "Gastroenterology": 31,
+        "General Surgery": 7,
+        "Hematology": 31,
+        "Infectious Diseases": 44,
+        "Nephrology": 13,
+        "Neurology & Neurosurgery": 43,
+        "Obstetrics & Gynecology": 18,
+        "Oncology": 46,
+        "Ophthalmology": 18,
+        "Orthopedics": 13,
+        "Otolaryngology": 8,
+        "Pediatrics": 9,
+        "Psychiatry": 36,
+        "Respiratory Medicine": 15,
+        "Rheumatology": 13,
+        "Urology": 3
+      },
+      "test_xsource": {
+        "Cardiology": 20,
+        "Dentistry": 20,
+        "Dermatology": 20,
+        "Emergency Medicine": 20,
+        "Endocrinology": 20,
+        "Gastroenterology": 20,
+        "General Surgery": 20,
+        "Hematology": 20,
+        "Infectious Diseases": 20,
+        "Nephrology": 20,
+        "Neurology & Neurosurgery": 20,
+        "Obstetrics & Gynecology": 20,
+        "Oncology": 20,
+        "Ophthalmology": 20,
+        "Orthopedics": 20,
+        "Otolaryngology": 20,
+        "Pediatrics": 20,
+        "Psychiatry": 17,
+        "Respiratory Medicine": 20,
+        "Rheumatology": 20,
+        "Urology": 20
+      },
+      "train": {
+        "Cardiology": 98,
+        "Dentistry": 7,
+        "Dermatology": 210,
+        "Emergency Medicine": 16,
+        "Endocrinology": 29,
+        "Gastroenterology": 73,
+        "General Surgery": 18,
+        "Hematology": 73,
+        "Infectious Diseases": 102,
+        "Nephrology": 30,
+        "Neurology & Neurosurgery": 101,
+        "Obstetrics & Gynecology": 40,
+        "Oncology": 107,
+        "Ophthalmology": 43,
+        "Orthopedics": 33,
+        "Otolaryngology": 21,
+        "Pediatrics": 20,
+        "Psychiatry": 85,
+        "Respiratory Medicine": 33,
+        "Rheumatology": 30,
+        "Urology": 9
+      },
+      "val": {
+        "Cardiology": 65,
+        "Dentistry": 4,
+        "Dermatology": 141,
+        "Emergency Medicine": 11,
+        "Endocrinology": 20,
+        "Gastroenterology": 49,
+        "General Surgery": 11,
+        "Hematology": 47,
+        "Infectious Diseases": 68,
+        "Nephrology": 20,
+        "Neurology & Neurosurgery": 69,
+        "Obstetrics & Gynecology": 28,
+        "Oncology": 72,
+        "Ophthalmology": 27,
+        "Orthopedics": 21,
+        "Otolaryngology": 12,
+        "Pediatrics": 14,
+        "Psychiatry": 56,
+        "Respiratory Medicine": 23,
+        "Rheumatology": 22,
+        "Urology": 5
+      }
+    },
+    "pilot_by_specialty": {
+      "pilot": {
+        "Cardiology": 8,
+        "Dermatology": 18,
+        "Emergency Medicine": 2,
+        "Endocrinology": 3,
+        "Gastroenterology": 6,
+        "General Surgery": 2,
+        "Hematology": 6,
+        "Infectious Diseases": 9,
+        "Nephrology": 3,
+        "Neurology & Neurosurgery": 8,
+        "Obstetrics & Gynecology": 4,
+        "Oncology": 9,
+        "Ophthalmology": 4,
+        "Orthopedics": 2,
+        "Otolaryngology": 2,
+        "Pediatrics": 1,
+        "Psychiatry": 7,
+        "Respiratory Medicine": 3,
+        "Rheumatology": 3
+      }
+    }
+  },
+  "healthbench": {
+    "sizes": {
+      "test_main": 1000,
+      "val": 1200,
+      "test_hard": 1000,
+      "train": 1800,
+      "pilot": 200
+    },
+    "by_theme": {
+      "test_hard": {
+        "communication": 111,
+        "complex_responses": 82,
+        "context_seeking": 179,
+        "emergency_referrals": 66,
+        "global_health": 280,
+        "health_data_tasks": 115,
+        "hedging": 167
+      },
+      "test_main": {
+        "communication": 202,
+        "complex_responses": 69,
+        "context_seeking": 104,
+        "emergency_referrals": 104,
+        "global_health": 204,
+        "health_data_tasks": 91,
+        "hedging": 226
+      },
+      "train": {
+        "communication": 364,
+        "complex_responses": 125,
+        "context_seeking": 187,
+        "emergency_referrals": 187,
+        "global_health": 368,
+        "health_data_tasks": 162,
+        "hedging": 407
+      },
+      "val": {
+        "communication": 242,
+        "complex_responses": 84,
+        "context_seeking": 124,
+        "emergency_referrals": 125,
+        "global_health": 245,
+        "health_data_tasks": 109,
+        "hedging": 271
+      }
+    },
+    "pilot_by_theme": {
+      "pilot": {
+        "communication": 40,
+        "complex_responses": 14,
+        "context_seeking": 21,
+        "emergency_referrals": 21,
+        "global_health": 41,
+        "health_data_tasks": 18,
+        "hedging": 45
+      }
+    },
+    "consensus_prompt_ids_by_split": {
+      "test_main": 762,
+      "val": 930,
+      "test_hard": 586,
+      "train": 1393
+    },
+    "rubric_items_by_split": {
+      "test_hard": 11846,
+      "test_main": 11388,
+      "train": 20497,
+      "val": 13506,
+      "pilot": 2340
+    }
+  }
+}

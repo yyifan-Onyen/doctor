@@ -1,6 +1,8 @@
 # DoctorRSI
 
-医生模型问出患者的回答之后，解释是否随答案改变？本项目用成对模拟问诊研究这个问题：同一对病例只改目标物件的一项患者披露，结构化解释按隐藏病例键精确计分，一对两条都答对才算解释随证据改变。DoctorRSI 让医生逐轮采集自己的问诊、按病例键筛选、再用 LoRA SFT 训练自己，与 Vanilla、ReAct、一次性 SFT、GRPO 在相同预算下比较。医生为原版 Qwen3-1.7B / Qwen3-4B（关闭思考），阅读器为冻结的 gpt-oss-20b。[研究目标](.agent/GOAL.md) · [实验运行说明](drsi/README.md) · [Qwen3 实验报告](docs/exps/2026-11-30_qwen3_grounded.md) · [论文](docs/paper/naacl/Doctor_RSI.pdf)
+**[Benchmark 数据、测试划分和读取示例](data/README.md)** · [MAQuE](data/maque/) · [HealthBench](data/healthbench/) · [DoctorRSI 成对病例](data/doctor-grounded/)
+
+医生模型问出患者的回答之后，解释是否随答案改变？本项目用成对模拟问诊研究这个问题：同一对病例只改目标物件的一项患者披露，结构化解释按隐藏病例键精确计分，一对两条都答对才算解释随证据改变。DoctorRSI 让医生逐轮采集自己的问诊、按病例键筛选、再用 LoRA SFT 训练自己，与 Vanilla、ReAct、一次性 SFT、GRPO 在相同预算下比较。医生为原版 Qwen3-1.7B / Qwen3-4B（关闭思考），阅读器为冻结的 gpt-oss-20b。[研究目标](.agent/GOAL.md) · [实验运行说明](drsi/README.md) · [Qwen3 实验报告](docs/exps/2026-11-30_qwen3_grounded.md) · [论文源码](docs/paper/naacl/Doctor_RSI.tex)
 
 项目根目录为 `/home/local/PARTNERS/yz646/virtual_clinic/digital_doctor`，命令均从该目录运行。项目约定见 [AGENTS.md](.agent/AGENTS.md)。
 
@@ -15,7 +17,7 @@ docs/                       进度、环境、实验报告与论文
 .agent/                     研究目标、文献综述与项目约定
 ```
 
-数据、模型、checkpoint 和运行产物保存在 `/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/`，不进入 Git。早期 TACT 流程（技能标注 `stage1_label/`、训练 `stage2_train/`、旧评测 `stage3_eval/`）已于 2026-11-30 移出仓库，原样存放在 RAID 的 `archive/tact-legacy-20261130/`。
+公开的评测数据见 [data/](data/)。私有数据、模型、checkpoint 和运行产物保存在 `/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/`，不进入 Git。早期 TACT 流程（技能标注 `stage1_label/`、训练 `stage2_train/`、旧评测 `stage3_eval/`）已于 2026-11-30 移出仓库，原样存放在 RAID 的 `archive/tact-legacy-20261130/`。
 
 ## 结果索引（harness RSI 方向，2026-12-02 起）
 

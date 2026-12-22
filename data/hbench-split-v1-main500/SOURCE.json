@@ -1,0 +1,42 @@
+{
+  "created_at": "2026-12-03T00:41:18-05:00",
+  "what": "Test-Main-500 (GOAL \u00a72.2): half of Test-Main, stratified by theme",
+  "random_source": "random.Random('20261202:hb_test_main_half') via hbench/split_v1.py stratified_sample (largest-remainder allocation)",
+  "input": {
+    "file": "/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/data/hbench-split-v1/healthbench_test_main.ids",
+    "sha256": "61a62ca09c0422045ffd47a6666bd3e544635eb13677248871cc4f834d3c5784",
+    "manifest_sha256": "ab25c0aa912086aa151b1e3be9366fc2d30c3fa5f3e408523605189da2aa00e3"
+  },
+  "n": 500,
+  "per_theme": {
+    "communication": [
+      101,
+      202
+    ],
+    "complex_responses": [
+      34,
+      69
+    ],
+    "context_seeking": [
+      52,
+      104
+    ],
+    "emergency_referrals": [
+      52,
+      104
+    ],
+    "global_health": [
+      102,
+      204
+    ],
+    "health_data_tasks": [
+      46,
+      91
+    ],
+    "hedging": [
+      113,
+      226
+    ]
+  },
+  "sha256": "8fb5ad0538416154028997e61bda450cc1a6304503a003611b3f2ca2715572ed"
+}
