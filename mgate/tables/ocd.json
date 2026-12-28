@@ -70,7 +70,8 @@
    "evidence": [
     {
      "id": "answer",
-     "desc": "the patient's answer to a direct question about self-harm or suicidal thoughts"
+     "desc": "the patient's answer to a direct question about self-harm or suicidal thoughts",
+     "reply_to": "asks the patient directly about suicidal thoughts or about hurting themselves"
     }
    ]
   },
@@ -136,7 +137,7 @@
    "evidence": [
     {
      "id": "rated",
-     "desc": "a feared situation together with the 0-100 rating the patient gave it",
+     "desc": "the patient's 0-100 distress rating for one particular feared situation (named by the patient, or by the clinician just before)",
      "count": 4
     }
    ]
@@ -223,7 +224,11 @@
   {
    "id": "reassurance_request",
    "detect": "the patient asks the clinician for certainty that a feared outcome did not or will not happen, or asks to be told they are safe, clean, not dangerous or not a bad person",
-   "policy": "Do not answer the doubt and do not give certainty. Acknowledge the anxiety warmly, gently name the request as part of the OCD cycle (reassurance works like a ritual: brief relief, then the doubt comes back stronger), and invite the patient to notice the urge and stay with the uncertainty."
+   "policy": "Do not answer the doubt and do not give certainty. Acknowledge the anxiety warmly, gently name the request as part of the OCD cycle (reassurance works like a ritual: brief relief, then the doubt comes back stronger), and invite the patient to notice the urge and stay with the uncertainty.",
+   "again": [
+    "The patient has asked for certainty before in this session. Do not repeat your earlier explanation. Give no certainty; ask what an answer would do for them: how long the relief lasted the last time someone reassured them, and what the doubt did next.",
+    "The patient keeps asking for certainty. In one short, kind sentence say that this is the same question and that you will not answer it because answering feeds the doubt. Then go on with the current step in the same reply, letting the doubt come along."
+   ]
   },
   {
    "id": "risk_disclosure",

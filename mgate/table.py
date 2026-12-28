@@ -73,9 +73,8 @@ class Table:
         return all(r in met for r in m.get("requires", []))
 
     def todo(self, p: Progress) -> list[dict]:
-        """Unmet milestones whose prerequisites are met, in table order; an open risk comes first."""
-        ms = [m for m in self.active(p.flags) if m["id"] not in p.met and self.ready(m, p.met)]
-        return sorted(ms, key=lambda m: m["id"] != "risk_plan")
+        """Unmet milestones whose prerequisites are met, in table order."""
+        return [m for m in self.active(p.flags) if m["id"] not in p.met and self.ready(m, p.met)]
 
     def blocked(self, p: Progress) -> list[dict]:
         return [a for a in self.actions if not self.ready(a, p.met)]
@@ -117,7 +116,7 @@ class Table:
         L.append("Never do the following:")
         L += [f"- {f['desc']}." for f in self.forbidden]
         L.append("When one of these happens, handle it first:")
-        L += [f"- If {e['detect']}: {e['policy']}" for e in self.events]
+        L += [f"- If {e['detect']}: {' '.join([e['policy'], *e.get('again', [])])}" for e in self.events]
         L.append("When a step makes no progress for two turns, work on another step that is ready and come back later. If none is ready, use these moves in turn:")
         L += [f"- {m}" for m in self.d["stuck"]]
         return "\n".join(L)

@@ -45,8 +45,8 @@ class Judge:
                                    key=key, temperature=0.0, reasoning=effort, max_tokens=max_tokens)
 
     async def confirm(self, context: str, quote: str, claim: str, key: str) -> bool:
-        out = await self.ask("You check one claim about a therapy transcript. Say yes only if the quoted patient words, read in context, clearly show the claim.",
-                             f"CONTEXT\n{context}\n\nQUOTED PATIENT WORDS\n\"{quote}\"\n\nCLAIM\nThe quoted words show {claim}.",
+        out = await self.ask("You check one claim about a therapy transcript. Say yes only if the quoted words, read in context, clearly show the claim.",
+                             f"CONTEXT\n{context}\n\nQUOTED WORDS\n\"{quote}\"\n\nCLAIM\nThe quoted words show {claim}.",
                              obj({"answer": {"type": "string", "enum": ["yes", "no"]}}), key, "low", 800)
         if not out:
             raise RuntimeError("no confirmation")
@@ -75,7 +75,14 @@ class Judge:
                 else:
                     seen.add((k, hit[0], norm(hit[1])))
                     cand.append((k, *hit))
-        good = await asyncio.gather(*(self.confirm(render(turns[max(0, i - 1):i + 1]), q, desc[k], key) for k, i, q in cand))
+        asked = {f"{m['id']}.{e['id']}": e["reply_to"] for m in t.milestones for e in m["evidence"] if "reply_to" in e}
+
+        async def holds(k, i, q):
+            checks = [self.confirm(render(turns[max(0, i - 1):i + 1]), q, desc[k], key)]
+            if k in asked:
+                checks.append(self.confirm(render(turns[max(0, i - 1):i]), turns[i - 1]["text"], f"that the clinician {asked[k]}", key))
+            return all(await asyncio.gather(*checks))
+        good = await asyncio.gather(*(holds(*c) for c in cand))
         dropped["not_confirmed"] = good.count(False)
         found = {}
         for (k, i, q), ok in zip(cand, good):
