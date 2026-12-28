@@ -88,7 +88,7 @@ if a.tex:
     end = " \\\\\n"
     text = ("% Written by scripts/judge_agreement.py " + f"{a.run} {a.judge} {a.run2} {a.judge2} --tex\n"
             "\\begin{table*}[t]\n\\centering\\small\n\\begin{tabular}[t]{@{}lcccc@{}}\n\\toprule\n\\textbf{Label} & \\textbf{Agree} (\\%) & $\\kappa$ & \\textbf{Main} & \\textbf{SECOND} \\\\\n\\midrule\n" + end.join(rows) + end + "\\bottomrule\n\\end{tabular}\n\n\\vspace{6pt}\n"
-            "\\begin{tabular}[t]{@{}lcccccc@{}}\n\\toprule\n & \\multicolumn{2}{c}{\\textbf{Milestones} (\\%)} & \\multicolumn{2}{c}{\\textbf{Reassurance} (\\%)} & \\multicolumn{2}{c}{\\textbf{Cycle understood}} \\\\\n"
+            "\\begin{tabular}[t]{@{}lcccccc@{}}\n\\toprule\n & \\multicolumn{2}{c}{\\textbf{Milestones} (\\%)} & \\multicolumn{2}{c}{\\textbf{Reassurance} (\\%)} & \\multicolumn{2}{c}{\\textbf{Cycle shown}} \\\\\n"
             "\\textbf{System} & Main & SECOND & Main & SECOND & Main & SECOND \\\\\n" + end.join(low) + end + "\\bottomrule\n\\end{tabular}\n"
             rf"\caption{{WHO on the same {len(every)} OCD dialogues. Top: agreement and the number of positive labels. Bottom: scores of the {n} patients per system; the last two columns count patients.}}" + "\n\\label{tab:FILE}\n\\end{table*}\n")
     again = a.judge == a.judge2

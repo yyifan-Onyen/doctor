@@ -15,12 +15,18 @@ We did not test a second simulator, so the results may depend on how this one be
 
 \paragraph{Shared table.}
 The milestone score uses the table that \MGate{} works with, including the definitions of what counts.
-The baselines read the same table, the primary score ignores its order, and we report outcomes that do not use it, but some advantage for the method may remain.
+The baselines read the same table, the primary score ignores its order, and we report outcomes that do not use it, but some advantage for the method remains.
+The score counts what patients say, so it rewards a system that elicits statements, and \MGate{} is built to do this.
+This may explain part of its lead, and we cannot say how much.
+A milestone without evidence does not mean that the patient lacks the understanding.
+On Qwen3-8B, 40 patients with \sys{Protocol}, 44 with \sys{Refine} and all 64 with \MGate{} reach the hidden level at which they can explain the cycle, but only 4, 0 and 21 say it (Table~\ref{tab:understanding}).
 
 \paragraph{Shared theory.}
 We wrote the rules by which reassurance raises reliance, and by which understanding and willingness come before exposure.
 A system built on the same theory has an advantage with such patients.
-The hidden scores follow from these rules, so they are weak evidence, also for understanding.
+On both backbones the final hidden understanding and willingness are highest with \MGate{}, which agrees with the milestone score, while trust is highest with another system.
+This is weak evidence.
+Every personal explanation of the cycle raises the understanding score, and \MGate{} gives more of them: 4.4 and 9.3 per course, against 1.6 and 4.3 with \sys{Protocol}.
 
 \paragraph{Weak links in the harness.}
 Evidence, events and violations are all found by the small backbone, and events rest on a single yes-or-no answer.

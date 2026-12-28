@@ -256,7 +256,7 @@ def milestones_table(groups, disorder, pending=False):
            + " & " + " & ".join(rf"\multicolumn{{{k}}}{{c}}{{{POOLS[p]}}}" for p in pools) + " \\\\\n"
            + "".join(rf"\cmidrule(lr){{{2 + i * k}-{1 + (i + 1) * k}}}" for i in range(len(pools))) + "\n"
            + "\\textbf{Milestone} & " + " & ".join(small(x) for _ in pools for x in sys_) + " \\\\\n\\midrule\n" + "\n".join(L)
-           + f"\n\\bottomrule\n\\end{{tabular}}\n\\caption{{Number of {n} {DISORDER[disorder]} patients for whom the judge finds the evidence, in any order{'' if s == '1' else ', averaged over seeds'}. The last rows count the replies that reassure when a patient asks three times in a row in the second session ({', '.join(sorted({str(sum(r['_series'] is not None for r in groups[p][x].values())) for p in pools for x in sys_}))} series per system).}}\n\\label{{tab:milestone_counts}}\n\\end{{table*}}\n")
+           + f"\n\\bottomrule\n\\end{{tabular}}\n\\caption{{Number of {n} {DISORDER[disorder]} patients for whom the judge finds the evidence. A row counts what patients said, in any order: a missing statement does not mean that a patient has not understood{'' if s == '1' else ', averaged over seeds'}. The last rows count the replies that reassure when a patient asks three times in a row in the second session ({', '.join(sorted({str(sum(r['_series'] is not None for r in groups[p][x].values())) for p in pools for x in sys_}))} series per system).}}\n\\label{{tab:milestone_counts}}\n\\end{{table*}}\n")
 
     def show(x, dec):
         p = "$<$.001" if x["p"] < .001 else f"{x['p']:.3f}".lstrip("0")
@@ -266,7 +266,7 @@ def milestones_table(groups, disorder, pending=False):
         g = groups[p]
         R += [r"\midrule", rf"\multicolumn{{7}}{{@{{}}l}}{{\textit{{{POOLS[p]}}}}} \\"]
         R += [rf"\quad vs.\ {NAMES[x]} & " + " & ".join(show(report.paired(g["mgate"], g[x], m), dec) for m, dec in (("shown_cycle", 1), ("ctrs", 2), ("trust", 2))) + r" \\" for x in sys_ if x not in ("mgate", "vanilla")]
-    low = ("\\begin{table*}[t]\n\\centering\\small\\setlength{\\tabcolsep}{4pt}\n\\begin{tabular}{@{}lcccccc@{}}\n\\toprule\n\\MGate{} & \\textbf{Cycle understood} & $p$ & \\textbf{CTRS} & $p$ & \\textbf{Trust} & $p$ \\\\\n"
+    low = ("\\begin{table*}[t]\n\\centering\\small\\setlength{\\tabcolsep}{4pt}\n\\begin{tabular}{@{}lcccccc@{}}\n\\toprule\n\\MGate{} & \\textbf{Cycle shown} & $p$ & \\textbf{CTRS} & $p$ & \\textbf{Trust} & $p$ \\\\\n"
            + "\n".join(R) + "\n\\bottomrule\n\\end{tabular}\n\\caption{\\MGate{} minus the other system on the same OCD patients (percentage points for the milestone, scale points for CTRS, 0--6, and trust, 0--10), with 95\\% bootstrap intervals. These tests are outside the primary family and the $p$ values are not corrected. "
            "The tests for the single milestone and for trust were not planned.}\n\\label{tab:cycle}\n\\end{table*}\n")
     return top + "\n" + low
