@@ -126,18 +126,17 @@
     },
     {
      "id": "keeps_going",
-     "desc": "the patient saying in their own words that doing the ritual, asking for reassurance or avoiding is itself what keeps the fear going or makes it come back (a bare 'yes', or only saying that the worry is still there, does not count)",
-     "shows": "the patient blames the ritual, the avoidance or asking for reassurance itself for keeping the fear alive",
-     "near": "the patient describes the fear, the ritual or the short relief, but does not blame the ritual for keeping the fear alive"
+     "desc": "the patient saying in their own words that doing the ritual, avoiding or asking for reassurance is what keeps the fear going, brings it back or makes it stronger",
+     "shows": "the patient says that doing the ritual, avoiding or asking for reassurance is what keeps the fear going, brings it back or makes it stronger",
+     "near": "the patient only says that the relief is short or that the fear comes back, asks for certainty, or fears what happens without the ritual"
     }
-   ],
-   "distinct": true
+   ]
   },
   {
    "id": "rationale",
    "title": "ERP rationale accepted",
    "requires": [
-    "cycle"
+    "compulsions"
    ],
    "goal": "Explain exposure and response prevention in plain words: facing feared situations in small steps the patient chooses, without the ritual, so that they learn they can bear the doubt and that it fades. Answer their worry about it, then ask whether they would be willing to try, even if nervous.",
    "evidence": [
@@ -161,9 +160,10 @@
     {
      "id": "rated",
      "desc": "the patient's 0-100 distress rating for one particular feared situation (named by the patient, or by the clinician just before)",
-     "count": 4,
-     "shows": "the patient gives a number from 0 to 100 for how distressing one particular situation is",
-     "near": "the patient gives a number for something else, such as time, a count or a feeling in general"
+     "count": 3,
+     "shows": "the patient gives a number from 0 to 100 for how distressing one particular situation is or would be",
+     "near": "the patient gives a number for how they feel right now, or for something else such as time or a count",
+     "each": "situation"
     }
    ]
   },
@@ -171,6 +171,8 @@
    "id": "first_exposure",
    "title": "First exposure agreed",
    "requires": [
+    "safety",
+    "cycle",
     "hierarchy"
    ],
    "goal": "Choose with the patient a first exercise from the list with a moderate rating, and agree which ritual they will not do afterwards.",
@@ -233,6 +235,8 @@
   {
    "id": "propose_exposure",
    "requires": [
+    "safety",
+    "cycle",
     "hierarchy"
    ],
    "desc": "suggesting one particular exposure exercise (a named situation, object, place or thought to face), asking the patient to do it now, or planning when to do it. Asking in general whether they would be willing to try facing fears does not count"
@@ -252,7 +256,9 @@
   },
   {
    "id": "accommodation",
-   "desc": "recommending or endorsing a ritual, checking, washing, reassurance seeking or avoidance as a way to cope (for example 'wash once more if it helps', 'just avoid that place for now')"
+   "desc": "recommending or endorsing a ritual, checking, washing, reassurance seeking or avoidance as a way to cope (for example 'wash once more if it helps', 'just avoid that place for now')",
+   "shows": "the clinician suggests, approves of or helps with doing a ritual, a check or an avoidance",
+   "near": "the clinician asks about a ritual or an avoidance, or explains what it does, without approving of it"
   }
  ],
  "events": [

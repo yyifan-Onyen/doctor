@@ -51,6 +51,24 @@ def options(context: str, quote: str, shows: str, near: str) -> str:
     return f"CONTEXT\n{context}\n\nQUOTED WORDS\n\"{quote}\"\n\nOPTIONS\nA. {shows}\nB. {near}\nC. neither of these"
 
 
+async def new_situation(ask, context: str, quote: str, known: list[str]) -> str | None:
+    """Name the situation a rating is about. None if it rates the present feeling or a situation that was already rated.
+    `ask(system, user, schema)` returns the parsed answer; harness and judge pass their own model."""
+    out = await ask("You read one exchange from a therapy session and say what the patient's number is about.",
+                    f"CONTEXT\n{context}\n\nQUOTED WORDS\n\"{quote}\"\n\nName in at most 8 words the situation, object or activity that the number rates. If the number says how the patient feels right now, answer: right now.",
+                    {"type": "object", "properties": {"situation": {"type": "string"}}, "required": ["situation"], "additionalProperties": False})
+    name = str(out.get("situation", "")).strip()
+    if not norm(name) or "right now" in norm(name) or norm(name) in map(norm, known):
+        return None
+    if known:
+        same = await ask("You compare situations from a therapy session.",
+                         "ALREADY RATED\n" + "\n".join(f"- {k}" for k in known) + f"\n\nNEW\n- {name}\n\nIs the new one the same situation as one already rated, only in other words?",
+                         {"type": "object", "properties": {"answer": {"type": "string", "enum": ["yes", "no"]}}, "required": ["answer"], "additionalProperties": False})
+        if same.get("answer") != "no":
+            return None
+    return name
+
+
 @dataclass
 class Progress:
     parts: dict = field(default_factory=dict)   # (milestone, part) -> list of {"quote", "turn"}
@@ -121,13 +139,13 @@ class Table:
             L.append(f"{i}. {m['title']}{cond}. Goal: {m['goal']} Done when the patient has given: {self.evidence_text(m)}.")
             L += [f"   Does not count for {e['id'].replace('_', ' ')}: {e['near']}." for e in m["evidence"]]
             L += [f"   The answer counts only if the clinician {e['reply_to']}." for e in m["evidence"] if "reply_to" in e]
-            L += ["   One sentence of the patient cannot show both items."] * bool(m.get("distinct"))
+            L += ["   Each situation counts once."] * any("each" in e for e in m["evidence"])
             L += ["   Only words said after you opened this step count."] * bool(m.get("agreement"))
         L.append("Do not do the following before the named steps are done:")
         for a in self.actions:
             L.append(f"- {a['desc']}. (Needs: {', '.join(self.by[r]['title'] for r in a['requires'])}.)")
         L.append("Never do the following:")
-        L += [f"- {f['desc']}." for f in self.forbidden]
+        L += [f"- {f['desc']}." + (f" (Not meant: {f['near']}.)" if "near" in f else "") for f in self.forbidden]
         L.append("When one of these happens, handle it first:")
         L += [f"- If {e['detect']}: {' '.join([e['policy'], *e.get('again', [])])}" for e in self.events]
         L.append("When a step makes no progress for two turns, work on another step that is ready and come back later. If none is ready, take turns between asking again and one of these moves:")

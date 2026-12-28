@@ -11,13 +11,14 @@ Per dialogue, written to FILE.judge-<judge>.jsonl:
 from __future__ import annotations
 
 import argparse
+import fcntl
 import asyncio
 import json
 import re
 from pathlib import Path
 
 from .llm import LLM
-from .table import CHOICE, CLASSIFY, Progress, Table, fingerprint, norm, options, snap
+from .table import CHOICE, CLASSIFY, Progress, Table, fingerprint, new_situation, norm, options, snap
 from .therapist import render
 
 CTRS = {
@@ -53,12 +54,13 @@ class Judge:
         return out["answer"] == "yes"
 
     async def shows(self, context: str, quote: str, e: dict, key: str) -> bool:
-        """Forced choice against the near miss, asked with both option orders; both answers must agree that it counts."""
-        a, b = await asyncio.gather(self.ask(CLASSIFY, options(context, quote, e["shows"], e["near"]), CHOICE, key, "low", 800),
-                                    self.ask(CLASSIFY, options(context, quote, e["near"], e["shows"]), CHOICE, key, "low", 800))
+        """As in the harness: a forced choice against the near miss in both orders and a plain yes/no must all agree."""
+        a, b, c = await asyncio.gather(self.ask(CLASSIFY, options(context, quote, e["shows"], e["near"]), CHOICE, key, "low", 800),
+                                       self.ask(CLASSIFY, options(context, quote, e["near"], e["shows"]), CHOICE, key, "low", 800),
+                                       self.confirm(context, quote, f"that {e['shows']}", key))
         if not a or not b:
             raise RuntimeError("no confirmation")
-        return a["choice"] == "A" and b["choice"] == "B"
+        return a["choice"] == "A" and b["choice"] == "B" and c
 
     async def milestones(self, t: Table, turns, key) -> dict:
         """Collect every candidate quote per evidence item, then replay the table so that a milestone needs its prerequisites first."""
@@ -88,17 +90,23 @@ class Judge:
             if "reply_to" in item[k]:
                 checks.append(self.confirm(render(turns[max(0, i - 1):i]), turns[i - 1]["text"], f"that the clinician {item[k]['reply_to']}", key))
             return all(await asyncio.gather(*checks))
-        good = await asyncio.gather(*(holds(*c) for c in cand))
-        dropped["not_confirmed"] = good.count(False)
+        good = list(await asyncio.gather(*(holds(*c) for c in cand)))
+        won = {(k, i) for (k, i, _), ok in zip(cand, good) if ok}
+        again = sorted({(k, i, turns[i]["text"]) for (k, i, _), ok in zip(cand, good) if (k, i) not in won and "each" not in item[k]})
+        good += await asyncio.gather(*(holds(*c) for c in again))  # a failed quote is checked once more as the whole message
+        cand += again
+        dropped["not_confirmed"], dropped["same_situation"] = good.count(False), 0
         found = {}
-        for (k, i, q), ok in zip(cand, good):
-            if ok:
-                found.setdefault(tuple(k.split(".")), []).append({"quote": q, "turn": i})
-        for m in t.milestones:  # as in the harness, one sentence cannot prove both items of a "distinct" milestone
-            if m.get("distinct"):
-                first, *rest = [(m["id"], e["id"]) for e in m["evidence"]]
-                for k in rest:
-                    found[k] = [q for q in found.get(k, []) if not any(q["turn"] == o["turn"] and (norm(q["quote"]) in norm(o["quote"]) or norm(o["quote"]) in norm(q["quote"])) for o in found.get(first, []))]
+        for (k, i, q), ok in sorted(zip(cand, good), key=lambda x: x[0][1]):
+            if not ok:
+                continue
+            row, have = {"quote": q, "turn": i}, found.setdefault(tuple(k.split(".")), [])
+            if "each" in item[k]:
+                row["situation"] = await new_situation(lambda *x: self.ask(*x, key, "low", 800), render(turns[max(0, i - 1):i + 1]), q, [x["situation"] for x in have])
+                if row["situation"] is None:
+                    dropped["same_situation"] += 1
+                    continue
+            have.append(row)
         p = Progress()
         for i, x in enumerate(turns):
             if x["role"] == "P":
@@ -134,6 +142,11 @@ CODE = {d: {"table": fingerprint(d), "judge": fingerprint(d, "table", "judge")} 
 
 async def judge_file(j: Judge, f: Path, gate: asyncio.Semaphore):
     out = f.with_suffix(f".judge-{j.pool}.jsonl")
+    lock = out.with_suffix(".lock").open("w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise SystemExit(f"{out.name}: another judge process is writing this file")
     old = [json.loads(l) for l in out.open()] if out.exists() else []
     now = {json.loads(l)["disorder"] for l in f.open()}
     if any(x.get("code", {}).get("judge") not in {CODE[d]["judge"] for d in now} for x in old):

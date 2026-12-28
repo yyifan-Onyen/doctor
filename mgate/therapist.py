@@ -25,7 +25,7 @@ import asyncio
 import re
 
 from .llm import LLM, Usage
-from .table import CHOICE, CLASSIFY, Progress, Table, norm, options, snap
+from .table import CHOICE, CLASSIFY, Progress, Table, new_situation, norm, options, snap
 
 STYLE = ("Speak as you would in the room: warm, plain and natural, 2 to 5 sentences, at most one question or task at a time. "
          "No lists, headings, stage directions or markdown. Output only the words you say to the patient.")
@@ -72,6 +72,13 @@ def overlap(text: str, earlier: list[str], n: int = 4) -> float:
     return max((len(g & grams(e)) / len(g) for e in earlier), default=0.0) if g else 0.0
 
 
+def drop_said(text: str, earlier: list[str]) -> str:
+    """Leave out sentences that an earlier clinician turn already contained word for word, unless nothing else would remain."""
+    old = {norm(x) for e in earlier for x in re.split(r"(?<=[.!?])\s+", e)}
+    keep = [x for x in re.split(r"(?<=[.!?])\s+", text) if len(norm(x).split()) < 6 or norm(x) not in old]
+    return " ".join(keep) if len(norm(" ".join(keep)).split()) >= 6 else text
+
+
 def clean(text: str) -> str:
     text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
     text = re.sub(r"^\s*(\*\*)?(clinician|therapist|psychologist)(\*\*)?\s*:\s*(\*\*)?", "", text.strip(), flags=re.I)
@@ -107,7 +114,7 @@ class Therapist:
                 break
             if k == 0:
                 note += "\nYou have already said almost the same thing earlier. Do not repeat it. Respond to what the patient just said, in new words."
-        return best[1], best[2]
+        return drop_said(best[1], said), best[2]
 
     async def _json(self, system: str, user: str, schema: dict, max_tokens: int = 900) -> dict:
         return await self.llm.json(self.pool, [{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -169,15 +176,18 @@ class Therapist:
                                 "required": ["answer"], "additionalProperties": False}, max_tokens=20)
         return out.get("answer") == "yes"
 
-    async def _shows(self, context: str, quote: str, shows: str, near: str) -> bool:
-        """Confirm one evidence quote three times: a forced choice against its near miss in both orders, and a plain yes/no.
-        All three must agree, because an open step is tried again every turn and single wrong yeses add up."""
+    async def _chosen(self, context: str, quote: str, shows: str, near: str) -> bool:
+        """Forced choice between what counts and its usual near miss, asked in both orders."""
         if not self.cfg["verify"]:
             return True
-        a, b, c = await asyncio.gather(self._json(CLASSIFY, options(context, quote, shows, near), CHOICE, max_tokens=20),
-                                       self._json(CLASSIFY, options(context, quote, near, shows), CHOICE, max_tokens=20),
-                                       self._confirm(context, quote, f"that {shows}."))
-        return a.get("choice") == "A" and b.get("choice") == "B" and c
+        a, b = await asyncio.gather(self._json(CLASSIFY, options(context, quote, shows, near), CHOICE, max_tokens=20),
+                                    self._json(CLASSIFY, options(context, quote, near, shows), CHOICE, max_tokens=20))
+        return a.get("choice") == "A" and b.get("choice") == "B"
+
+    async def _shows(self, context: str, quote: str, shows: str, near: str) -> bool:
+        """Confirm one evidence quote: both forced choices and a plain yes/no must agree, because an open step is tried again
+        every turn and single wrong yeses add up."""
+        return all(await asyncio.gather(self._chosen(context, quote, shows, near), self._confirm(context, quote, f"that {shows}.")))
 
     async def _self_report(self, dialogue) -> dict:
         """Ablation a_self: the model says which steps the patient has completed, without quotes."""
@@ -209,6 +219,10 @@ class Therapist:
                     items[f"{m['id']}.{e['id']}"] = (e["desc"], need, e["shows"], e["near"])
         return items
 
+    def _evidence(self, key: str) -> dict:
+        mid, eid = key.split(".")
+        return next((e for e in self.t.by[mid]["evidence"] if e["id"] == eid), {})
+
     async def _extract(self, dialogue, items: dict, newest: bool) -> list:
         """Ask for quotes, ground them word for word, confirm each one, then store it. Returns what was rejected."""
         if not items:
@@ -238,22 +252,30 @@ class Therapist:
                     cand.append((k, *hit))
         async def holds(k, i, q):
             before = render(dialogue[max(0, i - 1):i])
-            asked = next((e["reply_to"] for m in [self.t.by[k.split(".")[0]]] for e in m["evidence"] if "reply_to" in e and who == "PATIENT"), None)
+            asked = self._evidence(k).get("reply_to")
             checks = [self._shows(render(dialogue[max(0, i - 1):i + 1]), q, *items[k][2:])]
             if asked:  # an answer counts only if the question was really asked
                 checks.append(self._confirm(before, dialogue[i - 1]["text"], f"that the clinician {asked}."))
             return all(await asyncio.gather(*checks))
         good = await asyncio.gather(*(holds(*c) for c in cand))
+        if newest:  # a claimed item whose quote failed is checked once more on the whole message, which is verbatim by definition
+            again = [k for k, qs in out.items() if k in items and items[k][1] == 1 and qs and "each" not in self._evidence(k) and k not in {c[0] for c, ok in zip(cand, good) if ok}]
+            i, whole = turns[0]
+            cand, good = cand + [(k, i, whole) for k in again], [*good, *await asyncio.gather(*(holds(k, i, whole) for k in again))]
         for (k, i, q), ok in zip(cand, good):
             mid, eid = k.split(".")
-            others = [norm(x["quote"]) for e in self.t.by[mid]["evidence"] if e["id"] != eid for x in self.p.parts.get((mid, e["id"]), [])]
-            if not ok or (self.t.by[mid].get("distinct") and any(norm(q) in o or o in norm(q) for o in others)):  # one sentence cannot prove both items
+            extra = {}
+            if ok and "each" in self._evidence(k) and self.cfg["verify"]:
+                known = [x["situation"] for x in self.p.parts.get((mid, eid), [])]
+                extra["situation"] = await new_situation(lambda *x: self._json(*x, max_tokens=60), render(dialogue[max(0, i - 1):i + 1]), q, known)
+                ok = extra["situation"] is not None
+            if not ok:
                 rejected.append([k, q])
             elif eid == "covered":
                 for e in self.t.by[mid]["evidence"]:
                     self.p.parts[(mid, e["id"])] = [{"quote": q, "turn": i}] * e.get("count", 1)
             elif norm(q) not in {norm(x["quote"]) for x in self.p.parts.get((mid, eid), [])}:
-                self.p.parts.setdefault((mid, eid), []).append({"quote": q, "turn": i})
+                self.p.parts.setdefault((mid, eid), []).append({"quote": q, "turn": i, **extra})
         return rejected
 
     async def _track(self, dialogue) -> dict:
@@ -361,7 +383,14 @@ class Therapist:
             {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}, max_tokens=500)
         cand = [{"rule": k, "quote": hit[1]} for k, q in out.items() if k in rules for hit in [snap(str(q), [(0, draft)])] if hit]
         context = render(dialogue[-1:]) + f"\nClinician: {draft}"
-        good = await asyncio.gather(*(self._confirm(context, v["quote"], f"the clinician {rules[v['rule']]}.") for v in cand))
+        near = {r["id"]: r for r in self.t.forbidden if "near" in r}
+
+        async def holds(v):
+            if not await self._confirm(context, v["quote"], f"the clinician {rules[v['rule']]}."):
+                return False
+            r = near.get(v["rule"])
+            return r is None or await self._chosen(context, v["quote"], r["shows"], r["near"])
+        good = await asyncio.gather(*(holds(v) for v in cand))
         return [v for v, ok in zip(cand, good) if ok]
 
     async def _harness(self, dialogue, clock) -> tuple[str, dict]:
