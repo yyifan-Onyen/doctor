@@ -58,7 +58,7 @@ Each proposed quote $q$ must pass two tests.
 \paragraph{Grounding.}
 The program finds the longest run of consecutive words that $q$ shares with a single patient turn.
 The quote is rejected if this run is shorter than five words, unless the whole quote is shorter and matches in full.
-Only the matched words are kept, as they stand in the transcript, because small models drop or join words when they copy.
+Only the matched words are kept, as they stand in the transcript.
 If no such run exists but most of the quoted words occur in the newest patient message, we treat the quote as a garbled copy and confirm the whole message instead, unless the quote is found in a clinician turn (Appendix~\ref{app:details}).
 
 \paragraph{Confirmation.}
@@ -67,9 +67,11 @@ Two of them choose whether the words show what counts for the item, its near mis
 The third answers yes or no to what counts.
 The quote is accepted only if all three agree, because an open item is tried again every turn and single errors would add up.
 During development, models returned real patient words that did not show what was claimed, such as ``the relief is short'' for ``the ritual keeps the fear going''.
+Statements of what the patient has understood, like this one, therefore need a fourth call with the thinking mode of the model turned on.
+It restates the quoted words and then says whether the restatement contains the claim (Appendix~\ref{app:details}).
 For the safety screen, another call must confirm that the clinician turn before the answer asked directly about suicidal thoughts or self-harm.
-Ratings for the fear hierarchy are confirmed in another way.
-The LLM names the situation that the number rates, and a second call compares it with the situations already rated.
+Ratings for the fear hierarchy take another way.
+The program finds every number from 0 to 100 in a patient message, the LLM names the situation that it rates, and a second call compares this situation with those already rated.
 Numbers that rate no situation and second ratings of the same situation are dropped.
 
 Let $R_t(e)$ be the distinct quotes accepted for item $e$ up to turn $t$, or the distinct situations in the case of ratings.
@@ -94,7 +96,6 @@ Otherwise the plan is the current milestone, with the quotes already given and t
 After two turns without any, it turns to another ready milestone.
 If there is none, it alternates between a step-back move and the milestone itself, beginning at the third such turn.
 It never marks the milestone as met to get past it.
-Turns with a request for reassurance do not count as turns without progress.
 
 \paragraph{Risk follow-up.}
 The reply to a new risk disclosure always deals with the disclosure, even if the patient asks for certainty in the same message.

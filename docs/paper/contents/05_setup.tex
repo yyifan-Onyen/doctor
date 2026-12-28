@@ -14,7 +14,7 @@ All systems share the backbone, the role description, the dialogue format and th
 \item \sys{CoT}: \sys{Protocol}, and the model first writes a private analysis of the progress with patient quotes \citep{wei2022chain}. This tests whether the model can do the bookkeeping by itself.
 \item \sys{Refine}: \sys{Protocol}, then three rounds of self-critique and revision \citep{madaan2023self}, seven calls per turn. This tests whether more calls suffice, although self-correction without outside feedback is known to be unreliable \citep{huang2023large}.
 \item \sys{Checklist}: \MGate{} with one change. A milestone counts once the \emph{clinician} has carried out the step, shown by a clinician quote. The gate, the checker and the event policies stay. This tests whether the patient's words add anything to a list of steps to cover.
-\item \MGate{}: \S\ref{sec:method}.
+\item \sys{Thinking}: \sys{Protocol} with the thinking mode of the backbone turned on. \MGate{} uses this mode in one check, so we test whether thinking alone explains a gain.
 \end{itemize}
 
 \paragraph{Ablations.}
@@ -23,7 +23,7 @@ In \sys{Self-judged} the model declares a milestone done or not done by the same
 \sys{No confirm.}\ locates quotes but does not confirm them, \sys{No gate} neither lists nor checks closed actions, \sys{No checker} sends the first draft, and \sys{No events} does not detect events.
 
 \paragraph{Models.}
-The backbones are Qwen3-4B and Qwen3-8B with thinking turned off \citep{yang2025qwen3}.
+The backbones are Qwen3-4B and Qwen3-8B \citep{yang2025qwen3}. Thinking is off, except in \sys{Thinking} and in the fourth confirmation call of \MGate{}.
 Replies are sampled at temperature 0.7, structured calls run at temperature 0.
 The same guard against repeated replies runs in every system (Appendix~\ref{app:details}).
 The simulated patient and the judge are both gpt-oss-120b \citep{openai2025gpt}.
@@ -33,11 +33,11 @@ We serve all models with vLLM \citep{kwon2023efficient}.
 The judge sees the transcript without the name of the system or its logs.
 It copies patient quotes for every evidence item, and quotes from each clinician turn for every action and forbidden response.
 Quotes are located by the program as in \S\ref{sec:evidence}, and dated by the earliest turn that contains them.
-For milestones the judge applies the same confirmation calls as \MGate{} with the same definitions, and checks ratings in the same way.
+For milestones the judge applies the first three confirmation calls of \MGate{} with the same definitions, and treats ratings in the same way.
 Unlike \MGate{}, it also credits an agreement given before its milestone has opened; Appendix~\ref{app:details} lists the differences.
 The answer to the safety question counts only if the clinician had asked it, as in \MGate{}.
 In a separate call it rates eight items adapted from the Cognitive Therapy Rating Scale \citep[CTRS;][]{vallis1986cognitive} from 0 to 6.
-As a check, Mistral-Small-3.2-24B \citep{mistral2025small} judges the dialogues of the first 16 test patients by identifier for \MGate{}, \sys{Protocol} and \sys{CoT}.
+As a check, Mistral-Small-3.2-24B \citep{mistral2025small} judges the dialogues of the first 16 test patients by identifier for \MGate{}, \sys{Protocol} and \sys{CoT}, and gpt-oss-120b judges them a second time.
 
 \paragraph{Primary metrics.}
 (1) \emph{Milestones}: the share of milestones whose evidence the patient has given by the end of the course, in any order.
@@ -51,7 +51,7 @@ The patient state and CTRS do not depend on the milestone table.
 \paragraph{Statistics.}
 The patient is the unit of analysis, and we average over seeds first.
 For each backbone we compare \MGate{} with \sys{Protocol}, \sys{CoT} and \sys{Refine} on both primary metrics.
-The comparison with \sys{Checklist} is secondary and outside this family.
+The comparisons with \sys{Checklist} and \sys{Thinking} are secondary and outside this family.
 We report paired differences with 95\% bootstrap intervals (10,000 resamples) and sign-flip permutation tests, with Holm correction over the six primary tests.
 The hypothesis is supported only if \MGate{} is better than \sys{Protocol}, \sys{CoT} and \sys{Refine} on both metrics and its CTRS is not significantly worse.
 We added \sys{CoT} to this condition after the development runs, where it was the strongest baseline on milestones, and before any test run, which makes the condition stricter.

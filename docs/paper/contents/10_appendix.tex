@@ -32,8 +32,8 @@ If the clinician asks in words that the pattern misses, only the general instruc
 \label{app:details}
 
 \paragraph{Sampling.}
-Qwen3 replies use temperature 0.7, top-$p$ 0.8, top-$k$ 20 and at most 320 tokens; \sys{CoT} has 1,100 tokens for analysis and reply.
-If \sys{CoT} does not close its analysis, the model answers with the \sys{Protocol} prompt.
+Qwen3 replies use temperature 0.7, top-$p$ 0.8, top-$k$ 20 and at most 320 tokens; \sys{CoT} has 1,100 tokens for analysis and reply, and \sys{Thinking} 2,400.
+If \sys{CoT} does not close its analysis or \sys{Thinking} does not finish its thoughts in three attempts, the model answers with the \sys{Protocol} prompt. \TODO{How often this happened to Thinking on the test runs.}
 Structured calls of the backbones use JSON schema constraints.
 The model gpt-oss-120b receives the format in the prompt instead, because it looped on whitespace under constrained decoding.
 The patient is sampled at temperature 0.7 and the observer that appraises the clinician at temperature 0, both with low reasoning effort, the judge at temperature 0 with medium effort for milestones and CTRS and low effort for single turns.
@@ -55,21 +55,32 @@ The guard is the same for all systems.
 The whole dialogue is searched once for each item, at the turn where its milestone becomes ready, and only the newest exchange after that.
 Items that are agreements skip the search of the whole dialogue.
 A quote from the newest message counts as a garbled copy if it cannot be located, has at least three words, has at least two thirds of its words in that message, and is not found in a clinician turn.
-We chose the threshold of two thirds by reading 12 cases from one development run, so it is not independently tested.
-Items that need several quotes are not repaired.
+The threshold of two thirds was chosen on 12 cases from one development run, so it is not independently tested.
 If a search completes a milestone, the items that become ready are searched in the same turn.
 A disclosure of risk stays active for the rest of the course.
+Turns with a request for reassurance do not count as turns without progress.
 Every run stores a fingerprint of the milestone table and of the code, and the analysis refuses runs whose table differs.
 
+\paragraph{Fourth confirmation call.}
+It applies to the items marked in Tables~\ref{tab:choice_ocd} and~\ref{tab:choice_panic}.
+It runs at temperature 0.6 with at most 1,600 tokens, and a missing answer counts as no.
+Its wording was chosen among six on 71 development sentences, 31 of them quotes that \MGate{} had accepted, so it is not independently tested either.
+The labels of these sentences were not made by clinicians. \TODO{Authors: state how the development sentences were labelled.}
+Other items do not get the call, because they had few wrong quotes and it also rejects correct ones.
+
+\paragraph{Ratings.}
+Numbers written as words are missed, by \MGate{} and by the judge.
+
 \paragraph{Judge and record.}
-The judge counts evidence by the same definitions and confirmation calls as \MGate{}, with two differences.
+The judge counts evidence by the same definitions as \MGate{}, with three differences.
 It does not require that an agreement comes after its milestone has opened, because only \MGate{} records that moment.
 It does not repair garbled copies.
+It does not make the fourth confirmation call.
 
 \paragraph{Order of the test runs.}
-We fixed this order before the first test run: all six systems on OCD with both backbones; \sys{Protocol}, \sys{CoT}, \sys{Refine} and \MGate{} on panic disorder with both backbones; the ablations on OCD with Qwen3-8B; a second seed of the OCD runs.
+We fixed this order before the first test run: \sys{Vanilla}, \sys{Protocol}, \sys{CoT}, \sys{Refine}, \sys{Checklist} and \MGate{} on OCD with both backbones; \sys{Protocol}, \sys{CoT}, \sys{Refine} and \MGate{} on panic disorder with both backbones; \sys{Thinking} on OCD with both backbones, together with the ablations on Qwen3-8B; a second seed of the first block.
 Blocks could be dropped only from the end.
-A second seed counts only if it is complete for all systems and both backbones, and the ablations are compared with the first seed of \MGate{}.
+A second seed counts only if it is complete for all systems of the first block and both backbones. \sys{Thinking} and the ablations are compared with the first seed of \MGate{}.
 \TODO{State which blocks were completed.}
 
 \paragraph{Early actions.}
@@ -98,6 +109,7 @@ Patients without risk have the line ``You have never had thoughts of ending your
 \section{Additional Results}
 \label{app:results}
 
+\input{tables/controls}
 \input{tables/panic}
 \input{tables/secondary}
 \TODO{Second judge; full example dialogues.}

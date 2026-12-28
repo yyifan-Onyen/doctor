@@ -12,6 +12,8 @@
 | `refs.bib` | every entry has the page it was checked against |
 
 After the test runs: `python scripts/make_results.py RUN`, `python scripts/analyze_harness.py RUN`, `./compile.sh`.
+`make_results.py` uses only seeds that are complete for the first test block; Thinking and the ablations are compared with MGate on seed 0.
+For the ablation without confirmation: `python scripts/analyze_harness.py RUN --system a_noverify`.
 For a trial on development data: `python scripts/make_results.py RUN --split dev --out DIR` with DIR outside this folder.
 `MGate.tex` holds one switch, `\agendafalse` or `\agendatrue`, that selects title, abstract and opening of the introduction.
 `python scripts/count_requests.py RUN` counts requests for certainty that the simulator made off schedule.

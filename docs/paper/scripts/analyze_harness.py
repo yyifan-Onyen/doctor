@@ -25,19 +25,20 @@ p.add_argument("run")
 p.add_argument("--split", default="test")
 p.add_argument("--judge", default="oss")
 p.add_argument("--disorder", default="ocd")
+p.add_argument("--system", default="mgate", help="mgate, or an ablation that keeps patient quotes, such as a_noverify")
 a = p.parse_args()
 table = Table(a.disorder)
-for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-mgate-s*.jsonl")):
+for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-{a.system}-s*.jsonl")):
     if ".judge-" in f.name:
         continue
     lost = clinician = passed = missed = 0
-    by_rule = {}
+    by_rule, items = {}, {}
     jf = f.with_suffix(f".judge-{a.judge}.jsonl")
     marks = {x["persona"]: x["milestones"]["quotes"] for x in map(json.loads, jf.open())} if jf.exists() else {}
     credit, low, missed_ms = {}, [], {}
     judged = {x["persona"]: {t["i"]: t["labels"] for t in x["turns"]} for x in map(json.loads, jf.open())} if jf.exists() else {}
     for d in map(json.loads, f.open()):
-        T = d["turns"]
+        T, stored = d["turns"], set()
         if d["persona"] in marks:
             for m in table.milestones:
                 if all(len(marks[d["persona"]].get(f"{m['id']}.{e['id']}", [])) >= e.get("count", 1) for e in m["evidence"]):
@@ -57,7 +58,13 @@ for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-mgate-s*.jsonl"))
             if t["role"] != "T":
                 continue
             said = {r: [(k, x["text"]) for k, x in enumerate(T[:i]) if x["role"] == r] for r in "PT"}
-            for _, q in t["info"]["track"].get("rejected", []):
+            for k, found in t["info"].get("evidence", {}).items():
+                for x in found:
+                    if x["quote"] and (k, x["turn"], x["quote"]) not in stored:
+                        stored.add((k, x["turn"], x["quote"]))
+                        items.setdefault(k, [0, 0, 0])[0] += 1
+            for k, q in t["info"]["track"].get("rejected", []):
+                items.setdefault(k, [0, 0, 0])[1 if snap(q, said["P"]) else 2] += 1
                 if snap(q, said["P"]) is None:
                     lost += 1
                     clinician += snap(q, said["T"]) is not None
@@ -75,6 +82,8 @@ for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-mgate-s*.jsonl"))
     print(f.name)
     print(f"  quotes not said by the patient: {lost}, of which clinician words: {clinician}" + (f" ({100 * clinician / lost:.0f}%)" if lost else ""))
     print(f"  replies passed by the checker: {passed}, with a violation for the judge: {missed}" + (f" ({100 * missed / passed:.1f}%) {by_rule}" if passed else " (no judge file)"))
+    for k, (yes, no, off) in sorted(items.items()):
+        print(f"  {k:24} accepted {yes:3}, located but rejected {no:3} ({100 * no / max(1, yes + no):3.0f}% of located), not located {off:3}")
     if low:
         print(f"  cycle counted as met: {len(low)} times, with hidden understanding below 6: {sum(x < 6 for x in low)}")
     for m, (n, by, ever) in credit.items():
@@ -83,4 +92,4 @@ for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-mgate-s*.jsonl"))
         n, by, ever = map(sum, zip(*credit.values()))
         print(f"  {'all':16} counted as met {n:3}, judge agrees by that turn {100 * by / n:3.0f}%, at any time {100 * ever / n:3.0f}%")
     for m, (n, never) in missed_ms.items():
-        print(f"  {m:16} evidence for the judge {n:3}, never counted by MGate {never:3} ({100 * never / n:.0f}%)")
+        print(f"  {m:16} evidence for the judge {n:3}, never counted by the harness {never:3} ({100 * never / n:.0f}%)")

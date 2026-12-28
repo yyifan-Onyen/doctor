@@ -177,7 +177,7 @@ async def judge_file(j: Judge, f: Path, gate: asyncio.Semaphore, n: int | None =
 
 async def main(a):
     j = Judge(LLM(), a.judge)
-    gate = asyncio.Semaphore(8)
+    gate = asyncio.Semaphore(40)  # dialogues at a time; only affects speed
     await asyncio.gather(*(judge_file(j, Path(f), gate, a.n) for f in a.files))
 
 

@@ -154,6 +154,10 @@ def harness_prompts() -> str:
         out.append(block("Confirm an evidence quote", "mgate, system", st.calls[0][0]["content"]))
         out.append(block("Confirm an evidence quote", "mgate, user; asked again with options A and B exchanged", st.calls[0][1]["content"]))
         assert len(st.calls) == 2  # the forced choice in both orders; the yes-or-no question is the next prompt
+        st, d = doctor("mgate", ["ANSWER: yes"])
+        d._chosen = d._confirm = lambda *x: asyncio.sleep(0, True)  # the first three calls agree
+        assert run(d._shows("<the quoted turn and the turn before it>", "<quoted words>", "<what counts for the item>", "<near miss of the item>", careful=True)) and len(st.calls) == 1
+        out.append(block("Fourth confirmation call", "mgate, system and user; thinking on; items about understanding", st.calls[0][0]["content"] + "\n\n" + st.calls[0][1]["content"]))
         st = Stub([{"situation": "<situation>"}, {"answer": "no"}])
         ask = lambda s, u, c: st.json(None, [{"role": "system", "content": s}, {"role": "user", "content": u}], c)
         assert run(new_situation(ask, "<the quoted turn and the turn before it>", "<quoted words 0>", ["<situations already rated>"])) == "<situation>"  # the program requires a number up to 100
@@ -308,9 +312,9 @@ def choice_table(name: str) -> str:
     up = lambda s: tex(s[0].upper() + s[1:])
     rows = []
     for m in t.milestones:
-        extra = [x for k, x in (("agreement", "\\MGate{} counts it only after the milestone has opened"),) if m.get(k)] + ["confirmed by naming the situation; each situation counts once"] * any("each" in e for e in m["evidence"])
+        extra = [x for k, x in (("agreement", "\\MGate{} counts it only after the milestone has opened"),) if m.get(k)] + ["found by the program, confirmed by naming the situation, each counted once"] * any("each" in e for e in m["evidence"])
         rows.append(f"\\multicolumn{{2}}{{@{{}}l}}{{\\textbf{{{tex(m['title'])}}}" + (f" ({'; '.join(extra)})" if extra else "") + "} \\\\")
-        rows += [f"{up(e['shows'])} & {up(e['near'])} \\\\" for e in m["evidence"]]
+        rows += [f"{up(e['shows'])}{'$^{*}$' if e.get('careful') else ''} & {up(e['near'])} \\\\" for e in m["evidence"]]
     rows += [r"\midrule \multicolumn{2}{@{}l}{\textbf{Forbidden response: accommodation} (used by the checker, not by the judge)} \\"]
     rows += [f"{up(f['shows'])} & {up(f['near'])} \\\\" for f in t.forbidden if "near" in f]
     assert [f["id"] for f in t.forbidden if "near" in f] == ["accommodation"]
@@ -318,7 +322,7 @@ def choice_table(name: str) -> str:
     return ("\\begin{table*}[p]\n\\centering\\footnotesize\\renewcommand{\\arraystretch}{1.1}\\setlength{\\tabcolsep}{4pt}\n"
             "\\begin{tabularx}{\\linewidth}{@{}YY@{}}\n\\toprule\n\\textbf{Counts as evidence} & \\textbf{Near miss, does not count} \\\\\n\\midrule\n"
             + "\n".join(rows) + "\n\\bottomrule\n\\end{tabularx}\n"
-            f"\\caption{{Definitions for the confirmation of a quote, {label}. \\MGate{{}} and the judge choose between the two descriptions and ``neither of these''.}}\\label{{tab:choice_{name}}}\n\\end{{table*}}\n")
+            f"\\caption{{Definitions for the confirmation of a quote, {label}. \\MGate{{}} and the judge choose between the two descriptions and ``neither of these''. $^{{*}}$\\MGate{{}} makes a fourth confirmation call.}}\\label{{tab:choice_{name}}}\n\\end{{table*}}\n")
 
 
 def rule_table(name: str) -> str:

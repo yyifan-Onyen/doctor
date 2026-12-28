@@ -142,7 +142,10 @@ class Therapist:
     async def _think(self, dialogue, clock):
         """Protocol with the model's own thinking switched on; only the reply after the thoughts is sent."""
         parse = lambda raw: (clean(raw.split("</think>")[-1]) if "</think>" in raw else "", None)
-        return (await self._fresh(dialogue, f"{self.role}\n\n{self.t.protocol()}", clock + "\n" + WRITE, parse, 2400, think=True))[0], {}
+        text, _ = await self._fresh(dialogue, f"{self.role}\n\n{self.t.protocol()}", clock + "\n" + WRITE, parse, 2400, think=True)
+        if text:
+            return text, {"cut": False}
+        return (await self._protocol(dialogue, clock))[0], {"cut": True}  # the thoughts never ended: answer without them, and count it
 
     async def _cot(self, dialogue, clock):
         note = (clock + "\nFirst write a private analysis inside <plan></plan>: which protocol steps are done, each with the patient's exact "

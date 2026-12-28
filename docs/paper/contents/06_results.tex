@@ -30,10 +30,10 @@ Figure~\ref{fig:results} (right) looks at patients who ask three times in a row.
 \TODO{MGate against Checklist on both backbones: milestones overall, ``cycle understood'' and ``rationale accepted'' separately, early actions, CTRS. If they do not differ, say that the patient quote adds nothing measurable.}
 
 \paragraph{Which parts matter.}
-\TODO{Table~\ref{tab:ablation}: Self-judged tests the patient quote; No confirmation the second look; No gate and No checker the effect on the reply; No events the policies. Report parts that do not help.}
+\TODO{Table~\ref{tab:ablation}, intervals in Table~\ref{tab:controls}: Thinking tests whether the thinking mode alone explains a gain; Self-judged tests the patient quote; No confirmation the second look; No gate and No checker the effect on the reply; No events the policies. Report parts that do not help.}
 
 \paragraph{Is the record right?}
-\TODO{For the milestones \MGate{} counted as met: how often does the judge find the evidence by that turn, overall and per milestone (scripts/analyze\_harness.py)? Checker: share of passed replies with a violation for the judge.}
+\TODO{For the milestones \MGate{} counted as met: how often the judge finds the evidence, per milestone, also for No confirm. Per item: share of located quotes that the confirmation calls reject. Checker: share of passed replies with a violation for the judge.}
 
 \paragraph{Whose words?}
 This analysis is exploratory; we added it after looking at development dialogues.
@@ -46,7 +46,7 @@ This analysis is exploratory; we added it after looking at development dialogues
 \TODO{Calls and output tokens per turn for each system; compare with Refine, which uses seven calls.}
 
 \paragraph{Robustness.}
-\TODO{Second judge (Mistral-Small-3.2-24B, first 16 patients, MGate, Protocol, CoT): agreement on milestones and reassurance labels, and whether the order of the systems holds. The frozen judge twice on a sample of test dialogues: retest agreement.}
+\TODO{Second judge (Mistral-Small-3.2-24B, first 16 patients, MGate, Protocol, CoT): agreement on milestones and reassurance labels, and whether the order of the systems holds. Same dialogues judged twice by gpt-oss-120b: retest agreement.}
 
 \paragraph{Errors.}
 \TODO{Reasons why courses stop, from a fixed sample of dialogues: missed evidence, wrongly confirmed evidence, missed violations, repeated questions, patient refusal.}
