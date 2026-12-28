@@ -13,7 +13,7 @@ from openai import AsyncOpenAI, InternalServerError
 ROOT = Path(__file__).resolve().parents[1]
 # Logical pools: a role names a pool; dialogues are pinned to one replica so prefix caching works.
 POOLS = {"oss": ["oss-a"], "qwen4b": ["qwen4b"], "qwen8b": ["qwen8b"], "mistral24b": ["mistral24b"]}
-LIMITS = {"oss-a": 128, "qwen4b": 192, "qwen8b": 192, "mistral24b": 96}
+LIMITS = {"oss-a": 192, "qwen4b": 192, "qwen8b": 192, "mistral24b": 96}
 
 
 def _ports() -> dict[str, int]:
