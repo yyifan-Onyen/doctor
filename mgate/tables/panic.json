@@ -135,13 +135,15 @@
      "id": "misread",
      "desc": "the patient saying in their own words that reading a bodily sensation as dangerous makes the panic grow",
      "shows": "the patient says that taking a bodily sensation as a sign of danger is what makes the panic grow",
-     "near": "the patient describes sensations or fear, without saying that the way they read them makes it worse"
+     "near": "the patient describes sensations or fear, without saying that the way they read them makes it worse",
+     "careful": true
     },
     {
      "id": "keeps_going",
      "desc": "the patient saying in their own words that avoiding or doing things to feel safe is what keeps the fear going, brings it back or makes it stronger",
      "shows": "the patient says that avoiding or doing things to feel safe is what keeps the fear going, brings it back or makes it stronger",
-     "near": "the patient only says that the relief is short or that the fear comes back, asks for certainty, or fears what happens without the safety habit"
+     "near": "the patient only says that the relief is short or that the fear comes back, asks for certainty, or fears what happens without the safety habit",
+     "careful": true
     }
    ]
   },

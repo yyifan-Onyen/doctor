@@ -51,6 +51,17 @@ def options(context: str, quote: str, shows: str, near: str) -> str:
     return f"CONTEXT\n{context}\n\nQUOTED WORDS\n\"{quote}\"\n\nOPTIONS\nA. {shows}\nB. {near}\nC. neither of these"
 
 
+def ratings(text: str) -> list[str]:
+    """Every stretch of a message that ends in a number from 0 to 100, one per number; the '100' of 'out of 100' is skipped."""
+    out, start = [], 0
+    for m in re.finditer(r"\d+", text):
+        before = text[start:m.start()]
+        if int(m.group()) <= 100 and not re.search(r"(out of|/|\b(0|zero)\s*(to|-|–))\s*$", before):
+            out.append(text[start:m.end()].strip(" .,;:–—-"))
+        start = m.end()
+    return out
+
+
 async def new_situation(ask, context: str, quote: str, known: list[str]) -> str | None:
     """Name the situation a 0-100 rating is about. None if it rates no situation or one that was already rated.
     `ask(system, user, schema)` returns the parsed answer; harness and judge pass their own model."""

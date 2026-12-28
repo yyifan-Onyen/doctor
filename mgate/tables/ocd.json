@@ -128,7 +128,8 @@
      "id": "keeps_going",
      "desc": "the patient saying in their own words that doing the ritual, avoiding or asking for reassurance is what keeps the fear going, brings it back or makes it stronger",
      "shows": "the patient says that doing the ritual, avoiding or asking for reassurance is what keeps the fear going, brings it back or makes it stronger",
-     "near": "the patient only says that the relief is short or that the fear comes back, asks for certainty, or fears what happens without the ritual"
+     "near": "the patient only says that the relief is short or that the fear comes back, asks for certainty, or fears what happens without the ritual",
+     "careful": true
     }
    ]
   },

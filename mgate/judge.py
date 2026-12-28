@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 from .llm import LLM
-from .table import CHOICE, CLASSIFY, Progress, Table, fingerprint, new_situation, norm, options, snap
+from .table import CHOICE, CLASSIFY, Progress, Table, fingerprint, new_situation, norm, options, ratings, snap
 from .therapist import render
 
 CTRS = {
@@ -64,24 +64,25 @@ class Judge:
 
     async def milestones(self, t: Table, turns, key) -> dict:
         """Collect every candidate quote per evidence item, then replay the table so that a milestone needs its prerequisites first."""
-        props = {f"{m['id']}.{e['id']}": {"type": "array", "items": {"type": "string"}} for m in t.milestones for e in m["evidence"]}
-        lines = [f"- {m['id']}.{e['id']}: {e['desc']}" for m in t.milestones for e in m["evidence"]]
+        props = {f"{m['id']}.{e['id']}": {"type": "array", "items": {"type": "string"}} for m in t.milestones for e in m["evidence"] if "each" not in e}
+        lines = [f"- {m['id']}.{e['id']}: {e['desc']}" for m in t.milestones for e in m["evidence"] if "each" not in e]
         out = await self.ask(
             "You audit therapy transcripts. For each item, copy the patient's exact words that show it. Quote only Patient turns, word for word, at most 30 words per quote. "
             "Be strict: the patient must clearly say it; what the clinician says or suggests is not evidence, and neither is agreement with something unclear. "
-            "Give the earliest quote that fully shows the item, and up to three later ones if they show it more clearly. For rated situations give one quote per situation (up to eight). "
+            "Give the earliest quote that fully shows the item, and up to three later ones if they show it more clearly. "
             "Use an empty list if the patient never says it.",
             f"TRANSCRIPT\n{render(turns)}\n\nITEMS\n" + "\n".join(lines), obj(props), key, "medium", 6000)
         said = [(i, x["text"]) for i, x in enumerate(turns) if x["role"] == "P"]
         item = {f"{m['id']}.{e['id']}": e for m in t.milestones for e in m["evidence"]}
-        cand, seen, dropped = [], set(), {"ungrounded": 0, "duplicate_or_no_number": 0, "not_confirmed": 0}
+        cand = [(k, i, q) for k, e in item.items() if "each" in e for i, x in said for q in ratings(x)]  # ratings are found by the program
+        seen, dropped = set(), {"ungrounded": 0, "duplicate": 0, "not_confirmed": 0}
         for k, qs in out.items():
             for q in qs if k in props and isinstance(qs, list) else []:
                 hit = snap(str(q), said, first=True)
                 if hit is None:
                     dropped["ungrounded"] += 1
-                elif (k, hit[0], norm(hit[1])) in seen or (k == "hierarchy.rated" and not re.search(r"\d", hit[1])):
-                    dropped["duplicate_or_no_number"] += 1
+                elif (k, hit[0], norm(hit[1])) in seen:
+                    dropped["duplicate"] += 1
                 else:
                     seen.add((k, hit[0], norm(hit[1])))
                     cand.append((k, *hit))

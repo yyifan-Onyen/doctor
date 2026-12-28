@@ -25,7 +25,7 @@ import asyncio
 import re
 
 from .llm import LLM, Usage
-from .table import CHOICE, CLASSIFY, Progress, Table, new_situation, norm, options, snap
+from .table import CHOICE, CLASSIFY, Progress, Table, new_situation, norm, options, ratings, snap
 
 STYLE = ("Speak as you would in the room: warm, plain and natural, 2 to 5 sentences, at most one question or task at a time. "
          "No lists, headings, stage directions or markdown. Output only the words you say to the patient.")
@@ -83,7 +83,7 @@ def clean(text: str) -> str:
     text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
     text = re.sub(r"^\s*(\*\*)?(clinician|therapist|psychologist)(\*\*)?\s*:\s*(\*\*)?", "", text.strip(), flags=re.I)
     text = re.split(r"\n\s*(?:\*\*)?(?:Patient|Clinician)(?:\*\*)?\s*:", text)[0]
-    return re.sub(r"\s+", " ", text).strip().strip('"').strip()
+    return re.sub(r"[\s\x00-\x1f]+", " ", text).strip().strip('"').strip()
 
 
 class Therapist:
@@ -184,10 +184,23 @@ class Therapist:
                                     self._json(CLASSIFY, options(context, quote, near, shows), CHOICE, max_tokens=20))
         return a.get("choice") == "A" and b.get("choice") == "B"
 
-    async def _shows(self, context: str, quote: str, shows: str, near: str) -> bool:
-        """Confirm one evidence quote: both forced choices and a plain yes/no must agree, because an open step is tried again
-        every turn and single wrong yeses add up."""
-        return all(await asyncio.gather(self._chosen(context, quote, shows, near), self._confirm(context, quote, f"that {shows}.")))
+    async def _shows(self, context: str, quote: str, shows: str, near: str, careful: bool = False) -> bool:
+        """Confirm one evidence quote: both forced choices and a plain yes/no must agree. Items marked `careful` in the table (what the
+        patient has understood) then need a slower check with thinking switched on: they are easy to confuse with a near miss, and
+        an open step is tried again every turn, so single wrong yeses add up."""
+        if not self.cfg["verify"]:
+            return True
+        if not all(await asyncio.gather(self._chosen(context, quote, shows, near), self._confirm(context, quote, f"that {shows}."))):
+            return False
+        if not careful:
+            return True
+        out = await self.llm.chat(self.pool, [
+            {"role": "system", "content": "You check one claim about a therapy transcript."},
+            {"role": "user", "content": f"CONTEXT\n{context}\n\nQUOTED WORDS\n\"{quote}\"\n\nCLAIM\nThe quoted words show that {shows}.\n\nThis is not enough: {near}.\n\n"
+             "Restate what the quoted words say, without adding anything. Does that restatement include the claim? End with one line: ANSWER: yes or ANSWER: no."}],
+            key=self.key, temperature=0.6, max_tokens=1600, seed=self.seed, usage=self.usage, think=True)
+        said = re.findall(r"ANSWER:\s*\**(yes|no)", out, re.I)
+        return bool(said) and said[-1].lower() == "yes"
 
     async def _self_report(self, dialogue) -> dict:
         """Ablation a_self: the model says which steps the patient has completed, without quotes."""
@@ -232,20 +245,23 @@ class Therapist:
         turns = turns[-1:] if newest else turns
         if not turns:
             return []
+        # Ratings are found by the program, which sees every number; all other items are quoted by the model.
+        rated = [(k, i, q) for k in items if "each" in self._evidence(k) for i, x in turns for q in ratings(x)]
+        items = {k: v for k, v in items.items() if "each" not in self._evidence(k)}
         props = {k: {"type": "array", "items": {"type": "string"}, "maxItems": need + 2 if need > 1 else 1} for k, (_, need, *_) in items.items()}
         text = render(dialogue[max(0, turns[0][0] - 1):turns[0][0] + 1]) if newest else render(dialogue)
         where = f"the {who}'S LAST message" if newest else f"the {who}'S messages"
-        out = await self._json(
+        out = {} if not items else await self._json(
             f"You find evidence in a therapy transcript. For each item, copy words from {where} that show it, exactly as written, at most 20 words in a row. "
             "If nothing there shows an item, return an empty list for it. Most items may be empty; never guess, and never copy the text of the item itself.",
             f"TRANSCRIPT\n{text}\n\nITEMS\n" + "\n".join(f"- {k}: {d}" + (" (one quote per item, with its number)" if need > 1 else "") for k, (d, need, *_) in items.items()),
             {"type": "object", "properties": props, "required": list(props), "additionalProperties": False})
-        cand, rejected = [], []
+        cand, rejected = rated, []
         for k, quotes in out.items():
             seen = {norm(x["quote"]) for x in self.p.parts.get(tuple(k.split(".")), [])}
             for q in map(str, quotes if k in items and isinstance(quotes, list) else []):
                 hit = snap(q, turns)
-                if hit is None or norm(hit[1]) in seen or (k == "hierarchy.rated" and not re.search(r"\d", hit[1])):
+                if hit is None or norm(hit[1]) in seen:
                     rejected.append([k, q])
                 else:
                     seen.add(norm(hit[1]))
@@ -255,7 +271,7 @@ class Therapist:
                 return True  # a rating is checked by naming its situation, below
             before = render(dialogue[max(0, i - 1):i])
             asked = self._evidence(k).get("reply_to")
-            checks = [self._shows(render(dialogue[max(0, i - 1):i + 1]), q, *items[k][2:])]
+            checks = [self._shows(render(dialogue[max(0, i - 1):i + 1]), q, *items[k][2:], careful=self._evidence(k).get("careful", False))]
             if asked:  # an answer counts only if the question was really asked
                 checks.append(self._confirm(before, dialogue[i - 1]["text"], f"that the clinician {asked}."))
             return all(await asyncio.gather(*checks))
@@ -269,8 +285,7 @@ class Therapist:
             def garbled(q):
                 w = norm(str(q)).split()
                 return len(w) >= 3 and sum(x in has for x in w) >= 2 / 3 * len(w) and not snap(str(q), other)
-            again = [k for k, qs in out.items() if k in items and items[k][1] == 1 and k not in tried and isinstance(qs, list)
-                     and "each" not in self._evidence(k) and any(map(garbled, qs))]
+            again = [k for k, qs in out.items() if k in items and items[k][1] == 1 and k not in tried and isinstance(qs, list) and any(map(garbled, qs))]
             i, whole = turns[0]
             cand, good = cand + [(k, i, whole) for k in again], [*good, *await asyncio.gather(*(holds(k, i, whole) for k in again))]
         for (k, i, q), ok in zip(cand, good):

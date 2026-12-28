@@ -55,12 +55,12 @@ class LLM:
 
     async def chat(self, pool: str, messages: list[dict], *, key: str = "", max_tokens: int = 512,
                    temperature: float = 0.0, seed: int = 0, schema: dict | None = None,
-                   reasoning: str | None = None, usage: Usage | None = None) -> str:
+                   reasoning: str | None = None, usage: Usage | None = None, think: bool = False) -> str:
         name = self.replica(pool, key)
         kw: dict = dict(model=name, messages=messages, max_tokens=max_tokens, temperature=temperature, seed=seed)
         extra: dict = {}
         if name.startswith("qwen"):
-            extra["chat_template_kwargs"] = {"enable_thinking": False}
+            extra["chat_template_kwargs"] = {"enable_thinking": think}
             kw.update(top_p=0.8 if temperature > 0 else 1.0)
             extra["top_k"] = 20 if temperature > 0 else -1
         if name.startswith("oss"):
