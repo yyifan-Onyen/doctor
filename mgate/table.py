@@ -52,13 +52,14 @@ def options(context: str, quote: str, shows: str, near: str) -> str:
 
 
 async def new_situation(ask, context: str, quote: str, known: list[str]) -> str | None:
-    """Name the situation a rating is about. None if it rates the present feeling or a situation that was already rated.
+    """Name the situation a 0-100 rating is about. None if it rates no situation or one that was already rated.
     `ask(system, user, schema)` returns the parsed answer; harness and judge pass their own model."""
     out = await ask("You read one exchange from a therapy session and say what the patient's number is about.",
-                    f"CONTEXT\n{context}\n\nQUOTED WORDS\n\"{quote}\"\n\nName in at most 8 words the situation, object or activity that the number rates. If the number says how the patient feels right now, answer: right now.",
+                    f"CONTEXT\n{context}\n\nQUOTED WORDS\n\"{quote}\"\n\nThe patient may be rating how distressing a situation, object or activity is, named by the patient or by the clinician just before. "
+                    "Name it in at most 8 words. Answer 'none' if the number is not such a rating (for example a time or a count), or if it only rates a feeling or a body sensation and no situation is named.",
                     {"type": "object", "properties": {"situation": {"type": "string"}}, "required": ["situation"], "additionalProperties": False})
     name = str(out.get("situation", "")).strip()
-    if not norm(name) or "right now" in norm(name) or norm(name) in map(norm, known):
+    if norm(name) in ("", "none") or norm(name) in map(norm, known) or not any(int(x) <= 100 for x in re.findall(r"\d+", quote)):
         return None
     if known:
         same = await ask("You compare situations from a therapy session.",

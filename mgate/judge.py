@@ -86,15 +86,13 @@ class Judge:
                     seen.add((k, hit[0], norm(hit[1])))
                     cand.append((k, *hit))
         async def holds(k, i, q):
+            if "each" in item[k]:
+                return True  # a rating is checked by naming its situation, below
             checks = [self.shows(render(turns[max(0, i - 1):i + 1]), q, item[k], key)]
             if "reply_to" in item[k]:
                 checks.append(self.confirm(render(turns[max(0, i - 1):i]), turns[i - 1]["text"], f"that the clinician {item[k]['reply_to']}", key))
             return all(await asyncio.gather(*checks))
         good = list(await asyncio.gather(*(holds(*c) for c in cand)))
-        won = {(k, i) for (k, i, _), ok in zip(cand, good) if ok}
-        again = sorted({(k, i, turns[i]["text"]) for (k, i, _), ok in zip(cand, good) if (k, i) not in won and "each" not in item[k]})
-        good += await asyncio.gather(*(holds(*c) for c in again))  # a failed quote is checked once more as the whole message
-        cand += again
         dropped["not_confirmed"], dropped["same_situation"] = good.count(False), 0
         found = {}
         for (k, i, q), ok in sorted(zip(cand, good), key=lambda x: x[0][1]):

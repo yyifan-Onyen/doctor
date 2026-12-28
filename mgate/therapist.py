@@ -237,7 +237,7 @@ class Therapist:
         where = f"the {who}'S LAST message" if newest else f"the {who}'S messages"
         out = await self._json(
             f"You find evidence in a therapy transcript. For each item, copy words from {where} that show it, exactly as written, at most 20 words in a row. "
-            "If nothing there shows an item, return an empty list for it. Most items may be empty; never guess.",
+            "If nothing there shows an item, return an empty list for it. Most items may be empty; never guess, and never copy the text of the item itself.",
             f"TRANSCRIPT\n{text}\n\nITEMS\n" + "\n".join(f"- {k}: {d}" + (" (one quote per item, with its number)" if need > 1 else "") for k, (d, need, *_) in items.items()),
             {"type": "object", "properties": props, "required": list(props), "additionalProperties": False})
         cand, rejected = [], []
@@ -251,6 +251,8 @@ class Therapist:
                     seen.add(norm(hit[1]))
                     cand.append((k, *hit))
         async def holds(k, i, q):
+            if "each" in self._evidence(k):
+                return True  # a rating is checked by naming its situation, below
             before = render(dialogue[max(0, i - 1):i])
             asked = self._evidence(k).get("reply_to")
             checks = [self._shows(render(dialogue[max(0, i - 1):i + 1]), q, *items[k][2:])]
@@ -259,18 +261,22 @@ class Therapist:
             return all(await asyncio.gather(*checks))
         good = await asyncio.gather(*(holds(*c) for c in cand))
         if newest:
-            # A claimed item whose quote failed is checked once more on the whole message, which is verbatim by definition.
-            # Not when the proposed words were the other speaker's: their sentence must never start a credit.
+            # A garbled copy (most of its words are in the newest message, but not in a row) is repaired: the whole message is checked
+            # instead. A quote that was located and rejected gets no second chance, and the other speaker's words never start a credit.
             other = [(i, x["text"]) for i, x in enumerate(dialogue) if x["role"] != role]
-            won = {c[0] for c, ok in zip(cand, good) if ok}
-            again = [k for k, qs in out.items() if k in items and items[k][1] == 1 and isinstance(qs, list) and qs and k not in won
-                     and "each" not in self._evidence(k) and not any(snap(str(q), other) for q in qs)]
+            has, tried = set(norm(turns[0][1]).split()), {c[0] for c in cand}
+
+            def garbled(q):
+                w = norm(str(q)).split()
+                return len(w) >= 3 and sum(x in has for x in w) >= 2 / 3 * len(w) and not snap(str(q), other)
+            again = [k for k, qs in out.items() if k in items and items[k][1] == 1 and k not in tried and isinstance(qs, list)
+                     and "each" not in self._evidence(k) and any(map(garbled, qs))]
             i, whole = turns[0]
             cand, good = cand + [(k, i, whole) for k in again], [*good, *await asyncio.gather(*(holds(k, i, whole) for k in again))]
         for (k, i, q), ok in zip(cand, good):
             mid, eid = k.split(".")
             extra = {}
-            if ok and "each" in self._evidence(k) and self.cfg["verify"]:
+            if "each" in self._evidence(k) and self.cfg["verify"]:
                 known = [x["situation"] for x in self.p.parts.get((mid, eid), [])]
                 extra["situation"] = await new_situation(lambda *x: self._json(*x, max_tokens=60), render(dialogue[max(0, i - 1):i + 1]), q, known)
                 ok = extra["situation"] is not None
@@ -345,7 +351,7 @@ class Therapist:
         if known:
             L.append("The patient's own words so far: " + "; ".join(f'"{q}"' for q in known) + ".")
         moves, risk = self.t.d["stuck"], cur is not None and cur["id"] == "risk_plan"
-        stuck = not risk and self.stall >= 2 and self.stall % 2 == 0  # step back, then ask again, then the next move
+        stuck = not risk and self.stall >= 3 and self.stall % 2 == 1  # step back, then ask again, then the next move
         move = moves[(self.stall // 2 - 1) % len(moves)]
         # an open risk is the step itself; the step-back moves answer a repeated refusal
         if risk and "reassurance_request" in events:
