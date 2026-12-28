@@ -1,0 +1,20 @@
+% Opening B, used with \agendatrue: keeping to the order of treatment. Choose it if MGate does not improve ``cycle understood''.
+Exposure and response prevention (ERP) is a well-tested psychological treatment for obsessive-compulsive disorder (OCD) \citep{ost2015cognitive}.
+The patient faces a feared situation and leaves out the ritual that would bring relief \citep{foa2012exposure}.
+The exercise comes late in a series of steps.
+The clinician first asks what the patient fears and does, how much of the day it takes, and whether the patient has thoughts of suicide.
+The two then work out what keeps the fear going, the patient agrees to try exposure, and they rank the feared situations.
+Only then do they choose a first exercise.
+
+A large language model (LLM) can recite these steps.
+Whether it keeps to them over several sessions is another question.
+\TODO{Test runs, Protocol: share of dialogues without the safety question; early exposure proposals per dialogue.}
+Figure~\ref{fig:teaser} shows an example.
+The whole protocol is in the prompt, and still the model proposes an exercise long before the steps that prepare it.
+When the patient declines, it proposes a smaller one.
+Human therapists also leave the plan of treatment, a problem known as therapist drift \citep{waller2009evidence}.
+Reassurance is a second risk.
+People with OCD report that it helps for a short while and that the urge to ask then returns \citep{salkovskis2015reassuringly}, and safety-tuned models offer false reassurance in simulated exposure therapy \citep{bn2026ai}.
+
+We hypothesize that the cause is bookkeeping.
+A prompt leaves it to the model to keep track of which steps are done, which one is next, and what must wait.

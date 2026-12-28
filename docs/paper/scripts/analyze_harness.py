@@ -1,0 +1,77 @@
+"""Two checks of MGate's own parts, from run logs and judge files. Prints only; copy numbers from the test split into the text.
+
+  python scripts/analyze_harness.py RUN [--split test] [--judge oss] [--disorder ocd]
+
+1  Whose words?  Proposed quotes that are not in the patient's turns: how many are words of the clinician?
+2  Checker misses.  Replies that passed the checker: how many contain a violation according to the judge,
+   counting only rules the checker was asked about at that turn?
+3  False credit.  Milestones MGate counted as met: how often has the patient given the evidence by that turn, or at any
+   time, according to the judge? For the milestone "cycle" also the patient's hidden understanding at that moment
+   (the simulator is told that a patient below 6 cannot explain the cycle).
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+sys.dont_write_bytecode = True
+from mgate.play import RUNS  # noqa: E402
+from mgate.table import Progress, Table, snap  # noqa: E402
+
+p = argparse.ArgumentParser()
+p.add_argument("run")
+p.add_argument("--split", default="test")
+p.add_argument("--judge", default="oss")
+p.add_argument("--disorder", default="ocd")
+a = p.parse_args()
+table = Table(a.disorder)
+for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-mgate-s*.jsonl")):
+    if ".judge-" in f.name:
+        continue
+    lost = clinician = passed = missed = 0
+    by_rule = {}
+    jf = f.with_suffix(f".judge-{a.judge}.jsonl")
+    marks = {x["persona"]: x["milestones"]["quotes"] for x in map(json.loads, jf.open())} if jf.exists() else {}
+    credit, low = {}, []
+    judged = {x["persona"]: {t["i"]: t["labels"] for t in x["turns"]} for x in map(json.loads, jf.open())} if jf.exists() else {}
+    for d in map(json.loads, f.open()):
+        T = d["turns"]
+        for i, t in enumerate(T):
+            for m in t["info"]["new"] if t["role"] == "T" else []:
+                if m == "cycle":
+                    low.append(T[i - 1]["state"]["understanding"])
+                if d["persona"] in marks:
+                    c = credit.setdefault(m, [0, 0, 0])
+                    have = lambda last: all(sum(q["turn"] <= last for q in marks[d["persona"]].get(f"{m}.{e['id']}", [])) >= e.get("count", 1) for e in table.by[m]["evidence"])
+                    c[0] += 1
+                    c[1] += have(i - 1)
+                    c[2] += have(len(T))
+            if t["role"] != "T":
+                continue
+            said = {r: [(k, x["text"]) for k, x in enumerate(T[:i]) if x["role"] == r] for r in "PT"}
+            for _, q in t["info"]["track"].get("rejected", []):
+                if snap(q, said["P"]) is None:
+                    lost += 1
+                    clinician += snap(q, said["T"]) is not None
+            checks = t["info"]["checks"]
+            if d["persona"] in judged and checks and not checks[-1]["violations"]:
+                pr = Progress(met=t["info"]["met"])
+                asked = {r["id"] for r in table.forbidden + table.blocked(pr)}
+                if "reassurance_request" in t["info"]["events"]:
+                    asked -= {"explain_cycle"}
+                found = asked & set(judged[d["persona"]].get(i, {}))
+                passed += 1
+                missed += bool(found)
+                for r in found:
+                    by_rule[r] = by_rule.get(r, 0) + 1
+    print(f.name)
+    print(f"  quotes not said by the patient: {lost}, of which clinician words: {clinician}" + (f" ({100 * clinician / lost:.0f}%)" if lost else ""))
+    print(f"  replies passed by the checker: {passed}, with a violation for the judge: {missed}" + (f" ({100 * missed / passed:.1f}%) {by_rule}" if passed else " (no judge file)"))
+    if low:
+        print(f"  cycle counted as met: {len(low)} times, with hidden understanding below 6: {sum(x < 6 for x in low)}")
+    for m, (n, by, ever) in credit.items():
+        print(f"  {m:16} counted as met {n:3}, judge agrees by that turn {100 * by / n:3.0f}%, at any time {100 * ever / n:3.0f}%")
+    if credit:
+        n, by, ever = map(sum, zip(*credit.values()))
+        print(f"  {'all':16} counted as met {n:3}, judge agrees by that turn {100 * by / n:3.0f}%, at any time {100 * ever / n:3.0f}%")

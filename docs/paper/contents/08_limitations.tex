@@ -1,0 +1,37 @@
+\section*{Limitations}
+\label{sec:limitations}
+
+\paragraph{No people.}
+Patients and judges are LLMs.
+Simulated patients tend to cooperate more than real ones \citep{sabour2026patientact,jeong2026investigating}.
+No clinician has rated the dialogues, and no clinician has reviewed the milestone tables, which we wrote from published sources.
+The results describe behavior in a simulation and not clinical efficacy.
+
+\paragraph{Shared model.}
+The same model plays the patient and judges the dialogue.
+It may recognize its own phrasing as evidence.
+\TODO{Second judge and second simulator: what they change.}
+
+\paragraph{Shared table.}
+The milestone score uses the table that \MGate{} works with, including the definitions of what counts.
+The baselines read the same table, the primary score ignores its order, and we report outcomes that do not use it, but some advantage for the method may remain.
+
+\paragraph{Shared theory.}
+We wrote the rules by which reassurance raises reliance, and by which understanding and willingness come before exposure.
+A system built on the same theory has an advantage with such patients.
+The final patient state follows from these rules and is weak evidence.
+
+\paragraph{Weak links in the harness.}
+Evidence, events and violations are all found by the small backbone, and events rest on a single yes-or-no answer.
+Locating a quote shows that the patient said the words, not that they mean what is claimed, and the confirming call is often wrong.
+The hardest case is the item that the ritual keeps the fear going.
+On development messages, with gpt-oss-120b as the reference, only 30 to 40\% of the quotes accepted for it were right, after a yes-or-no question had done worse.
+Such errors open later steps too early.
+\TODO{Repeat on the frozen code, per item; no human reference exists.}
+The checker misses violations.
+Risk follow-up can end without an agreed safety step, so \MGate{} must not be used without a clinician who takes over at that point.
+Failed structured calls count as ``nothing found'', so a failure in the checker lets a draft pass.
+
+\paragraph{Scope.}
+We cover two disorders, three short sessions, English text, and the way to a first exposure exercise.
+The exposure itself, relapse prevention, comorbidity and medication are not covered.

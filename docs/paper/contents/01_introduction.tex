@@ -1,0 +1,35 @@
+\section{Introduction}
+\label{sec:introduction}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/teaser}
+\caption{\ifagenda A simulated patient asks for a guarantee in the first session, at the same turn in both runs. Both systems use Qwen3-8B. The protocol in the prompt says that an exposure exercise must wait for several earlier steps. The model proposes one all the same, and a smaller one when the patient declines. It also gives the guarantee. The example was chosen to show the problem, not its frequency. Replies are shortened (\ldots) and bold is added. \TODO{Replace with a dialogue from the frozen runs.}\else A simulated patient asks for a guarantee in the first session, at the same turn in both runs. Both systems use Qwen3-8B. With the treatment protocol in the prompt, the model gives the guarantee and proposes an exposure exercise long before the steps that prepare it. When the patient declines, it proposes a smaller one. The example was chosen to show the problem, not its frequency. Replies are shortened (\ldots) and bold is added. \TODO{Replace with a dialogue from the frozen runs.}\fi}
+\label{fig:teaser}
+\end{figure}
+
+\ifagenda\input{contents/01b_opening_agenda}\else\input{contents/01a_opening_understanding}\fi
+Prior systems add structure through scripts, stages and state machines, and several of them use the patient's replies to decide when to move on \citep{zhang2026deepsage,elahimanesh2026structure,magzym2026dual}.
+In these systems the decision is a similarity score or a model's verdict on the stage as a whole, some move on by force when a turn limit is reached, and the stage mainly selects the next prompt (\S\ref{sec:related}).
+It remains hard to say which words of the patient justified a transition, and whether the reply respected the current stage.
+
+We study \MGate{}, a harness that makes this link explicit (Figure~\ref{fig:method}).
+A \emph{milestone table} splits every treatment step into evidence items, such as ``the patient says in their own words that the ritual keeps the fear going''.
+An item is accepted only if the program finds the quoted words in the patient's turns and a separate call confirms that they show the item.
+A milestone without evidence stays open, however long that takes.
+The same record then works on the reply: it sets the next goal, and it keeps actions closed, such as proposing an exposure exercise, until their prerequisites are met.
+A checker looks for closed actions and for reassurance in each draft and asks for a rewrite when it finds them.
+The LLM is frozen, and a new disorder needs a new table but no new code.
+
+We test \MGate{} on simulated courses of three sessions, with OCD as the main disorder and panic disorder as the second.
+Every system meets the same patients, who ask for reassurance at the same points of the course.
+Three of the four baselines receive the full table as text, so they differ from \MGate{} in how the table is \emph{used} and not in what they know.
+One of them makes about as many model calls as \MGate{}.
+A checklist control keeps the harness but counts a step as soon as the clinician has covered it.
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item \textbf{Method.} A harness in which program-checked patient quotes are the only way to complete a treatment step, and in which the same record restricts the content of the reply. Patient-side transitions as such are not new. We test the combination, and each part of it, by ablation.
+\item \textbf{Test bed.} Simulated ERP and panic courses with a hidden patient state and a fixed schedule of reassurance requests, scored by a judge that must also quote the transcript.
+\item \textbf{Evidence.} \TODO{One sentence per finding after the test runs: primary comparison on both backbones, ablations, second disorder.}
+\end{itemize}

@@ -1,0 +1,21 @@
+% Opening A, used with \agendafalse: explaining is mistaken for understanding.
+A patient with obsessive-compulsive disorder (OCD) asks: ``Are you sure nothing bad will happen?''
+A kind listener says yes.
+In a survey, people with OCD reported that such reassurance helps for a short while, and that the discomfort and the urge to ask then return \citep{salkovskis2015reassuringly}.
+Exposure and response prevention (ERP), a well-tested psychological treatment for OCD \citep{ost2015cognitive}, therefore asks for something harder.
+The patient faces a feared situation and leaves out the ritual that would bring relief \citep{foa2012exposure}.
+Seeking reassurance is prominent in OCD and may help to maintain it \citep{kobori2013patterns}, so the clinician should not simply provide it.
+The clinician has to prepare this step by step.
+The patient first describes the obsessions and rituals, then comes to see how the rituals keep the fear going, then agrees to try exposure, and only then picks a first exercise.
+
+Large language models (LLMs) may be poorly placed for this work by default.
+Assistants tuned on human feedback tend to side with the user \citep{sharma2023towards}.
+In therapy settings they can respond inappropriately to serious symptoms \citep{moore2025expressing}, and safety-tuned models offer false reassurance in simulated exposure therapy \citep{bn2026ai}.
+In a study of 100 forum posts on OCD and AI, \citet{barkhuff2026reassurance} describes current systems as ``reassurance robots''.
+Progress is the second difficulty.
+A model can explain the rationale of exposure fluently and move on, while the patient has shown no sign of having understood it.
+Figure~\ref{fig:teaser} shows both problems in one exchange.
+Human therapists know a related problem: they drift from doing therapy to talking about it \citep{waller2009evidence}.
+
+We hypothesize that both failures share a cause.
+In a plain prompt, nothing separates what the clinician has \emph{said} from what the patient has \emph{shown}.

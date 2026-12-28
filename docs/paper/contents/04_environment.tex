@@ -1,0 +1,43 @@
+\section{Simulated Treatment Courses}
+\label{sec:environment}
+
+Testing on people would be premature, so we built a simulated course of treatment.
+It has three sessions, one week apart in the story, with ten clinician turns each.
+The aim is to get from the first assessment to an agreed first exposure exercise with practice at home.
+
+\paragraph{Patient cards.}
+Each patient is a card with background, core fear, rituals, avoided situations, seven feared situations with private ratings, and a personal worry about exposure.
+A fixed random grid sets subtype (eight for OCD, six for panic disorder), age, gender, occupation, speaking style, attitude to treatment, tendency to seek reassurance, and risk.
+An LLM fills in the text, and the cards are then frozen.
+Table~\ref{tab:card} shows one.
+Each patient has a probability of 25\% of carrying passive suicidal thoughts, which they are told to reveal only when asked directly.
+
+\paragraph{Hidden state.}
+The simulator keeps five scores from 0 to 10: distress, trust, understanding of what maintains the problem, willingness to face fears, and reliance on reassurance.
+The patient model does not set these scores.
+When we let it do so in development, distress and reliance went to the ceiling for every system.
+Instead, each patient turn takes two calls.
+In the first, a neutral observer answers seven closed questions about the clinician's last message, for example whether it responded to what the patient said, whether it gave certainty, and whether it explained the cycle.
+The program itself tests whether the message mostly repeats an earlier one.
+Fixed rules then change the scores (Table~\ref{tab:state} in the appendix).
+In the second call, the patient model replies in character from the new scores.
+The patient agrees to try exposure only if willingness is at least 6, and cannot explain the cycle while understanding is below 6.
+
+These rules are our assumptions.
+In particular, giving certainty lowers distress at once and raises reliance on reassurance by one point, and declining a scheduled request with help lowers reliance by half a point.
+The first rule follows the reports of patients \citep{salkovskis2015reassuringly}, but both are built in.
+A lower final reliance therefore only restates how a system answered the requests.
+It is not evidence of a clinical effect.
+
+\paragraph{Scheduled requests for reassurance.}
+If the simulator chose when to ask, a system that upset the patient more would face more requests.
+We therefore fix the turns in the card, so that every system faces the same number of scheduled requests at the same points.
+Half of the patients ask three times in a row in the second session, and six times in total.
+The others ask once per session.
+The simulator words each request for the moment and is told not to repeat itself.
+It is also told not to ask for certainty on other turns.
+\TODO{Unscheduled requests per dialogue and system, on the test runs.}
+
+\paragraph{Separation from the method.}
+The simulator never sees the milestone table, and no simulator or judge call uses the backbone under test.
+Table and simulator still share a clinical theory, which we discuss under Limitations.

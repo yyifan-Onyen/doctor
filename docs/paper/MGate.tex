@@ -1,0 +1,76 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{enumitem}
+
+% ---- shared commands ----
+% Best and second best in a column.
+\newcommand{\hlfirst}[1]{\begingroup\setlength{\fboxsep}{0.8pt}\colorbox[HTML]{CFE2FF}{\textbf{#1}}\endgroup}
+\newcommand{\hlsecond}[1]{\begingroup\setlength{\fboxsep}{0.8pt}\colorbox[HTML]{E8F1FF}{#1}\endgroup}
+% A result that does not exist yet. Never replace it with an expected value.
+\definecolor{PendingRed}{HTML}{A92B29}
+\newcommand{\TODO}[1]{\textcolor{PendingRed}{\textbf{[TODO: #1]}}}
+% Prompts in the appendix are generated from the code by scripts/make_appendix.py.
+\definecolor{PromptInk}{HTML}{214F63}
+\newcommand{\PromptField}[1]{{\color{PromptInk}\ttfamily\fontsize{8.2}{9.8}\selectfont\textless#1\textgreater}}
+\newenvironment{Prompt}[2]{%
+  \par\addvspace{7pt}\noindent
+  {\color{PromptInk}\hrule height .5pt}\nobreak\vspace{3pt}\nobreak
+  \noindent{\fontsize{10}{12}\selectfont\bfseries #1}\hfill
+  {\color{PromptInk}\sffamily\fontsize{7.5}{9}\selectfont #2}\par\nobreak\vspace{3pt}
+  \begingroup\fontsize{8.8}{10.2}\selectfont
+  \raggedright\setlength{\parindent}{0pt}\setlength{\parskip}{1pt}%
+}{\par\endgroup\addvspace{7pt}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+% One name per system, for text, tables and figures.
+\newcommand{\MGate}{\mbox{MGate}}
+\newcommand{\sys}[1]{\textsc{#1}}
+\setlist{nosep,leftmargin=*}
+
+% ---- framing: one switch for title, abstract and introduction ----
+% \agendafalse  the patient's understanding (only if MGate improves ``cycle understood'')
+% \agendatrue   keeping to the order of treatment
+\newif\ifagenda
+\agendafalse
+\ifagenda
+\title{Not Yet: Quote-Checked Milestones\\for LLM Therapists in Exposure Therapy}
+\hypersetup{pdftitle={Not Yet: Quote-Checked Milestones for LLM Therapists in Exposure Therapy}}
+\else
+\title{Explained Is Not Understood:\\Gating LLM Therapists on Patient Evidence}
+\hypersetup{pdftitle={Explained Is Not Understood: Gating LLM Therapists on Patient Evidence}}
+\fi
+\author{Anonymous submission}
+
+\input{contents/gen_numbers}
+\begin{document}
+\maketitle
+\input{contents/00_abstract}
+\input{contents/01_introduction}
+\input{contents/02_related_work}
+\input{contents/03_method}
+\input{contents/04_environment}
+\input{contents/05_setup}
+\input{contents/06_results}
+\input{contents/07_conclusion}
+\input{contents/08_limitations}
+\input{contents/09_ethics}
+
+\bibliography{refs}
+
+\appendix
+\input{contents/10_appendix}
+\end{document}

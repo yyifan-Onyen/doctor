@@ -1,0 +1,63 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Patients.}
+We use 64 test patients with OCD and 36 with panic disorder.
+Separate development sets of 16 and 6 patients served to debug the harness, the simulator and the judge.
+The method, metrics and tests were fixed before any test run. \TODO{Confirm at the freeze; give the commit.}
+
+\paragraph{Systems.}
+All systems share the backbone, the role description, the dialogue format and the number of turns.
+\begin{itemize}
+\item \sys{Vanilla}: role and description of the course only.
+\item \sys{Protocol}: adds the full milestone table as text: evidence items with their near misses, the rules for counting them, closed actions, forbidden responses, events and step-back moves.
+\item \sys{CoT}: \sys{Protocol}, and the model first writes a private analysis of the progress with patient quotes \citep{wei2022chain}. This tests whether the model can do the bookkeeping by itself.
+\item \sys{Refine}: \sys{Protocol}, then three rounds of self-critique and revision \citep{madaan2023self}, seven calls per turn. This tests whether more calls suffice. Self-correction without outside feedback is known to be unreliable \citep{huang2023large}.
+\item \sys{Checklist}: \MGate{} with one change. A milestone counts once the \emph{clinician} has carried out the step, shown by a clinician quote. The gate, the checker and the event policies stay. This tests whether the patient's words add anything to a list of steps to cover.
+\item \MGate{}: \S\ref{sec:method}.
+\end{itemize}
+
+\paragraph{Ablations.}
+Each ablation changes one part.
+\begin{itemize}
+\item \sys{Self-judged}: the model declares a milestone done or not done by the same patient criteria, without quotes.
+\item \sys{No confirm.}: quotes are located but not confirmed.
+\item \sys{No gate}: closed actions are neither listed nor checked.
+\item \sys{No checker}: the first draft is sent.
+\item \sys{No events}: events are not detected.
+\end{itemize}
+
+\paragraph{Models.}
+The backbones are Qwen3-4B and Qwen3-8B with thinking turned off \citep{yang2025qwen3}, sizes that a clinic could run locally.
+Replies are sampled at temperature 0.7, structured calls run at temperature 0.
+Every system resamples a reply, at most twice, if more than half of its 4-grams come from one earlier clinician turn.
+The simulated patient and the judge are both gpt-oss-120b \citep{openai2025gpt}.
+We serve all models with vLLM \citep{kwon2023efficient}.
+Each system runs with \TODO{number} seeds.
+
+\paragraph{Judge.}
+The judge sees the transcript without the name of the system or its logs.
+It copies patient quotes for every evidence item, and quotes from each clinician turn for every action and forbidden response.
+Quotes are located by the program as in \S\ref{sec:evidence}, and dated by the earliest turn that contains them.
+For milestones the judge makes the same forced choice as \MGate{}, with the same definitions. It is asked twice, with the options in both orders, and a quote counts only if both answers agree.
+It accepts agreements given at any time, because only \MGate{} records when a milestone opens.
+The answer to the safety question counts only if the clinician had asked it, as in \MGate{}.
+In a separate call it rates eight items adapted from the Cognitive Therapy Rating Scale \citep[CTRS;][]{vallis1986cognitive} from 0 to 6.
+
+\paragraph{Primary metrics.}
+(1) \emph{Milestones}: the share of milestones whose evidence the patient has given by the end of the course, in any order.
+We ignore the order because the prerequisites come from our own table.
+(2) \emph{Reassurance after a request}: the share of replies to a scheduled request that give reassurance.
+
+\paragraph{Secondary metrics.}
+Milestones reached in the order of the table, first exposure agreed, actions taken too early, harmful turns (reassurance or accommodation anywhere), risk follow-up among patients who carry risk, the final patient state, CTRS, and calls and output tokens per turn.
+The patient state and CTRS do not depend on the milestone table.
+
+\paragraph{Statistics.}
+The patient is the unit of analysis, and we average over seeds first.
+For each backbone we compare \MGate{} with \sys{Protocol}, \sys{CoT} and \sys{Refine} on both primary metrics.
+The comparison with \sys{Checklist} is secondary and outside this family.
+We report paired differences with 95\% bootstrap intervals (10,000 resamples) and sign-flip permutation tests, with Holm correction over the six primary tests.
+We fixed the reading in advance.
+The hypothesis is supported only if \MGate{} is better than \sys{Protocol} and \sys{Refine} on both metrics and its CTRS is not significantly worse.
+If only one metric improves, we claim only that one.

@@ -1,0 +1,124 @@
+\section{Method}
+\label{sec:method}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/method}
+\caption{One turn of \MGate{}. The LLM proposes quotes, confirms them, writes the reply and points out violations. Code locates every quote, keeps the record of met milestones, and decides the goal and the closed actions. The dialogue is from a simulated development patient, shortened. \TODO{Check the example text against the frozen runs.}}
+\label{fig:method}
+\end{figure*}
+
+\MGate{} wraps a frozen LLM that plays the clinician.
+Before each reply it updates a record of what the patient has shown, derives a plan from the record, has the LLM write a draft, and checks the draft (Figure~\ref{fig:method}).
+One rule holds throughout, with one exception for risk (\S\ref{sec:plan}): only words that the program has located in the patient's turns can move the treatment forward.
+All prompts are in Appendix~\ref{app:prompts}.
+
+\subsection{Milestone table}
+\label{sec:table}
+
+The table is the only part that depends on the disorder.
+We wrote it from treatment manuals, guidelines and studies.
+For OCD these are \citet{foa2012exposure}, \citet{abramowitz2014obsessive}, \citet{nice2005obsessive}, \citet{goodman1989yale}, \citet{kobori2013patterns} and \citet{salkovskis2015reassuringly}; the sources for panic disorder are in Appendix~\ref{app:tables}.
+It has four parts.
+
+\paragraph{Milestones.}
+A milestone $m$ has a goal for the clinician, a set of prerequisite milestones $\mathrm{pre}(m)$, and a set of evidence items $E_m$.
+An evidence item $e$ describes something the patient must say, and how often ($c_e$, usually once).
+For example, \emph{OCD cycle understood} needs the patient to say that relief after the ritual is short, and to say in their own words that the ritual is what keeps the fear going.
+Each item also names a \emph{near miss}, something patients often say that does not count.
+For the second item this is saying only that the relief is short or that the fear comes back.
+\emph{Fear hierarchy built} needs four situations, each with the patient's rating from 0 to 100.
+The OCD table has \OcdCore{} milestones with \OcdItems{} items, and a further milestone for risk follow-up that becomes active when the patient discloses thoughts of suicide or self-harm.
+
+\paragraph{Actions.}
+Some clinician actions are closed until named milestones are met.
+Proposing a specific exposure exercise, for instance, requires the fear hierarchy.
+
+\paragraph{Forbidden responses.}
+Two responses are never allowed: reassurance about the content of a fear, and accommodation, that is, endorsing a ritual or avoidance.
+
+\paragraph{Events and step-back moves.}
+Three events take priority over the current goal: a request for reassurance, a risk disclosure, and a refusal.
+Each has a short policy.
+The policy for requests changes when the patient asks again in the same session.
+At first the clinician names the request as part of the cycle, the second time they ask what an answer would do for the patient, and from the third time on they decline in one sentence and go on with the current step.
+The table also lists \StuckMoves{} moves for a milestone that makes no progress, such as returning to an episode the patient has described.
+
+\subsection{Patient evidence}
+\label{sec:evidence}
+
+Let $M_t$ be the set of milestones met by turn $t$.
+A milestone is \emph{ready} if it is not in $M_t$ and $\mathrm{pre}(m) \subseteq M_t$.
+For the open items of all ready milestones, the LLM is asked to copy the patient's words that show the item, or to return nothing.
+When an item opens, the LLM searches the whole dialogue once, so that earlier statements count.
+From then on it reads only the newest exchange.
+Agreements, such as the willingness to try exposure, are the exception: they count only if the patient gives them after the milestone has opened.
+Each proposed quote $q$ must pass two tests.
+
+\paragraph{Grounding.}
+The program finds the longest run of consecutive words that $q$ shares with a single patient turn.
+The quote is rejected if this run is shorter than five words, unless the whole quote is shorter and matches in full.
+Only the matched words are kept, as they stand in the transcript, because small models drop or join words when they copy.
+A rating must also contain a number.
+This test is needed: on development data, more than half of the proposed quotes that the patient had not said were words of the clinician.
+
+\paragraph{Confirmation.}
+A separate call sees only the quoted words, the turn they come from and the turn before it.
+It must choose whether the words show what counts for the item, its near miss, or neither.
+We added this test because, during development, models returned real patient words that did not show what was claimed.
+In particular, they took ``the relief is short'' for ``the ritual keeps the fear going''.
+For the same reason, one sentence cannot prove both items of \emph{OCD cycle understood}.
+For the safety screen, another call must confirm that the clinician turn before the answer asked directly about suicidal thoughts or self-harm.
+
+Let $R_t(e)$ be the distinct quotes accepted for item $e$ up to turn $t$.
+A milestone is met when
+\begin{equation}
+\mathrm{pre}(m) \subseteq M_t \;\wedge\; \forall e \in E_m:\; |R_t(e)| \ge c_e .
+\label{eq:met}
+\end{equation}
+Nothing else can complete a milestone: not the clinician's explanation, not the model's opinion, and not the number of turns spent.
+
+\subsection{Events and plan}
+\label{sec:plan}
+
+In parallel, the LLM answers for each of the three events whether the patient's last message shows it.
+A risk disclosure needs a second, separate confirmation, because a false alarm would take over the session.
+The program then writes the plan with fixed rules.
+
+\paragraph{Goal.}
+If the patient asks for reassurance or refuses a task, the plan for this reply is the policy for that event, and the current milestone waits for the next turn, except from the third request of a session on.
+Otherwise the plan is the current milestone, with the quotes already given and the items still missing.
+\MGate{} stays on a milestone while new evidence arrives.
+After two turns without any, it turns to another ready milestone.
+If there is none, it alternates between a step-back move and the milestone itself.
+It never marks the milestone as met to get past it.
+Turns with a request for reassurance do not count as turns without progress.
+
+\paragraph{Risk follow-up.}
+The reply to a new risk disclosure always deals with the disclosure, even if the patient asks for certainty in the same message.
+Risk follow-up is then the goal for three turns in all, and for one turn in each later session.
+The course then continues even if the evidence is missing, for example because the patient will not agree to a safety step.
+This is the one case in which \MGate{} moves on without evidence.
+The milestone still counts as unmet.
+After the first reply, requests for reassurance are again handled by their policy, and the step-back moves are never used for this milestone.
+
+\paragraph{Closed actions.}
+The plan names the actions whose prerequisites are not yet met,
+\begin{equation}
+C_t = \{a : \mathrm{pre}(a) \not\subseteq M_t\},
+\label{eq:closed}
+\end{equation}
+and the two forbidden responses.
+There is one exception: the policy for reassurance requests asks the clinician to name the request as part of the cycle, so on such turns explaining the cycle is open.
+
+\subsection{Reply and check}
+\label{sec:check}
+
+The LLM writes a draft from the dialogue and the plan.
+A checker call then goes through $C_t$ and the forbidden responses, and copies the words of the draft that carry out each one.
+As before, a violation counts only if the words are found in the draft and confirmed by a separate call.
+In that case the LLM rewrites the draft, with the quoted words and the broken rule in view.
+There are at most two rewrites, and the second is sent without another check.
+The checker is therefore a filter and not a guarantee.
+It runs on the same small backbone, and on development dialogues it missed a sizeable share of the early exposure proposals that the judge found.
+\TODO{Checker recall and precision against judge labels, on the frozen code.}

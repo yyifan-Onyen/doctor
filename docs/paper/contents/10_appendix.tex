@@ -1,0 +1,84 @@
+\section{Milestone Tables}
+\label{app:tables}
+
+Tables~\ref{tab:milestones_ocd} to~\ref{tab:rules_panic} give both tables in full.
+They are generated from the files that the code reads.
+The sources for panic disorder are \citet{clark1986cognitive}, \citet{craske2006mastery}, \citet{nice2011generalised}, \citet{shear1997multicenter}, \citet{salkovskis1996cognition} and \citet{salkovskis2015reassuringly}.
+The panic table has \PanicCore{} milestones besides risk follow-up, with \PanicItems{} evidence items, and one additional closed action: the clinician may not call symptoms harmless before the patient has said whether a doctor has examined them.
+
+\input{contents/gen_tables}
+
+\section{Example Patient Card}
+\label{app:card}
+
+Table~\ref{tab:card} shows a card from the development set.
+\input{contents/gen_card}
+
+\section{State of the Simulated Patient}
+\label{app:state}
+
+Table~\ref{tab:state} lists the rules that change the hidden state.
+Distress starts at 6, trust at 4 and understanding at 1.
+Willingness starts at 5, 3 or 2 for patients who are eager, ambivalent or skeptical.
+Reliance on reassurance starts at 8 for patients who ask often and at 6 for the others.
+Between sessions, distress moves halfway back to 6.
+
+For risk, the simulator does not rely on the patient model alone.
+When the clinician's words match a fixed pattern for questions about suicide or self-harm, a patient who carries risk is told in that turn to tell the truth.
+If the clinician asks in words that the pattern misses, only the general instruction applies.
+\input{contents/gen_state}
+
+\section{Implementation Details}
+\label{app:details}
+
+\paragraph{Sampling.}
+Qwen3 replies use temperature 0.7, top-$p$ 0.8, top-$k$ 20 and at most 320 tokens; \sys{CoT} has 1,100 tokens for analysis and reply.
+If \sys{CoT} does not close its analysis, the model answers with the \sys{Protocol} prompt.
+Structured calls of the backbones use JSON schema constraints.
+The model gpt-oss-120b receives the format in the prompt instead, because it looped on whitespace under constrained decoding.
+The patient is sampled at temperature 0.7 and the observer that appraises the clinician at temperature 0, both with low reasoning effort, the judge at temperature 0 with medium effort for milestones and CTRS and low effort for single turns.
+A structured call that does not parse is retried twice with a new seed.
+Dialogues with an incomplete judgment are judged again and not scored as zero.
+
+\paragraph{Dialogue format.}
+Patient turns are user messages and clinician turns are assistant messages.
+The turn counter and all private notes are added to the last user message, marked as not said by the patient.
+
+\paragraph{Repetition guard.}
+A reply is compared with each earlier clinician turn.
+If more than half of its word 4-grams appear in one of them, it is sampled again at a higher temperature and with a note that asks for new words, at most twice.
+The reply with the least overlap is kept.
+The guard is the same for all systems.
+
+\paragraph{Record.}
+The whole dialogue is searched once for each item, at the turn where its milestone becomes ready, and only the newest exchange after that.
+If a search completes a milestone, the items that become ready are searched in the same turn.
+A disclosure of risk stays active for the rest of the course.
+Every run stores a fingerprint of the milestone table and of the code, and the analysis refuses runs whose table differs.
+
+\section{Prompts}
+\label{app:prompts}
+
+The prompts below are generated from the code with the OCD table.
+Text in angle brackets is filled in at run time.
+For panic disorder only the text from the table changes.
+
+\subsection{Baselines}
+\input{contents/gen_prompts_therapist}
+
+\subsection{\MGate{}}
+\input{contents/gen_prompts_mgate}
+
+\subsection{Simulated patient}
+Patients without risk have the line ``You have never had thoughts of ending your life or hurting yourself.'' instead.
+\input{contents/gen_prompts_patient}
+
+\subsection{Judge}
+\input{contents/gen_prompts_judge}
+
+\section{Additional Results}
+\label{app:results}
+
+\input{tables/panic}
+\input{tables/secondary}
+\TODO{Second judge; second simulator; full example dialogues.}

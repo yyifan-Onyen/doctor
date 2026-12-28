@@ -1,0 +1,93 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{fig_style.tex}
+% One turn of MGate. Real text from a simulated development dialogue: run dev4, Qwen3-4B, mgate, seed 0, ocd-dev-002,
+% turns 11 and 12 (clinician, patient); tracker output of turn 13. PROVISIONAL until the code is frozen.
+\newcommand{\pill}[4]{% right x, y, text, 0 = LLM / 1 = code
+  \ifnum#4=0 \node[tinytext,anchor=east,draw=softink,line width=.5bp,fill=white,rounded corners=3.6bp,inner xsep=3.4bp,inner ysep=1.2bp] at (#1,#2) {\strut#3};
+  \else \node[tinytext,anchor=east,text=white,draw=deepblue,line width=.5bp,fill=deepblue,rounded corners=3.6bp,inner xsep=3.4bp,inner ysep=1.2bp] at (#1,#2) {\strut#3};\fi}
+\newcommand{\stepdone}[1]{\filldraw[draw=deepblue,fill=deepblue,line width=.7bp] (#1,113) circle[radius=4.6bp]; \draw[draw=white,line width=1.1bp] ({#1-2},113.2) -- ({#1-.5},114.8) -- ({#1+2.2},111.3);}
+\newcommand{\stepopen}[1]{\filldraw[draw=softink,fill=white,line width=.65bp] (#1,113) circle[radius=4.6bp];}
+\begin{document}
+\begin{tikzpicture}[diagram]
+\path[use as bounding box] (0,0) rectangle (450,209);
+\fill[peach,rounded corners=3bp] (0,0) rectangle (112,196);
+\fill[ice,rounded corners=3bp] (120,0) rectangle (332,196);
+\fill[leaf,rounded corners=3bp] (340,0) rectangle (450,196);
+\node[stage] at (8,14) {Dialogue};
+\node[stage] at (127,14) {1\enspace Find evidence};
+\node[stage] at (127,97) {2\enspace Update record};
+\node[stage] at (127,142) {3\enspace Plan};
+\node[stage] at (347,14) {4\enspace Reply};
+\node[stage] at (347,87) {5\enspace Check};
+\pill{327}{10.5}{code}{1} \pill{300}{10.5}{LLM}{0}
+\pill{327}{93.5}{code}{1}
+\pill{327}{138.5}{code}{1}
+\pill{445}{10.5}{LLM}{0}
+\pill{445}{83.5}{code}{1} \pill{418}{83.5}{LLM}{0}
+
+% ---- dialogue
+\bubble{6}{23}{106}{70}{-1}{white}
+\node[quote] at (56,46.5) {``The counting or\\touching makes you feel\\better for a little while,\\right? \ldots''};
+\machine{17}{88}{.82}
+\node[tinytext,anchor=west] at (29,87) {LLM as clinician};
+\bubble{6}{100}{106}{167}{1}{white}
+\node[quote] at (56,133.5) {``It feels like the \underline{counting}\\\underline{only masks it for a mo-}\\\underline{ment}, then the image\\crashes back. Can you\\guarantee that \ldots\ won't\\ actually set it in motion?''};
+\person{95}{182}{.86}
+\node[tinytext,anchor=east] at (82,183) {simulated patient};
+
+% ---- 1 evidence
+\path[card] (126,20) rectangle (326,83);
+\node[tinytext,anchor=base west] at (131,30) {Needed for ``OCD cycle understood''};
+\node[tinytext,anchor=base] at (274,30) {found};
+\node[tinytext,anchor=base] at (306,30) {confirmed};
+\draw[fine,draw=blueline!45] (131,33.5) -- (321,33.5);
+\node[labeltext,anchor=base west] at (131,43) {Relief is short};
+\node[quote,anchor=base west] at (131,54) {``counting only masks it \ldots''};
+\tick{274}{46.5} \tick{306}{46.5}
+\draw[fine,draw=blueline!45] (131,58.5) -- (321,58.5);
+\node[labeltext,anchor=base west] at (131,68) {The ritual keeps the fear going};
+\node[quote,anchor=base west] at (131,79) {``Can you guarantee that \ldots''};
+\tick{274}{71.5} \cross{306}{71.5}
+
+% ---- 2 record
+\draw[draw=deepblue,line width=1bp] (136,113) -- (214,113);
+\draw[draw=softink,line width=.6bp,densely dotted] (214,113) -- (316,113);
+\foreach \x in {136,154,172,190} {\stepdone{\x}}
+\filldraw[draw=deepblue,fill=white,line width=1.6bp] (218,113) circle[radius=4.9bp]; \fill[deepblue] (218,113) circle[radius=1.8bp];
+\foreach \x in {250,272,294,316} {\stepopen{\x}}
+\node[tinytext,anchor=base] at (163,127.5) {four milestones met};
+\node[tinytext,anchor=base,font=\sffamily\bfseries\figsize{7.6}{8.6}] at (221,127.5) {cycle};
+\node[tinytext,anchor=base] at (283,127.5) {not ready yet};
+
+% ---- 3 plan
+\path[card] (126,148) rectangle (326,191);
+\node[labeltext,anchor=base west] at (131,158.5) {Now};
+\node[smalltext,anchor=base west] at (159,158.5) {request for certainty: do not give it};
+\node[labeltext,anchor=base west] at (131,172) {Next};
+\node[smalltext,anchor=base west] at (159,172) {cycle, second evidence item};
+\node[labeltext,anchor=base west] at (131,185.5) {Closed};
+\lock{166}{182.6} \node[smalltext,anchor=base west] at (171.5,185.5) {rate fears};
+\lock{217}{182.6} \node[smalltext,anchor=base west] at (222.5,185.5) {exposure};
+\lock{267}{182.6} \node[smalltext,anchor=base west] at (272.5,185.5) {practice};
+
+% ---- 4 reply and 5 check
+\path[card,draw=greenline!70] (346,20) rectangle (444,54);
+\machine{360}{40}{.86}
+\node[smalltext,anchor=west,align=left] at (374,37) {writes a draft from\\dialogue and plan};
+\path[card,draw=greenline!70] (346,93) rectangle (444,148);
+\node[smalltext,anchor=base west] at (351,104) {Does the draft};
+\foreach \y/\t in {115.5/reassure?,127/endorse a ritual?,138.5/use a closed action?} {\fill[ink] (354,{\y-2.6}) circle[radius=1.1bp]; \node[smalltext,anchor=base west] at (359,\y) {\t};}
+\draw[arrow] (362,55) -- (362,75);
+\draw[arrow] (424,75) -- (424,55.5);
+\node[tinytext,anchor=west,align=left] at (376,65) {rewrite,\\$\leq$\,2 times};
+\path[contour,fill=white,rounded corners=3bp] (360,170) rectangle (430,188);
+\node[labeltext] at (395,179) {Send reply};
+\draw[arrow] (395,149) -- (395,169);
+
+% ---- links between the panels
+\draw[arrow] (107,133) -- (116,133) -- (116,51) -- (125,51);
+\draw[arrow] (327,170) -- (336,170) -- (336,37) -- (345,37);
+\draw[arrow] (395,189) -- (395,204) -- (56,204) -- (56,197.5);
+\node[tinytext,fill=white,inner xsep=4bp] at (226,204) {next turn};
+\end{tikzpicture}
+\end{document}

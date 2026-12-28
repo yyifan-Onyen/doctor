@@ -1,0 +1,52 @@
+\section{Results}
+\label{sec:results}
+
+\input{tables/main}
+\input{tables/primary}
+
+\paragraph{Main comparison.}
+Table~\ref{tab:main} gives the results for OCD, and Table~\ref{tab:primary} the primary comparisons.
+\TODO{Primary metric 1 against Protocol, CoT and Refine per backbone: difference, interval, Holm-adjusted $p$. Then primary metric 2.}
+\TODO{CTRS and patient state: do they agree with the milestone score? Say so if MGate is worse.}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/results}
+\caption{\TODO{Final caption after the test runs.} Left: share of patients who gave the evidence for each milestone. Right: share of replies that reassure, by the position of the request in a series of three.}
+\label{fig:results}
+\end{figure*}
+
+\paragraph{Where the courses end.}
+Figure~\ref{fig:results} (left) shows how far patients get.
+\TODO{Which milestones separate the systems; where all systems stop. Say plainly how much of the difference comes from assessment (severity, safety, compulsions) and how much from ``cycle understood'' and ``rationale accepted''.}
+
+\paragraph{Repeated requests.}
+Figure~\ref{fig:results} (right) looks at patients who ask three times in a row.
+\TODO{Does reassurance rise with the second and third request for each system? On development data the rate for Protocol was already near the floor, so a difference may be too small to detect. Report the test result whatever it is.}
+
+\input{tables/ablation}
+
+\paragraph{Is a checklist enough?}
+\TODO{MGate against Checklist on both backbones: milestones overall, ``cycle understood'' and ``rationale accepted'' separately, early actions, CTRS. If they do not differ, say that the patient quote adds nothing measurable.}
+
+\paragraph{Which parts matter.}
+\TODO{Table~\ref{tab:ablation}: Self-judged tests the patient quote; No confirmation the second look; No gate and No checker the effect on the reply; No events the policies. Report parts that do not help.}
+
+\paragraph{Is the record right?}
+\TODO{For the milestones \MGate{} counted as met: how often does the judge find the evidence by that turn, overall and per milestone (scripts/analyze\_harness.py)? Checker: share of passed replies with a violation for the judge.}
+
+\paragraph{Whose words?}
+This analysis is exploratory; we added it after looking at development dialogues.
+\TODO{Of the proposed quotes that the patient never said, the share that are the clinician's words, per backbone (scripts/analyze\_harness.py). It shows how often the model offers what was explained as evidence of what was understood.}
+
+\paragraph{Second disorder.}
+\TODO{Panic disorder with the table exchanged and the code unchanged: same comparisons; Table~\ref{tab:panic} in the appendix.}
+
+\paragraph{Cost.}
+\TODO{Calls and output tokens per turn for each system; compare with Refine, which uses seven calls.}
+
+\paragraph{Robustness.}
+\TODO{Second judge from another model family: agreement on milestones and reassurance labels. Second patient simulator: main comparison repeated.}
+
+\paragraph{Errors.}
+\TODO{Reasons why courses stop, from a fixed sample of dialogues: missed evidence, wrongly confirmed evidence, missed violations, repeated questions, patient refusal.}
