@@ -1,0 +1,20 @@
+% Written by scripts/hidden_understanding.py test
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Qwen3-4B} & \multicolumn{3}{c}{Qwen3-8B} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\textbf{System} & Shown & and level $\geq 6$ & Ever $\geq 6$ & Shown & and level $\geq 6$ & Ever $\geq 6$ \\
+\midrule
+\sys{Vanilla} & 0 & 0 & 1 & 3 & 0 & 11 \\
+\sys{Protocol} & 7 & 0 & 10 & 4 & 0 & 40 \\
+\sys{CoT} & 9 & 0 & 8 & 6 & 0 & 16 \\
+\sys{Refine} & 8 & 1 & 15 & 0 & 0 & 44 \\
+\sys{Checklist} & 5 & 0 & 25 & 8 & 1 & 24 \\
+\MGate{} & 29 & 7 & 48 & 21 & 15 & 64 \\
+\bottomrule
+\end{tabular}
+\caption{The cycle and the hidden understanding, in number of 64 OCD patients (unplanned analysis). \emph{Shown}: the judge finds patient quotes for both evidence items of the milestone. \emph{And level $\geq 6$}: courses among these in which the hidden understanding was at least 6 at the patient turn that completed the evidence, that is, the later of the first quotes for the two items. \emph{Ever $\geq 6$}: patients who reach this level at any turn. Below 6 the simulated patient is told to be unsure how the ritual keeps the fear going. The hidden score follows the rules in Table~\ref{tab:state}, which we wrote, so it is not independent proof of understanding.}
+\label{tab:understanding}
+\end{table*}

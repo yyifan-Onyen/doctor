@@ -1,4 +1,5 @@
 % Numbers from run `test`, block main0 (OCD, 64 patients, seed 0), judge gpt-oss-120b: tables/*.tex, scripts/analyze_harness.py, scripts/judge_agreement.py.
+% Hidden understanding: scripts/hidden_understanding.py test.
 % Second judge: scripts/judge_agreement.py test oss test mistral24b --tex.
 % \Room{n} keeps n lines free for the blocks that are still running (panic, Thinking and ablations, retest).
 \section{Results}
@@ -27,15 +28,14 @@ On Qwen3-8B the safety question is asked and answered in 63 of 64 courses with \
 Over \sys{CoT}, the gain comes from compulsions, the cycle and the rationale, and on Qwen3-8B also from the hierarchy.
 \MGate{} loses at two steps.
 \sys{CoT} reaches a practice plan in 26 and 22 courses, \MGate{} in 8 and 1. It keeps this step closed until its record shows an agreed exposure, which happens in only 27 and 5 courses.
-On Qwen3-8B the judge finds the severity in 39 courses, against 59 with \sys{CoT}.
-Here \MGate{} had counted the step as met in 63 courses.
+On Qwen3-8B the judge finds the severity in 39 courses, against 59 with \sys{CoT}, although \MGate{} counted it in 63.
 
 \paragraph{Explained and understood.}
 With every system that has the table, the clinician explains the cycle in most courses.
-The patients rarely say it in their own words: in at most 9 of 64 courses with the other systems, against 29 (Qwen3-4B) and 21 (Qwen3-8B) with \MGate{}.
-\sys{Checklist}, which counts the explanation itself, reaches only 5 and 8, which suggests that asking for the patient's words matters here.
-These comparisons were not planned ($p<.01$ against each system with the table, uncorrected).
-They also have a limit: in 22 of the 29 courses on Qwen3-4B and 6 of the 21 on Qwen3-8B, the hidden understanding was still below the level needed to explain the cycle, so these patients may only echo the clinician.
+The patients rarely say it in their own words: in 29 (Qwen3-4B) and 21 (Qwen3-8B) of 64 courses with \MGate{}, and in at most 9 with any other system (unplanned; $p<.01$ against each system with the table, uncorrected).
+\sys{Checklist}, which counts the explanation itself, reaches 5 and 8, which suggests that asking for the patient's words matters.
+Some patients may only echo the clinician: when the evidence was complete, the hidden understanding was high enough to explain the cycle in 7 of the 29 and 15 of the 21 courses with \MGate{}, and in at most one with any other system (Table~\ref{tab:understanding}).
+This score follows our own simulator rules, so it is no independent proof of understanding.
 
 \input{tables/ablation}
 

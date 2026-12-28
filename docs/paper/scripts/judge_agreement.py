@@ -2,7 +2,8 @@
 
   python scripts/judge_agreement.py RUN JUDGE RUN2 JUDGE2 [--split test] [--disorder ocd]
   e.g. second judge: judge_agreement.py test oss test mistral24b      The two runs must hold the same dialogues.
-  --tex writes tables/second_judge.tex: agreement per milestone and the scores of each system with both judges.
+  Retest of the main judge: judge_agreement.py test oss test-retest oss
+  --tex writes tables/second_judge.tex, or tables/retest.tex when both judges are the same: agreement per milestone and the scores of each system with both judges.
 """
 from __future__ import annotations
 
@@ -86,10 +87,14 @@ if a.tex:
     n = len({len(v) for v in pairs.values()}) == 1 and len(next(iter(pairs.values())))
     end = " \\\\\n"
     text = ("% Written by scripts/judge_agreement.py " + f"{a.run} {a.judge} {a.run2} {a.judge2} --tex\n"
-            "\\begin{table*}[t]\n\\centering\\small\n\\begin{tabular}[t]{@{}lcccc@{}}\n\\toprule\n\\textbf{Label} & \\textbf{Agree} (\\%) & $\\kappa$ & \\textbf{Main} & \\textbf{Second} \\\\\n\\midrule\n" + end.join(rows) + end + "\\bottomrule\n\\end{tabular}\n\n\\vspace{6pt}\n"
+            "\\begin{table*}[t]\n\\centering\\small\n\\begin{tabular}[t]{@{}lcccc@{}}\n\\toprule\n\\textbf{Label} & \\textbf{Agree} (\\%) & $\\kappa$ & \\textbf{Main} & \\textbf{SECOND} \\\\\n\\midrule\n" + end.join(rows) + end + "\\bottomrule\n\\end{tabular}\n\n\\vspace{6pt}\n"
             "\\begin{tabular}[t]{@{}lcccccc@{}}\n\\toprule\n & \\multicolumn{2}{c}{\\textbf{Milestones} (\\%)} & \\multicolumn{2}{c}{\\textbf{Reassurance} (\\%)} & \\multicolumn{2}{c}{\\textbf{Cycle understood}} \\\\\n"
-            "\\textbf{System} & Main & Second & Main & Second & Main & Second \\\\\n" + end.join(low) + end + "\\bottomrule\n\\end{tabular}\n"
-            rf"\caption{{The main judge (gpt-oss-120b) and the second judge (Mistral-Small-3.2-24B) on the same {len(every)} OCD dialogues. Top: agreement and the number of positive labels. Bottom: scores of the {n} patients per system; the last two columns count patients.}}" + "\n\\label{tab:second_judge}\n\\end{table*}\n")
-    out = Path(__file__).resolve().parents[1] / "tables" / "second_judge.tex"
+            "\\textbf{System} & Main & SECOND & Main & SECOND & Main & SECOND \\\\\n" + end.join(low) + end + "\\bottomrule\n\\end{tabular}\n"
+            rf"\caption{{WHO on the same {len(every)} OCD dialogues. Top: agreement and the number of positive labels. Bottom: scores of the {n} patients per system; the last two columns count patients.}}" + "\n\\label{tab:FILE}\n\\end{table*}\n")
+    again = a.judge == a.judge2
+    name = "retest" if again else "second_judge"
+    who = "The main judge (gpt-oss-120b), run twice," if again else "The main judge (gpt-oss-120b) and the second judge (Mistral-Small-3.2-24B)"
+    text = text.replace("SECOND", "Again" if again else "Second").replace("WHO", who).replace("tab:FILE", f"tab:{name}")
+    out = Path(__file__).resolve().parents[1] / "tables" / f"{name}.tex"
     out.write_text(text)
     print("wrote", out)
