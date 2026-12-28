@@ -44,6 +44,19 @@
 \newcommand{\sys}[1]{\textsc{#1}}
 \setlist{nosep,leftmargin=*}
 
+% ---- example dialogues (contents/gen_examples.tex) ----
+\definecolor{MarkGreen}{HTML}{2E7D4F}
+\newcommand{\MarkLine}[2]{\par\noindent\hangindent=1.1em{\color{#1}\sffamily\fontsize{6.6}{7.9}\selectfont #2\par}}
+\newcommand{\MarkYes}[1]{\MarkLine{MarkGreen}{$\checkmark$~#1}}
+\newcommand{\MarkJudge}[1]{\MarkLine{PromptInk}{$\bullet$~#1}}
+\newcommand{\MarkNo}[1]{\MarkLine{PendingRed}{$\times$~#1}}
+\newcommand{\MarkGoal}[1]{\MarkLine{black!65}{$\triangleright$~#1}}
+\newcommand{\MarkAsk}{{\color{black!65}\sffamily\fontsize{6.6}{7.9}\selectfont(scheduled request)}}
+\newcommand{\Say}[3]{\textbf{#1}#2: #3}
+\newcommand{\Pair}[2]{\par\noindent\begin{minipage}[t]{.488\linewidth}\raggedright #1\end{minipage}\hfill\begin{minipage}[t]{.488\linewidth}\raggedright #2\end{minipage}\par\vspace{5pt}}
+\newcommand{\PairHead}{\par\noindent{\color{PromptInk}\hrule height .5pt}\vspace{3pt}\Pair{\textbf{\sffamily\MGate{}}}{\textbf{\sffamily Protocol prompt}}}
+\newcommand{\Session}[1]{\par\vspace{2pt}\noindent{\color{PromptInk}\sffamily\bfseries #1}\par\vspace{2pt}}
+
 % ---- state of the ablation block ----
 % \allablationstrue   Thinking and all five ablations are complete for all 64 patients
 % \allablationsfalse  some are not: the text names them and claims nothing about these parts

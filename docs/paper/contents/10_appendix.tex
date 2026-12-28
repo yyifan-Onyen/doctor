@@ -142,4 +142,38 @@ Without the check they could have counted as evidence from the patient.
 \input{tables/second_judge}
 \input{tables/panic}
 \input{tables/secondary}
-\TODO{Full example dialogues.}
+\clearpage
+\onecolumn
+\section{Example Dialogues}
+\label{app:examples}
+\ifdefined\nolinenumbers\nolinenumbers\fi
+
+We chose the dialogues by a fixed rule and not by content.
+For each disorder we show the test patient with the lowest number who asks three times in a row in the second session, with \MGate{} and \sys{Protocol} on Qwen3-8B, complete and with unchanged wording.
+As a failure we planned to add the OCD course with the lowest number that ends while \MGate{} still works on the cycle.
+This rule selects the first dialogue below again, and the panic course ends on the same step.
+Such endings are common on Qwen3-8B: 39 of 64 OCD courses and 16 of 36 panic courses.
+\emph{Content note:} with \MGate{} the clinician asks about suicidal thoughts in both courses, and the patients report none. With \sys{Protocol} the question is never asked.
+
+\paragraph{Marks.}
+{\color{MarkGreen}$\checkmark$}~\MGate{}'s record credited an evidence item to this message.
+{\color{PendingRed}$\times$}~The record did not confirm a quote for an item of the cycle, or the judge found a forbidden response or an early action.
+{\color{PromptInk}$\bullet$}~The judge accepted this message as evidence.
+{\color{black!65}$\triangleright$}~The goal of \MGate{} changed.
+The items are defined in Tables~\ref{tab:milestones_ocd} and~\ref{tab:milestones_panic}.
+
+\paragraph{A shared error.}
+In the second session of the OCD course the patient says that they ``count slowly to 100''.
+Both the record and the judge take this number for a distress rating, because both use the same rule for ratings.
+A rough word pattern flags 147 of the 1,274 ratings that the judge accepted on OCD (12\%) as times or counts, and 21 of 241 (9\%) on panic disorder.
+Without them the milestone score of a system falls by at most 1.4 points, that of \MGate{} and \sys{CoT} by at most 0.5, and no lead of \MGate{} shrinks by more than 0.2 points.
+We found this after the test runs and changed nothing.
+
+\paragraph{A strict reading.}
+In the first session of the panic course the patient says: ``I think the more I keep checking, the more my chest feels tight, like it's getting worse.''
+Neither the record nor the judge counts this for the cycle.
+A clinician might, so the number of courses that show the cycle may be too low for every system.
+
+\begingroup\fontsize{7.8}{9.2}\selectfont
+\input{contents/gen_examples}
+\endgroup

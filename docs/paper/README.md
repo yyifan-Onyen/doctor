@@ -18,6 +18,7 @@ For a trial on development data: `python scripts/make_results.py RUN --split dev
 `MGate.tex` holds one switch, `\agendafalse` or `\agendatrue`, that selects title, abstract and opening of the introduction.
 `python scripts/count_requests.py RUN` counts requests for certainty that the simulator made off schedule.
 For the hidden understanding: `python scripts/hidden_understanding.py RUN` writes `tables/understanding.tex`; the definition is at the top of the script.
+For the example dialogues: `python scripts/make_examples.py RUN` applies the fixed rule and writes `contents/gen_examples.tex`. `scripts/check_ratings.py RUN` counts numbers that were wrongly taken for ratings.
 For the retest of the main judge: `python scripts/judge_agreement.py RUN oss RUN-retest oss --tex` writes `tables/retest.tex`.
 If some ablations are not complete, set `\allablationsfalse` in `MGate.tex`; `make_results.py` names the missing runs in the caption of Table 2.
 For the second judge: `python scripts/judge_agreement.py RUN oss RUN mistral24b --tex` writes `tables/second_judge.tex`.
