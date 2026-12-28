@@ -30,3 +30,41 @@ bash drsi/recall_read.sh 8 predict
 "$PY" -m revisit.recall_stats read --size 8
 "$PY" -m revisit.recall_stats report
 ```
+
+## 预定筛选未通过
+
+2026 年 12 月 28 日 15:35 UTC。第一批的分配阶段触发最低数量断言，未写入 `assign.json`，未运行原始问诊评分。上面的命令给出预定流程，只有按规则形成至少 32 个来源时才能从 `predict` 继续。保留这次中止，原检验不可估计。
+
+4,096 次生成中有 1,121 条通过形式检查。去掉匿名化后的重复后，794 条进入中性核验，每条有两种措辞和两个时间顺序。联合通过要求每位读者都答对同一条的四个变体。
+
+| 意图 | 进入核验 | Mistral 只取字母 | GPT-OSS 预填 | Mistral 也接受原样选项 | 后两列交集 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 只有一个时间 | 362 | 0 | 143 | 310 | 142 |
+| 两次都记得 | 198 | 0 | 50 | 90 | 31 |
+| 两次都记不清 | 234 | 0 | 1 | 1 | 0 |
+
+Mistral 的 3,176 条回答有 816 条按原规则解析，全部为 E。另有 2,339 条恰好是各自提示的一整行选项，余下 21 条被长度截断。因而除了输出格式，还存在一个独立的覆盖问题。就算额外接纳完全一致的选项文本，Mistral 在第三类只让一条通过。每个八来源块需要两条这样的回答。任何以此为必要条件的联合筛选都不足以形成一个块。
+
+## 独立补充检查
+
+[生成通道的补充方案](channel.md)在起草前已登记。中性问题固定于 15:35 UTC，摘要 `3a6ff37d1c1f2ef802b7129e40b09c8d1a0a02b35c1afa9b49a186107af610d7`。两套评分代码分别在 15:36 和 15:38 UTC 固定，均在任何正常通道记忆评审和新问诊评分之前。
+
+- 正常通道，摘要 `a29fd3edbd9b7b366426b44b2800bb38356035c43d538f441bcdf8fceed1af19`。只改变 GPT-OSS 的读法和预算，保留 Mistral 字母判断和原分配规则。另评估不依赖语义筛选的 704 个来源，三类各 352、176、176 个。这里评的是与写作指令是否一致，不能作为含义准确率。
+- 选项复述敏感性检查，摘要 `e8e175468b39f377f5c87c7458df276ca1ccc777a3239d5cfffa2a263c4784e8`。在看到原格式分布和常见回答后提出。对 Mistral 只额外接受正常结束、去掉首尾空白后与当题某个完整选项完全相等的回答。若字母与文本错位、大小写或中间空格不同、带有多余说明或生成截断，则不补判。原来已能解析的判断须逐条一致。仍需两读者、每人四答正确并满足样本量。与前一检查不合并。
+
+在同一运行目录中依次执行。已有登记可通过 `verify` 复核。
+
+```bash
+"$PY" -m revisit.standard_input memory
+"$PY" -m revisit.ordinary_memory verify
+"$PY" -m revisit.echo_check test
+"$PY" -m revisit.echo_check verify
+bash drsi/standard_read.sh 4 memory
+for b in 4 8; do
+    bash drsi/ordinary_memory.sh "$b"
+    bash drsi/echo_memory.sh "$b"
+done
+"$PY" -m revisit.ordinary_memory complete
+"$PY" -m revisit.ordinary_memory analyze
+"$PY" -m revisit.echo_readout analyze
+```
