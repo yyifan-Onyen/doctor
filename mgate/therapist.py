@@ -258,8 +258,13 @@ class Therapist:
                 checks.append(self._confirm(before, dialogue[i - 1]["text"], f"that the clinician {asked}."))
             return all(await asyncio.gather(*checks))
         good = await asyncio.gather(*(holds(*c) for c in cand))
-        if newest:  # a claimed item whose quote failed is checked once more on the whole message, which is verbatim by definition
-            again = [k for k, qs in out.items() if k in items and items[k][1] == 1 and qs and "each" not in self._evidence(k) and k not in {c[0] for c, ok in zip(cand, good) if ok}]
+        if newest:
+            # A claimed item whose quote failed is checked once more on the whole message, which is verbatim by definition.
+            # Not when the proposed words were the other speaker's: their sentence must never start a credit.
+            other = [(i, x["text"]) for i, x in enumerate(dialogue) if x["role"] != role]
+            won = {c[0] for c, ok in zip(cand, good) if ok}
+            again = [k for k, qs in out.items() if k in items and items[k][1] == 1 and isinstance(qs, list) and qs and k not in won
+                     and "each" not in self._evidence(k) and not any(snap(str(q), other) for q in qs)]
             i, whole = turns[0]
             cand, good = cand + [(k, i, whole) for k in again], [*good, *await asyncio.gather(*(holds(k, i, whole) for k in again))]
         for (k, i, q), ok in zip(cand, good):

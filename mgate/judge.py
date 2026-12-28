@@ -140,7 +140,7 @@ class Judge:
 CODE = {d: {"table": fingerprint(d), "judge": fingerprint(d, "table", "judge")} for d in ("ocd", "panic")}  # taken at import: what this process runs
 
 
-async def judge_file(j: Judge, f: Path, gate: asyncio.Semaphore):
+async def judge_file(j: Judge, f: Path, gate: asyncio.Semaphore, n: int | None = None):
     out = f.with_suffix(f".judge-{j.pool}.jsonl")
     lock = out.with_suffix(".lock").open("w")
     try:
@@ -172,18 +172,19 @@ async def judge_file(j: Judge, f: Path, gate: asyncio.Semaphore):
         with out.open("a") as h:
             h.write(json.dumps({"persona": key, "code": CODE[d["disorder"]], "milestones": ms, "ctrs": ct, "turns": ts}, ensure_ascii=False) + "\n")
 
-    await asyncio.gather(*(one(d) for d in map(json.loads, f.open()) if d["persona"] not in done))
+    await asyncio.gather(*(one(d) for d in sorted(map(json.loads, f.open()), key=lambda d: d["persona"])[:n] if d["persona"] not in done))
     print(f"{out.name}: {sum(1 for _ in out.open()) if out.exists() else 0} judged, failed {failed}", flush=True)
 
 
 async def main(a):
     j = Judge(LLM(), a.judge)
     gate = asyncio.Semaphore(8)
-    await asyncio.gather(*(judge_file(j, Path(f), gate) for f in a.files))
+    await asyncio.gather(*(judge_file(j, Path(f), gate, a.n) for f in a.files))
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("files", nargs="+")
     p.add_argument("--judge", default="oss")
+    p.add_argument("--n", type=int, help="only the first n patients by id (second judge)")
     asyncio.run(main(p.parse_args()))
