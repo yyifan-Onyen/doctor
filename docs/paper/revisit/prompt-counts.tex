@@ -1,0 +1,14 @@
+\begin{table}[t]\centering\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}\toprule
+& Search & Texts & Used & Best & Set & Turn\\\midrule
+4B & ACE & 5.3 & 0.7 & 2.3 & 2.7 & 9.7\\
+ & GEPA & 7.7 & 0.0 & 1.0 & 1.7 & 12.3\\
+ & Experience & 3.7 & 0.3 & 1.0 & 1.0 & 3.3\\
+\midrule
+8B & ACE & 4.0 & 1.0 & 1.0 & 1.3 & 8.0\\
+ & GEPA & 12.0 & 2.7 & 4.0 & 10.3 & 34.3\\
+ & Experience & 2.0 & 1.0 & 1.0 & 1.0 & 3.7\\
+\bottomrule\end{tabular*}
+\caption{Screening only. Texts counts distinct instructions or playbooks tried in one run. The other entries count solved sources out of 256. Used is the optimizer's own choice and Best the single text that solves the most sets. Set and Turn let an oracle choose again for each source or each individual decision. Counts are averaged over the three runs.}
+\label{tab:prompt-support}\end{table}

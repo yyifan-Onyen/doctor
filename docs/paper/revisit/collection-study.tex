@@ -1,0 +1,18 @@
+\subsection{What does the policy get to practice?}
+\label{sec:collection}
+\input{collection}
+
+Consider one speaker. The model learns to ask about the ticket whenever she mentions it. On half her questions it receives a reward. On the other half it samples eight wrong answers. These attempts contribute no ticket-to-map correction to the supervised corpus. Nor can centering a constant reward within a group provide a gradient to the online policy. Here we measure how often these conditions hold.
+
+\paragraph{Positive examples.}
+For input $i$, let $p_i$ denote the frozen model's probability of selecting the correct action from the menu. Let $n_i$ count appearances on the sampling list before replicating each input eight times. Conditional on this list and independent draws, the probability of observing a positive example is
+\[
+  q_i=1-(1-p_i)^{8n_i}.
+\]
+The expected number of sources covered on all four inputs is $\sum_s\prod_{i\in s}q_i$. We predict 32.2 and 69.3 of 320 sources for the two model sizes. The observed averages are 31.7 and 70.3. At 4B, an average of 205.7 sources supply positive examples for just one of the two accounts. Although the input list is balanced, a successful demonstration is a highly selective event.
+
+\paragraph{Within-group variation.}
+For a single group the probability of a nonconstant reward at a fixed $p_i$ is $1-p_i^8-(1-p_i)^8$. We count actual mixed groups, since the policy changes during online training. Of 4,096 groups at 4B, an average of 239 have both rewards. At 8B the corresponding count is 314.3. The online model encounters a correct answer on more inputs than the frozen sampler at both sizes, even as the fraction of mixed groups decreases (Figure~\ref{fig:collection}). These counts describe exposure. They do not tell us whether the nonzero updates increase the chance of a particular action.
+
+\paragraph{Exhaustive collection.}
+With six actions one can try each action once. This uses only $6\cdot1{,}280=7{,}680$ rewards to obtain exactly one successful demonstration for each input. For a diagnostic comparison, we repeat both sets of distinct demonstrations to 32,768 positions by concatenating random permutations. We compare after the first 32 batches, holding the backbone, rank, batch size, learning rates and initialization seed fixed. This matches 8,192 supervised positions. It need not present every distinct demonstration during those batches. The intervention also changes the reuse rate of each demonstration. It relies on a finite action space and repeated access to the simulator.

@@ -1,0 +1,16 @@
+\section{Can the interviewer use the answer?}
+\label{sec:closing}
+\input{closing-table}
+A correct question can still lead to a false summary. The earlier comparison holds the summarizer fixed. Here we hold the decisions of the mixture without word windows fixed and vary the summarizer.
+
+\paragraph{Replies.}
+Each time a question is warranted, we present six possible replies in separate conversations. The first states the original reason. The second says it cannot be recalled. The other four contain a potentially misleading phrase. For example, the speaker might remember why she \emph{first looked at it} but forget why she \emph{went back to it}, then give the one reason she recalls. Exchanging the two italicized phrases keeps the word inventory and stated reason fixed but rules out attributing that reason to the initial look. A second pair starts with what the speaker has forgotten and then mentions the remembered event.
+
+\paragraph{Controls.}
+We first score the six original menu choices after the speaker replies. In two controls, we restrict those same six scores to all summaries or to the two summaries concerning the item just asked about. The second control no longer needs to bind the reply to the right item. We also test a rule that knows the six forms exactly.
+
+\paragraph{A binary update.}
+We give the reader only the question and the reply. It decides whether the speaker can give the reason for the initial look. We test both statement orders and the average of their aligned scores. A positive decision permits the item-specific reason only if that phrase is present in the reply. Otherwise the reason remains unknown. This uses a property of the menu, which supplies exactly one possible purpose per item. A setting with competing or paraphrased reasons would need a further check of the content.
+
+\paragraph{Which interviews still fail?}
+Averaging the two local readings solves the six replies together on 100.0\% of eligible turns at 4B and 99.9\% at 8B (Table~\ref{tab:closing}). With this closing rule, 90.6\% and 92.5\% of sources succeed throughout. At 8B the original menu completes 23.2\% of sources but none of the 768 that require a question. Even when we restrict the menu to the correct item, only 0.3\% of those sources succeed. The same six patterns recur across sources. These counts cannot establish generalization to other reply forms.

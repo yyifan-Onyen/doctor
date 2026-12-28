@@ -1,0 +1,15 @@
+\section{Does linked feedback improve a reader?}
+Both searches start by reading the whole record for each question. Each edit adds one view to one question. A view contains no object identity, answer letter, external example or fitted parameter. Up to four edits can be accepted, limiting inference to six binary readings. The available edits and frozen base are identical across conditions.
+
+\paragraph{What the optimizer sees.}
+Write $z_{ihv}$ for binary correctness. The linked ranker maximizes the change in $\sum_i J_i$. The turn ranker maximizes the change in $\sum_{ihv} z_{ihv}$. Each proposal is compared against the current reader on exactly the inputs it was assigned. A common external check requires improvements on individual items from at least two sources. Ties in the objective favor fewer regressions and then a prespecified random order. Both searches see the same initial edits and individual feedback. After a decision they can follow different paths. We pass only the specified aggregate counts and checks to each ranker. An unrestricted optimizer could infer the links from a collection of public records (Appendix~\ref{sec:replay}). Our contrast therefore tests the choice of objective.
+
+\paragraph{Screening and confirmation.}
+In each round we sample 256 sources from the fitting pool for proposing edits. Each source is assigned three edits in a balanced rotation. We compare each to the incumbent, using $256\times4\times4=4{,}096$ feedback events. The top four qualifying edits and the incumbent are then evaluated on the other 64 sources and 64 new screening sources. The pooled ranking nominates one edit. A separate gate compares it with the incumbent on 192 fresh sources. Approval requires at least four net group repairs, at most five newly broken groups and an increase of at most one percentage point in unsupported closures. The gate returns a binary verdict. Rejected edits leave the current reader in place. We stop after three consecutive rejections or four rounds.
+\begin{equation}
+ 4{,}096+2(64\times4\times5)+192\times4\times2
+ =8{,}192 .
+\end{equation}
+Each completed round thus costs at most 8,192 feedback events. We count a reused deterministic prediction against each method's budget. The single-round control allocates all 32,768 events to one screen and one confirmation.
+
+\input{window-method}

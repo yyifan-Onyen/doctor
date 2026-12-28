@@ -1,0 +1,17 @@
+\section{How does the judge start its answer?}
+\label{sec:channel}
+\input{channel-plot}
+
+We had a puzzle on development interviews. A second reader recognized 341 of 384 known examples of appropriate or inappropriate replies but identified the revisited object in only 277 of 768 passages. An input audit reproduced the ordering of the two objects. We investigated the way this reader was asked to answer. This supplementary study was specified after observing the puzzle and before generating the paired judgments. It has no role in the action labels, search or selection of policies.
+
+\paragraph{Three tokens.}
+We sample one source per combination of account type and purpose states. On the held-out split we also stratify by reference type. For each of the four items per source, the GPT-OSS-120B reader sees the interview and four choices. The first two name the objects. The others allow it to report ambiguity or conflict. We repeat the call after exchanging the two object labels, counting success only for two correct choices. We compare ordinary generation at low reasoning effort with a start that appends the three tokens opening the final answer channel. Both use greedy decoding with a cap of 768 new tokens. We accept a single letter with optional punctuation after a normal stop. In ordinary generation we require exactly one final answer channel and read only its contents.
+
+\paragraph{Why the two orders matter.}
+\input{channel-summary}
+Figure~\ref{fig:channel} traces each item. With a forced start the reader chooses B 725 times and A 16 times in 1,024 calls. It chooses the same object letter twice on 277 items. The names trade places, so those letters identify different objects. A fixed letter can earn half credit if we average the two calls. It never earns credit under the paired test. Even if we discard the intended key, the reader picks the same \emph{object} twice on only 16 items with a forced start, compared with 475 ordinarily.
+
+\paragraph{How much depends on the label?}
+In a post hoc check we allow each item to have the other correct object. For either proposed key, subtract the forced reader's indicator of two correct choices from the ordinary reader's indicator. Sort items by how much the alternative key reduces this difference. Taking the largest reductions first gives the worst case under a fixed number of changes. At least 439 of 512 labels would need to change to erase the sample gain. If we exchange all four labels of a source together, even the most adverse subset of sources leaves a net gain of 14 items.
+
+These measurements concern one model, question and decoding setup. They give no estimate of human agreement. In particular we treat judgments made with the forced start as measurements of that configuration alone. They cannot establish how often the source text is ambiguous.

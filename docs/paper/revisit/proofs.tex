@@ -1,0 +1,48 @@
+\subsection{Verifying only the decision}
+\label{sec:certifying}
+
+A reviewer who needs only the approval decision can sometimes stop before reconstructing the record in Appendix~\ref{sec:replay}. Imagine an edit that repeats the current decision on most sources. Why pay to grade those sources twice? The verifier can use the two sets of proposed actions to decide what to check next. We study this as a problem of evaluating a Boolean function by querying its inputs \citep{deshpande2013approximation}. The verifier never changes either candidate.
+
+\paragraph{What has to be proved?}
+Write $x_i,y_i$ for the indicators that every action on source $i$ succeeds before and after an edit. Let $h_i$ count unsupported closures before the edit minus the count after it. For a panel of $n$ sources, define
+\begin{align}
+ d_i &= (y_i-x_i,\,-x_i(1-y_i),\,h_i),\\
+ \tau &= \left(\left\lceil n/48\right\rceil,
+              -\left\lfloor5n/192\right\rfloor,
+              -\left\lfloor n/25\right\rfloor\right).
+\end{align}
+The gate accepts if $\sum_i d_i\ge\tau$ coordinatewise. For example, $\tau=(4,-5,-7)$ at $n=192$. We always know which interviews to group for evaluation. We compare trusting no relations between labels, trusting just the opposing evidence states at each wording, and trusting both those relations and the restatements. A source then has four, two or one unknown bits. Each query reveals a single bit by grading the old legal action.
+
+\paragraph{Why componentwise bounds suffice.}
+Given the outcomes queried so far, enumerate the remaining assignments for each source, at most 16. Let $L_i,U_i$ be the coordinatewise extrema of $d_i$. Crucially, all three maxima are attainable together. To see this, first suppose the revised policy can be entirely correct on a source. Such an assignment maximizes the gain, causes no regression and maximizes $h_i$. In fact, on a changed turn, making the new action correct contributes one to $h_i$ if the old action closed, and zero otherwise. Unchanged turns contribute zero. If the new policy cannot be entirely correct, an assignment making the old policy entirely correct would \emph{minimize} $h_i$. We may therefore choose an assignment maximizing $h_i$ that breaks no formerly successful set, unless every remaining assignment makes the old policy entirely correct. This attains all three maxima even in the exceptional case. The same argument with the extremal directions reversed gives the three minima. In particular, a source on which the old policy can never succeed has zero regressions.
+
+Since there are no cross-source restrictions, a gate decision follows exactly when
+\begin{align}
+\text{approve}\quad &\sum_i L_i\ge\tau,\qquad\text{or}\nonumber\\
+\text{reject}\quad &\exists j,\quad \sum_i U_{ij}<\tau_j.
+\label{eq:stop-cert}
+\end{align}
+If neither holds, some completion passes and another fails. These bounds are deterministic. An incorrect structural assumption can remove the true assignment from consideration.
+
+\paragraph{The minimum in hindsight.}
+Suppose the true answers are known solely to a cost analyst. For source $i$, consider every subset $S$ of its bits, and let $L_i(S)$ and $U_i(S)$ be the bounds after revealing their true values. On an accepted edit, let $a=\sum_i d_i-\tau$. Choose one subset per source to minimize $\sum_i |S_i|$ subject to
+\[
+   \sum_i \big(d_i-L_i(S_i)\big)\le a .
+\]
+A dynamic program over three integer capacities solves this exactly. Initially all feasible capacities cost zero. At each source and for each subset, subtract its loss vector from the available capacities, add its cardinality to the previous cost and take the cheapest feasible option. For a rejection, consider each failing coordinate $j$ separately. The loss is $U_{ij}(S_i)-d_{ij}$ and capacity is $\tau_j-1-\sum_i d_{ij}$. Take the cheapest proof among these coordinates. Necessity in Eq.~\ref{eq:stop-cert} makes the resulting count a lower bound for any verifier restricted to those bits. We checked the optimum against exhaustive enumeration on 432 small instances.
+
+\paragraph{Using fallible guesses.}
+Following the idea of using predictions to order queries \citep{erlebach2021learning}, substitute guesses for the remaining answers in this dynamic program. Recover one minimum proof for that tentative decision. Request the indicated bits in a fixed text order. A contradiction triggers a new plan using all the answers already obtained. We stop only under Eq.~\ref{eq:stop-cert}. At least one new bit is requested per nonempty plan, so the procedure terminates even if every guess is wrong. Perfect guesses give the hindsight minimum. We use either the surface program or the reader with explicit key and number checks to guess values. The latter adds model calls if the scores are unavailable.
+
+\paragraph{Controls.}
+A fixed order follows digests of public texts, skipping groups that cannot change an unresolved bound. A second control selects a coordinate with the smallest ratio of slack above threshold to interval width. For a query within one source, let $w$ be its current width on that coordinate and $w_0,w_1$ the two possible new widths. We maximize $2w-w_0-w_1$, breaking ties using the remaining active coordinates, worst-case shrinkage, remaining widths and text order. The equal weights are used only for prioritization.
+
+An optional safeguard alternates the guessed and width-based policies, with a shared cache. Each takes one virtual step at a time and sees only its own history. The joint verifier can stop as soon as their combined observations suffice. After at most twice the shorter path length one of the two policies would have finished even on its own. The number of paid queries thus satisfies the same bound.
+
+\input{certify}
+
+\paragraph{Retrospective comparison.}
+Across the two sizes, 48 approval requests include repeated proposals on the same sources. There are 15 distinct comparisons at 4B and 13 at 8B. Table~\ref{tab:certify} weights the requests as they occurred. Trusting only opposing states, rule-based planning uses fewer queries than prioritizing by width in 45 of 48 requests. The better predictor of individual bits need not make verification cheaper. At 8B, the reader misses 6.4\% of bits and the rules miss 10.9\%. Yet the reader costs slightly more queries. Inverting the reader's guesses raises the means from 24.0 and 27.1 to 66.2 and 65.3 queries. Alternation limits the latter costs to 48.0 and 52.6. All approvals and rejections are unchanged. These savings concern confirmation alone. The search must still choose an edit to test.
+
+\paragraph{Trusting a wrong relation.}
+Suppose we pay for one bit per source and propagate its label. Keep the two opposite pairs intact but link the anchor's restatement to the wrong evidence state in $k$ sources. This flips the truth assignment of both inputs in the other wording. We hold the proposed actions fixed. To count the exact fraction of changed decisions among all $\binom{192}{k}$ sets, let $e_i$ be the change in $d_i$ for source $i$. Each entry counting subsets of size $j$ and total change $s$ contributes its count both to $(j,s)$ and to $(j+1,s+e_i)$ at the next source. We retain sizes through ten and check all denominators. At $k=1$, at least one choice changes the decision for nine requests. A uniformly chosen source changes the decision only 0.43\% and 0.54\% of the time on average at 4B and 8B. At $k=10$ these rates rise to 4.25\% and 4.12\%. These are constructed errors. They illustrate how a wrong relation differs from a wrong guess about the next bit.

@@ -1,0 +1,20 @@
+\subsection{Removing the key grammar and comparative rules}
+\label{sec:weak-reader}
+\input{weak-results}
+
+The fixed mixture knows how the speaker expresses a key and how to compare two quantities. To measure dependence on this knowledge we remove both the key grammar and the 26 account rules. We retain the span extractor, local names and the check that finds the two feasible actions. This is still a structured task. Table~\ref{tab:weak-reader} reports these additional controls.
+
+\paragraph{Learning what the larger number means.}
+Suppose blue took eight seconds and red took twenty. The answer depends on whether the speaker returned to the longer or shorter task. We mask both numbers and both marks. Let $h$ be the unit vector of unigram and bigram counts in the masked account. If exactly two distinct quantities of the same format appear, let $q$ be $+1$ when the first exceeds the second and $-1$ otherwise. Clocks are compared in minutes. Let $m$ be $+1$ if the alphabetically earlier mark comes first and $-1$ otherwise. We fit a linear function of $(3d,v,4mqh)$ with $d$ from Appendix~\ref{sec:windows} and $v$ the three frozen account scores. An account without a qualifying pair has a zero last block. No expression like \emph{longer} has a preset sign. Replacing $q$ with one preserves the presence and context of a usable comparison while hiding its direction.
+
+The first 1,280 rewards supply both the key demonstrations and the account targets, omitting the current opening from its own key estimate. Screening costs another 2,048 decisions and confirmation 6,144. Each compares the new account fit with the original three scores, using the inferred fitting dictionary for both. We use the original account predictions whenever the gate fails. Thus the last two rows of the first panel compare losses including their effects on acceptance. Both losses use the same 256 training sources in each run.
+
+\paragraph{Checking two complementary claims.}
+A preference for an answer token can affect both demonstrations and choices \citep{zhao2021calibrate,zheng2024large}. We ask whether red goes on the card and blue on the slip, then verify the opposite claim using the same words for yes and no. With margin $z_i$ for yes over no on claim $i$, choose the first claim if $z_1-z_2\geq0$. A common additive logit bias cancels. Our two-call control presents both assignments and asks for one letter, then repeats with the choices exchanged. Both versions balance the demonstration letters within each orientation. The corrupted version changes four of the eight letters while preserving those counts. These prompts use CPU inference in bfloat16 with a 1,024-token limit. The earlier three-question reader uses a different backend, so only the two-call comparisons match the inference setup.
+
+Verification with inferred examples resolves all eight key wordings at both sizes. At 8B, each claim alone resolves six. Yet corrupting four examples still gives eight correct, as does choice without examples. With three questions at 4B, adding inferred demonstrations reduces key accuracy from eight to seven. This single error cuts joint success from 75.49\% to 58.66\% because the same key recurs across sources.
+
+\paragraph{Consistency and correctness.}
+We also run both readings on the generated key sets described later (Table~\ref{tab:rival-transfer}). Choice in both orders gives consistent mappings on 55 of 142 sets at 4B and 74 at 8B. Only 38 and 52 respectively assign the right object throughout. Even among the 33 sets that pass an independent model check, choice solves 18 and 22. The claim comparison does not consistently beat choice. Repeated success on the eight familiar keys provides little evidence for reading novel descriptions.
+
+\input{weak-links}

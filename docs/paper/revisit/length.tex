@@ -1,0 +1,16 @@
+\section{Does a longer answer help?}
+\label{sec:unread}
+\input{unread-results}
+
+Extracting the answer from a longer response can change a model's measured accuracy \citep{molfese2025right}. Table~\ref{tab:unread} separates two sources of lost credit.
+
+\paragraph{A single long answer.}
+We enable Qwen's native reasoning mode for the checklist prompt. We sample once with temperature 0.6, nucleus mass 0.95, top-$k$ of 20 and a limit of 3,072 new tokens. We require a normal stop and a single option letter after the closing delimiter, allowing whitespace, boldface markers, parentheses, underscores, brackets and a trailing period. We store the parsed choice and accounting information. We cannot infer the intended choice of a response that failed this check.
+
+\paragraph{How much could perfect recovery change?}
+Freeze all readable answers. The minimum number of correct sets is the count in which every choice is already correct. The maximum is the number with no readable error. Both bounds are attainable if each unreadable choice could represent any of the six decisions. The same argument gives a bound for altering only normally stopped responses. In that case a truncated response always fails. These are bounds on reinterpreting the recorded answers. Asking the model again under another interface could also change readable answers.
+
+For example, the 8B model chooses correctly on 648 of 807 readable held-out responses. Of the other 3,289 responses, 629 reach the token cap and 2,660 stop without a readable letter. The 159 readable errors occur in 147 distinct sets. Even perfect recovery of all unreadable decisions would leave at most 877 of 1,024 sets correct. The fixed reader using numbered mentions solves 878. This one-set difference describes the sample. Accuracy among readable choices alone can be misleading because answer format can depend on the difficulty of the interview.
+
+\paragraph{A separate call to decide.}
+We also request a note about the evidence and a recommended action, with a limit of 1,024 generated tokens and reasoning mode disabled. A fresh checklist call receives the note and must output one of the six menu letters. An unfinished or empty note counts as a failure. We test a greedy note and three samples at temperature 0.65, run separately. Vote takes the most frequent of the sampled decisions, breaking a tie with the earliest draw. Mean mass adds the option probabilities across the sampled decisions. Both require at least two finished notes. Every aggregate decision is readable, yet the better aggregation solves just 37 sets at 4B and 50 at 8B.

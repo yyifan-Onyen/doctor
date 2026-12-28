@@ -1,0 +1,42 @@
+\section{Does the middle of the key matter?}
+\label{sec:middle}
+\input{link-figure}
+Multi-hop questions should require evidence from each step \citep{trivedi2022musique}. The independent exchanges in our main stress test still leave a shortcut. In the two-step keys, the first colour always goes with the second object in order of mention. The hand-written reader exploits exactly this pattern. It can succeed without tracking which shape stands for which object.
+
+\paragraph{A local intervention.}
+Exchange two intermediate names in just one sentence (Figure~\ref{fig:middle}). For a chain of $h$ binary correspondences, let $s_j$ indicate whether the names are exchanged in sentence $j$. If the original item index is $d$, the new one is
+\[
+       d' = d \oplus s_1 \oplus\cdots\oplus s_h .
+\]
+Each link is a bijection on two elements, so exchanging either end of one link composes it with the unique transposition. This proves the expression by composition. Any rule insensitive to even one exchange gets at most half the items and zero complete sets. Pair every setting with the one differing only in the ignored bit to see why. The account, reasons and available actions stay fixed. When the target changes we take the entire action for that item, including a stop when warranted.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{4B} & \multicolumn{2}{c}{8B}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Key & Path & 1 & 3 & 1 & 3\\
+\midrule
+Shapes & 8/8 & 8 & 7 & 6 & 6\\
+Novel names & 8/8 & 8 & 6 & 6 & 6\\
+Extra link & 16/16 & 10 & 10 & 11 & 10\\
+Exclusions & 16/16 & 7 & 7 & 5 & 8\\
+Discarded choice & 0/8 & 8 & 8 & 8 & 8\\
+\bottomrule
+\end{tabular*}
+\caption{Distinct keys solved after local naming. The path column includes the denominator for each row. Columns 1 and 3 give counts for a single neural reading and a vote over three. Repeated keys across interviews contribute once.}
+\label{tab:path}
+\end{table}
+
+\paragraph{A conditional solution.}
+Mask both objects and colours. Two content words that occur once each in each of two sentences connect those sentences. We follow the unique path from the sentence about the objects to the one about the colours. Within each sentence we match the two lists in order, reversing the matching for two explicit negations of a one-to-one relation. When no complete path exists we use the earlier parser. This procedure relies on parallel phrasing within each sentence.
+
+We constructed five families during development. The first uses a star and a ring. The second substitutes \emph{dax} and \emph{zib}. The third inserts an additional code between symbols and colours. The fourth describes that code by excluding the opposite matches. All four families satisfy the assumptions of the procedure. The fifth deliberately breaks parallelism with a sentence such as \emph{I considered the star but chose the ring for gold, leaving navy for the other symbol.} Both neural readers solve all eight such descriptions, while the path procedure consistently reverses the association (Table~\ref{tab:path}).
+
+\paragraph{Counting the decisions.}
+We pair each family with all two-step development sources and hold the account reader from Appendix~\ref{sec:early} fixed. We check identity of the account prompts and all features before reusing any readings. Each source requires $4\cdot 2^h$ correct decisions. The endpoint heuristic gets 50\% of decisions and no complete sets. On each of the four parallel families the path procedure gets 47 of 48 sources across both sizes and all three trials. It gets none on the fifth. In the first and second families the 4B single reading also preserves 47 successes. Its three-reading vote loses every complete set, since one systematically wrong key suffices to break every set.
+
+\paragraph{Reading each link.}
+A stronger test asks if a model that can read both sentences separately succeeds on the whole key \citep{yu2026composition}. A model can also make two compensating errors. We therefore count both links correct, both wrong, and whole-key failures among keys with two correct links. For a two-sentence key, two full readings use the original and complementary questions. Our alternative finds a repeated pair of names, names the slots afresh in each sentence, asks one question per sentence and composes the answers. If the pair is ambiguous the reader uses two full readings. The procedure retains equivariance to either local swap whenever the naming step succeeds.

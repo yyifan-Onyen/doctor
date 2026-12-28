@@ -1,0 +1,15 @@
+\begin{table}[t]\centering\small
+\setlength{\tabcolsep}{2.7pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+Allowed changes & 4B & 8B & Both\\\midrule
+\multicolumn{4}{@{}l}{\emph{Make the gain nonpositive}}\\
+Omit source & 278 & 0 & 278\\
+Both wordings & 263 & 0 & 263\\
+Either or both & 233 & 0 & 233\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Certify a positive gain}}\\
+Both wordings & 80 & $\infty$ & $\infty$\\
+Either or both & 97 & $\infty$ & $\infty$\\
+\bottomrule\end{tabular*}
+\caption{Evaluation comparison of linked and turn search on 1,024 sources. The upper block minimizes the number of sources to change. The next minimizes the number whose original labels we would have to verify. Both uses a common subset. Zero changes means the gap was already nonpositive. An impossible condition is marked $\infty$.}
+\label{tab:reference-set}\end{table}

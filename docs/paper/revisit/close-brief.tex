@@ -1,0 +1,14 @@
+\subsection{Can another final policy reverse the result?}
+\label{sec:last-bound}
+This is a post hoc sensitivity analysis. Errors can propagate in a language pipeline \citep{finkel2006solving}, and intrinsic evaluations of one component can be compared to its downstream utility \citep{fares2018shared}. Here the task lets us quantify how much a shared final policy can change the comparison.
+
+\paragraph{An exact range.}
+Let $d_i$ be the number of search runs passing all four first decisions on source $i$ with whole-set ranking, minus the count with individual ranking. Thus $-3\le d_i\le3$. A run passing the first decisions has to ask exactly the same questions as any other passing run. The final model receives only the dialogue, standardized question, reply and menu. Write $m_i$ for the number of required questions and $C_i$ for the indicator that it answers all $m_i$ correctly. If $m_i=0$, then $C_i=1$. A failed first decision cannot be rescued. The complete difference in proportions is therefore
+\[
+ \Delta=\frac{1}{3n}\sum_i d_i C_i .
+\]
+This uses one deterministic final policy across methods and search runs at each size. Its actions after a wrong question are immaterial here. They still matter for unsupported assertions.
+
+Take the 256 sources requiring no questions. Their fixed contribution in numerator units is $+130$ at 4B and $-88$ at 8B. On the other 768 sources the negative contributions sum to $-64$ and $-280$, and the positive ones to $+490$ and $+56$, respectively. Taking all the negative or all the positive contributions gives the exact endpoint in either direction. Every required final prompt is distinct and admits both a correct and a wrong statement. A lookup table can thus achieve either endpoint, which we verified through the original evaluator.
+
+Dividing by $3{,}072$ gives ranges of $[+2.15,+20.18]$ and $[-11.98,-1.04]$ percentage points. No accuracy condition on the final model is needed. Two qualifications matter. Restricting the sample to sources requiring questions would allow reversals at both sizes. The bound also concerns the average of three runs. The last 4B run can lose its lead with 71 badly placed errors and reverse it with 72. These are statements about these sources and first decisions. They need not hold for another case mix or a final model that sees the search history.

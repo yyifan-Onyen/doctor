@@ -1,0 +1,28 @@
+\subsection{What can we learn from the words next to a mark?}
+\label{sec:windows}
+\input{local-results}
+
+In a development example a speaker says \emph{I gave blue a second glance---my error. I'd actually returned to yellow.} The 4B account reader favors blue in each of its three views. A pattern for \emph{second glance} can make the same error. We tested whether the final reward can also teach a reader which phrases matter near a particular mention. This experiment followed inspection of development errors.
+
+\paragraph{Two representations of the same account.}
+We replace both mark names by the same placeholder. For each position, count words and consecutive word pairs looking outwards up to eight tokens on either side. Stop on reaching the other mark. Separate left and right counts. A feature beginning $r$ tokens from the mark receives weight $1/\sqrt r$. Subtract the counts for the second mark from those for the first, in the model's original alphabetical coordinates. Normalize the difference to unit length, leaving a zero unchanged. Denote this vector by $d$. Define $c$ analogously from the unweighted counts of words and consecutive word pairs in the entire masked account. Exchanging the marks in the account reverses $d$ and leaves $c$ unchanged. Changing only the key preserves both.
+
+\paragraph{Learning when a reading is reliable.}
+Let $v$ contain the 26 rule outputs and three frozen scores. The new reader uses
+\[
+  s = 3a^\top d + w^\top v + 2c^\top Uv .
+\]
+The last term lets the same vote count differently in different contexts. It also preserves the sign change under exchange, since $v$ changes sign. We use the first mention to resolve numerical ties within $10^{-10}$. A fixed mixture drops the last term. Adaptive votes drops the first term. All mixtures keep the arithmetic shortcut of Appendix~\ref{sec:early}. We learn unrestricted signed coefficients. Earlier aggregation allowed only nonnegative weights, so the comparison to that procedure changes more than the features.
+
+\paragraph{Estimation.}
+We use the same 9,472 judgments as in Appendix~\ref{sec:early}, the same training sources, the same two losses and the same penalty on the squared norm of the coefficients. Each candidate has a separate budget. We implement logistic regression in the positive eigenspace of the training Gram matrix with entries
+\[
+ 9d_i^\top d_j + (1+4c_i^\top c_j)v_i^\top v_j .
+\]
+We drop eigenvalues at most $10^{-10}$. This avoids explicitly storing a feature for every context and vote combination. To decide which scores to request, compute the weights $w+2U^\top c$ and apply the remaining-weight bound to the three model coordinates. The implementation checks the resulting action against the dense kernel evaluation for every input. Reported calls describe this decision procedure without the verification pass.
+
+\paragraph{Controls.}
+Table~\ref{tab:local-vote} includes four restricted readers. Window uses only $d$. Window + model adds the three model scores. Adaptive model further allows the three scores to interact with $c$. These three candidates must learn the arithmetic cases too. Window + rules keeps arithmetic and the remaining linguistic checks, with no model reading of the account. The full interview still uses the shared closing reader, so even a purely lexical first decision can yield different full scores at the two sizes.
+
+\paragraph{What changes on held-out interviews?}
+The window and rules alone solve 85.32\% of sets under the set loss at both sizes. No such fit passes confirmation. Adding model readings gives 92.02\% and 92.58\% and all six fits pass. The turn loss reaches 91.96\% and 92.58\% with the same features. Allowing each vote to depend on context improves the mixture slightly, to 92.29\% and 92.81\% under either loss. Without the window, adaptive votes score 91.70\% and 92.42\% under the set loss. Here the choice of features matters more than the unit of the loss.

@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrrrrr@{}}
+\toprule
+Writer & Set & $n$ & Found & Size & Once & Twice & Order & Local & Given & Both & Miss & Gain & Loss\\
+\midrule
+Together & All & 9 & 9 & 4B & 8 & 9 & 9 & 9 & 9 & 9 & 0 & 0 & 0\\
+ &  &  &  & 8B & 9 & 9 & 9 & 9 & 9 & 9 & 0 & 0 & 0\\
+\addlinespace[2pt]
+ & Checked & 0 & 0 & 4B & -- & -- & -- & -- & -- & -- & -- & -- & --\\
+ &  &  &  & 8B & -- & -- & -- & -- & -- & -- & -- & -- & --\\
+\addlinespace[2pt]
+Separate & All & 142 & 104 & 4B & 19 & 21 & 77 & 75 & 98 & 96 & 75 & 54 & 0\\
+ &  &  &  & 8B & 38 & 39 & 84 & 72 & 86 & 85 & 48 & 35 & 2\\
+\addlinespace[2pt]
+ & Checked & 33 & 21 & 4B & 6 & 9 & 24 & 24 & 33 & 33 & 24 & 15 & 0\\
+ &  &  &  & 8B & 14 & 16 & 26 & 24 & 30 & 30 & 14 & 8 & 0\\
+\bottomrule
+\end{tabular*}
+\caption{Number of keys resolved in all four orientations. Found counts keys with a unique pair of shared terms after lexical filtering. Once and Twice read the whole key. Order matches in mention order and Local queries each link. Both fall back to Twice if the terms are ambiguous. Given supplies the intermediate terms to Local. Both counts keys with two correct component readings under Given. Miss counts those among them that Twice fails. Gain and Loss compare Local with Twice. The checked rows require agreement with an auxiliary model on all eight link probes.}
+\label{tab:key-transfer}
+\end{table*}

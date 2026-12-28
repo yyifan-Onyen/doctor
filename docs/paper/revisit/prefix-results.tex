@@ -1,0 +1,25 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{1.85pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrrrrr@{}}\toprule
+& & \multicolumn{6}{c}{4B} & \multicolumn{6}{c}{8B}\\
+\cmidrule(lr){3-8}\cmidrule(lr){9-14}
+Cues & Choice & Pass & Early & Wrong & Four & Full & Calls & Pass & Early & Wrong & Four & Full & Calls\\
+\midrule
+26 & Set first & 3 & 54.33 & 5.12 & 91.21 & 78.91 & 0.299 & 3 & 54.33 & 5.12 & 91.89 & 67.58 & 0.230\\
+ & Turn first & 3 & 54.33 & 5.30 & 91.02 & 78.71 & 0.299 & 3 & 54.33 & 5.30 & 91.70 & 67.51 & 0.230\\
+ & All cues & 3 & 50.24 & 5.25 & 91.63 & 79.17 & 0.343 & 3 & 50.24 & 5.25 & 92.61 & 67.81 & 0.268\\
+ & All orders & 3 & 53.45 & 4.81 & 91.44 & 79.13 & 0.311 & 3 & 53.45 & 4.81 & 92.22 & 67.90 & 0.240\\
+\addlinespace[2pt]
+45 & Set first & 2 & 42.66 & 5.68 & 89.65 & 77.28 & 0.865 & 2 & 42.66 & 5.68 & 89.52 & 65.92 & 0.835\\
+ & Turn first & 1 & 21.13 & 6.24 & 88.25 & 76.30 & 1.560 & 2 & 42.74 & 6.28 & 89.00 & 65.66 & 0.834\\
+ & All cues & 2 & 32.45 & 6.22 & 89.88 & 77.64 & 0.980 & 2 & 32.45 & 6.22 & 89.88 & 66.24 & 0.941\\
+ & \textbf{All orders} & 3 & 55.49 & 3.73 & 91.86 & 79.20 & 0.287 & 3 & 55.49 & 3.73 & 92.87 & 68.42 & 0.221\\
+\addlinespace[2pt]
+--- & Fixed & 3 & 0 & --- & 92.02 & 79.56 & 0.786 & 3 & 0 & --- & 92.58 & 68.10 & 0.767\\
+\bottomrule\end{tabular*}
+\caption{Test results after the approval decision for each of three runs. Pass counts approved replacements. Early counts turns handled by the cue list, excluding arithmetic. Wrong gives the error rate within those early decisions, pooled over runs. Four and Full cover all sources. These four columns are percentages. Calls counts mean neural readings of an account per turn, including unchanged readers when approval failed. Fixed uses the same local mixture without a list.}
+\label{tab:reach}\end{table*}
+\paragraph{Accuracy and cost.}
+Across the three runs at each size, the longer library returned an order-independent answer on 6,818 turns and made 254 errors there. Relative to the fixed mixture, the change in Four in points was $-0.16$ $[-1.24,0.88]$ and $+0.29$ $[-0.85,1.43]$ for 4B and 8B respectively. Mean neural readings saved per turn were 0.499 $[0.470,0.526]$ and 0.546 $[0.519,0.573]$. Brackets show paired 95\% bootstrap intervals across sources at fixed fits. A direct implementation that requests scores only when needed reproduced every decision and the mean call count. Requiring all 16 changes of wording and names took success from 92.02\% to 91.86\% and 92.58\% to 92.87\% for the same two sizes, comparing the fixed mixture with the longer library under all orders.
+\paragraph{Wall time.}
+We time one request at a time on 32 development interviews and all three fits. We clear prefix, parsing, cue and reachability caches before each request. The engine confirmed 384/384 prefix resets. We exclude resets and the three warm-ups per fit and method. Mean time for the first action changed from 10.70 to 3.81 ms at 4B and from 11.53 to 3.00 ms at 8B. This includes resolving order disagreement.

@@ -1,0 +1,10 @@
+\begin{table}[t]\centering\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}\toprule
+Size & Weights & None & Rev. & Used & Min.\\\midrule
+4B & Fixed & 36.0 & 1.393 & 0.786 & 0.750\\
+4B & Varying & 31.5 & 1.454 & 0.846 & 0.810\\
+8B & Fixed & 29.3 & 1.693 & 0.767 & 0.751\\
+8B & Varying & 27.7 & 1.715 & 0.780 & 0.764\\
+\bottomrule\end{tabular*}
+\caption{Held-out decisions, pooling three runs. None gives the percentage with no model call. Mean prompts per turn are for the smallest absolute weight first (Rev.), the largest first (Used) and the best order with hindsight (Min.). All use identical stored readings.}\label{tab:primal}\end{table}

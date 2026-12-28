@@ -1,0 +1,19 @@
+\begin{table}[t]\centering\small
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+Allowed changes & 4B & 8B & Both & Diff.\\\midrule
+\multicolumn{5}{@{}l}{\emph{Erase the observed sign}}\\
+Omit source & 278 & 144 & 359 & 355\\
+Both wordings & 263 & 85 & 276 & 246\\
+Either or both & 233 & 66 & 233 & 188\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Guarantee the observed sign}}\\
+Both wordings & 80 & 141 & 150 & 125\\
+Either or both & 97 & 234 & 240 & 197\\
+\bottomrule\end{tabular*}
+\caption{Post hoc analysis of opposite directions. The units are numbers of sources. Both uses one subset to address both signs. Diff.\ concerns only the 4B effect minus the 8B effect. Guarantees presume that verification finds every selected label correct.}
+\label{tab:signed}\end{table}
+\paragraph{Does the reversal survive?}
+The observed gaps are $+556$ and $-312$ out of 3,072 decisions on complete sets. Their difference is 28.26 points. Resampling sources together across sizes gives a descriptive 95\% interval of $[25.42,31.18]$. Resampling 87 topics instead gives $[25.31,31.14]$. This compares fitted systems and cannot identify a causal effect of parameter count.
+
+We repeat the calculation with the 8B sign reversed, so positive now means that turn ranking wins at 8B (Table~\ref{tab:signed}). For the difference between gaps, a single reinterpretation must apply to both sizes before taking the worst change. If at most 51 sources are disputed, even the more permissive rule leaves at least 11.85 points favoring links at 4B and 1.95 points favoring turns at 8B. The difference remains between 18.42 and 35.09 points. A second calculation groups identical sets of possible changes and solves for integer counts, constraining their sum within each group by the number of sources. The two answers agree for every entry.

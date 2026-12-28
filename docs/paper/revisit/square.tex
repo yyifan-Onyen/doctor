@@ -1,0 +1,52 @@
+\section{When can we impose a symmetry?}
+\label{app:square}
+
+The two passages permit four readings of a single interview without access to its paired record. We may exchange the marks within the key, the account, both passages or neither. The item should change exactly when we exchange marks in one passage. We ask whether a policy can be made to obey this rule while keeping every already-correct two-world decision. This is a stronger requirement than averaging predictions over transformations to improve accuracy \citep{tahmasebi2026test}.
+
+\paragraph{Aligning the four decisions.}
+For one wording, arrange the four readings in a square. Moving vertically changes the key. Moving horizontally changes the account. Index each axis by which of the two marks occurs first in the corresponding passage. This ordering can be reconstructed from any one corner. Restrict a reader to the two admissible actions, one for each item. This restriction preserves a correct top choice. Let $a_{ij}\in\{0,1\}$ denote the selected item at corner $(i,j)$. Define the aligned bit
+\begin{equation}
+                 z_{ij}=a_{ij}\oplus i\oplus j.
+\end{equation}
+An equivariant policy gives the same aligned bit at all four corners. A pair of opposite worlds in the original test occupies one edge, because only one passage changed. Neither its direction nor the correct bit is known to the reader.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.01\columnwidth,y=.01\columnwidth,
+ every node/.style={font=\sffamily\fontsize{8.0}{9.0}\selectfont,text=ink,inner sep=0pt}]
+\foreach \x/\heading/\num/\result in {12/All agree/2/Keep,37/One differs/8/Majority,62/Alternating/2/Pool scores,87/Conflict/4/Keep each}{
+   \node[font=\sffamily\bfseries\fontsize{8.0}{9.0}\selectfont] at (\x,34) {\heading};
+   \draw[ink!36,densely dashed,line width=.5pt] (\x-6,15) rectangle (\x+6,27);
+   \node[text=ink!78] at (\x,8) {\num\ patterns};
+   \node at (\x,2.3) {\result};
+}
+\draw[pine,line width=1.6pt] (6,15) rectangle (18,27);
+\draw[pine,line width=1.6pt] (31,15)--(31,27)--(43,27);
+\draw[pine,line width=1.6pt] (81,27)--(93,27);
+\draw[brick,line width=1.6pt] (81,15)--(93,15);
+\foreach \x/\y in {6/27,18/27,6/15,18/15,31/27,43/27,31/15,56/27,68/15,81/27,93/27}{
+    \fill[pine] (\x,\y) circle[radius=3.2];
+    \node[text=white] at (\x,\y) {0};
+}
+\foreach \x/\y in {43/15,68/27,56/15,81/15,93/15}{
+    \fill[brick,rounded corners=1pt] (\x-3,\y-3) rectangle (\x+3,\y+3);
+    \node[text=white] at (\x,\y) {1};
+}
+\end{tikzpicture}
+\caption{Four types of aligned predictions. A solid edge could be an already-correct pair. In the last column both bit values have such an edge. Counts enumerate all 16 binary patterns, including rotations and exchanges of the two values.}
+\label{fig:square}
+\end{figure}
+
+\paragraph{Proposition.}
+An equivariant replacement retains every possible correct edge if and only if the two bit values do not both have a same-bit edge. In the four conflicting patterns (Figure~\ref{fig:square}) the sole policy retaining every possible correct edge keeps the original output at every corner.
+
+\textit{Proof.}
+A same-bit edge could be correct for that bit. Preserving it requires retaining both its endpoints. If both bits have such an edge, these edges are disjoint and cover the square. No constant aligned output can retain both. Conversely, if just one bit has an edge, choosing that bit everywhere preserves every possible success. If neither bit has an edge, there is no successful edge to protect. \hfill$\square$
+
+\paragraph{Rule.}
+Use the majority aligned bit. Break ties by summing aligned differences of the two candidate log probabilities, preferring zero on a second tie. In the four conflicting patterns keep the original choice instead. Finally undo the alignment for the actual input. When only one bit has a solid edge, it must have at least three votes. The rule therefore preserves that edge. It imposes equivariance on every square where that is possible under the preservation requirement.
+
+Applying this rule separately to each wording retains all previously successful quartets, and their completed interviews when the second-stage replies are held fixed. It need not preserve accuracy on individual turns or rates of unsupported summaries. The guarantee uses the two-item task and the single-passage exchange. It does not extend to an arbitrary change of evidence.
+
+\paragraph{Controls and cost.}
+We compare to restriction alone, averaging the two readings obtained by globally renaming marks, averaging all four aligned score differences, and voting without the conflict exception. The full rule makes four single-token calls. We reconstruct each query using only the current visible turn, then use its stored evaluation from the intervention study. Cross-run rounding could change the top choice. Consequently, we verify preservation relative to the original corner of the same study and track disagreements with the separately executed main evaluation. The result is checked for each source and checkpoint.

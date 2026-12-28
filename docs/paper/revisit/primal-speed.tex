@@ -1,0 +1,11 @@
+\begin{table*}[t]\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}\toprule
+&& \multicolumn{4}{c}{All eligible prompts together} &\multicolumn{4}{c}{One at a time with early exit}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+Size & Weights & Calls & Tokens & Median & p95 & Calls & Tokens & Median & p95\\\midrule
+4B & Fixed & 2.25 & 251 & 22.58 & 27.05 & 0.78 & 86 & 12.40 & 28.28\\
+4B & Varying & 2.25 & 251 & 22.35 & 27.97 & 0.81 & 90 & 12.86 & 29.46\\
+8B & Fixed & 2.25 & 251 & 24.43 & 29.86 & 0.73 & 82 & 14.84 & 17.81\\
+8B & Varying & 2.25 & 251 & 24.64 & 28.75 & 0.73 & 82 & 14.92 & 18.72\\
+\bottomrule\end{tabular*}
+\caption{Single-turn latency in ms on a warm service, 32 development turns per seed. Columns give mean model prompts, mean input and output tokens combined, and the median and 95th percentile of elapsed time, including local processing.}\label{tab:primal-time}\end{table*}

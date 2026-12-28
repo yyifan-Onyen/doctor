@@ -1,0 +1,21 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrrrrr@{}}\toprule
+Size & Choice & Target & Entries & Distinct & Higher & First & Score & Best & Gap & Limit\\\midrule
+4B & Fixed & Four & 137 & 92 & 3 & 92.02 & 92.02 & 92.74 & 0.72 & 3.22\\
+ & Fixed & Four & 171 & 126 & 3 & 92.02 & 92.02 & 92.74 & 0.72 & 3.22\\
+ & All orders & Complete & 275 & 180 & 13 & 91.86 & 91.86 & 92.74 & 0.88 & 3.73\\
+\addlinespace[3pt]
+8B & Fixed & Four & 137 & 93 & 2 & 92.58 & 92.58 & 92.81 & 0.23 & 1.61\\
+ & Fixed & Four & 171 & 111 & 2 & 92.58 & 92.58 & 92.81 & 0.23 & 1.61\\
+ & All orders & Complete & 275 & 174 & 2 & 92.87 & 92.77 & 92.97 & 0.20 & 2.54\\
+\bottomrule\end{tabular*}
+\caption{Test comparison with two readers chosen on development data. Distinct counts different vectors of source scores. Higher counts entries beating the chosen reader's first decisions (First). Score gives its target outcome. Best gives the highest first-decision score in the row. The last two columns show Best minus Score and a one-sided upper limit in points. Some entries are ablations with different costs.}
+\label{tab:envelope}\end{table*}
+\paragraph{A full interview against perfect summaries.}
+We fixed a second policy after development. It uses all orders with the 45 checks of Appendix~\ref{sec:order} and averages the two readings of the last reply (Appendix~\ref{sec:closing}). We require success on all four inputs, including all six possible replies to each required question. Even a perfect summarizer cannot turn a source with an incorrect first decision into a success. We therefore compare our complete score with each rival's first decisions, including our own, using the same maximum of upper limits (Table~\ref{tab:envelope}).
+The largest comparison adds 40 single-bit variants, 32 weakly supervised readers, six alternatives for representing text spans, 18 ways to recover the label meanings and eight choices of checks.
+\paragraph{Where summaries matter.}
+At 4B, complete success with the original menu is 22.69\% on the same first decisions. Using both readings gives 91.70, 92.09, 91.80\% across the three runs. At least one final statement lacks support on 4.74\% of turns.
+At 8B, complete success with the original menu is 23.18\% on the same first decisions. Using both readings gives 92.97, 92.87, 92.48\% across the three runs. At least one final statement lacks support on 4.22\% of turns.
+These limits concern the specified sources, costs and reply forms. Each row family has its own two-size guarantee. The limits give no joint guarantee across families or for new policies designed after inspection.

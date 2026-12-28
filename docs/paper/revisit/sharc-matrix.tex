@@ -1,0 +1,102 @@
+\begin{figure*}[t]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,every node/.style={text=ink,inner sep=0pt,font=\sffamily\footnotesize}]
+\draw[ink] (0.000,5.680)--(7.530,5.680);
+\draw[ink] (7.890,5.680)--(15.920,5.680);
+\node[anchor=west,text=ink,font=\sffamily\bfseries\small] at (0.000,5.980){A\quad One prefix, two possible replies};
+\node[anchor=west,text=ink,font=\sffamily\bfseries\small] at (7.890,5.980){B\quad Training codes compatible with (Ask, No)};
+\node[anchor=west,text=ink,font=\sffamily\bfseries\footnotesize] at (0.000,5.310){Rule};
+\node[anchor=west,text=ink] at (1.680,5.310){A locker requires membership and};
+\node[anchor=west,text=ink] at (1.680,4.850){a paid deposit.};
+\node[anchor=west,text=ink,font=\sffamily\bfseries\footnotesize] at (0.000,4.240){Request};
+\node[anchor=west,text=ink] at (1.680,4.240){Can I rent a locker?};
+\node[anchor=west,text=ink,font=\sffamily\bfseries\footnotesize] at (0.000,3.620){Follow-up};
+\node[anchor=west,text=ink] at (1.680,3.620){Are you a member?};
+\draw[ink!62] (3.060,3.350)--(3.060,3.000);
+\draw[ink!62] (0.680,3.000)--(5.370,3.000);
+\draw[ink!62,->] (0.680,3.000)--(0.680,2.680);
+\node[anchor=center,text=ink,font=\sffamily\bfseries\footnotesize] at (0.680,2.490){Yes};
+\draw[ink!62,->] (0.680,2.270)--(0.680,1.900);
+\draw[ink!62,->] (5.370,3.000)--(5.370,2.680);
+\node[anchor=center,text=ink,font=\sffamily\bfseries\footnotesize] at (5.370,2.490){No};
+\draw[ink!62,->] (5.370,2.270)--(5.370,1.900);
+\node[anchor=west,text=sea,font=\sffamily\bfseries\small] at (0.000,1.600){Ask};
+\node[anchor=west,text=ink] at (0.000,1.060){Have you paid a deposit?};
+\node[anchor=west,text=brick,font=\sffamily\bfseries\small] at (4.920,1.600){No};
+\node[anchor=west,text=ink] at (4.920,1.060){End the dialogue.};
+\draw[ink!23] (0.000,0.700)--(7.530,0.700);
+\node[anchor=west,text=ink] at (0.000,0.290){Predicted table};
+\node[anchor=west,text=ink,font=\sffamily\bfseries\footnotesize] at (2.610,0.290){(\textcolor{sea}{Ask}, \textcolor{brick}{No})};
+\node[anchor=west,text=ink] at (4.740,0.290){Code R};
+\node[anchor=center,text=ink,font=\sffamily\bfseries\footnotesize] at (13.045,5.260){Decision after a negative reply};
+\node[anchor=center,text=ink,rotate=90,font=\sffamily\bfseries\footnotesize] at (8.200,2.600){Decision after a positive reply};
+\node[anchor=center,text=ink] at (10.670,4.700){Yes};
+\node[anchor=center,text=brick,font=\sffamily\bfseries\footnotesize] at (11.830,4.700){No};
+\node[anchor=center,text=ink] at (12.990,4.700){Ask};
+\node[anchor=center,text=ink] at (14.150,4.700){Irrel.};
+\node[anchor=center,text=ink] at (15.310,4.700){$\bot$};
+\node[anchor=east,text=ink] at (9.790,4.070){Yes};
+\path[fill=ink!4] (10.118,3.744) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink] at (10.670,4.070){186};
+\path[fill=ink!4] (11.278,3.744) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink] at (11.830,4.070){3,213};
+\path[fill=ink!4] (12.438,3.744) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink] at (12.990,4.070){1,116};
+\path[fill=ink!4] (13.598,3.744) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink!50] at (14.150,4.070){0};
+\path[fill=ink!4] (14.758,3.744) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink] at (15.310,4.070){1,919};
+\node[anchor=east,text=ink] at (9.790,3.336){No};
+\path[fill=ink!4] (10.118,3.010) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink] at (10.670,3.336){582};
+\path[fill=ink!4] (11.278,3.010) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink] at (11.830,3.336){247};
+\path[fill=ink!4] (12.438,3.010) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink] at (12.990,3.336){368};
+\path[fill=ink!4] (13.598,3.010) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink!50] at (14.150,3.336){0};
+\path[fill=ink!4] (14.758,3.010) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink] at (15.310,3.336){1,023};
+\node[anchor=east,text=sea,font=\sffamily\bfseries\footnotesize] at (9.790,2.602){Ask};
+\path[fill=ink!4] (10.118,2.276) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink] at (10.670,2.602){58};
+\path[fill=pine] (11.278,2.276) rectangle ++(1.104,.652);
+\node[anchor=center,text=white,font=\sffamily\bfseries\footnotesize] at (11.830,2.602){738};
+\path[fill=ink!4] (12.438,2.276) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink] at (12.990,2.602){162};
+\path[fill=ink!4] (13.598,2.276) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink!50] at (14.150,2.602){0};
+\path[fill=pine!10,draw=pine,line width=.55pt] (14.758,2.276) rectangle ++(1.104,.652);
+\node[anchor=center,text=pine!85!black,font=\sffamily\bfseries\footnotesize] at (15.310,2.602){795};
+\node[anchor=east,text=ink] at (9.790,1.868){Irrel.};
+\path[fill=ink!4] (10.118,1.542) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink!50] at (10.670,1.868){0};
+\path[fill=ink!4] (11.278,1.542) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink!50] at (11.830,1.868){0};
+\path[fill=ink!4] (12.438,1.542) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink!50] at (12.990,1.868){0};
+\path[fill=ink!4] (13.598,1.542) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink!50] at (14.150,1.868){0};
+\path[fill=ink!4] (14.758,1.542) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink!50] at (15.310,1.868){0};
+\node[anchor=east,text=ink] at (9.790,1.134){$\bot$};
+\path[fill=ink!4] (10.118,0.808) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink] at (10.670,1.134){1,062};
+\path[fill=pine!10,draw=pine,line width=.55pt] (11.278,0.808) rectangle ++(1.104,.652);
+\node[anchor=center,text=pine!85!black,font=\sffamily\bfseries\footnotesize] at (11.830,1.134){2,151};
+\path[fill=ink!4] (12.438,0.808) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink] at (12.990,1.134){1,386};
+\path[fill=ink!4] (13.598,0.808) rectangle ++(1.104,.652);
+\node[anchor=center,text=ink!50] at (14.150,1.134){0};
+\draw[ink!38,thin] (14.920,0.926)--(15.700,1.342);
+\fill[pine] (8.71,.16) rectangle (8.99,.41);
+\node[anchor=west,text=ink] at (9.140,0.290){Both decisions};
+\path[fill=pine!10,draw=pine,line width=.55pt] (12.04,.16) rectangle (12.32,.41);
+\node[anchor=west,text=ink] at (12.470,0.290){One recorded decision};
+\end{tikzpicture}
+\caption{Training a decision table on ShARC.
+(A) An invented example. We predict one table, then use the actual reply to select its cell.
+(B) Counts for the 15,006 training rows with a history. Each matrix entry is one possible token target.
+A missing decision ($\bot$) differs from an irrelevant rule (Irrel.). The three highlighted tokens agree
+with the example wherever an outcome is recorded. Their \emph{predicted probabilities} are added
+at inference. Counts include repeats and do not enter this sum.}
+\label{fig:decision-table}\end{figure*}

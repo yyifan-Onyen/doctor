@@ -1,0 +1,28 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrrrrr@{}}\toprule
+ & & & \multicolumn{3}{c}{Set minus turn (points)} & \multicolumn{3}{c}{Change in gap (points)} & \multicolumn{2}{c}{95\% interval for change}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-11}
+Source & Size & Key & Gap & Key & Event & Total & Key & Event & Source & Topic\\\midrule
+Dev. & 4B & Logged & $+15.28$ & $+1.48$ & $+13.80$ & --- & --- & --- & --- & ---\\
+ &  & \emph{Dev.} & $+14.93$ & $+2.08$ & $+12.85$ & --- & --- & --- & --- & ---\\
+ &  & Fit & $+16.67$ & $+3.30$ & $+13.37$ & $+1.74$ & $+2.08$ & $-0.35$ & $[-7.51,10.98]$ & ---\\
+ &  & Test & $+17.36$ & $+3.39$ & $+13.98$ & $+2.43$ & $+2.43$ & $0.00$ & $[-7.85,12.71]$ & ---\\
+\addlinespace
+ & 8B & Logged & $+4.51$ & $+5.12$ & $-0.61$ & --- & --- & --- & --- & ---\\
+ &  & \emph{Dev.} & $+3.99$ & $+4.86$ & $-0.87$ & --- & --- & --- & --- & ---\\
+ &  & Fit & $+0.87$ & $+2.34$ & $-1.48$ & $-3.12$ & $-3.30$ & $+0.17$ & $[-11.75,5.50]$ & ---\\
+ &  & Test & $-10.42$ & $-10.33$ & $-0.09$ & $-14.41$ & $-16.06$ & $+1.65$ & $[-24.94,-3.88]$ & ---\\
+\midrule
+Test & 4B & Logged & $+18.10$ & $+3.45$ & $+14.65$ & --- & --- & --- & --- & ---\\
+ &  & \emph{Test} & $+18.16$ & $+3.39$ & $+14.78$ & --- & --- & --- & --- & ---\\
+ &  & Fit & $+19.27$ & $+5.84$ & $+13.43$ & $+1.11$ & $+1.76$ & $-0.65$ & $[-2.71,4.92]$ & $[-2.96,5.17]$\\
+ &  & Dev. & $+18.42$ & $+2.02$ & $+16.41$ & $+0.26$ & $-0.94$ & $+1.20$ & $[-3.47,3.99]$ & $[-3.64,4.16]$\\
+\addlinespace
+ & 8B & Logged & $-10.16$ & $-9.26$ & $-0.90$ & --- & --- & --- & --- & ---\\
+ &  & \emph{Test} & $-10.35$ & $-9.29$ & $-1.06$ & --- & --- & --- & --- & ---\\
+ &  & Fit & $-3.45$ & $-2.38$ & $-1.07$ & $+6.90$ & $+6.40$ & $+0.50$ & $[3.08,10.72]$ & $[3.41,10.39]$\\
+ &  & Dev. & $-4.65$ & $-3.19$ & $-1.46$ & $+5.70$ & $+5.91$ & $-0.21$ & $[0.79,10.60]$ & $[0.68,10.71]$\\
+\bottomrule\end{tabular*}
+\caption{Post hoc key substitutions. Logged gives the original vLLM results. Italics indicate the same key scored again with Transformers. Fit, Dev.\ and Test name the inventory of key descriptions substituted into the source split on the left. The first three numbers decompose the difference between ranking rules by reader. The next three decompose the change from the italic row by which reader sees the new wording. Event denotes the account reader. The intervals use paired source or topic resampling.}
+\label{tab:rendered}\end{table*}

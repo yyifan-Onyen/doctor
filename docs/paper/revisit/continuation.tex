@@ -1,0 +1,34 @@
+\subsection{Predict the observed action first}
+\label{sec:continuation}
+
+In the first 8B development run the single-code model got both actions right for only one of the 24 pairs requiring the same decision. Its shuffled control predicted (Yes, No) on 261 of 283 pairs. The corresponding truth held on 149. This observation motivated a follow-up. We fixed the new comparison before its first update and before access to test records.
+
+\paragraph{Give the two actions separate positions.}
+We keep every training row. The model reads the actual reply and predicts its action first. If the other branch has a known unique label and the observed side is unambiguous, we append the other action after a space. This adds exactly one token to each of 6,670 targets. There is no loss on an end marker. A model can now learn from every first position without having to predict which branches were recorded. Such conditional prediction is related to classifier chains \citep{read2021classifier}.
+
+We relink the second labels by the previous permutation, keeping the input, first label, output length and joint counts unchanged. At least one training row has to be wrong because another has the same input but a different target. This minimum becomes 3, 2 and 2 rows after relinking. Giving the actual reply resolves most of the conflicts that arose with masked inputs. Each fit uses 28,560 action labels, 4,287,832 input tokens and the same 199 updates.
+
+\input{same-margins}
+
+\paragraph{Change association without changing confidence.}
+Given a reply to a clarification, construct both possible replies locally. For each, predict the first action from Yes, No and Ask. These are all actions seen with history in training. Without history use the four ordinary actions. For each of the three possible first actions, append its letter and score the second position. This gives eight model calls with history. Smooth each conditional with 1\% uniform mass.
+
+Write $p$ and $q$ for the two first-position distributions, and $U_{j|i}$ and $V_{i|j}$ for predictions of the opposite action. The two joint estimates $p_i U_{j|i}$ and $q_j V_{i|j}$ can disagree. Choose the table $X$ with those first-position margins minimizing the sum of KL divergences from $X$ to each estimate. Equivalently, minimize
+\[
+ \sum_{ij} X_{ij}\log\frac{X_{ij}}{\sqrt{U_{j|i}V_{i|j}}}.
+\]
+Terms in $\log p_i$ or $\log q_j$ are constant on the feasible set. Scaling the positive denominator matrix alternately to $p$ and $q$ gives the unique solution \citep{cuturi2013sinkhorn}. We stop at maximum absolute margin error below $2\times10^{-11}$. Choose the largest cell, resolving ties in row order then column order, and return the action for the actual reply. Figure~\ref{fig:preserved} illustrates why the same marginal predictions can lead to a different decision.
+
+\paragraph{Which errors can any association repair?}
+Consider a candidate cell $(i,j)$. Put $m=\min(p_i,q_j)$. If the cell can be a mode, it can be one with mass $m$. Indeed, while its mass is smaller, choose positive entries $(i,l)$ and $(k,j)$ off the target. Transfer their common minimum from each to $(i,j)$ and $(k,l)$. This preserves all margins. No entry gains more than the candidate does. Each step exhausts a donor and no donor is replenished.
+
+Subtract $m$ from the target row and column totals. Sort the remaining row totals as $r_1\ge\cdots\ge r_h$ and call the column totals $s_l$. The candidate is a possible mode, counting ties, exactly when for every $k=1,\ldots,h$,
+\[
+  \sum_{u=1}^k r_u\ \le\ \sum_l \min(s_l,k m).
+\]
+To see sufficiency, route the residual mass from rows to columns with capacity $m$ per edge. The candidate row or column is exhausted. For any $k$ rows on the source side of a cut, each column contributes at least the smaller of its demand and $k m$, attained by choosing its side. The other rows contribute their supplies. The smallest cut for that $k$ thus uses the $k$ largest supplies. The displayed inequalities are exactly the condition for a full flow. Necessity follows by adding the capacity bounds.
+
+We checked every mode in 37,753 small integer tables grouped by 2,640 margin pairs, and 1,176 linear feasibility problems with continuous margins. Counting compatible gold cells gives an optimistic ceiling. Different cases may require different associations chosen with knowledge of the target.
+
+\paragraph{Comparison.}
+We compare against independent modes, against the same first scores with conditional estimates from the relinked model, and against using that model throughout. Here the endpoint is exact success on all eligible pairs. A new Holm family covers these three contrasts at each size. Across those six changes and the six changes in single accuracy, 20,000 shared source resamples give simultaneous intervals using the maximum absolute standardized deviation. We require each adjusted $p<.05$, each paired lower bound above zero and each single lower bound at least $-1$ point. Degenerate intervals cannot qualify.

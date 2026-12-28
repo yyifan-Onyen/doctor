@@ -1,0 +1,26 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}\toprule
+& &\multicolumn{3}{c}{Per turn} &\multicolumn{3}{c}{Four together}&\multicolumn{3}{c}{Across all forms}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+Size & Reader & Key & Event & Action & Start & Reorder & Mean & Stable & Flip & Correct\\\midrule
+4B & Turn rank & 83.12 & 72.11 & 65.16 & 19.14 & 19.86 & 22.35 & 0.52 & 0.26 & 0.26\\
+ & Set rank & 91.31 & 81.37 & 76.48 & 39.71 & 43.03 & 43.02 & 11.72 & 12.76 & 9.38\\
+\addlinespace[.35em]
+ & Ends only & 50.00 & 94.66 & 50.00 & 91.41 & 2.08 & 46.74 & 0.00 & 0.00 & 0.00\\
+ & Original rule & 50.00 & 94.66 & 50.00 & 91.41 & 46.74 & 46.74 & 0.00 & 0.00 & 0.00\\
+ & One query & 100.00 & 94.66 & 94.66 & 91.41 & 91.41 & 91.41 & 100.00 & 100.00 & 91.41\\
+ & Three queries & 87.50 & 94.66 & 83.33 & 2.60 & 91.41 & 69.21 & 0.00 & 0.00 & 0.00\\
+ & Follow links & 100.00 & 94.66 & 94.66 & 91.41 & 91.41 & 91.41 & 100.00 & 100.00 & 91.41\\
+\midrule
+8B & Turn rank & 86.02 & 87.25 & 77.93 & 30.34 & 69.14 & 45.07 & 0.78 & 0.78 & 0.78\\
+ & Set rank & 78.04 & 86.90 & 72.14 & 17.71 & 56.18 & 36.06 & 0.13 & 0.13 & 0.13\\
+\addlinespace[.35em]
+ & Ends only & 50.00 & 95.31 & 50.00 & 92.06 & 1.43 & 46.74 & 0.00 & 0.00 & 0.00\\
+ & Original rule & 50.00 & 95.31 & 50.00 & 92.06 & 46.74 & 46.74 & 0.00 & 0.00 & 0.00\\
+ & One query & 75.00 & 95.31 & 73.05 & 4.04 & 92.06 & 48.05 & 0.00 & 0.00 & 0.00\\
+ & Three queries & 75.00 & 95.31 & 73.05 & 4.04 & 92.06 & 48.05 & 0.00 & 0.00 & 0.00\\
+ & Follow links & 100.00 & 95.31 & 95.31 & 92.06 & 92.06 & 92.06 & 100.00 & 100.00 & 92.06\\
+\bottomrule\end{tabular*}
+\caption{Indirect descriptions in 256 held-out interviews per run (\%). Within each size, the five lower rows share a fitted event reader. Per-turn results average all 16 variants. Start uses the original key, Reorder exchanges assertions in one sentence, and Mean averages all 16 four-turn scores. The last three columns require every order comparison to preserve the selected object, every single symbol exchange to switch it, or all 64 actions to be correct, respectively.}
+\label{tab:wordorder}\end{table*}

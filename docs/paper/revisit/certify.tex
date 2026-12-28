@@ -1,0 +1,15 @@
+\begin{table*}[t]\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}\toprule
+& & & & \multicolumn{2}{c}{Without a guess} & \multicolumn{2}{c}{With a guess} & & \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Size & Relations & Gates & Available & Order & Width & Rules & Reader & Minimum & Wins\\\midrule
+4B & Separate & 24 & 768 & 207.9 & 135.4 & 89.2 & 80.5 & 61.2 & 24/24\\
+ & Opposite & 24 & 384 & 74.4 & 32.8 & 26.7 & 24.0 & 21.0 & 21/24\\
+ & Both & 24 & 192 & 32.5 & 13.8 & 12.0 & 10.8 & 9.8 & 15/24\\
+\midrule
+8B & Separate & 24 & 768 & 203.9 & 148.0 & 80.3 & 85.6 & 67.1 & 24/24\\
+ & Opposite & 24 & 384 & 76.3 & 38.4 & 26.8 & 27.1 & 24.0 & 24/24\\
+ & Both & 24 & 192 & 36.9 & 19.2 & 14.2 & 13.5 & 12.9 & 19/24\\
+\bottomrule\end{tabular*}
+\caption{Binary queries to decide on an edit on the confirmation panels. Each row averages 24 logged proposals over 192 sources. Some recur across seeds. Separate allows independent answers to each input. Opposite links the two accounts for a given wording. Both also links restatements. Available counts unknown bits per panel. Order follows a text digest. Width prioritizes the expected reduction in the range of a gate statistic. Rules and Reader plan using unverified guesses. Minimum is the cost of the smallest sufficient set in hindsight. Wins count proposals for which Rules used fewer queries than Width. Every decision agrees with the full check.}
+\label{tab:certify}\end{table*}

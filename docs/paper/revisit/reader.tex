@@ -1,0 +1,21 @@
+\section{Reading one interview}
+\label{sec:evidence}
+\input{cancel-example}
+\paragraph{Two linked questions.}
+Let $m=0$ if the first object carries the first mark and $m=1$ otherwise. Let $r$ indicate which mark the speaker revisited. We order objects by the opening and marks alphabetically. The target object is $m\oplus r$. A fixed extractor records the two public spans, the names, the marks and the first-look evidence. For each object, a literal check admits a closing statement with a stated purpose if both occur together in a purpose sentence. A mention without the purpose denotes inability to recall under this grammar. An absent object leaves a question open. Exactly one of the three actions remains for each hypothesized object.
+
+\paragraph{Evidence checks.}
+A frozen reader receives a question about the correspondence or the personal return. It scores two answer tokens. A view may isolate one passage, reverse the choice order, ask the complementary question or rename the marked spans. For view $j$, the score
+\begin{equation}
+ s_j=\eta_j \tanh((\ell_{jA}-\ell_{jB})/2)
+\end{equation}
+is the difference of the two probabilities after normalization. Here $\ell$ is the token log likelihood and $\eta_j\in\{-1,1\}$ undoes the change of coordinates. For each question we average its scores and decode the first alternative if the average is positive. The two decoded bits determine the object. All decisions use the original, unaltered menu.
+
+\paragraph{A local naming rule.}
+Number the marks by their order in each passage (Figure~\ref{fig:cancel-example}A). Replace them with a fixed pair of words, e.g., red and blue. In the key, similarly replace the two object names in order of mention. Keep the permutations for translating the model's choices back. This operation erases which surface name was assigned to which position. The reader still needs to interpret corrections, comparisons and attribution.
+
+\paragraph{Swap property.}
+Suppose every view uses local names and a deterministic reader. A history change swaps the surface marks in exactly one passage. Its normalized text is unchanged, but the permutation mapping back to the original mark names changes parity. Every score for that passage therefore changes sign. The other passage and its scores stay fixed. With a tie broken by the first view in local coordinates, exactly one decoded bit changes. Consequently the chosen object changes. This argument assumes distinct, correctly located mark spans. It applies separately to each wording. It neither implies that the two wordings agree nor rules out choosing the wrong object twice.
+
+\paragraph{When mistakes cancel.}
+For a locally renamed reader, write $e_i$ for a key error under wording $i$ and $f_j$ for an account error under wording $j$. These error bits are unchanged by swapping the surface marks. The item prediction is correct exactly when $e_i=f_j$. The four decisions can therefore pass if $e_0=f_0$ and $e_1=f_1$, even when $e_0\ne e_1$. Requiring all 16 decisions adds the two crossed equalities. This detects errors that cancel only on aligned wordings (Figure~\ref{fig:cancel-example}B). Simultaneously getting every component wrong can still yield the right answer. We report component checks to expose this residual failure.

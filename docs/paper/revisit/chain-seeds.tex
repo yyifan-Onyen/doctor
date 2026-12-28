@@ -1,0 +1,20 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}\toprule
+ & & \multicolumn{3}{c}{Full success, six replies}&\multicolumn{2}{c}{Source}&\multicolumn{3}{c}{Turn}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(l){8-10}
+ & First reader & 27 & 37 & 47 & First & Full & Ask & Wrong & Error\\\midrule
+4B & Key and numbers & 87.30 & 87.30 & 87.30 & 87.30 & 87.30 & 50.00 & 3.64 & 7.32\\
+ & No window & 90.23 & 90.33 & 91.21 & 90.59 & 90.59 & 50.00 & 2.78 & 5.40\\
+ & Window, set & 91.80 & 92.29 & 91.99 & 92.02 & 92.02 & 50.00 & 2.41 & 4.56\\
+ & Window, turn & 91.80 & 92.19 & 91.89 & 91.96 & 91.96 & 50.00 & 2.43 & 4.59\\
+ & Adaptive, set & 92.38 & 92.38 & 92.09 & 92.29 & 92.29 & 50.00 & 2.31 & 4.39\\
+\addlinespace
+8B & Key and numbers & 85.74 & 85.74 & 85.74 & 85.74 & 85.74 & 50.00 & 4.20 & 7.67\\
+ & No window & 91.99 & 92.48 & 92.97 & 92.58 & 92.48 & 50.00 & 2.41 & 4.27\\
+ & Window, set & 92.58 & 92.58 & 92.29 & 92.58 & 92.48 & 50.00 & 2.12 & 4.13\\
+ & Window, turn & 92.58 & 92.58 & 92.29 & 92.58 & 92.48 & 50.00 & 2.12 & 4.13\\
+ & Adaptive, set & 92.77 & 92.77 & 92.58 & 92.81 & 92.71 & 50.00 & 2.12 & 4.01\\
+\bottomrule\end{tabular*}
+\caption{First readers followed by the same local check in both orders. All rates are percentages on the test set. First and Full refer to complete sources before and after requiring all six replies. Ask counts turns with a question. Wrong counts questions about the wrong item per turn. Error averages unsupported final claims over all turns and the six replies, counting a direct closure once in each condition. No window is the combined reader in Table~\ref{tab:closing}.}
+\label{tab:complete-seeds}\end{table*}

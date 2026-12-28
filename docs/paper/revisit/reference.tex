@@ -1,0 +1,26 @@
+\subsection{How much can a disputed reading change?}
+\label{sec:shared-labels}
+\input{reference-counts}
+An author can describe a different event from the one they intended. Benchmark rankings can change with incorrect labels \citep{northcutt2021pervasive} and small changes in evaluation design \citep{alzahrani2024when}. We ask how many such cases it would take to erase a positive sample difference in four-decision success. This is a sensitivity analysis added during development. It leaves the recorded answers and statistical tests intact.
+
+\paragraph{Common interpretations.}
+We keep the purpose evidence fixed. Reinterpreting which object the speaker went back to changes the action to the one licensed for the other item. That action may be a question or either summary. A new interpretation applies to all systems, sizes and runs. We consider omitting a whole source, reversing both wordings of a source together, or allowing the two wordings to be interpreted separately. In the last case we relax the assumption of a faithful restatement. In every case we keep the opposition between the two evidence states within each wording.
+
+\paragraph{How many changes could erase both advantages?}
+Let $g_b$ be the number of successes for linked search minus those for turn search at size $b$, summed over sources and three seeds. For source $i$ let $R_i$ contain each possible reduction $(x,y)$ of the two totals under a single change. A reduction can be negative. For example, changing the interpretation can favor the linked reader at 8B even if it costs the reader a success at 4B. For omission, $R_i$ contains the original contributions to both differences. We require at least one source to remain.
+
+Write $F_i(k,u)$ for the greatest reduction at 8B possible after changing $k$ of the first $i$ sources and reducing the 4B total by exactly $u$. Start at $F_0(0,0)=0$, with all other entries infeasible. For each source take the maximum of the old entry and
+\[
+ \max_{(x,y)\in R_i}F_{i-1}(k-1,u-x)+y .
+\]
+At the last source the answer is the smallest $k$ for which some $u\ge g_4$ has $F_n(k,u)\ge g_8$. This calculation respects the shared reference even when each size separately would change a different set of sources.
+
+\paragraph{The converse audit.}
+Suppose an audit could verify all original labels on a set $A$. For each source and size let $r_{ib}$ be the greatest allowed reduction, including zero. A strictly positive advantage at both sizes is guaranteed against every remaining change exactly when
+\[
+  \sum_{i\in A} r_{ib} \ge 1-g_b+\sum_i r_{ib}
+\]
+for each $b$. Indeed each size can separately attain its worst case outside $A$. We solve the same recurrence with a single vector $(r_{i4},r_{i8})$ per source and the two new thresholds. A second implementation reconstructs an attaining set and verifies the two inequalities directly. These are statements about sample means, conditional on the allowed changes. They provide no evidence about the actual rate of annotation errors.
+
+\paragraph{Positive gaps and negative gaps.}
+Table~\ref{tab:reference-set} uses the original hypothesis for both models. Because the 8B gap is already negative, the minimum number of changes needed to eliminate its positive advantage is zero. Even checking every label and finding each one correct could never establish a positive difference there. For 4B alone, the most permissive rule would require 233 disputed sources to eliminate the gain.

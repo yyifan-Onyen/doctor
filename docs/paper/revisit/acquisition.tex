@@ -1,0 +1,30 @@
+\subsection{Learning from one grade per chosen source}
+\label{sec:bit}
+\input{bit-plot}
+\input{bit-scores}
+A link can save a call to a grader even when it adds no useful training example. Existing work uses batch diversity to reduce annotation in parsing \citep{shi2021diversity} and generates counterfactual inputs for active data augmentation \citep{balashankar2023improving}. Here all inputs are available before the first query. We ask what each kind of link adds to a fixed feature map. This study followed the development results for the reader in Appendix~\ref{sec:windows}.
+
+\paragraph{Two ways to propagate a reward.}
+Let $x$ contain the features of the fixed mixture, including the weighted window, and let $y\in\{-1,1\}$ denote its target mark. With the same wording, changing just the account reverses both $x$ and $y$. Changing just the key preserves both in the coordinates used by the account reader. In either case $yx$ stays fixed. Since logistic loss depends on the signed margin, duplicating every example with its evidence change leaves the mean objective exactly the same. A restatement can instead change $yx$.
+
+We verify this distinction using the public links of Appendix~\ref{sec:replay}. On each of 240 nonarithmetic fitting sources, the two evidence states within each wording give identical signed Gram rows to within $10^{-9}$. For the second wording we can infer the required item, recover its mark in the new key, and use the new features. This is a source of extra supervision even for a learner that averages individual losses.
+
+\paragraph{Picking a set of sources.}
+For each of the three seeds we sample 192 of these 240 sources and choose a random reference turn for each. We rank these turns at random, by smallest absolute mean frozen margin, or by feature diversity. Each policy gets one binary grade per selected turn. A second version also uses its restatement with the inferred label. Both versions receive exactly the same graded actions. Two other controls select single turns from all 768 rows by diversity or at random, without a constraint on which sources can recur. All models minimize the same regularized mean loss. The rule for numeric cases stays fixed.
+
+\paragraph{Diversity.}
+We use a regularized log determinant \citep{horel2013budget}. For a source $i$, stack the two feature rows for its reference and restatement in $X_i$ and divide by $\sqrt{2}$. For single-turn selection use one unscaled row instead. Write
+\[
+ A_S=I+\sum_{i\in S}X_i^\top X_i .
+\]
+At each step we choose the largest increase in $\log\det A_S$. By the determinant identity this increase is
+\[
+ \log\det\big(I+X_i A_S^{-1}X_i^\top\big).
+\]
+Its value cannot change under a row sign reversal. It is nonnegative and decreases as the selected set grows, since $A_S^{-1}$ decreases in the positive semidefinite order. Consequently, at each step the remaining gap to the best $k$-set is at most $k$ times the best increase. Iterating gives a factor $1-(1-1/k)^k$ for the determinant objective in log units. This guarantee has no implication for classification accuracy.
+
+\paragraph{Paying for validation.}
+To apply the original screen and confirmation checks, consider only the sources where the candidate changes an action. One grade determines all correct actions in each of these sources. Unchanged sources contribute zero to every change, even when the original actions are wrong. Both checks retain their original denominators. A separate audit recomputed every fitted label and both approval decisions for each of the 240 fits. It agreed exactly. The cost of that audit is excluded from Figure~\ref{fig:bit}.
+
+\paragraph{Held-out comparison.}
+We specified 64 fitting queries for the main comparison of this follow-up, matching the number of sources in a single search screen. Among diverse sources, adding the other wording changes joint accuracy by $-0.20$ points at 4B and $+0.20$ at 8B. The paired intervals are $[-0.68,0.26]$ and $[-0.10,0.49]$. Random single turns already give 92.19\% at 8B. Validation costs more than fitting even when we reuse all implied labels (Table~\ref{tab:bit}).

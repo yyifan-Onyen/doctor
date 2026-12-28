@@ -1,0 +1,15 @@
+\subsection{When the first question is wrong}
+\label{sec:wrong-question}
+\input{chain-seeds}
+To evaluate a complete interview, we follow the selected action. Every unreported purpose in the public record has six possible replies available, even for an item the speaker did not revisit. We first record decisions for these branches. Choosing a question selects its item and the corresponding replies. Only then do we compare against the intended item.
+
+\paragraph{Information at the last turn.}
+A claim about the wrong object lacks support even when the reply gives the correct purpose for \emph{that} object. If the intended purpose was initially unreported and the interviewer asks about something else, there is no evidence for the intended purpose or for an inability to remember it. When a purpose was already available, a summary about that item can remain correct after a mistaken question. Asking twice always fails the interview but does not itself assert a false fact.
+
+\paragraph{Which errors must propagate?}
+Every first reader in Table~\ref{tab:complete-seeds} chooses an admissible action for its predicted object. Thus an incorrect first action implies a wrong object. All the restricted closing readers in Table~\ref{tab:complete-path} end with a statement about the object they asked about. Consider a turn and its six possible replies. Let $E$ indicate an incorrect first action and $L$ a correct question followed by an unsupported statement for at least one reply. In this family the indicator of any unsupported final statement equals $E+L$. The two summands are disjoint. A direct closure with no question contributes its error to $E$ alone. The unrestricted menu can instead ask again or switch objects.
+
+\paragraph{How much can any closing reader add?}
+Let $F_i$ indicate complete success for the fixed window reader and the check in both orders, requiring all six responses to each warranted question. Let $J_{im}$ be joint first-decision success for reader $m$ on source $i$. For a method with the same first actions as $m$, every possible closing policy has complete success at most $J_{im}$. Thus we can apply the procedure in Appendix~\ref{app:fixed-gap} to $J_{im}-F_i$. We average over the three runs before comparing sources. This upper bound allows even an oracle closing policy. We include the fixed first reader as a competitor, since its closing procedure could also be improved. This is a separate analysis of the 137 first readers. It makes no assumption about the joint distribution of first and last errors within an interview.
+
+\input{chain-gap}

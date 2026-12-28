@@ -1,0 +1,27 @@
+\subsection{A control that leaves every individual loss intact}
+\label{sec:quadratic}
+After local naming, the two evidence states for a given wording have the same vector of signed checks once each vector is multiplied by the direction inferred from reward. We verified equality on all fitting sources. Let $z_i$ be one such vector for wording $i\in\{0,1\}$. Define
+\begin{equation}
+ d=w^\top(z_0+z_1)/2,\quad
+ m=w^\top(z_0-z_1)/2 .
+\end{equation}
+The smaller signed margin is $d-|m|$. If a source fails, this quantity is nonpositive. This is a necessary condition since ties can resolve correctly. Consequently
+\begin{align}
+ \mathbb{1}\{\text{failure}\}
+ &\leq \max_i (1-w^\top z_i)^2\\
+ &= (|1-d|+|m|)^2 .
+ \label{eq:envelope}
+\end{align}
+The maximum bounds an error because a nonpositive margin incurs squared error at least one. The equality follows by expanding both squares. In contrast, averaging the two individual losses gives $(1-d)^2+m^2$. Permuting second wordings changes the maximum and preserves the average loss for \emph{every} $w$. This furnishes a control without changing a single individual training observation.
+
+We compare the mean maximum with two alternatives. The first minimizes the ordinary average. The second applies the triangle inequality across sources to upper bound the mean maximum by
+\begin{equation}
+ \left(\sqrt{\mathbb{E}(1-d)^2}+
+             \sqrt{\mathbb{E}m^2}\right)^2,
+\end{equation}
+where expectations are empirical. For the two bounds we also train with a uniformly sampled permutation without fixed points of the second wordings. The original training examples, feature scales, initial vector and budget are the same in every comparison. The output on a new interview uses only that interview.
+
+We use 1,280 action rewards to orient the vectors. Each trial fits 256 of the 320 sources with a fixed penalty $10^{-3}\|w\|^2$, nonnegative weights and no intercept. We add $10^{-6}$ inside each square root for differentiability, including those for the absolute values in Eq.~\ref{eq:envelope}. We check that reordering examples preserves the value and gradient of the ordinary objective, verify directional derivatives numerically and test the bounds on the learned and random weights. Both bounds concern the observed sources. Neither controls generalization.
+
+On the development split the distinction matters. For 8B with local and lexical checks, replacing the average by the maximum reduces the training fraction with nonpositive minimum margin from 27.1\% to 8.3\%. Yet joint success on development is 69.1\% and 68.6\%, respectively. We retain all five training conditions for separate evaluation.
+

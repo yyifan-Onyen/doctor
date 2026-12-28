@@ -1,0 +1,18 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Calibration} &\multicolumn{4}{c}{Evaluation}&\multicolumn{3}{c}{4B} & \multicolumn{3}{c}{8B}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(lr){8-10}\cmidrule(l){11-13}
+Bank & Strict & Copy & Echoes & Invalid & Strict & Copy & Full & Split & Other & Full & Split & Other\\
+\midrule
+Joint keys & 9/20 & 18/20 & 40/72 & 0 & 0/9 & 8/9 & 8 & 8 & 8 & 8 & 8 & 8\\
+Split keys & 9/20 & 18/20 & 87/1136 & 1 & 33/142 & 52/142 & 16 & 39 & 39 & 24 & 38 & 41\\
+\addlinespace[2pt]
+Generated & 21/24 & 23/24 & 143/1408 & 2 & 25/88 & 38/88 & 10 & 4 & 0 & 6 & 21 & 0\\
+Fixed & 21/24 & 23/24 & 54/1408 & 8 & 52/88 & 76/88 & 34 & 7 & 0 & 32 & 30 & 0\\
+Crossed & 21/24 & 23/24 & 45/1376 & 3 & 20/43 & 29/43 & 4 & 0 & 18 & 3 & 1 & 20\\
+\bottomrule
+\end{tabular*}
+\caption{Scorer sensitivity on development diagnostics. Strict requires a letter with at most a period. Copy also accepts an exact repetition of the selected option and its letter. Echoes counts judgments rescued this way. Invalid counts those still malformed. The next two columns count units passing every check. Scores at right count successes on the Copy subset. Full uses two whole-input readings. Split uses two local judgments. Other uses mention order for keys, the quotation rule for the next two banks and neutral names with masking for the last bank.}
+\label{tab:option-echo}\end{table*}

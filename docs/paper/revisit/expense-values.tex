@@ -1,0 +1,60 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule & \multicolumn{4}{c}{4B} & \multicolumn{4}{c}{8B}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Training policy & Feedback & In (M) & Out (k) & Hours & Feedback & In (M) & Out (k) & Hours\\
+\midrule
+Linked search & 32768 & 21.62 & 135.5 & -- & 32768 & 19.33 & 113.7 & --\\
+Hidden links & 32768 & 19.74 & 119.1 & -- & 32768 & 20.20 & 121.9 & --\\
+Single round & 32768 & 14.80 & 92.2 & -- & 32768 & 14.80 & 92.2 & --\\
+Prompt search & 24576 & 9.61 & 24.6 & -- & 24576 & 9.61 & 24.6 & --\\
+\addlinespace[3pt]
+GEPA & 8335 & 6.38 & 53.5 & 0.067 & 12785 & 10.86 & 62.6 & 0.119\\
+ACE & 28192 & 40.95 & 510.6 & 0.110 & 28173 & 41.37 & 513.5 & 0.164\\
+Experience & 31744 & 15.91 & 77.0 & 0.035 & 31744 & 15.40 & 111.0 & 0.044\\
+\addlinespace[3pt]
+SFT menu & 32768 & 12.51 & 32.8 & 0.697 & 32768 & 12.51 & 32.8 & 1.111\\
+GRPO menu & 32768 & 12.51 & 32.8 & 0.380 & 32768 & 12.51 & 32.8 & 0.540\\
+PPO menu & 32768 & 12.51 & 32.8 & 1.130 & 32768 & 12.51 & 32.8 & 1.683\\
+\addlinespace[3pt]
+SFT local & 32768 & 4.45 & 32.8 & 0.342 & 32768 & 4.45 & 32.8 & 0.546\\
+GRPO local & 32768 & 4.45 & 32.8 & 0.142 & 32768 & 4.45 & 32.8 & 0.202\\
+\addlinespace[3pt]
+SFT binary & 32768 & 9.55 & 32.8 & 0.793 & 32768 & 9.55 & 32.8 & 1.007\\
+GRPO binary & 32768 & 9.55 & 32.8 & 0.323 & 32768 & 9.55 & 32.8 & 0.419\\
+\bottomrule\end{tabular*}
+\caption{Mean per run on seeds 27, 37 and 47. Single round is deterministic. Token counts cover model requests during selection or the scored collection of training actions. One million input tokens and one thousand output tokens are denoted by M and k. Hours measure the external optimizer including its local model requests, or the trainer itself for adapter runs. Cached search has no independent end-to-end GPU timing.}
+\label{tab:fit-bill}\end{table*}
+
+\paragraph{Where do the tokens go?}
+Table~\ref{tab:fit-bill} counts a repeated action or passage every time the algorithm needs it. An evidence reader may call the model several times before receiving one score. The bank of passage readings is shared across searches. Prompt optimization includes all private calls for reflection and revision. Searches have a budget ceiling and can stop early. We did not spend unused scores on new restarts.
+
+For supervised training we count inputs used to draw candidates, including rejected examples. The same logits can supply several samples. For online learning we count the inputs and outputs of all scored rollouts. These counts exclude gradient computation, repeated passes on accepted examples, and extra passes through reference policies or value heads. They measure exposure and cannot be converted directly to hardware time.
+
+\paragraph{Did reflection finish?}
+ACE reaches its 360-token limit on 3,167/3,167 private reflections at 4B and 3,110/3,111 at 8B. GEPA reaches its 650-token limit on 45/240 and 190/240. No reflection input requires truncation. A partial reflection can still inform an update, but a missing instruction or a broken structured response could penalize these baselines. The ranking applies to the specified budgets and interfaces.
+
+\paragraph{How much time is shared?}
+The 42 adapter runs in Table~\ref{tab:fit-bill} record 27.94 trainer hours. From launch to completion the same processes span 28.19 hours summed separately or 23.54 H100 hours after taking the union of their intervals on each physical card. This excludes separate preprocessing, inference and all diagnostic runs. Sharing a card with other work can increase elapsed time.
+
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule & \multicolumn{4}{c}{4B} & \multicolumn{4}{c}{8B}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Policy & Calls & Tokens & p50 & p95 & Calls & Tokens & p50 & p95\\
+\midrule
+Raw & 1.0 & 379 & 16.64 & 17.92 & 1.0 & 379 & 19.21 & 21.70\\
+Program & 0.0 & 0 & 0.21 & 0.28 & 0.0 & 0 & 0.19 & 0.29\\
+Numbered & 3.0 & 319 & 22.78 & 24.48 & 3.0 & 319 & 23.86 & 25.44\\
+Canonical & 2.0 & 215 & 22.96 & 24.09 & 2.0 & 215 & 23.95 & 25.15\\
+Symmetric & 6.0 & 643 & 24.54 & 25.54 & 6.0 & 643 & 27.75 & 31.77\\
+Linked & 4.7 & 710 & 25.70 & 27.90 & 3.7 & 605 & 29.03 & 30.58\\
+Hidden & 3.3 & 562 & 23.91 & 25.73 & 4.3 & 677 & 29.73 & 31.22\\
+SFT & 1.0 & 379 & 21.27 & 23.32 & 1.0 & 379 & 24.79 & 27.09\\
+GRPO & 1.0 & 379 & 21.17 & 23.25 & 1.0 & 379 & 24.65 & 26.73\\
+PPO & 1.0 & 379 & 21.02 & 22.77 & 1.0 & 379 & 24.66 & 27.58\\
+\bottomrule\end{tabular*}
+\caption{Single-input decision time in milliseconds for 32 development interviews, one per account type and status. We use three warm-ups, then reset the prefix and parsing caches before each input. The engine reported 0 unsuccessful prefix resets in 1,280 measurements. Calls and input plus output tokens are medians. For policies with multiple seeds we report the mean of the three per-seed summaries. Model loading and the final summary are excluded.}
+\label{tab:fit-latency}\end{table*}

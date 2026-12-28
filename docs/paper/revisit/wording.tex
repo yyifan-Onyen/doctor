@@ -1,0 +1,13 @@
+\subsection{Two accounts written one link at a time}
+\label{sec:free-keys}
+\input{key-counts}
+Can the reading strategy of Appendix~\ref{sec:middle} handle new wording? We asked Qwen3-14B to write a two-sentence key. Many requests yielded the very same key. Among 128 outputs we counted nine distinct usable forms, 104 duplicates and 15 failures of the format or mention checks. The two full readings solved every one of the nine, leaving no room for an improvement. We retain these results and report a separate study designed after inspecting the repetition.
+
+\paragraph{Independent sentences.}
+The same author wrote 256 sentences about which object took which shape and 256 about which shape took which colour. Each request supplied just one assignment. We replaced objects, shapes and colours with role tokens for duplicate detection. We retained 172 distinct conforming sentences on the object side and 142 on the colour side. We shuffled each list independently using fixed keys and paired them without reuse, leaving 30 unmatched sentences. We also randomized sentence order. Each of the 142 keys gives four decisions about an object and a colour. These are component decisions. Each key contributes once regardless of how often a particular phrase occurred during writing.
+
+\paragraph{Two different failures.}
+For 4B, supplying the names of the intermediate shapes lets the model get both links right on 96 keys. Even on those same keys, two readings of the whole text fail to resolve all four orientations in 75 cases. Among the 85 keys with two correct links for 8B, the corresponding count is 48. Two \emph{wrong} links can also produce the right answer. This happens twice at 4B and once at 8B. The blind procedure identifies an unambiguous pair of connecting words on only 104 keys. On all 142, using mention order wherever possible already beats local neural decisions at both sizes (Table~\ref{tab:key-transfer}). The results support a claim about preserving the intermediate correspondence. They offer little evidence for a general ability to interpret unconstrained language.
+
+\paragraph{Checking the author's intent.}
+A generated sentence can contradict the assignment in the request. We give Mistral Small 3.2 (24B) each isolated sentence and ask it to recover the association or report uncertainty. We reverse the options and separately exchange the words at the middle of the path. The checked subset requires all eight responses to agree with the intended association. This agreement can favor regular formulations and systematic shortcuts shared with the evaluated models. We retain the entire bank as the main denominator.

@@ -1,0 +1,25 @@
+\section{Development results}
+\input{interventions}
+\input{menu-summary}
+\input{menu-interval}
+\paragraph{Changing with the evidence.}
+Neither model solves a single development source using the six-action prompt. Replacing the menu with two objects and averaging over both orders helps only modestly. Isolating the passages and then naming marks locally gives much larger gains (Figure~\ref{fig:change}). For the one-view local readers, 4B gets both descriptions of the key right on all 192 sources. The 8B reader misses 48 of them, all in the indirect-key condition. The more capable model on a given component can depend on the question wording.
+
+\paragraph{An exact guarantee with a large error rate.}
+The local naming rule always changes the selected object. Yet the three-view 4B reader solves only 76 of 192 sets. It misreads the key in at least one wording on every source involving a correction or indirect description. Crossing the two wordings exposes three of its successes as cancellations, leaving 73. With 8B, 83 sets survive all 16 decisions, including one where both readers are wrong on both wordings.
+
+\paragraph{How much of the result is a parser?}
+A strong hand program resolves the key by matching the known template family, compares clock times and durations, and uses lexical patterns for other accounts. It solves 152 of 192 sources. Keeping the explicit key and number rules, but using a three-view reader for the remaining accounts, gives 174 correct sets at 4B and 180 at 8B. Both counts survive independent changes of wording and labels. This comparator has detailed knowledge of the public grammar. Its results set a high bar for learning a reader.
+
+\paragraph{Searching with linked examples.}
+Table~\ref{tab:menu-summary} separates how we read an interview from how we optimize that reader. At 4B, ranking repairs by whole sets raises joint success by 15.28 percentage points compared with ranking by turns. At 8B the difference is 4.51 points, while turn accuracy falls by 4.60 points. Unsupported closures increase by 2.26 points. Figure~\ref{fig:main-estimate} shows substantial variation across seeds. At 4B the linked policy gains 42 and 44 sets on the first two runs and only two on the third. At 8B one seed reverses the comparison. Appendix~\ref{sec:individual-runs} gives the scores.
+
+\paragraph{What the window buys.}
+With the same hand-built key and arithmetic rules, fitting a window reader raises joint success from 90.62\% to 98.26\% at 4B and from 93.75\% to 98.44\% at 8B. Averaging the losses over turns instead changes neither result by more than 0.18 points. The representation appears to do much of the work. These development interviews informed its design.
+
+\input{chain-main}
+\paragraph{From question to summary.}
+At 8B, a 98.44\% first-decision score yields only 71.35\% complete interviews. We isolate one remaining question. Can the speaker give the reason for the \emph{initial} look? We show the question and reply alone, average scores for the two orders of yes and no, and require a literal match to the proposed reason before asserting it. We keep the chosen object fixed.
+
+\paragraph{Which mistakes remain?}
+For each question we test six replies, including one in which the speaker gives a reason for returning but forgets the initial reason. Table~\ref{tab:complete-path} follows the item the interviewer actually asked about. With both orders, all three runs at both sizes retain every first-decision success on these six forms. Yet 0.87\% of 4B turns can still end with a false claim. A wrong question commits the interviewer to the wrong object. Appendix~\ref{sec:wrong-question} quantifies this effect. The literal match also fails on paraphrased reasons (Appendix~\ref{sec:purpose}).

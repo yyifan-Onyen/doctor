@@ -1,0 +1,61 @@
+\section{Which words change the ranking?}
+\label{app:key-change}
+\input{key-change-plot}
+\input{key-change-table}
+After seeing the sign reversal, we asked how much of it we could reproduce by changing only the description of the key. The procedure and the list of model calls were recorded before scoring the new keys. This experiment is exploratory. We hold the search outcomes fixed throughout.
+
+\paragraph{Two readings, two orders of replacement.}
+Let $J_{ka}$ be success on all four turns when the key is read by procedure $k$ and the account by procedure $a$. Zero indexes the procedure found by turn ranking and one the procedure found by set ranking. For each source and seed define
+\begin{align*}
+ K &= \tfrac12 (J_{10}-J_{00}+J_{11}-J_{01}),\\
+ A &= \tfrac12 (J_{01}-J_{00}+J_{11}-J_{10}).
+\end{align*}
+Then $K+A=J_{11}-J_{00}$. The allocation splits an interaction equally. This identity requires neither independence nor a claim about how a reader reasons. The two procedures share their account rule in two of the three 8B pairs. There is consequently less opportunity for differences on that channel.
+
+\paragraph{A controlled rewrite.}
+Each inventory supplies two ways of describing each of four key families. For example, in the indirect family, two positions in a list can replace two symbols (Figure~\ref{fig:key-change}). We recovered the generating assignment by matching the public key. We then used the corresponding description from each of the three inventories, preserving the two orders of mention, the intended mapping and every word outside the key. We checked the unique action and both changes of evidence again for all 4,864 turns. The descriptions can differ in length and in what one must infer. They need only agree about the final mapping.
+
+Some prompts ask about one passage while displaying both. To separate the effects of seeing a new key, let $D_{uv}$ be the gap between the two ranking rules with version $u$ visible to the key reader and version $v$ visible to the account reader. Here zero denotes the original and one the replacement. Applying the same two equations with $D$ in place of $J$ allocates the \emph{change} in the gap. The mixed versions are interventions on the inputs to the two readers. No single interview contains both descriptions.
+
+\paragraph{Numerical controls.}
+We recomputed all three versions with the same Transformers implementation, including the original. Each size used one sorted run in bfloat16 with scaled dot-product attention, batches of 32 and no prefix cache. Deduplication by complete query left 46,268 and 35,268 inputs. We retain the original vLLM scores for all primary comparisons.
+
+For each split we report approximate simultaneous 95\% intervals for 42 contrasts. At each size these cover four gaps and their two contributions per gap, two changes and their two contributions per change, and the difference in gap between implementations. Four further contrasts compare gaps across models. We resample sources 20,000 times and retain all arms and seeds together. We divide deviations from the observed estimate by the bootstrap standard deviation of each contrast and use the 95th percentile of the maximum absolute value as the common multiplier. Constant columns contribute zero. A separate analysis resamples 87 topics on the held-out split. Intervals condition on the fitted procedures and the chosen wording inventories. Individual key families in the figure are descriptive.
+
+\paragraph{Effect of the implementation.}
+With the original held-out wording, switching engines changes 198 decisions for turn ranking and 174 for set ranking at 4B, out of 12,288 in each case. At 8B the corresponding counts are 152 and 136. The 8B gap moves by $-0.20$ points with simultaneous interval $[-1.22,0.83]$. The original analysis retains its scores.
+
+\paragraph{An asymmetric change.}
+At 8B on development sources, replacing only the key with its test version takes the estimated gap from $+3.99$ to $-10.42$ points (Table~\ref{tab:rendered}). Of this 14.41-point fall, 16.06 comes from showing the description to the key reader. Showing it to the account reader offsets 1.65. The indirect family has the largest movement, from $+36.11$ to $-24.31$ on 48 sources. The positive starting gap itself is uncertain, with interval $[-3.70,11.69]$.
+
+The reverse intervention on held-out sources recovers 5.70 points, with very similar intervals by source and by topic. It does not restore a positive gap. Among indirect keys the difference rises from $-13.80$ to $+21.22$ points. Among corrections it falls from $-19.66$ to $-28.26$. At 4B all three inventories give the set search a gain of at least 18 points on the same held-out cases. These comparisons isolate the substitution of a key on each split. They do not isolate the effects of new authors, new accounts or particular words within a key.
+
+\subsection{Moving an assertion or changing its meaning}
+\label{sec:symbol-reorder}
+\input{symbol-plot}
+\input{symbol-table}
+
+Consider the following key, with object names standardized for readability.
+\begin{quote}\small
+I put a star by the card and a ring by the slip. The ring is red and the star is blue.
+\end{quote}
+Red designates the slip. Reversing the order of the two assertions in the first sentence leaves red on the slip. Exchanging just \emph{star} and \emph{ring} in that sentence makes red designate the card. All three descriptions contain the same words.
+
+\paragraph{Four independent changes.}
+In each sentence we can reorder its two assertions, exchange the symbol names, do both or do neither. Let $s_1,s_2$ indicate the two symbol exchanges. If $y$ indexes the object originally associated with the first color in alphabetical order, the new object is $y\oplus s_1\oplus s_2$. Neither reordering enters this expression. The account has stayed the same. We check the target by parsing the two sentences separately and following the resulting associations. We also verify that the legal action agrees with the corresponding original interview.
+
+We apply all 16 operations to all four turns of each of 256 held-out sources with indirect descriptions. The resulting 16,384 turns contain 12,352 distinct visible inputs and 8,192 distinct keys. For both tokenizers, every set of 16 preserves the exact multiset of tokens in both full-interview queries, including the chat template. We run the previously selected procedures without a new search, using the second implementation above. This analysis followed the changes in Table~\ref{tab:rendered}.
+
+\paragraph{Does reordering remove the reversal?}
+At 8B, reordering the assertions in one sentence raises turn ranking from 30.34 to 69.14 and set ranking from 17.71 to 56.18 (Table~\ref{tab:wordorder}). The gap barely moves. Its change is $-0.33$ points $[-7.13,6.48]$ from a starting value of $-12.63$ $[-19.15,-6.11]$. At 4B it changes by $+2.60$ $[-2.21,7.42]$ from $+20.57$ $[15.29,25.86]$. We average over the two choices of sentence. Intervals use 20,000 paired resamples of sources, retaining the three runs and controlling jointly for these four comparisons. We cannot establish equivalence from these intervals.
+
+\paragraph{What solves all forms?}
+To isolate the key, five further procedures share the fixed mixture of account readings trained with the set loss (Section~\ref{sec:windows}). \emph{Ends only} uses the original relation between the orders of the objects and the colors. It ignores the intervening symbols. This solves over 91\% of the original sets, yet fails on every source when required to solve all 64 decisions (Figure~\ref{fig:wordorder}). \emph{Original rule} uses the hand-written parser unchanged. \emph{Follow links} explicitly pairs each object with its symbol and each symbol with its color. This grammar-specific rule gets all keys right. It solves all forms for 91.41 and 92.06\% of sources, respectively. Every failure comes from reading the account.
+
+\paragraph{Eight distinct questions.}
+The remaining two procedures normalize object and color names by local order, then ask one question or pool three views. Each view has just eight distinct prompts. Each occurs 2,048 times. The single 4B query appears to match the explicit parser. Two of the eight prompts have exactly equal scores for A and B in bfloat16. Both favor A under the registered rule and both happen to require A. Changing only ties to B leaves the original four-turn score at 91.41\%, but lowers its average over forms to 47.01\% and its success on all 64 decisions to zero. At 8B the single query gets six prompts right with no ties. The 256 sources give considerable variation in accounts but little evidence of generalization to new keys.
+
+\paragraph{Rechecking the two ties.}
+We ran the 24 normalized key queries again on a CPU in single precision, batching by length without padding. The two tied 4B margins for A over B became $+0.879$ and $-0.238$. The single view now gets seven of eight keys right and no source survives all 64 decisions. All eight signs at 8B agree across implementations. Hardware, batching and precision changed together.
+
+We also replaced \emph{star, ring} with 16 more pairs, including \emph{heart, cross} and \emph{bird, fish}. All names occupy one token in context. With the single view the 4B reader gets 116 of these 128 key questions right and the 8B reader gets 102. Only seven pairs at 4B and one at 8B yield eight correct readings. Pooling three views gives 101 and 92 correct readings, respectively. This is a fixed list selected for diagnosis after seeing the original scores. We do not use the new readings to select a policy.
