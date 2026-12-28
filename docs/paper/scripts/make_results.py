@@ -207,6 +207,11 @@ def ablation_table(groups, pending=False):
     if not L:
         return None
     size_text = r"\TODO{number of patients and seeds}" if pending else "Means over {} patients, seed 0 only".format(*size({p: {s: r for s, r in g.items() if s in ABLATIONS} for p, g in groups.items()}))
+    plan = [("qwen4b", "think")] + [("qwen8b", s) for s in ABLATIONS if s not in NAMES]
+    late = [] if pending else [f"{ABLATIONS[s]} ({POOLS[pool]})" for pool, s in plan if s not in groups.get(pool, {})]
+    if late:
+        print("ablation table: planned runs that are not complete:", ", ".join(late))
+        size_text += ". Planned, but not finished for all patients: " + ", ".join(late)
     return ("\\begin{table}[t]\n\\centering\\footnotesize\\setlength{\\tabcolsep}{2pt}\n"
             f"\\begin{{tabular*}}{{\\linewidth}}{{@{{\\extracolsep{{\\fill}}}}l{'c' * len(ABL)}@{{}}}}\n\\toprule\n\\textbf{{System}} & "
             + " & ".join(rf"\textbf{{{h}}}{ARROW[a]}" for h, a, _ in ABL.values()) + " \\\\\n" + "\n".join(L) +

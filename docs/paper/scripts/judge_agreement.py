@@ -66,7 +66,7 @@ for (pool, system), v in sorted(pairs.items()):
           f"reassurance {100 * np.mean([np.mean(d[1][0]) for d in v if d[1][0]]):5.1f} / {100 * np.mean([np.mean(d[1][1]) for d in v if d[1][1]]):5.1f}")
     print("      per milestone, yes: " + ", ".join(f"{m['id']} {sum(d[0][0][k] for d in v)}/{sum(d[0][1][k] for d in v)}" for k, m in enumerate(core)))
 if a.tex:
-    pct = lambda x, y: f"{100 * np.mean(np.array(x) == np.array(y)):.0f}"
+    pct = lambda x, y: f"{100 * np.mean(np.array(x) == np.array(y)):.1f}"
     num = lambda v: "--" if np.isnan(v) else f"{v:.2f}".replace("0.", ".", 1).replace("-", "$-$")
     rows = []
     for k, m in enumerate(core):

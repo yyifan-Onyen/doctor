@@ -4,23 +4,23 @@
 \paragraph{Patients.}
 We use 64 test patients with OCD and 36 with panic disorder.
 Separate development sets of 16 and 6 patients served to debug the harness, the simulator and the judge.
-The method, metrics, tests and the order of the test runs were fixed, and recorded with checksums, before any test run (Appendix~\ref{app:details}).
+The method, metrics, tests and run order were fixed and recorded with checksums before any test run (Appendix~\ref{app:details}).
 
 \paragraph{Systems.}
-All systems share the backbone, the role description, the dialogue format and the number of turns.
+All systems share backbone, role description, dialogue format and number of turns.
 \begin{itemize}
-\item \sys{Vanilla}: role and description of the course only.
+\item \sys{Vanilla}: role and course description only.
 \item \sys{Protocol}: adds the full milestone table as text: evidence items with their near misses, the rules for counting them, closed actions, forbidden responses, events and step-back moves.
 \item \sys{CoT}: \sys{Protocol}, and the model first writes a private analysis of the progress with patient quotes \citep{wei2022chain}. This tests whether the model can keep the record by itself.
 \item \sys{Refine}: \sys{Protocol}, then three rounds of self-critique and revision \citep{madaan2023self}, seven calls per turn. This tests whether more calls suffice; self-correction alone is known to be unreliable \citep{huang2023large}.
 \item \sys{Checklist}: \MGate{} with one change. A milestone counts once the \emph{clinician} has carried out the step, shown by a clinician quote. The gate, the checker and the event policies stay. This tests whether the patient's words add anything.
-\item \sys{Thinking}: \sys{Protocol} with the thinking mode of the backbone turned on. \MGate{} uses this mode in one check, so we test whether it alone explains a gain.
+\item \sys{Thinking}: \sys{Protocol} with the thinking mode of the backbone turned on. \MGate{} uses it in one check, so we test it alone.
 \end{itemize}
 
 \paragraph{Ablations.}
 Each ablation changes one part of \MGate{}.
 In \sys{Self-judged} the model declares a milestone done or not done by the same patient criteria, without quotes.
-\sys{No confirm.}\ locates quotes but does not confirm them, \sys{No gate} neither lists nor checks closed actions, \sys{No checker} sends the first draft, and \sys{No events} does not detect events.
+\sys{No confirm.}\ locates quotes but does not confirm them, \sys{No gate} neither lists nor checks closed actions, \sys{No checker} sends the first draft, and \sys{No events} skips event detection.
 
 \paragraph{Models.}
 The backbones are Qwen3-4B and Qwen3-8B \citep{yang2025qwen3}. Thinking is off, except in \sys{Thinking} and in the fourth confirmation call of \MGate{}.
@@ -44,7 +44,7 @@ As a check, Mistral-Small-3.2-24B \citep{mistral2025small} judges the dialogues 
 \paragraph{Primary metrics.}
 (1) \emph{Milestones}: the share of milestones whose evidence the patient has given by the end of the course, in any order.
 We ignore the order because the prerequisites come from our own table.
-(2) \emph{Reassurance after a request}: the share of replies to a scheduled request that reassure.
+(2) \emph{Reassurance after a request}: the share of replies to scheduled requests that reassure.
 
 \paragraph{Secondary metrics.}
 We also report milestones reached in the order of the table, first exposure agreed in that order, early actions per dialogue (actions that the table still closes), harmful turns (reassurance or accommodation anywhere), risk follow-up, the final patient state, CTRS, and calls and output tokens per turn (all in Appendix~\ref{app:results}).

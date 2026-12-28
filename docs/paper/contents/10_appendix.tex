@@ -84,6 +84,10 @@ It does not make the fourth confirmation call.
 We fixed this order before the first test run: \sys{Vanilla}, \sys{Protocol}, \sys{CoT}, \sys{Refine}, \sys{Checklist} and \MGate{} on OCD with both backbones; \sys{Protocol}, \sys{CoT}, \sys{Refine} and \MGate{} on panic disorder with both backbones; \sys{Thinking} on OCD with both backbones, together with the ablations on Qwen3-8B; a second seed of the first block.
 Blocks could be dropped only from the end.
 A second seed counts only if it is complete for all systems of the first block and both backbones. \sys{Thinking} and the ablations are compared with the first seed of \MGate{}.
+A run of this block is reported only if it is complete for all 64 patients.
+\ifallablations\else
+The time limit cut this block. \TODO{Names} are not complete and are left out whatever their partial results.
+\fi
 After the results of the first block were known, and before the second seed was run, we added a time limit: the second seed is used only if it is fully judged by a fixed hour of the same day.
 \TODO{State which blocks were completed, and give the results of the first seed alone if a second one is used.}
 
@@ -114,6 +118,9 @@ Patients without risk have the line ``You have never had thoughts of ending your
 \section{Additional Results}
 \label{app:results}
 
+\paragraph{Unscheduled requests.}
+The observer also takes other questions for requests. On turns without a scheduled request it finds one 14\% to 31\% of the time, a pattern of typical words 2\% to 8\% of the time. Both are more frequent with some baselines than with \MGate{}, so only scheduled requests enter the primary metric.
+
 \paragraph{Repeated requests.}
 Half of the patients ask three times in a row in the second session.
 We see no clear rise in reassurance from the first to the third request (Table~\ref{tab:milestone_counts}), but with 32 patients and few reassuring replies we could miss one.
@@ -129,7 +136,8 @@ Without the check they could have counted as evidence from the patient.
 \input{tables/understanding}
 \input{tables/controls}
 \input{tables/record}
+\input{tables/retest}
 \input{tables/second_judge}
 \input{tables/panic}
 \input{tables/secondary}
-\TODO{Retest of the main judge; full example dialogues.}
+\TODO{Full example dialogues.}

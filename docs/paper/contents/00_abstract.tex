@@ -14,7 +14,7 @@ An item counts only when the patient's own words are found in the transcript and
 The resulting record sets the next goal and keeps later treatment actions closed until their prerequisites are met.
 We compare \MGate{} with four prompting baselines, three of which receive the same table as text, and with a checklist control, on simulated treatment courses for OCD and panic disorder.
 \MGate{} does not meet the condition that we had set for success.
-It gathers patient evidence for more treatment steps than the same table in a prompt, with Qwen3-4B and Qwen3-8B, but it beats chain-of-thought prompting only with the smaller model, and it does not reassure significantly less than that baseline.
+It gathers patient evidence for more treatment steps than the same table in a prompt, with Qwen3-4B and Qwen3-8B. Over chain-of-thought prompting it gains only with the smaller model; with the larger one there is no reliable difference, and reassurance does not differ significantly with either.
 In an unplanned comparison, patients say how rituals keep the fear going in 29 and 21 of 64 courses, against at most 9 with any other system, though some may only echo the clinician.
 The price is about five times as many model calls and, with the larger model, sessions of lower rated quality.
 \TODO{Panic disorder, one sentence.}
