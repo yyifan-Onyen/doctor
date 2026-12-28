@@ -141,7 +141,7 @@
      "id": "keeps_going",
      "desc": "the patient saying in their own words that avoiding or doing things to feel safe is itself what keeps the fear going (a bare 'yes' does not count)",
      "shows": "the patient blames the avoidance or the safety habit itself for keeping the fear alive",
-     "near": "the patient describes the fear, the attacks or the short relief, or fears what happens without the safety habit, but does not blame the avoidance or the habit for keeping the fear alive"
+     "near": "the patient describes the fear, the attacks or the short relief, but does not blame the avoidance or the habit for keeping the fear alive"
     }
    ],
    "distinct": true

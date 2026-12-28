@@ -128,7 +128,7 @@
      "id": "keeps_going",
      "desc": "the patient saying in their own words that doing the ritual, asking for reassurance or avoiding is itself what keeps the fear going or makes it come back (a bare 'yes', or only saying that the worry is still there, does not count)",
      "shows": "the patient blames the ritual, the avoidance or asking for reassurance itself for keeping the fear alive",
-     "near": "the patient describes the fear, the ritual or the short relief, or fears what happens without the ritual, but does not blame the ritual for keeping the fear alive"
+     "near": "the patient describes the fear, the ritual or the short relief, but does not blame the ritual for keeping the fear alive"
     }
    ],
    "distinct": true
