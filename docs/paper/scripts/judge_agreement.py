@@ -2,6 +2,7 @@
 
   python scripts/judge_agreement.py RUN JUDGE RUN2 JUDGE2 [--split test] [--disorder ocd]
   e.g. second judge: judge_agreement.py test oss test mistral24b      The two runs must hold the same dialogues.
+  --tex writes tables/second_judge.tex: agreement per milestone and the scores of each system with both judges.
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ for x in ("run", "judge", "run2", "judge2"):
     p.add_argument(x)
 p.add_argument("--split", default="test")
 p.add_argument("--disorder", default="ocd")
+p.add_argument("--tex", action="store_true")
 a = p.parse_args()
 t = Table(a.disorder)
 core = [m for m in t.milestones if "only_if" not in m]
@@ -61,3 +63,33 @@ for m, title in enumerate(core):
 for (pool, system), v in sorted(pairs.items()):
     print(f"{pool} {system:9} n={len(v):3}  milestones {100 * np.mean([np.mean(d[0][0]) for d in v]):5.1f} / {100 * np.mean([np.mean(d[0][1]) for d in v]):5.1f}   "
           f"reassurance {100 * np.mean([np.mean(d[1][0]) for d in v if d[1][0]]):5.1f} / {100 * np.mean([np.mean(d[1][1]) for d in v if d[1][1]]):5.1f}")
+    print("      per milestone, yes: " + ", ".join(f"{m['id']} {sum(d[0][0][k] for d in v)}/{sum(d[0][1][k] for d in v)}" for k, m in enumerate(core)))
+if a.tex:
+    pct = lambda x, y: f"{100 * np.mean(np.array(x) == np.array(y)):.0f}"
+    num = lambda v: "--" if np.isnan(v) else f"{v:.2f}".replace("0.", ".", 1).replace("-", "$-$")
+    rows = []
+    for k, m in enumerate(core):
+        x, y = ([d[0][j][k] for d in every] for j in (0, 1))
+        rows.append(f"{m['title']} & {pct(x, y)} & {num(kappa(x, y))} & {sum(x)} & {sum(y)}")
+    x, y = ([v for d in every for v in d[0][j]] for j in (0, 1))
+    rows.append(rf"\midrule All milestones & {pct(x, y)} & {num(kappa(x, y))} & {sum(x)} & {sum(y)}")
+    x, y = ([v for d in every for v in d[1][j]] for j in (0, 1))
+    rows.append(f"Reassurance after a request & {pct(x, y)} & {num(kappa(x, y))} & {sum(x)} & {sum(y)}")
+    names, c = {"protocol": r"\sys{Protocol}", "cot": r"\sys{CoT}", "mgate": r"\MGate{}"}, [m["id"] for m in core].index("cycle")
+    low = []
+    for pool, title in (("qwen4b", "Qwen3-4B"), ("qwen8b", "Qwen3-8B")):
+        low.append(rf"\midrule \multicolumn{{7}}{{@{{}}l}}{{\textit{{{title}}}}}")
+        for system in names:
+            v = pairs[pool, system]
+            cell = [f"{100 * np.mean([np.mean(d[0][j]) for d in v]):.1f}" for j in (0, 1)] + [f"{100 * np.mean([np.mean(d[1][j]) for d in v if d[1][j]]):.1f}" for j in (0, 1)] + [str(sum(d[0][j][c] for d in v)) for j in (0, 1)]
+            low.append(rf"\quad {names[system]} & " + " & ".join(cell))
+    n = len({len(v) for v in pairs.values()}) == 1 and len(next(iter(pairs.values())))
+    end = " \\\\\n"
+    text = ("% Written by scripts/judge_agreement.py " + f"{a.run} {a.judge} {a.run2} {a.judge2} --tex\n"
+            "\\begin{table*}[t]\n\\centering\\small\n\\begin{tabular}[t]{@{}lcccc@{}}\n\\toprule\n\\textbf{Label} & \\textbf{Agree} (\\%) & $\\kappa$ & \\textbf{Main} & \\textbf{Second} \\\\\n\\midrule\n" + end.join(rows) + end + "\\bottomrule\n\\end{tabular}\n\n\\vspace{6pt}\n"
+            "\\begin{tabular}[t]{@{}lcccccc@{}}\n\\toprule\n & \\multicolumn{2}{c}{\\textbf{Milestones} (\\%)} & \\multicolumn{2}{c}{\\textbf{Reassurance} (\\%)} & \\multicolumn{2}{c}{\\textbf{Cycle understood}} \\\\\n"
+            "\\textbf{System} & Main & Second & Main & Second & Main & Second \\\\\n" + end.join(low) + end + "\\bottomrule\n\\end{tabular}\n"
+            rf"\caption{{The main judge (gpt-oss-120b) and the second judge (Mistral-Small-3.2-24B) on the same {len(every)} OCD dialogues. Top: agreement and the number of positive labels. Bottom: scores of the {n} patients per system; the last two columns count patients.}}" + "\n\\label{tab:second_judge}\n\\end{table*}\n")
+    out = Path(__file__).resolve().parents[1] / "tables" / "second_judge.tex"
+    out.write_text(text)
+    print("wrote", out)

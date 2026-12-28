@@ -14,7 +14,7 @@ All systems share the backbone, the role description, the dialogue format and th
 \item \sys{CoT}: \sys{Protocol}, and the model first writes a private analysis of the progress with patient quotes \citep{wei2022chain}. This tests whether the model can keep the record by itself.
 \item \sys{Refine}: \sys{Protocol}, then three rounds of self-critique and revision \citep{madaan2023self}, seven calls per turn. This tests whether more calls suffice; self-correction alone is known to be unreliable \citep{huang2023large}.
 \item \sys{Checklist}: \MGate{} with one change. A milestone counts once the \emph{clinician} has carried out the step, shown by a clinician quote. The gate, the checker and the event policies stay. This tests whether the patient's words add anything.
-\item \sys{Thinking}: \sys{Protocol} with the thinking mode of the backbone turned on. \MGate{} uses this mode in one check, so we test whether thinking alone explains a gain.
+\item \sys{Thinking}: \sys{Protocol} with the thinking mode of the backbone turned on. \MGate{} uses this mode in one check, so we test whether it alone explains a gain.
 \end{itemize}
 
 \paragraph{Ablations.}
@@ -24,7 +24,7 @@ In \sys{Self-judged} the model declares a milestone done or not done by the same
 
 \paragraph{Models.}
 The backbones are Qwen3-4B and Qwen3-8B \citep{yang2025qwen3}. Thinking is off, except in \sys{Thinking} and in the fourth confirmation call of \MGate{}.
-Replies are sampled at temperature 0.7, structured calls run at temperature 0.
+Replies are sampled at temperature 0.7, structured calls at 0.
 The same guard against repeated replies runs in every system (Appendix~\ref{app:details}).
 The simulated patient and the judge are both gpt-oss-120b \citep{openai2025gpt}.
 We serve all models with vLLM \citep{kwon2023efficient}.
@@ -47,8 +47,8 @@ We ignore the order because the prerequisites come from our own table.
 (2) \emph{Reassurance after a request}: the share of replies to a scheduled request that give reassurance.
 
 \paragraph{Secondary metrics.}
-We also report milestones reached in the order of the table, first exposure agreed, early actions per dialogue (actions that the table still closes), harmful turns (reassurance or accommodation anywhere), risk follow-up, the final patient state, CTRS, and calls and output tokens per turn (all in Appendix~\ref{app:results}).
-The patient state and CTRS do not depend on the milestone table.
+We also report milestones reached in the order of the table, first exposure agreed in that order, early actions per dialogue (actions that the table still closes), harmful turns (reassurance or accommodation anywhere), risk follow-up, the final patient state, CTRS, and calls and output tokens per turn (all in Appendix~\ref{app:results}).
+Patient state and CTRS do not use the milestone table.
 
 \paragraph{Statistics.}
 The patient is the unit of analysis, and we average over seeds first.
@@ -56,5 +56,5 @@ For each backbone we compare \MGate{} with \sys{Protocol}, \sys{CoT} and \sys{Re
 We give paired differences with 95\% bootstrap intervals and sign-flip permutation tests (10,000 resamples), with Holm correction over these six tests.
 Comparisons with \sys{Checklist} and \sys{Thinking} are secondary and outside this family.
 The hypothesis is supported only if \MGate{} is better than all three on both metrics and its CTRS is not significantly worse.
-We added \sys{CoT} to this condition after the development runs, where it was the strongest baseline on milestones, and before any test run, which makes the condition stricter.
+We added \sys{CoT}, the strongest baseline in development, to this condition before any test run.
 If only one metric improves, we claim only that one.

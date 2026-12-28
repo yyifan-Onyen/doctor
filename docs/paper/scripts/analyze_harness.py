@@ -9,6 +9,8 @@
    time, according to the judge? For the milestone "cycle" also the patient's hidden understanding at that moment
    (the simulator is told that a patient below 6 cannot explain the cycle).
 4  Missed credit.  Milestones for which the judge finds the evidence: how often did MGate never count them?
+5  Early actions.  Treatment actions that are early for the judge: had MGate's own record already opened them?
+   (runs without a gate or checker log have no meaning here)
 """
 import argparse
 import json
@@ -28,6 +30,7 @@ p.add_argument("--disorder", default="ocd")
 p.add_argument("--system", default="mgate", help="mgate, or an ablation that keeps patient quotes, such as a_noverify")
 a = p.parse_args()
 table = Table(a.disorder)
+needs = {x["id"]: x["requires"] for x in table.actions}
 for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-{a.system}-s*.jsonl")):
     if ".judge-" in f.name:
         continue
@@ -36,6 +39,8 @@ for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-{a.system}-s*.jso
     jf = f.with_suffix(f".judge-{a.judge}.jsonl")
     marks = {x["persona"]: x["milestones"]["quotes"] for x in map(json.loads, jf.open())} if jf.exists() else {}
     credit, low, missed_ms = {}, [], {}
+    dated = {x["persona"]: x["milestones"]["met"] for x in map(json.loads, jf.open())} if jf.exists() else {}
+    early, opened = 0, 0
     judged = {x["persona"]: {t["i"]: t["labels"] for t in x["turns"]} for x in map(json.loads, jf.open())} if jf.exists() else {}
     for d in map(json.loads, f.open()):
         T, stored = d["turns"], set()
@@ -70,6 +75,11 @@ for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-{a.system}-s*.jso
                     clinician += snap(q, said["T"]) is not None
             turns += 1
             spent[t["info"]["current"]] = spent.get(t["info"]["current"], 0) + 1
+            shut = {x["id"] for x in table.blocked(Progress(met=t["info"]["met"]))}
+            for k in judged.get(d["persona"], {}).get(i, {}):
+                if k in needs and any(dated[d["persona"]].get(r, 10**6) >= i for r in needs[k]):
+                    early += 1
+                    opened += k not in shut
             checks = t["info"]["checks"]
             if d["persona"] in judged and checks and not checks[-1]["violations"]:
                 pr = Progress(met=t["info"]["met"])
@@ -84,6 +94,8 @@ for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-{a.system}-s*.jso
     print(f.name)
     print(f"  quotes not said by the patient: {lost}, of which clinician words: {clinician}" + (f" ({100 * clinician / lost:.0f}%)" if lost else ""))
     print(f"  replies passed by the checker: {passed}, with a violation for the judge: {missed}" + (f" ({100 * missed / passed:.1f}%) {by_rule}" if passed else " (no judge file)"))
+    if early:
+        print(f"  early actions for the judge: {early}, already open in the record of the harness: {opened} ({100 * opened / early:.0f}%)")
     for k, (yes, no, off) in sorted(items.items()):
         print(f"  {k:24} accepted {yes:3}, located but rejected {no:3} ({100 * no / max(1, yes + no):3.0f}% of located), not located {off:3}")
     print(f"  clinician turns with the milestone as current goal, of {turns}: " + ", ".join(f"{k} {v}" for k, v in sorted(spent.items(), key=lambda x: -x[1])))

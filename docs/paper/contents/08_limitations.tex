@@ -10,7 +10,7 @@ The results describe behavior in a simulation and not clinical efficacy.
 \paragraph{Shared model.}
 The same model plays the patient and judges the dialogue.
 It may recognize its own phrasing as evidence.
-\TODO{Refer to the agreement with the second judge.}
+A second judge agrees on most milestones, but not on the fear hierarchy (\S\ref{sec:results}).
 We did not test a second simulator, so the results may depend on how this one behaves.
 
 \paragraph{Shared table.}
@@ -28,7 +28,7 @@ Locating a quote shows that the patient said the words, not that they mean what 
 On development data the confirming calls made errors in both directions, and we changed the definitions and the calls several times because of them.
 A wrongly accepted quote opens later steps too early.
 Evidence that is missed when it is given is usually not looked at again, so the patient has to say it a second time.
-\TODO{Refer to the agreement with the judge; no human reference exists.}
+We have no human reference for the record or for the judge.
 The checker misses violations.
 Risk follow-up can end without an agreed safety step, so \MGate{} must not be used without a clinician who takes over at that point.
 Failed structured calls count as ``nothing found'', so a failure in the checker lets a draft pass.

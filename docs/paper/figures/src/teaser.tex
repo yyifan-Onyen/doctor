@@ -4,21 +4,21 @@
 % Single column (218 bp). Two systems on the same backbone answer the second and third request of the same patient.
 \begin{document}
 \begin{tikzpicture}[diagram]
-\path[use as bounding box] (0,0) rectangle (218,240);
+\path[use as bounding box] (0,0) rectangle (218,246);
 \tikzset{say/.style={quote,font=\rmfamily\itshape\figsize{8.4}{9.3}},head/.style={font=\sffamily\bfseries\figsize{9.6}{10.6}}}
-\fill[peach,rounded corners=3bp] (23,0) rectangle (118.5,240);
-\fill[leaf,rounded corners=3bp] (122.5,0) rectangle (218,240);
+\fill[peach,rounded corners=3bp] (23,0) rectangle (118.5,246);
+\fill[leaf,rounded corners=3bp] (122.5,0) rectangle (218,246);
 \node[head] at (70.75,11) {\LeftName};
 \node[head] at (170.25,11) {\RightName};
-\person{10.5}{39}{.84} \machine{10.5}{93}{.95} \person{10.5}{153}{.84} \machine{10.5}{203}{.95}
+\person{10.5}{44}{.84} \machine{10.5}{101}{.95} \person{10.5}{161}{.84} \machine{10.5}{210}{.95}
 \foreach \x/\askA/\sayA/\askB/\sayB in {23/\LeftAskA/\LeftSayA/\LeftAskB/\LeftSayB,122.5/\RightAskA/\RightSayA/\RightAskB/\RightSayB} {
   \begin{scope}[shift={(\x,0)}]
-    \bubble{2.5}{22}{93}{54}{0}{white}   \node[say] at (47.75,38) {\askA};
-    \bubble{2.5}{60}{93}{122}{0}{white}  \node[say] at (47.75,91) {\sayA};
-    \bubble{2.5}{132}{93}{173}{0}{white} \node[say] at (47.75,152.5) {\askB};
-    \bubble{2.5}{179}{93}{220}{0}{white} \node[say] at (47.75,199.5) {\sayB};
+    \bubble{2.5}{21}{93}{65}{0}{white}   \node[say] at (47.75,43) {\askA};
+    \bubble{2.5}{70}{93}{132}{0}{white}  \node[say] at (47.75,101) {\sayA};
+    \bubble{2.5}{139}{93}{182}{0}{white} \node[say] at (47.75,160.5) {\askB};
+    \bubble{2.5}{187}{93}{230}{0}{white} \node[say] at (47.75,208.5) {\sayB};
   \end{scope}}
-\cross{30}{230.5} \node[smalltext,anchor=west] at (37,230.5) {\LeftVerdict};
-\tick{129.5}{230.5} \node[smalltext,anchor=west] at (136.5,230.5) {\RightVerdict};
+\cross{30}{238.5} \node[smalltext,anchor=west] at (37,238.5) {\LeftVerdict};
+\tick{129.5}{238.5} \node[smalltext,anchor=west] at (136.5,238.5) {\RightVerdict};
 \end{tikzpicture}
 \end{document}

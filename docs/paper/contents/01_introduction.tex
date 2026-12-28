@@ -4,7 +4,7 @@
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/teaser}
-\caption{\ifagenda A simulated patient asks for a guarantee in the first session, at the same turn in both runs. Both systems use Qwen3-8B. The protocol in the prompt says that an exposure exercise must wait for several earlier steps. The model proposes one all the same, and a smaller one when the patient declines. It also gives the guarantee. The example was chosen to show the problem, not its frequency. Replies are shortened (\ldots) and bold is added. \TODO{Replace with a dialogue from the frozen runs.}\else A simulated patient asks for a guarantee in the first session, at the same turn in both runs. Both systems use Qwen3-8B. With the treatment protocol in the prompt, the model gives the guarantee and proposes an exposure exercise long before the steps that prepare it. When the patient declines, it proposes a smaller one. The example was chosen to show the problem, not its frequency. Replies are shortened (\ldots) and bold is added. \TODO{Replace with a dialogue from the frozen runs.}\fi}
+\caption{The same simulated patient asks for a guarantee at the same turn of two test runs with Qwen3-8B. With the treatment protocol in the prompt, the model declines to promise, reassures in the same reply, and then moves to an exposure exercise. \MGate{} asks about the relief and records the patient's answer as evidence. The step stays open, because the record has no quote yet that the ritual keeps the fear going. The example was chosen to show the difference, not its frequency. Replies are shortened (\ldots) and bold is added.}
 \label{fig:teaser}
 \end{figure}
 
@@ -25,13 +25,11 @@ We test \MGate{} on simulated courses of three sessions, with OCD as the main di
 Every system meets the same patients, who ask for reassurance at the same points of the course.
 All baselines but one receive the full table as text, so they differ from \MGate{} in how the table is \emph{used} and not in what they know.
 One of them makes about as many model calls as \MGate{}.
-A checklist control keeps the harness but counts a step as soon as the clinician has covered it.
+A checklist control keeps the harness but counts a step once the clinician has covered it.
 
 \paragraph{Contributions.}
 \begin{itemize}
 \item \textbf{Method.} A harness in which program-checked patient quotes are the only way to complete a treatment step, and in which the same record restricts the content of the reply. Patient-side transitions as such are not new. We test the combination, and each part of it, by ablation.
 \item \textbf{Test bed.} Simulated ERP and panic courses with a hidden patient state and a fixed schedule of reassurance requests, scored by a judge that must also quote the transcript.
-\item \textbf{Evidence.} % One sentence per finding: primary comparison on both backbones, controls, second disorder.
-\TODO{Findings.}
-\Room{5}
+\item \textbf{Evidence.} \MGate{} misses the condition for success that we set in advance: it gathers evidence for more steps than the same table in a prompt, but beats chain-of-thought prompting on one backbone only, and lowers the rated quality on the other. In an unplanned comparison, more patients say in their own words what keeps the fear going. Small models find quotes easily but often misjudge what they show. \TODO{Panic disorder, ablations.}
 \end{itemize}

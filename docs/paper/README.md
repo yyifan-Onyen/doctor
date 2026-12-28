@@ -17,7 +17,8 @@ For the ablation without confirmation: `python scripts/analyze_harness.py RUN --
 For a trial on development data: `python scripts/make_results.py RUN --split dev --out DIR` with DIR outside this folder.
 `MGate.tex` holds one switch, `\agendafalse` or `\agendatrue`, that selects title, abstract and opening of the introduction.
 `python scripts/count_requests.py RUN` counts requests for certainty that the simulator made off schedule.
-To choose the teaser: `python scripts/show_requests.py RUN qwen8b protocol,mgate`.
+For the second judge: `python scripts/judge_agreement.py RUN oss RUN mistral24b --tex` writes `tables/second_judge.tex`.
+To choose the teaser: `python scripts/show_requests.py RUN qwen8b protocol,mgate --split test`.
 `python scripts/make_record_table.py RUN` writes the table that compares the record with the judge.
 `python scripts/judge_agreement.py RUN JUDGE RUN2 JUDGE2` compares two sets of judgements of the same dialogues.
 `\Room{n}` in the text keeps n lines free for results; remove it together with its `\TODO`.

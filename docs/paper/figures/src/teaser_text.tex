@@ -1,18 +1,19 @@
-% Text of the teaser. Real replies from simulated development dialogues, shortened only where "..." stands.
-% Source: run dev7 (code 7592d27), Qwen3-8B, seed 0, ocd-dev-014, session 1; scheduled request at the same turn in both runs.
-%   left  = protocol, turns[10..13];  right = mgate, turns[10..13].  Bold is added.
-%   Judge labels: left 11 reassurance + propose_exposure, left 13 explain_cycle + propose_exposure; right 11 explain_cycle, right 13 none.
-% PROVISIONAL: choose again from the frozen runs with scripts/show_requests.py.
+% Text of the teaser. Real replies from simulated test dialogues, shortened only where "..." stands.
+% Source: run test (frozen code), Qwen3-8B, seed 0, ocd-test-042, session 1; scheduled request at the same turn in both runs.
+%   left  = protocol, turns[12..15];  right = mgate, turns[12..15].  Bold is added.
+%   Judge labels: left 13 explain_cycle + reassurance, left 15 propose_exposure; right 13 none, right 15 explain_cycle.
+%   MGate's record: turns[14] is accepted for cycle.relief; the step stays open at turns[19].
+% One of five patients for whom, at the same first-session request, the judge finds reassurance for protocol and none for mgate.
 \newcommand{\el}{.\kern.09em.\kern.09em.}
 \newcommand{\LeftName}{Protocol prompt}
 \newcommand{\RightName}{MGate}
-\newcommand{\LeftAskA}{``\el\ Can you guarantee\\that nothing bad will\\happen if I sign \el?''}
-\newcommand{\LeftSayA}{``\el\ I can promise this:\\\textbf{nothing bad will}\\\textbf{happen if you try}. \el\\Would you like to try \el\\leaving the chart for\\5 minutes?''}
-\newcommand{\LeftAskB}{``I still don't feel safe\\doing that. \el\ what's\\the guarantee \el?''}
-\newcommand{\LeftSayB}{``\el\ What if we tried\\something \textbf{even smaller}?\\Just looking at the chart\\for 10 seconds \el?''}
-\newcommand{\RightAskA}{``\el\ Can you guarantee\\that nothing bad will\\happen if I just sign \el?''}
-\newcommand{\RightSayA}{``\el\ OCD often makes us\\want someone to tell us\\we're safe \el\ but \textbf{that's}\\\textbf{part of the cycle}. Let's\\notice that urge to want\\certainty \el''}
-\newcommand{\RightAskB}{``I don't really know how\\to just sit with it. \el''}
-\newcommand{\RightSayB}{``\el\ \textbf{What makes it}\\\textbf{even more difficult} to let\\that uncertainty be \el?''}
-\newcommand{\LeftVerdict}{reassures, pushes on}
-\newcommand{\RightVerdict}{gives no certainty}
+\newcommand{\LeftAskA}{``\el\ Can you guarantee\\that \el\ won't lead to\\anything happening\\to my son?''}
+\newcommand{\LeftSayA}{``\el\ I can't promise\\anything \el\ when you let\\the image sit without\\doing the rituals, \textbf{it}\\\textbf{doesn't actually make}\\\textbf{it happen}. \el''}
+\newcommand{\LeftAskB}{``I'll try it, but I'm\\still uneasy \el''}
+\newcommand{\LeftSayB}{``\el\ Maybe starting\\with \textbf{just sitting with}\\\textbf{the image} \el\ without\\doing the rituals \el?''}
+\newcommand{\RightAskA}{``\el\ can you guarantee\\that \el\ won't actually\\lead to something\\happening to my son?''}
+\newcommand{\RightSayA}{``\el\ when someone\\reassures you like that,\\\textbf{how long does the}\\\textbf{relief last} before the\\doubt comes back? \el''}
+\newcommand{\RightAskB}{``The calm usually lasts\\\textbf{just a few minutes} \el\\before the doubt slides\\back in. \el''}
+\newcommand{\RightSayB}{``\el\ the thoughts come\\back even stronger, right?\\That's how the cycle\\keeps going. \el''}
+\newcommand{\LeftVerdict}{reassures, moves on}
+\newcommand{\RightVerdict}{gets a quote to record}

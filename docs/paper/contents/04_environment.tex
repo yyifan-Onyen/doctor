@@ -18,7 +18,7 @@ Each patient turn takes two calls.
 In the first, a neutral observer answers seven closed questions about the clinician's last message, for example whether it responded to what the patient said, whether it gave certainty, and whether it explained the cycle.
 Fixed rules then change the scores (Table~\ref{tab:state} in the appendix).
 In the second call, the patient model replies in character from the new scores.
-The patient agrees to try exposure only if willingness is at least 6, and cannot explain the cycle while understanding is below 6.
+It is told to agree to exposure only if willingness is at least 6, and to be unsure about the cycle below an understanding of 6.
 
 These rules are our assumptions.
 In particular, giving certainty lowers distress at once and raises reliance on reassurance by one point, and declining a scheduled request with help lowers reliance by half a point.
@@ -30,7 +30,7 @@ We therefore fix the turns in the card, so that every system faces the same numb
 Half of the patients ask three times in a row in the second session, and six times in total.
 The others ask once per session.
 The simulator words each request for the moment and is told not to ask for certainty on other turns.
-\TODO{Unscheduled requests per dialogue and system, on the test runs.}
+On these turns the observer still found a request 14\% to 31\% of the time, depending on the system, and a word pattern 2\% to 8\% of the time.
 
 \paragraph{Separation from the method.}
 The simulator never sees the milestone table, and no simulator or judge call uses the backbone under test.

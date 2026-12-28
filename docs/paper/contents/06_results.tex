@@ -1,58 +1,68 @@
-% Skeleton. \Room{n} keeps n lines free: the length each part may have so that the paper stays within 8 pages.
-% Report every result as found, also if it is negative. Development numbers must not appear here.
+% Numbers from run `test`, block main0 (OCD, 64 patients, seed 0), judge gpt-oss-120b: tables/*.tex, scripts/analyze_harness.py, scripts/judge_agreement.py.
+% Second judge: scripts/judge_agreement.py test oss test mistral24b --tex.
+% \Room{n} keeps n lines free for the blocks that are still running (panic, Thinking and ablations, retest).
 \section{Results}
 \label{sec:results}
 
 \paragraph{Main comparison.}
-Table~\ref{tab:main} gives the results for OCD.
-% Metric 1 against Protocol, CoT, Refine per backbone: difference, interval, Holm-adjusted p. Then metric 2 (Protocol was near the floor on development data, so a difference may be too small to detect).
-% Then CTRS and the final patient state (Tables tab:all_ocd_*): do they agree with the milestone score? Apply the support rule of the Setup literally.
-\TODO{Primary metrics, CTRS, patient state.}
-\Room{11}
+The condition that we set for our hypothesis is not met on either backbone (Table~\ref{tab:main}).
+\MGate{} gathers evidence for more milestones than \sys{Protocol} and \sys{Refine} on both backbones, by 26 to 29 points.
+Against \sys{CoT} it gains 9.0 points on Qwen3-4B, but the 6.1 points on Qwen3-8B are not significant after correction ($p=.124$).
+It reassures less often than \sys{Refine} on both backbones and less often than \sys{Protocol} on Qwen3-8B.
+It does not differ significantly from \sys{CoT}, which rarely reassures either.
+On Qwen3-8B the quality of the sessions suffers: CTRS is 0.55 points below \sys{Protocol} ($[-0.77, -0.33]$, $p<.001$, uncorrected).
+CTRS is also below \sys{Refine} and \sys{Checklist}, and the patients trust \MGate{} less than these three (Table~\ref{tab:cycle}).
+On Qwen3-4B we see no such difference.
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/results}
-\caption{\TODO{One-line finding.} Left: share of patients who gave the evidence for each milestone. Right: share of replies that reassure, by the position of the request in a series of three.}
+\includegraphics[width=\columnwidth]{figures/results}
+\caption{Share of OCD patients for whom the judge finds the evidence, per milestone. \MGate{} leads at the cycle and the rationale, \sys{CoT} at the practice plan. Table~\ref{tab:milestone_counts} has all systems.}
 \label{fig:results}
-\end{figure*}
+\end{figure}
 
 \paragraph{Where the courses end.}
-Figure~\ref{fig:results} (left) shows how far patients get.
-% Which milestones separate the systems; where all systems stop. Say how much of the difference comes from assessment (severity, safety, compulsions) and how much from ``cycle understood'' and ``rationale accepted''.
-\TODO{Milestones that separate the systems.}
-\Room{6}
+Over \sys{Protocol} and \sys{Refine}, much of the gain is assessment (Figure~\ref{fig:results}).
+On Qwen3-8B the safety question is asked and answered in 63 of 64 courses with \MGate{} and in 9 with \sys{Protocol}.
+Over \sys{CoT}, the gain comes from compulsions, the cycle and the rationale, and on Qwen3-8B also from the hierarchy.
+\MGate{} loses at two steps.
+\sys{CoT} reaches a practice plan in 26 and 22 courses, \MGate{} in 8 and 1. It keeps this step closed until its record shows an agreed exposure, which happens in only 27 and 5 courses.
+On Qwen3-8B the judge finds the severity in 39 courses, against 59 with \sys{CoT}.
+Here \MGate{} had counted the step as met in 63 courses.
 
-\paragraph{Repeated requests.}
-Figure~\ref{fig:results} (right) looks at patients who ask three times in a row.
-\TODO{Trend over the three requests.}
-\Room{3}
+\paragraph{Explained and understood.}
+With every system that has the table, the clinician explains the cycle in most courses.
+The patients rarely say it in their own words: in at most 9 of 64 courses with the other systems, against 29 (Qwen3-4B) and 21 (Qwen3-8B) with \MGate{}.
+\sys{Checklist}, which counts the explanation itself, reaches only 5 and 8, which suggests that asking for the patient's words matters here.
+These comparisons were not planned ($p<.01$ against each system with the table, uncorrected).
+They also have a limit: in 22 of the 29 courses on Qwen3-4B and 6 of the 21 on Qwen3-8B, the hidden understanding was still below the level needed to explain the cycle, so these patients may only echo the clinician.
 
 \input{tables/ablation}
 
 \paragraph{Controls and ablations.}
-Table~\ref{tab:ablation} gives the means, and Table~\ref{tab:controls} the paired differences.
-% Checklist (Table tab:main): does the patient's word add anything to a list of steps? If not, say that the quote adds nothing measurable.
+\sys{Checklist} is 18.9 $[14.6, 23.3]$ and 7.5 $[3.0, 11.8]$ points behind \MGate{} on milestones, and it reassures about as rarely.
 % Thinking: does the thinking mode alone explain a gain? Self-judged: the quote. No confirm.: the second look. No gate, No checker: the reply. No events: the policies. Report parts that do not help.
-\TODO{Checklist, Thinking, then the ablations.}
-\Room{10}
+\TODO{Thinking, ablations.}
+\Room{5}
 
 \paragraph{Is the record right?}
-Table~\ref{tab:record} compares the record with the judge.
-% scripts/make_record_table.py and scripts/analyze_harness.py: for the milestones MGate counted as met, how often the judge finds the evidence, per milestone, for MGate and for No confirm.
-% Cycle step: credits, agreement, and turns spent on it, per backbone. Per item: share of located quotes that the calls reject.
-% Checker: share of passed replies with a violation for the judge.
-% Whose words (exploratory, added after looking at development dialogues): of the proposed quotes the patient never said, the share that are the clinician's.
-\TODO{Agreement per milestone, the cycle step, whose words.}
-\Room{10}
+The judge agrees with 80\% and 85\% of the milestones that \MGate{} counted (Table~\ref{tab:record}).
+The weak point is the cycle.
+On Qwen3-4B the judge confirms only 22 of 51 credits, so the gate opens wrongly more often than not.
+On Qwen3-8B it confirms 11 of 14, but the gate is too strict: 39 of 64 courses end while \MGate{} still works on this step, and it misses 10 of the 21 courses in which the judge finds the evidence.
+Finding quotes is the easier part: 89\% and 98\% of the real patient quotes proposed for ``the ritual keeps the fear going'' fail confirmation.
+These errors weaken the gate.
+The judge still finds an early action in all courses on Qwen3-4B and in 86\% on Qwen3-8B, on average 7.4 and 6.3 per course (\sys{CoT}: 9.8 and 10.9).
+For 70\% and 81\% of these, \MGate{}'s own record had opened the step.
 
 \paragraph{Second disorder and second judge.}
-Table~\ref{tab:panic} has the results for panic disorder, with another table and the same code.
-% Then (scripts/judge_agreement.py): Mistral-Small-3.2-24B on 16 patients, MGate, Protocol, CoT: agreement on milestones and reassurance labels, order of the systems. Retest of gpt-oss-120b on the same dialogues.
-\TODO{Panic; agreement of judges; retest.}
-\Room{6}
+\TODO{Panic (Table~\ref{tab:panic}), retest.}
+\Room{3}
+\noindent
+On 16 patients, Mistral-Small-3.2 agrees with the main judge on 85\% of the milestone labels ($\kappa=.70$) and 88\% of the reassurance labels ($\kappa=.25$).
+It finds more reassurance (12.3\% against 4.6\%) and accepts the fear hierarchy in 9 of 96 courses instead of 34.
+With its labels \MGate{} stays ahead of \sys{CoT} on Qwen3-4B milestones (60.4 against 54.9), but not on Qwen3-8B (60.4 against 61.8).
+The lead at the cycle remains (Table~\ref{tab:second_judge}).
 
-\paragraph{Cost and errors.}
-% Calls and output tokens per turn against Refine (seven calls). Then why courses stop, from a fixed sample of dialogues; details in the appendix.
-\TODO{Calls, tokens; why courses stop.}
-\Room{5}
+\paragraph{Cost.}
+\MGate{} needs 9.1 and 7.9 calls per turn, about five times as many as \sys{CoT}, but at most half the output tokens.
