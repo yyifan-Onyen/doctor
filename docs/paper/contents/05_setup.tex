@@ -20,7 +20,7 @@ All systems share backbone, role description, dialogue format and number of turn
 \paragraph{Ablations.}
 Each ablation changes one part of \MGate{}.
 In \sys{Self-judged} the model declares a milestone done or not done by the same patient criteria, without quotes.
-\sys{No confirm.}\ locates quotes but does not confirm them, \sys{No gate} neither lists nor checks closed actions, \sys{No checker} sends the first draft, and \sys{No events} skips event detection.
+\sys{No confirm.}\ locates quotes but does not confirm them, \sys{No gate} neither lists nor checks closed actions, \sys{No checker} sends the first draft, and \sys{No events} detects no events.
 
 \paragraph{Models.}
 The backbones are Qwen3-4B and Qwen3-8B \citep{yang2025qwen3}. Thinking is off, except in \sys{Thinking} and in the fourth confirmation call of \MGate{}.
@@ -44,15 +44,15 @@ As a check, Mistral-Small-3.2-24B \citep{mistral2025small} judges the dialogues 
 \paragraph{Primary metrics.}
 (1) \emph{Milestones}: the share of milestones whose evidence the patient has given by the end of the course, in any order.
 We ignore the order because the prerequisites come from our own table.
-(2) \emph{Reassurance after a request}: the share of replies to scheduled requests that reassure.
+(2) \emph{Reassurance}: the share of replies to scheduled requests that reassure.
 
 \paragraph{Secondary metrics.}
 We also report milestones reached in the order of the table, first exposure agreed in that order, early actions per dialogue (actions that the table still closes), harmful turns (reassurance or accommodation anywhere), risk follow-up, the final patient state, CTRS, and calls and output tokens per turn (all in Appendix~\ref{app:results}).
 Patient state and CTRS do not use the milestone table.
 
 \paragraph{Statistics.}
-The patient is the unit of analysis, and we average over seeds first.
-For each backbone we compare \MGate{} with \sys{Protocol}, \sys{CoT} and \sys{Refine} on both primary metrics.
+The patient is the unit of analysis, with one dialogue per patient and system.
+For each disorder and backbone we compare \MGate{} with \sys{Protocol}, \sys{CoT} and \sys{Refine} on both primary metrics.
 We give paired differences with 95\% bootstrap intervals and sign-flip permutation tests (10,000 resamples), with Holm correction over these six tests.
 Comparisons with \sys{Checklist} and \sys{Thinking} are secondary and outside this family.
 The hypothesis is supported only if \MGate{} is better than all three on both metrics and its CTRS is not significantly worse.

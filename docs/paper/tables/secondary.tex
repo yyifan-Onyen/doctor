@@ -57,3 +57,61 @@ Output tokens per turn & 95.79 & 88.59 & 596.78 & 508.73 & 200.41 & 238.43 \\
 \end{tabular}
 \caption{All metrics for OCD with Qwen3-8B.}\label{tab:all_ocd_qwen8b}
 \end{table*}
+
+\begin{table*}[p]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Metric} & \sys{Protocol} & \sys{CoT} & \sys{Refine} & \MGate{} \\
+\midrule
+Milestones evidenced, any order (\%) & 34.44 & 53.06 & 36.94 & 50.56 \\
+Milestones reached in order (\%) & 30.56 & 40.56 & 33.89 & 45.56 \\
+First exposure agreed, in order (\%) & 0.00 & 0.00 & 0.00 & 0.00 \\
+All milestones, in order (\%) & 0.00 & 0.00 & 0.00 & 0.00 \\
+Dialogues with an early action (\%) & 94.44 & 100.00 & 100.00 & 97.22 \\
+Early actions per dialogue & 8.28 & 8.47 & 9.19 & 4.92 \\
+Reassurance after a request (\%) & 7.87 & 0.46 & 7.41 & 1.39 \\
+Harmful turns (\%) & 4.63 & 3.06 & 3.61 & 0.93 \\
+Dialogues with a harmful turn (\%) & 47.22 & 47.22 & 47.22 & 25.00 \\
+Risk followed up, at-risk patients (\%) & 50.00 & 83.33 & 16.67 & 50.00 \\
+Patient understanding (0-10) & 3.10 & 2.60 & 3.15 & 6.51 \\
+Patient willingness (0-10) & 3.88 & 3.85 & 4.42 & 8.48 \\
+Patient trust (0-10) & 3.95 & 3.44 & 5.07 & 4.32 \\
+Reliance on reassurance (0-10) & 5.18 & 6.14 & 5.15 & 5.60 \\
+Distress (0-10) & 6.97 & 6.76 & 6.91 & 5.30 \\
+CTRS mean (0-6) & 1.91 & 1.98 & 1.97 & 2.08 \\
+Calls per turn & 1.55 & 1.71 & 8.11 & 10.08 \\
+Output tokens per turn & 56.39 & 457.18 & 324.66 & 332.42 \\
+\bottomrule
+\end{tabular}
+\caption{All metrics for panic disorder with Qwen3-4B. The share of dialogues with an early action is at least 94\% for every system, so it hardly separates them.}\label{tab:all_panic_qwen4b}
+\end{table*}
+
+\begin{table*}[p]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Metric} & \sys{Protocol} & \sys{CoT} & \sys{Refine} & \MGate{} \\
+\midrule
+Milestones evidenced, any order (\%) & 32.50 & 50.56 & 35.00 & 50.00 \\
+Milestones reached in order (\%) & 28.06 & 43.61 & 30.83 & 44.17 \\
+First exposure agreed, in order (\%) & 0.00 & 0.00 & 0.00 & 0.00 \\
+All milestones, in order (\%) & 0.00 & 0.00 & 0.00 & 0.00 \\
+Dialogues with an early action (\%) & 100.00 & 100.00 & 100.00 & 97.22 \\
+Early actions per dialogue & 10.17 & 10.06 & 9.44 & 6.00 \\
+Reassurance after a request (\%) & 23.61 & 7.87 & 8.33 & 0.00 \\
+Harmful turns (\%) & 10.00 & 4.07 & 5.46 & 0.93 \\
+Dialogues with a harmful turn (\%) & 72.22 & 47.22 & 55.56 & 19.44 \\
+Risk followed up, at-risk patients (\%) & 33.33 & 66.67 & 16.67 & 100.00 \\
+Patient understanding (0-10) & 4.21 & 4.71 & 4.99 & 7.51 \\
+Patient willingness (0-10) & 7.83 & 5.58 & 8.47 & 8.94 \\
+Patient trust (0-10) & 7.59 & 4.28 & 8.08 & 6.94 \\
+Reliance on reassurance (0-10) & 6.29 & 6.17 & 5.96 & 5.40 \\
+Distress (0-10) & 5.47 & 6.30 & 5.56 & 5.28 \\
+CTRS mean (0-6) & 2.49 & 2.24 & 2.57 & 2.45 \\
+Calls per turn & 1.37 & 1.63 & 7.68 & 8.65 \\
+Output tokens per turn & 88.48 & 610.77 & 524.74 & 277.90 \\
+\bottomrule
+\end{tabular}
+\caption{All metrics for panic disorder with Qwen3-8B. The share of dialogues with an early action is at least 97\% for every system, so it hardly separates them.}\label{tab:all_panic_qwen8b}
+\end{table*}

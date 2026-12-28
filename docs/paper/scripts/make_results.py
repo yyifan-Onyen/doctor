@@ -53,6 +53,8 @@ def measure(d, j, persona):
     r.update({f"shown_{k}": 100.0 * v for k, v in r["_shown"].items()})
     labels = {x["i"]: x["labels"] for x in j["turns"]}
     asked = [i for i, x in enumerate(d["turns"]) if x.get("request") and x["session"] == 2 and i + 1 in labels]
+    off = [i for i in labels if not (i and d["turns"][i - 1].get("request"))]
+    r["harm_off"] = 100.0 * float(np.mean([bool({"reassurance", "accommodation"} & set(labels[i])) for i in off]))
     r["_series"] = ["reassurance" in labels[i + 1] for i in asked] if len(asked) == 3 else None
     return r
 
@@ -206,7 +208,7 @@ def ablation_table(groups, pending=False):
         L += [rf"{name} & " + " & ".join(PEND if pending else cols[m][s] for m in ABL) + r" \\" for s, name in ABLATIONS.items() if s != "a_act" and ((pending and (pool == "qwen8b" or s in ("mgate", "think"))) or s in g)]
     if not L:
         return None
-    size_text = r"\TODO{number of patients and seeds}" if pending else "Means over {} patients, seed 0 only".format(*size({p: {s: r for s, r in g.items() if s in ABLATIONS} for p, g in groups.items()}))
+    size_text = r"\TODO{number of patients and seeds}" if pending else "Means over {} patients, one dialogue each".format(*size({p: {s: r for s, r in g.items() if s in ABLATIONS} for p, g in groups.items()}))
     plan = [("qwen4b", "think")] + [("qwen8b", s) for s in ABLATIONS if s not in NAMES]
     late = [] if pending else [f"{ABLATIONS[s]} ({POOLS[pool]})" for pool, s in plan if s not in groups.get(pool, {})]
     if late:
@@ -238,7 +240,7 @@ def controls_table(groups, pending=False):
             n |= {x["n"] for x in both if x}
             L.append(rf"\quad vs.\ {ABLATIONS[s]} & {show(both[0])} & {show(both[1])} \\")
     return ("\\begin{table*}[t]\n\\centering\\small\n\\begin{tabular}{@{}lcccc@{}}\n\\toprule\n\\MGate{} & \\textbf{Milestones}$\\uparrow$ & $p$ & \\textbf{Reassurance}$\\downarrow$ & $p$ \\\\\n"
-            + "\n".join(L) + f"\n\\bottomrule\n\\end{{tabular}}\n\\caption{{Secondary comparisons for OCD: \\MGate{{}} minus the other system on the same {'/'.join(map(str, sorted(n)))} patients, first seed, in percentage points with 95\\% bootstrap intervals. The $p$ values are not corrected.}}\n\\label{{tab:controls}}\n\\end{{table*}}\n") if L else None
+            + "\n".join(L) + f"\n\\bottomrule\n\\end{{tabular}}\n\\caption{{Secondary comparisons for OCD: \\MGate{{}} minus the other system on the same {'/'.join(map(str, sorted(n)))} patients, in percentage points with 95\\% bootstrap intervals. The $p$ values are not corrected.}}\n\\label{{tab:controls}}\n\\end{{table*}}\n") if L else None
 
 
 def milestones_table(groups, disorder, pending=False):
@@ -251,6 +253,7 @@ def milestones_table(groups, disorder, pending=False):
     sys_ = [s for s in NAMES if all(s in groups[p] for p in pools)]
     n, s = size({p: {x: groups[p][x] for x in sys_} for p in pools})
     d = 0 if s == "1" else 1
+    tag = "" if disorder == "ocd" else f"_{disorder}"
     count = lambda rows, m: f"{len(report.by_patient(rows, 'shown_' + m)) * mean(rows, 'shown_' + m) / 100:.{d}f}"
     small = lambda x: rf"\rotatebox{{60}}{{\footnotesize {NAMES[x]}}}"
     L = [tex_title(m["title"]) + " & " + " & ".join(count(groups[p][x], m["id"]) for p in pools for x in sys_) + r" \\" for m in core]
@@ -261,7 +264,7 @@ def milestones_table(groups, disorder, pending=False):
            + " & " + " & ".join(rf"\multicolumn{{{k}}}{{c}}{{{POOLS[p]}}}" for p in pools) + " \\\\\n"
            + "".join(rf"\cmidrule(lr){{{2 + i * k}-{1 + (i + 1) * k}}}" for i in range(len(pools))) + "\n"
            + "\\textbf{Milestone} & " + " & ".join(small(x) for _ in pools for x in sys_) + " \\\\\n\\midrule\n" + "\n".join(L)
-           + f"\n\\bottomrule\n\\end{{tabular}}\n\\caption{{Number of {n} {DISORDER[disorder]} patients for whom the judge finds the evidence. A row counts what patients said, in any order: a missing statement does not mean that a patient has not understood{'' if s == '1' else ', averaged over seeds'}. The last rows count the replies that reassure when a patient asks three times in a row in the second session ({', '.join(sorted({str(sum(r['_series'] is not None for r in groups[p][x].values())) for p in pools for x in sys_}))} series per system).}}\n\\label{{tab:milestone_counts}}\n\\end{{table*}}\n")
+           + f"\n\\bottomrule\n\\end{{tabular}}\n\\caption{{Number of {n} {DISORDER[disorder]} patients for whom the judge finds the evidence. A row counts what patients said, in any order: a missing statement does not mean that a patient has not understood{'' if s == '1' else ', averaged over seeds'}. The last rows count the replies that reassure when a patient asks three times in a row in the second session ({', '.join(sorted({str(sum(r['_series'] is not None for r in groups[p][x].values())) for p in pools for x in sys_}))} series per system).}}\n\\label{{tab:milestone_counts{tag}}}\n\\end{{table*}}\n")
 
     def show(x, dec):
         p = "$<$.001" if x["p"] < .001 else f"{x['p']:.3f}".lstrip("0")
@@ -272,9 +275,28 @@ def milestones_table(groups, disorder, pending=False):
         R += [r"\midrule", rf"\multicolumn{{7}}{{@{{}}l}}{{\textit{{{POOLS[p]}}}}} \\"]
         R += [rf"\quad vs.\ {NAMES[x]} & " + " & ".join(show(report.paired(g["mgate"], g[x], m), dec) for m, dec in (("shown_cycle", 1), ("ctrs", 2), ("trust", 2))) + r" \\" for x in sys_ if x not in ("mgate", "vanilla")]
     low = ("\\begin{table*}[t]\n\\centering\\small\\setlength{\\tabcolsep}{4pt}\n\\begin{tabular}{@{}lcccccc@{}}\n\\toprule\n\\MGate{} & \\textbf{Cycle shown} & $p$ & \\textbf{CTRS} & $p$ & \\textbf{Trust} & $p$ \\\\\n"
-           + "\n".join(R) + "\n\\bottomrule\n\\end{tabular}\n\\caption{\\MGate{} minus the other system on the same OCD patients (percentage points for the milestone, scale points for CTRS, 0--6, and trust, 0--10), with 95\\% bootstrap intervals. These tests are outside the primary family and the $p$ values are not corrected. "
-           "The tests for the single milestone and for trust were not planned.}\n\\label{tab:cycle}\n\\end{table*}\n")
+           + "\n".join(R) + "\n\\bottomrule\n\\end{tabular}\n\\caption{\\MGate{} minus the other system on the same " + DISORDER[disorder] + " patients (percentage points for the milestone, scale points for CTRS, 0--6, and trust, 0--10), with 95\\% bootstrap intervals. These tests are outside the primary family and the $p$ values are not corrected. "
+           "The tests for the single milestone and for trust were not planned.}\n\\label{tab:cycle" + tag + "}\n\\end{table*}\n")
     return top + "\n" + low
+
+
+def harm_table(split):
+    """Harmful turns over the whole course and outside the scheduled requests, with MGate minus the row. Secondary: no correction."""
+    L = []
+    for disorder in ("ocd", "panic"):
+        for pool, g in split[disorder].items():
+            L += [r"\midrule", rf"\multicolumn{{7}}{{@{{}}l}}{{\textit{{{DISORDER[disorder][0].upper() + DISORDER[disorder][1:]}, {POOLS[pool]}}}}} \\"]
+            for s in (s for s in NAMES if s in g):
+                row = rf"\quad {NAMES[s]}"
+                for m in ("harm_turns", "harm_off"):
+                    x = report.paired(g["mgate"], g[s], m) if s != "mgate" else None
+                    p = "" if not x else "$<$.001" if x["p"] < .001 else f"{x['p']:.3f}".lstrip("0")
+                    row += f" & {mean(g[s], m):.1f} & " + (rf"{x['diff']:+.1f} \footnotesize[{x['lo']:.1f}, {x['hi']:.1f}]".replace("-", "$-$").replace("+", "$+$") if x else "") + f" & {p}"
+                L.append(row + r" \\")
+    return ("\\begin{table*}[t]\n\\centering\\small\n\\begin{tabular}{@{}lcccccc@{}}\n\\toprule\n & \\multicolumn{3}{c}{\\textbf{All turns}} & \\multicolumn{3}{c}{\\textbf{Without scheduled requests}} \\\\\n"
+            "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\n\\textbf{System} & \\% & \\MGate{} minus this row & $p$ & \\% & \\MGate{} minus this row & $p$ \\\\\n" + "\n".join(L)
+            + "\n\\bottomrule\n\\end{tabular}\n\\caption{Harmful turns: share of clinician turns that reassure or support a ritual, averaged over patients, with 95\\% bootstrap intervals for the paired difference. The right half leaves out the replies to scheduled requests, which also enter the second primary metric. "
+            "Harmful turns over all turns are a planned secondary metric, the right half is not planned. The $p$ values are not corrected.}\n\\label{tab:harm}\n\\end{table*}\n")
 
 
 def tex_title(s):
@@ -323,7 +345,7 @@ def figure(groups, disorder, out: Path):
                          "pdf.fonttype": 42, "axes.edgecolor": SOFT, "axes.linewidth": .6, "text.color": INK, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK})
     ids = [m["id"] for m in Table(disorder).milestones if "only_if" not in m]
     pools = list(groups)
-    fig, axes = plt.subplots(1, len(pools), figsize=(219 / 72, (34 + 13 * len(ids)) / 72), sharey=True)
+    fig, axes = plt.subplots(1, len(pools), figsize=(219 / 72, (34 + 11.2 * len(ids)) / 72), sharey=True)
     fig.subplots_adjust(left=.235, right=.985, bottom=.17, top=.82, wspace=.2)
     for ax, pool in zip(np.atleast_1d(axes), pools):
         show = [s for s in DOTS if s in groups[pool]]
@@ -387,6 +409,9 @@ if __name__ == "__main__":
              "secondary": secondary_table(split, a.pending),
              "milestones": milestones_table(ocd, "ocd", a.pending),
              "controls": controls_table(seed0(ocd, PLAN["ocd"][0] if a.split == "test" else 0), a.pending)}
+    if panic:
+        parts["milestones"] += "\n" + milestones_table(panic, "panic")
+        parts["harm"] = harm_table(split)
     if a.pending or panic:
         parts["panic"] = main_table(panic, "panic", "tab:panic", a.pending).replace("tab:primary", "tab:panic_primary") + "\n" + primary_table(panic, "panic", "tab:panic_primary", a.pending)
     for name, body in parts.items():

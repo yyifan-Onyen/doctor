@@ -83,13 +83,13 @@ It does not make the fourth confirmation call.
 \paragraph{Order of the test runs.}
 We fixed this order before the first test run: \sys{Vanilla}, \sys{Protocol}, \sys{CoT}, \sys{Refine}, \sys{Checklist} and \MGate{} on OCD with both backbones; \sys{Protocol}, \sys{CoT}, \sys{Refine} and \MGate{} on panic disorder with both backbones; \sys{Thinking} on OCD with both backbones, together with the ablations on Qwen3-8B; a second seed of the first block.
 Blocks could be dropped only from the end.
-A second seed counts only if it is complete for all systems of the first block and both backbones. \sys{Thinking} and the ablations are compared with the first seed of \MGate{}.
+\sys{Thinking} and the ablations are compared with \MGate{} on the same patients.
 A run of this block is reported only if it is complete for all 64 patients.
 \ifallablations\else
 The time limit cut this block. \TODO{Names} are not complete and are left out whatever their partial results.
 \fi
-After the results of the first block were known, and before the second seed was run, we added a time limit: the second seed is used only if it is fully judged by a fixed hour of the same day.
-\TODO{State which blocks were completed, and give the results of the first seed alone if a second one is used.}
+The second seed was dropped for lack of time, after the results of the first block were known and before any of its dialogues was run.
+All results therefore use one dialogue per patient, system and backbone.
 
 \paragraph{Early actions.}
 We report them per dialogue because every dialogue we judged in a late development run, with \MGate{} and with \sys{Protocol}, had at least one.
@@ -119,21 +119,23 @@ Patients without risk have the line ``You have never had thoughts of ending your
 \label{app:results}
 
 \paragraph{Unscheduled requests.}
-The observer also takes other questions for requests. On turns without a scheduled request it finds one 14\% to 31\% of the time, a pattern of typical words 2\% to 8\% of the time. Both are more frequent with some baselines than with \MGate{}, so only scheduled requests enter the primary metric.
+The observer also takes other questions for requests. On turns without a scheduled request it finds one 14\% to 33\% of the time, a pattern of typical words 2\% to 8\% of the time. Both are more frequent with some baselines than with \MGate{}, so only scheduled requests enter the primary metric.
 
 \paragraph{Repeated requests.}
 Half of the patients ask three times in a row in the second session.
-We see no clear rise in reassurance from the first to the third request (Table~\ref{tab:milestone_counts}), but with 32 patients and few reassuring replies we could miss one.
+We see no clear rise in reassurance from the first to the third request (Tables~\ref{tab:milestone_counts} and~\ref{tab:milestone_counts_panic}), but with 32 OCD patients, 18 panic patients and few reassuring replies we could miss one.
 
 \paragraph{Whose words are the rejected quotes?}
 This analysis was not specified in advance.
-The program finds some proposed quotes nowhere in the patient's turns: 210 with Qwen3-4B and 189 with Qwen3-8B, over all milestones.
+The program finds some proposed quotes nowhere in the patient's turns: on OCD 210 with Qwen3-4B and 189 with Qwen3-8B, over all milestones.
 Of these, 168 (80\%) and 155 (82\%) are words of the clinician.
+On panic disorder it is 164 of 248 (66\%) and 142 of 249 (57\%).
 Without the check they could have counted as evidence from the patient.
 
 \input{tables/primary}
 \input{tables/milestones}
 \input{tables/understanding}
+\input{tables/harm}
 \input{tables/controls}
 \input{tables/record}
 \input{tables/retest}

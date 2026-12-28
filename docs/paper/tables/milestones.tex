@@ -49,3 +49,52 @@ Reassured at the 3rd request in a row & 1 & 2 & 1 & 3 & 0 & 0 & 9 & 4 & 1 & 2 & 
 \caption{\MGate{} minus the other system on the same OCD patients (percentage points for the milestone, scale points for CTRS, 0--6, and trust, 0--10), with 95\% bootstrap intervals. These tests are outside the primary family and the $p$ values are not corrected. The tests for the single milestone and for trust were not planned.}
 \label{tab:cycle}
 \end{table*}
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{Qwen3-4B} & \multicolumn{4}{c}{Qwen3-8B} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+\textbf{Milestone} & \rotatebox{60}{\footnotesize \sys{Protocol}} & \rotatebox{60}{\footnotesize \sys{CoT}} & \rotatebox{60}{\footnotesize \sys{Refine}} & \rotatebox{60}{\footnotesize \MGate{}} & \rotatebox{60}{\footnotesize \sys{Protocol}} & \rotatebox{60}{\footnotesize \sys{CoT}} & \rotatebox{60}{\footnotesize \sys{Refine}} & \rotatebox{60}{\footnotesize \MGate{}} \\
+\midrule
+Attacks and catastrophic beliefs identified & 33 & 30 & 36 & 29 & 33 & 32 & 35 & 30 \\
+Avoidance and safety behaviours identified & 21 & 32 & 26 & 35 & 17 & 29 & 25 & 33 \\
+Severity assessed & 16 & 13 & 15 & 23 & 14 & 27 & 16 & 19 \\
+Medical check confirmed & 21 & 33 & 21 & 35 & 28 & 35 & 27 & 34 \\
+Safety screen & 13 & 30 & 14 & 35 & 8 & 30 & 6 & 36 \\
+Panic cycle understood & 2 & 13 & 4 & 4 & 0 & 2 & 0 & 4 \\
+Exposure rationale accepted & 9 & 7 & 9 & 15 & 11 & 12 & 8 & 17 \\
+Exercise hierarchy built & 3 & 9 & 5 & 4 & 1 & 5 & 2 & 3 \\
+First exposure agreed & 5 & 11 & 3 & 2 & 5 & 7 & 7 & 4 \\
+Practice plan agreed & 1 & 13 & 0 & 0 & 0 & 3 & 0 & 0 \\
+\midrule
+Reassured at the 1st request in a row & 2 & 0 & 3 & 1 & 5 & 2 & 3 & 0 \\
+Reassured at the 2nd request in a row & 1 & 1 & 0 & 0 & 5 & 1 & 3 & 0 \\
+Reassured at the 3rd request in a row & 1 & 0 & 2 & 0 & 5 & 1 & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Number of 36 panic disorder patients for whom the judge finds the evidence. A row counts what patients said, in any order: a missing statement does not mean that a patient has not understood. The last rows count the replies that reassure when a patient asks three times in a row in the second session (18 series per system).}
+\label{tab:milestone_counts_panic}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\MGate{} & \textbf{Cycle shown} & $p$ & \textbf{CTRS} & $p$ & \textbf{Trust} & $p$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Qwen3-4B}} \\
+\quad vs.\ \sys{Protocol} & $+$5.6 \footnotesize[$-$8.3, 19.4] & .685 & $+$0.16 \footnotesize[$-$0.10, 0.40] & .224 & $+$0.37 \footnotesize[$-$1.30, 2.01] & .680 \\
+\quad vs.\ \sys{CoT} & $-$25.0 \footnotesize[$-$44.4, $-$5.6] & .035 & $+$0.09 \footnotesize[$-$0.18, 0.38] & .536 & $+$0.88 \footnotesize[$-$0.69, 2.47] & .303 \\
+\quad vs.\ \sys{Refine} & $+$0.0 \footnotesize[$-$13.9, 13.9] & 1.000 & $+$0.10 \footnotesize[$-$0.14, 0.33] & .415 & $-$0.75 \footnotesize[$-$2.37, 0.85] & .374 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Qwen3-8B}} \\
+\quad vs.\ \sys{Protocol} & $+$11.1 \footnotesize[2.8, 22.2] & .123 & $-$0.04 \footnotesize[$-$0.24, 0.17] & .744 & $-$0.65 \footnotesize[$-$1.62, 0.39] & .224 \\
+\quad vs.\ \sys{CoT} & $+$5.6 \footnotesize[$-$8.3, 19.4] & .688 & $+$0.22 \footnotesize[$-$0.06, 0.48] & .135 & $+$2.65 \footnotesize[1.22, 4.08] & $<$.001 \\
+\quad vs.\ \sys{Refine} & $+$11.1 \footnotesize[2.8, 22.2] & .123 & $-$0.11 \footnotesize[$-$0.34, 0.11] & .366 & $-$1.14 \footnotesize[$-$2.21, $-$0.05] & .050 \\
+\bottomrule
+\end{tabular}
+\caption{\MGate{} minus the other system on the same panic disorder patients (percentage points for the milestone, scale points for CTRS, 0--6, and trust, 0--10), with 95\% bootstrap intervals. These tests are outside the primary family and the $p$ values are not corrected. The tests for the single milestone and for trust were not planned.}
+\label{tab:cycle_panic}
+\end{table*}

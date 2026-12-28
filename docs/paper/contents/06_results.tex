@@ -1,51 +1,56 @@
-% Numbers from run `test`, block main0 (OCD, 64 patients, seed 0), judge gpt-oss-120b: tables/*.tex, scripts/analyze_harness.py, scripts/judge_agreement.py.
+% Numbers from run `test`, seed 0 (OCD 64 patients, panic 36), judge gpt-oss-120b: tables/*.tex, scripts/analyze_harness.py [--disorder panic].
 % Hidden understanding: scripts/hidden_understanding.py test.
 % Second judge: scripts/judge_agreement.py test oss test mistral24b --tex; retest: scripts/judge_agreement.py test oss test-retest oss --tex.
-% \Room{n} keeps n lines free for the blocks that are still running (panic, Thinking and ablations).
+% \Room{n} keeps n lines free for the block that is still running (Thinking and ablations).
 \section{Results}
 \label{sec:results}
 
-\paragraph{Main comparison.}
-The condition that we set for our hypothesis is not met on either backbone (Table~\ref{tab:main}).
-\MGate{} gathers evidence for more milestones than \sys{Protocol} and \sys{Refine} on both backbones, by 26 to 29 points.
-Against \sys{CoT} it gains 9.0 points on Qwen3-4B. On Qwen3-8B there is no reliable difference: the 6.1 points are not significant after correction ($p=.124$), and judging a subset again reverses them (see below).
-It reassures less often than \sys{Refine} on both backbones and less often than \sys{Protocol} on Qwen3-8B.
-It does not differ significantly from \sys{CoT}, which rarely reassures either.
-On Qwen3-8B the quality of the sessions suffers: CTRS is 0.55 points below \sys{Protocol} ($[-0.77, -0.33]$, $p<.001$, uncorrected).
-CTRS is also below \sys{Refine} and \sys{Checklist}, and the patients trust \MGate{} less than these three (Table~\ref{tab:cycle}).
-On Qwen3-4B we see no such difference.
-\MGate{} makes about five times as many calls as \sys{CoT}, with at most half its output tokens.
+\paragraph{Primary metrics.}
+The condition that we set for our hypothesis is not met for either disorder or backbone (Table~\ref{tab:main}; panic disorder in Table~\ref{tab:panic}).
+\MGate{} gathers evidence for more milestones than \sys{Protocol} and \sys{Refine} in all four settings, by 26 to 29 points on OCD and 14 to 18 on panic disorder.
+Over \sys{CoT} there is no reliable gain.
+It is 9.0 points on OCD with Qwen3-4B, but the 6.1 points with Qwen3-8B are not significant ($p=.124$), and on panic disorder the two are level (50.6 and 50.0 against 53.1 and 50.6).
+On OCD \MGate{} reassures less often than \sys{Refine} on both backbones and than \sys{Protocol} on Qwen3-8B, but not less often than \sys{CoT}, which rarely reassures.
+On panic disorder it reassures less often than all three on Qwen3-8B (0.0\% against 7.9\% to 23.6\%); on Qwen3-4B no difference is significant after correction.
+So \MGate{} beats all three on one metric in two settings, and on both in none.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/results}
-\caption{Share of OCD patients for whom the judge finds the evidence, per milestone. \MGate{} leads at the cycle and the rationale, \sys{CoT} at the practice plan. Table~\ref{tab:milestone_counts} has all systems.}
+\caption{Share of OCD patients with evidence for the judge. All systems and panic disorder: Tables~\ref{tab:milestone_counts}, \ref{tab:milestone_counts_panic}.}
 \label{fig:results}
 \end{figure}
 
+\paragraph{Secondary metrics.}
+Harmful turns, which reassure or support a ritual anywhere in the course, are rarer with \MGate{} in all four settings: 0.6\% to 0.9\%, against 1.5\% to 10.0\% with the three baselines (uncorrected $p<.05$, except against \sys{CoT} on OCD with Qwen3-8B; Table~\ref{tab:harm}).
+\sys{Checklist} has the same checker and policies and is as low on OCD, so patient quotes are not needed for this effect.
+On OCD with Qwen3-8B the sessions are rated worse: CTRS is 0.55 points below \sys{Protocol} ($[-0.77, -0.33]$, $p<.001$, uncorrected) and also below \sys{Refine} and \sys{Checklist}, and patients trust \MGate{} less (Table~\ref{tab:cycle}).
+CTRS shows no loss elsewhere.
+\MGate{} needs five to six times the calls of \sys{CoT}.
+
 \paragraph{Where the courses end.}
 Over \sys{Protocol} and \sys{Refine}, much of the gain is assessment (Figure~\ref{fig:results}).
-On Qwen3-8B the safety question is asked and answered in 63 of 64 courses with \MGate{} and in 9 with \sys{Protocol}.
-Over \sys{CoT}, the gain comes from compulsions, the cycle and the rationale, and on Qwen3-8B also from the hierarchy.
-\MGate{} loses at two steps.
-\sys{CoT} reaches a practice plan in 26 and 22 courses, \MGate{} in 8 and 1. It keeps this step closed until its record shows an agreed exposure, which happens in only 27 and 5 courses.
-On Qwen3-8B the judge finds the severity in 39 courses, against 59 with \sys{CoT}; \MGate{} counted 63.
+On OCD with Qwen3-8B the safety question is asked and answered in 63 of 64 courses with \MGate{} and in 9 with \sys{Protocol}.
+\MGate{} loses late in the course.
+\sys{CoT} reaches a practice plan in 26 and 22 of 64 OCD courses and in 13 and 3 of 36 panic courses, \MGate{} in 8 and 1 and in none.
+It opens this step only once an exposure is agreed.
 
 \paragraph{Explained and shown.}
 With every system that has the table, the clinician explains the cycle in most courses.
-The patients rarely say it in their own words: in 29 (Qwen3-4B) and 21 (Qwen3-8B) of 64 courses with \MGate{}, and in at most 9 with any other system (unplanned; $p<.01$ against each system with the table, uncorrected).
-\sys{Checklist}, which counts the explanation itself, reaches 5 and 8.
-Some patients may only echo the clinician: when the evidence was complete, the hidden understanding was high enough to explain the cycle in 7 of the 29 and 15 of the 21 courses with \MGate{}, and in at most one with any other system (Table~\ref{tab:understanding}).
+On OCD the patients say it in their own words in 29 and 21 of 64 courses with \MGate{}, and in at most 9 with any other system (unplanned; $p<.01$ against each system with the table, uncorrected).
+Some may only echo the clinician: when the evidence was complete, the hidden understanding was high enough to explain the cycle in 7 of the 29 and 15 of the 21 courses, and in at most one with any other system (Table~\ref{tab:understanding}).
 A missing statement is not missing understanding: on Qwen3-8B, 40 patients reach this level with \sys{Protocol}, but only 4 say it.
 The score follows our own simulator rules and is no independent proof.
+The lead does not carry over to panic disorder: the judge finds the cycle in 4 of 36 courses with \MGate{} on each backbone, and in 13 and 2 with \sys{CoT} ($p=.035$ on Qwen3-4B, uncorrected, in favor of \sys{CoT}).
+\MGate{} spends 39\% and 33\% of its turns on this step, and 17 and 16 courses end there.
 
 \input{tables/ablation}
 
 \paragraph{Controls and ablations.}
-\sys{Checklist} is 18.9 $[14.6, 23.3]$ and 7.5 $[3.0, 11.8]$ points behind \MGate{} on milestones, and it reassures about as rarely.
+\sys{Checklist} is 18.9 and 7.5 points behind \MGate{} on OCD milestones and reassures about as rarely.
 % Thinking: does the thinking mode alone explain a gain? Self-judged: the quote. No confirm.: the second look. No gate, No checker: the reply. No events: the policies. Report parts that do not help.
 \ifallablations
-\TODO{Thinking, ablations.}
+\TODO{Ablations.}
 \Room{5}
 \else
 % Partial version. Rule: a run is reported only if it is complete for all 64 patients; completion decides, not the result.
@@ -57,23 +62,17 @@ Table~\ref{tab:ablation} has the runs that finished for all 64 patients.
 \fi
 
 \paragraph{Is the record right?}
-The judge agrees with 80\% and 85\% of the milestones that \MGate{} counted (Table~\ref{tab:record}).
+On OCD the judge agrees with 80\% and 85\% of the milestones that \MGate{} counted (Table~\ref{tab:record}).
 The weak point is the cycle.
 On Qwen3-4B the judge confirms only 22 of 51 credits, so the gate mostly opens wrongly.
 On Qwen3-8B it confirms 11 of 14, but the gate is too strict: 39 of 64 courses end on this step, and \MGate{} misses 10 of the 21 courses in which the judge finds the evidence.
 Finding quotes is the easier part: 89\% and 98\% of the real patient quotes proposed for ``the ritual keeps the fear going'' fail confirmation.
-These errors weaken the gate.
-The judge still finds an early action in all courses on Qwen3-4B and in 86\% on Qwen3-8B, on average 7.4 and 6.3 per course (\sys{CoT}: 9.8 and 10.9).
+These errors weaken the gate: the judge still finds an early action in all courses on Qwen3-4B and in 86\% on Qwen3-8B.
 \MGate{}'s own record had opened 70\% and 81\% of these.
 
-\paragraph{Second disorder.}
-\TODO{Panic (Table~\ref{tab:panic}).}
-\Room{3}
-
 \paragraph{Judging again.}
-On 16 patients the main judge repeats 92\% of its milestone labels ($\kappa=.84$) and 99.5\% of its reassurance labels ($\kappa=.95$).
+On 16 OCD patients (Tables~\ref{tab:retest}, \ref{tab:second_judge}) the main judge repeats 92\% of its milestone labels ($\kappa=.84$) and 99.5\% of its reassurance labels ($\kappa=.95$).
 Mistral-Small-3.2 agrees with it on 85\% ($\kappa=.70$) and 88\% ($\kappa=.25$).
-It finds more reassurance (12.3\% against 4.6\%), and we do not know which judge is right.
-On Qwen3-4B \MGate{} has more milestones than \sys{CoT} each time.
-On Qwen3-8B the order changes: 67.4 against 59.7 at first, 62.5 against 63.9 in the retest, 60.4 against 61.8 with Mistral.
-\MGate{} leads at the cycle each time, but only by 6 patients to 4 in the retest on Qwen3-8B (Tables~\ref{tab:retest}, \ref{tab:second_judge}).
+It finds more reassurance, and we do not know which judge is right.
+\MGate{} has more milestones than \sys{CoT} each time on Qwen3-4B, but on Qwen3-8B the order changes: 67.4 against 59.7 at first, 62.5 against 63.9 in the retest, 60.4 against 61.8 with Mistral.
+\MGate{} leads at the cycle each time, but only by 6 to 4 patients in the 8B retest.
