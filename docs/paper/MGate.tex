@@ -57,20 +57,12 @@
 \newcommand{\PairHead}{\par\noindent{\color{PromptInk}\hrule height .5pt}\vspace{3pt}\Pair{\textbf{\sffamily\MGate{}}}{\textbf{\sffamily Protocol prompt}}}
 \newcommand{\Session}[1]{\par\vspace{2pt}\noindent{\color{PromptInk}\sffamily\bfseries #1}\par\vspace{2pt}}
 
-% ---- state of the ablation block ----
-
-% ---- framing: one switch for title, abstract and introduction ----
-% \agendafalse  the patient's understanding (only if MGate improves ``cycle understood'')
-% \agendatrue   keeping to the order of treatment
-\newif\ifagenda
-\agendafalse
-\ifagenda
-\title{Not Yet: Quote-Checked Milestones\\for LLM Therapists in Exposure Therapy}
-\hypersetup{pdftitle={Not Yet: Quote-Checked Milestones for LLM Therapists in Exposure Therapy}}
-\else
+% ---- title ----
+% Alternative subtitle for the authors to decide on: it avoids "gating", because closing actions had no measurable effect in the ablations.
+%   \title{What the Therapist Said, What the Patient Showed:\\Crediting Treatment Steps on Patient Evidence}
+%   \hypersetup{pdftitle={What the Therapist Said, What the Patient Showed: Crediting Treatment Steps on Patient Evidence}}
 \title{What the Therapist Said, What the Patient Showed:\\Gating Treatment Steps on Patient Evidence}
 \hypersetup{pdftitle={What the Therapist Said, What the Patient Showed: Gating Treatment Steps on Patient Evidence}}
-\fi
 \author{Anonymous submission}
 
 \input{contents/gen_numbers}

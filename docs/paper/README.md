@@ -15,7 +15,7 @@ After the test runs: `python scripts/make_results.py RUN`, `python scripts/analy
 `make_results.py` uses only seeds that are complete for the first test block; Thinking and the ablations are compared with MGate on seed 0.
 For the ablation without confirmation: `python scripts/analyze_harness.py RUN --system a_noverify`.
 For a trial on development data: `python scripts/make_results.py RUN --split dev --out DIR` with DIR outside this folder.
-`MGate.tex` holds one switch, `\agendafalse` or `\agendatrue`, that selects title, abstract and opening of the introduction.
+`MGate.tex` holds an alternative subtitle as a comment above `\title`; the authors decide.
 `python scripts/count_requests.py RUN` counts requests for certainty that the simulator made off schedule.
 For the hidden understanding: `python scripts/hidden_understanding.py RUN` writes `tables/understanding.tex`; the definition is at the top of the script.
 For the example dialogues: `python scripts/make_examples.py RUN` applies the fixed rule and writes `contents/gen_examples.tex`. `scripts/check_ratings.py RUN` counts numbers that were wrongly taken for ratings.

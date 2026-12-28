@@ -8,7 +8,7 @@
 \label{fig:teaser}
 \end{figure}
 
-\ifagenda\input{contents/01b_opening_agenda}\else\input{contents/01a_opening_understanding}\fi
+\input{contents/01a_opening_understanding}
 Prior systems add structure through scripts, stages and state machines, and several of them use the patient's replies to decide when to move on \citep{zhang2026deepsage,elahimanesh2026structure,magzym2026dual}.
 In these systems the decision is a similarity score or a model's verdict on the stage as a whole, some move on by force when a turn limit is reached, and the stage mainly selects the next prompt (\S\ref{sec:related}).
 It remains hard to say which words of the patient justified a transition, and whether the reply respected the current stage.
@@ -16,8 +16,8 @@ It remains hard to say which words of the patient justified a transition, and wh
 We study \MGate{}, a harness that makes this link explicit (Figure~\ref{fig:method}).
 A \emph{milestone table} splits every treatment step into evidence items, such as ``the patient says in their own words that the ritual keeps the fear going''.
 An item is accepted only if the program finds the quoted words in the patient's turns and separate calls confirm that they show the item.
-A milestone without evidence stays open, however long that takes.
-The same record then works on the reply: it sets the next goal, and it keeps actions closed, such as proposing an exposure exercise, until their prerequisites are met.
+A milestone without evidence stays open, however long that takes. This condition is the gate in the name.
+The record also sets the next goal. As an addition, which had no measurable effect in our ablations, it closes actions such as proposing an exposure exercise until their prerequisites are met.
 A checker looks for closed actions and for reassurance in each draft and asks for a rewrite when it finds them.
 The LLM is frozen, and a new disorder needs a new table but no new code.
 
