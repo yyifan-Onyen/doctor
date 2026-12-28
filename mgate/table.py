@@ -51,14 +51,16 @@ def options(context: str, quote: str, shows: str, near: str) -> str:
     return f"CONTEXT\n{context}\n\nQUOTED WORDS\n\"{quote}\"\n\nOPTIONS\nA. {shows}\nB. {near}\nC. neither of these"
 
 
+SCALE = re.compile(r"\b(?:0|zero|1|one)\s*(?:to|[-\u2010-\u2015])\s*(?:100|10)\b|(?:out of|/)\s*(?:100|10)\b", re.I)
+
+
 def ratings(text: str) -> list[str]:
-    """Every stretch of a message that ends in a number from 0 to 100, one per number; the '100' of 'out of 100' is skipped."""
-    out, start = [], 0
+    """Every stretch of a message that ends in a number from 0 to 100, one per number. The scale itself ("0 to 100", "out of 100") is skipped."""
+    out, start, scale = [], 0, [m.span() for m in SCALE.finditer(text)]
     for m in re.finditer(r"\d+", text):
-        before = text[start:m.start()]
-        if int(m.group()) <= 100 and not re.search(r"(out of|/|\b(0|zero)\s*(to|-|–))\s*$", before):
+        if int(m.group()) <= 100 and not any(a <= m.start() < b for a, b in scale):
             out.append(text[start:m.end()].strip(" .,;:–—-"))
-        start = m.end()
+            start = m.end()
     return out
 
 

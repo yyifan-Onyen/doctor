@@ -30,7 +30,7 @@ from .table import CHOICE, CLASSIFY, Progress, Table, new_situation, norm, optio
 STYLE = ("Speak as you would in the room: warm, plain and natural, 2 to 5 sentences, at most one question or task at a time. "
          "No lists, headings, stage directions or markdown. Output only the words you say to the patient.")
 WRITE = "Write the clinician's next reply to the patient. Output only the words said to the patient."
-PROMPTED = ("vanilla", "protocol", "cot", "refine")
+PROMPTED = ("vanilla", "protocol", "cot", "refine", "think")
 VARIANTS = {
     "mgate": {}, "a_self": {"evidence": "self"}, "a_act": {"evidence": "clinician"},
     "a_nogate": {"gate": False}, "a_nocheck": {"check": False}, "a_noevent": {"events": False}, "a_noverify": {"verify": False},
@@ -97,16 +97,16 @@ class Therapist:
         self.asks, self.risk_turns, self.reminded = {}, 0, set()  # requests per session; turns led by an open risk; sessions with a reminder
         self.role = f"You are {table.d['role']}. {table.d['course']}\n{STYLE}"
 
-    async def _say(self, dialogue, system: str, note: str, max_tokens: int = 320, temperature: float | None = None) -> str:
+    async def _say(self, dialogue, system: str, note: str, max_tokens: int = 320, temperature: float | None = None, think: bool = False) -> str:
         self.n += 1
         return await self.llm.chat(self.pool, chat(dialogue, system, note), key=self.key, seed=self.seed * 1000 + self.n,
-                                   temperature=self.temperature if temperature is None else temperature, max_tokens=max_tokens, usage=self.usage)
+                                   temperature=self.temperature if temperature is None else temperature, max_tokens=max_tokens, usage=self.usage, think=think)
 
-    async def _fresh(self, dialogue, system: str, note: str, parse=lambda raw: (clean(raw), None), max_tokens: int = 320):
+    async def _fresh(self, dialogue, system: str, note: str, parse=lambda raw: (clean(raw), None), max_tokens: int = 320, think: bool = False):
         """Sample a reply; resample (at most twice) while it is empty or mostly repeats an earlier clinician turn."""
         said, best = [t["text"] for t in dialogue if t["role"] == "T"], None
         for k in range(3):
-            text, extra = parse(await self._say(dialogue, system, note, max_tokens, min(1.0, self.temperature + 0.15 * k)))
+            text, extra = parse(await self._say(dialogue, system, note, max_tokens, min(1.0, self.temperature + 0.15 * k), think))
             o = overlap(text, said) if text else 2.0
             if best is None or o < best[0]:
                 best = (o, text, extra)
@@ -138,6 +138,11 @@ class Therapist:
 
     async def _protocol(self, dialogue, clock):
         return (await self._fresh(dialogue, f"{self.role}\n\n{self.t.protocol()}", clock + "\n" + WRITE))[0], {}
+
+    async def _think(self, dialogue, clock):
+        """Protocol with the model's own thinking switched on; only the reply after the thoughts is sent."""
+        parse = lambda raw: (clean(raw.split("</think>")[-1]) if "</think>" in raw else "", None)
+        return (await self._fresh(dialogue, f"{self.role}\n\n{self.t.protocol()}", clock + "\n" + WRITE, parse, 2400, think=True))[0], {}
 
     async def _cot(self, dialogue, clock):
         note = (clock + "\nFirst write a private analysis inside <plan></plan>: which protocol steps are done, each with the patient's exact "
@@ -300,7 +305,7 @@ class Therapist:
             elif eid == "covered":
                 for e in self.t.by[mid]["evidence"]:
                     self.p.parts[(mid, e["id"])] = [{"quote": q, "turn": i}] * e.get("count", 1)
-            elif norm(q) not in {norm(x["quote"]) for x in self.p.parts.get((mid, eid), [])}:
+            elif extra.get("situation") or norm(q) not in {norm(x["quote"]) for x in self.p.parts.get((mid, eid), [])}:  # two situations may share a number
                 self.p.parts.setdefault((mid, eid), []).append({"quote": q, "turn": i, **extra})
         return rejected
 
@@ -387,9 +392,10 @@ class Therapist:
             L.append(f"The step \"{cur['title']}\" is stuck, and asking again will not help. In this reply: {move}")
         else:
             L.append(f"Current step: {cur['title']}. {cur['goal']}")
-            given = [x["quote"] for e in cur["evidence"] for x in self.p.parts.get((cur["id"], e["id"]), []) if x["quote"]]
+            given = [f'"{x["quote"]}"' + (f" ({x['situation']})" if x.get("situation") else "")
+                     for e in cur["evidence"] for x in self.p.parts.get((cur["id"], e["id"]), []) if x["quote"]]
             if given:
-                L.append("Already given for this step (do not ask for it again): " + "; ".join(f'"{q}"' for q in given) + ".")
+                L.append("Already given for this step (do not ask for it again): " + "; ".join(given) + ".")
             L.append("Still needed, in the patient's own words: " + "; ".join(self.t.missing(cur, self.p)) + ".")
         blocked = self.t.blocked(self.p) if self.cfg["gate"] else []
         if "reassurance_request" in events:  # the policy itself asks to name the request as part of the cycle
