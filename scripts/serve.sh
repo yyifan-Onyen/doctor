@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Start / stop / list the local vLLM servers of the milestone-harness study (setsid + nohup, no tmux window).
+#
+#   bash scripts/serve.sh up NAME        start server NAME from configs/stack.tsv
+#   bash scripts/serve.sh down NAME      stop it (only the recorded pid is touched)
+#   bash scripts/serve.sh ls             show recorded servers and whether they answer
+#
+# This project uses physical GPUs 4-5; 6-7 go to virtual_patient (split agreed 2026-12-28). Servers listen on 127.0.0.1, load no
+# generation_config defaults (--generation-config vllm): every sampling parameter comes from the client.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")/.."
+ROOT=/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor
+LOGDIR=$ROOT/runs/servers
+mkdir -p "$LOGDIR"
+ALLOWED=",4,5,"
+
+row() { awk -F'\t' -v n="$1" '$1==n' configs/stack.tsv; }
+
+case "${1:-}" in
+  up)
+    name=$2; IFS=$'\t' read -r _ model gpu port util maxlen extra < <(row "$name")
+    [[ -n "${model:-}" ]] || { echo "unknown server $name" >&2; exit 2; }
+    [[ "$ALLOWED" == *",$gpu,"* ]] || { echo "GPU $gpu not allowed" >&2; exit 2; }
+    if [[ -f $LOGDIR/$name.pid ]] && kill -0 "$(cat "$LOGDIR/$name.pid")" 2>/dev/null; then echo "$name already running"; exit 0; fi
+    if ss -ltnH "( sport = :$port )" | grep -q .; then echo "port $port busy" >&2; exit 1; fi
+    IFS=', ' read -r total free < <(nvidia-smi --id="$gpu" --query-gpu=memory.total,memory.free --format=csv,noheader,nounits)
+    want=$(awk -v t="$total" -v u="$util" 'BEGIN{printf "%d", t*u+2048}')
+    ((want < free)) || { echo "GPU $gpu has $free MiB free, need $want" >&2; exit 3; }
+    runtime=$ROOT/envs/doctor-rsi
+    export HF_HOME=$ROOT/cache/hf XDG_CACHE_HOME=$ROOT/cache TMPDIR=$ROOT/tmp
+    export CUDA_CACHE_PATH=$ROOT/cache/cuda TRITON_CACHE_DIR=$ROOT/cache/triton TORCHINDUCTOR_CACHE_DIR=$ROOT/cache/inductor
+    export VLLM_CACHE_ROOT=$ROOT/cache/vllm VLLM_CONFIG_ROOT=$ROOT/cache/vllm-config FLASHINFER_WORKSPACE_BASE=$ROOT/cache/flashinfer
+    export HF_HUB_OFFLINE=1 VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 TOKENIZERS_PARALLELISM=false OMP_NUM_THREADS=4
+    export CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=$gpu VLLM_WORKER_MULTIPROC_METHOD=spawn
+    export PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1
+    export LD_PRELOAD=$runtime/lib/libstdc++.so.6 CUDA_HOME=$runtime PATH=$runtime/bin:$PATH
+    # shellcheck disable=SC2086
+    setsid nohup "$runtime/bin/python" -m vllm.entrypoints.cli.main serve "$ROOT/models/$model" \
+      --host 127.0.0.1 --port "$port" --served-model-name "$name" \
+      --gpu-memory-utilization "$util" --max-model-len "$maxlen" --enable-prefix-caching \
+      --generation-config vllm --disable-uvicorn-access-log $extra \
+      >"$LOGDIR/$name.log" 2>&1 </dev/null &
+    echo $! >"$LOGDIR/$name.pid"
+    echo "started $name pid $! GPU $gpu port $port log $LOGDIR/$name.log" ;;
+  down)
+    name=$2; pid=$(cat "$LOGDIR/$name.pid")
+    kill -- -"$pid" 2>/dev/null || kill "$pid"; rm -f "$LOGDIR/$name.pid"; echo "stopped $name ($pid)" ;;
+  ls)
+    while IFS=$'\t' read -r name model gpu port _; do
+      [[ "$name" == name ]] && continue
+      st=down; [[ -f $LOGDIR/$name.pid ]] && kill -0 "$(cat "$LOGDIR/$name.pid")" 2>/dev/null && st=loading
+      curl -sf "http://127.0.0.1:$port/v1/models" >/dev/null 2>&1 && st=ready
+      printf '%-12s GPU%s :%s %s\n' "$name" "$gpu" "$port" "$st"
+    done < configs/stack.tsv ;;
+  *) sed -n 2,9p "$0"; exit 2 ;;
+esac

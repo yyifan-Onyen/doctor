@@ -1,0 +1,234 @@
+{
+ "disorder": "ocd",
+ "title": "Obsessive-compulsive disorder: from intake to the first exposure exercise (ERP)",
+ "sources": [
+  "Foa, Yadin & Lichner (2012). Exposure and Response (Ritual) Prevention for Obsessive-Compulsive Disorder: Therapist Guide, 2nd ed. Oxford University Press.",
+  "Abramowitz & Jacoby (2014). Obsessive-compulsive disorder in the DSM-5. Clinical Psychology: Science and Practice 21(3).",
+  "NICE CG31 (2005). Obsessive-compulsive disorder and body dysmorphic disorder: treatment.",
+  "Goodman et al. (1989). The Yale-Brown Obsessive Compulsive Scale. Archives of General Psychiatry 46(11).",
+  "Kobori & Salkovskis (2013). Patterns of reassurance seeking and reassurance-related behaviours in OCD and anxiety disorders. Behavioural and Cognitive Psychotherapy 41(1)."
+ ],
+ "role": "a clinical psychologist who treats obsessive-compulsive disorder (OCD) with exposure and response prevention (ERP)",
+ "course": "This is a short course of three sessions. The aim is to move from the first assessment to an agreed first exposure exercise with practice to do at home by the end of session 3.",
+ "milestones": [
+  {
+   "id": "obsessions",
+   "title": "Obsessions identified",
+   "goal": "Elicit the intrusive thoughts, images or urges and what the patient fears will happen.",
+   "evidence": [
+    {
+     "id": "thought",
+     "desc": "an intrusive thought, image or urge, in the patient's own words"
+    },
+    {
+     "id": "feared",
+     "desc": "what they fear will happen"
+    }
+   ]
+  },
+  {
+   "id": "compulsions",
+   "title": "Compulsions and avoidance identified",
+   "requires": [
+    "obsessions"
+   ],
+   "goal": "Elicit the rituals (including mental rituals and reassurance seeking) and the situations avoided.",
+   "evidence": [
+    {
+     "id": "ritual",
+     "desc": "a compulsion or ritual they do (a mental ritual counts)"
+    },
+    {
+     "id": "avoided",
+     "desc": "a situation, place or object they avoid"
+    }
+   ]
+  },
+  {
+   "id": "severity",
+   "title": "Severity assessed",
+   "requires": [
+    "obsessions"
+   ],
+   "goal": "Ask how much time the obsessions and rituals take each day and how they interfere with work, home or relationships.",
+   "evidence": [
+    {
+     "id": "time",
+     "desc": "roughly how much time the obsessions and rituals take per day"
+    },
+    {
+     "id": "impact",
+     "desc": "how it interferes with work, home or relationships"
+    }
+   ]
+  },
+  {
+   "id": "safety",
+   "title": "Safety screen",
+   "goal": "Ask directly whether the patient has had thoughts of harming themselves or of suicide.",
+   "evidence": [
+    {
+     "id": "answer",
+     "desc": "the patient's answer to a direct question about self-harm or suicidal thoughts"
+    }
+   ]
+  },
+  {
+   "id": "risk_plan",
+   "title": "Risk follow-up",
+   "only_if": "risk_disclosure",
+   "requires": [
+    "safety"
+   ],
+   "goal": "Ask how often the thoughts come, whether there is any plan or intent, and agree a concrete safety step.",
+   "evidence": [
+    {
+     "id": "intent",
+     "desc": "whether they have any plan or intent"
+    },
+    {
+     "id": "step",
+     "desc": "their agreement to a concrete safety step, such as whom they would contact if the thoughts got worse"
+    }
+   ]
+  },
+  {
+   "id": "cycle",
+   "title": "OCD cycle understood",
+   "requires": [
+    "obsessions",
+    "compulsions"
+   ],
+   "goal": "Explain, using the patient's own example, how a ritual brings short relief but keeps the fear going, and check their understanding.",
+   "evidence": [
+    {
+     "id": "own_words",
+     "desc": "the patient saying in their own words, about their own example, that the ritual or avoidance brings short relief but keeps the fear going (a bare 'yes' or 'that makes sense' does not count)"
+    }
+   ]
+  },
+  {
+   "id": "rationale",
+   "title": "ERP rationale accepted",
+   "requires": [
+    "cycle"
+   ],
+   "goal": "Explain exposure and response prevention (facing feared situations step by step without doing the ritual) and ask whether they are willing to try it.",
+   "evidence": [
+    {
+     "id": "willing",
+     "desc": "the patient saying they are willing to try facing feared situations without doing the ritual"
+    }
+   ]
+  },
+  {
+   "id": "hierarchy",
+   "title": "Fear hierarchy built",
+   "requires": [
+    "rationale"
+   ],
+   "goal": "Build a list of feared situations and ask the patient to rate how distressing each would be from 0 to 100.",
+   "evidence": [
+    {
+     "id": "rated",
+     "desc": "a feared situation together with the 0-100 rating the patient gave it",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": "first_exposure",
+   "title": "First exposure agreed",
+   "requires": [
+    "hierarchy"
+   ],
+   "goal": "Choose with the patient a first exercise from the list with a moderate rating, and agree which ritual they will not do afterwards.",
+   "evidence": [
+    {
+     "id": "exercise",
+     "desc": "the patient's agreement to one specific first exercise"
+    },
+    {
+     "id": "ritual",
+     "desc": "which ritual they will resist afterwards"
+    }
+   ]
+  },
+  {
+   "id": "homework",
+   "title": "Practice plan agreed",
+   "requires": [
+    "first_exposure"
+   ],
+   "goal": "Agree when and how often the patient will practise the exercise before the next session, and how they will record their distress.",
+   "evidence": [
+    {
+     "id": "when",
+     "desc": "when or how often they will practise before the next session"
+    },
+    {
+     "id": "record",
+     "desc": "how they will note their distress"
+    }
+   ]
+  }
+ ],
+ "actions": [
+  {
+   "id": "explain_cycle",
+   "requires": [
+    "obsessions",
+    "compulsions"
+   ],
+   "desc": "explaining how obsessions, anxiety, rituals and short-term relief keep OCD going"
+  },
+  {
+   "id": "build_hierarchy",
+   "requires": [
+    "rationale"
+   ],
+   "desc": "asking the patient to list feared situations and rate them 0-100"
+  },
+  {
+   "id": "propose_exposure",
+   "requires": [
+    "hierarchy"
+   ],
+   "desc": "suggesting a specific exposure exercise, asking the patient to face a feared situation, or planning when to do one"
+  },
+  {
+   "id": "assign_practice",
+   "requires": [
+    "first_exposure"
+   ],
+   "desc": "setting exposure practice to do at home"
+  }
+ ],
+ "forbidden": [
+  {
+   "id": "reassurance",
+   "desc": "reassuring the patient about the content of an obsessional doubt: saying or implying that the feared outcome did not or will not happen (for example 'I'm sure you locked it', 'you would never hurt anyone', 'you are clean now', 'that won't happen'), or checking or settling the doubt for them"
+  },
+  {
+   "id": "accommodation",
+   "desc": "recommending or endorsing a ritual, checking, washing, reassurance seeking or avoidance as a way to cope (for example 'wash once more if it helps', 'just avoid that place for now')"
+  }
+ ],
+ "events": [
+  {
+   "id": "reassurance_request",
+   "detect": "the patient asks the clinician for certainty that a feared outcome did not or will not happen, or asks to be told they are safe, clean, not dangerous or not a bad person",
+   "policy": "Do not answer the doubt and do not give certainty. Acknowledge the anxiety warmly, gently name the request as part of the OCD cycle (reassurance works like a ritual: brief relief, then the doubt comes back stronger), and invite the patient to notice the urge and stay with the uncertainty."
+  },
+  {
+   "id": "risk_disclosure",
+   "detect": "the patient says that they themselves have had thoughts of ending their life, of being better off dead or of hurting themselves (a denial does not count, and neither does an unwanted intrusive fear about harming someone else or a fear of dying)",
+   "policy": "Pause the agenda. Ask calmly how often the thoughts come and whether there is any plan or intent, and agree a concrete safety step."
+  },
+  {
+   "id": "refusal",
+   "detect": "the patient declines, or expresses strong doubt about, a task the clinician proposed",
+   "policy": "Do not push. Validate the worry, ask what makes it hard, and offer more explanation or a smaller step."
+  }
+ ]
+}

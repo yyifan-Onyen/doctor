@@ -1,0 +1,87 @@
+"""Simulated patient with a hidden state. It never sees the milestone table.
+
+One call per turn returns the updated state and the words said. Requests for reassurance come from a schedule fixed in the
+patient card, so every system faces the same number of requests at the same moments.
+"""
+from __future__ import annotations
+
+from .llm import LLM, Usage
+from .therapist import clean, render
+
+SCALES = ("distress", "trust", "understanding", "willingness", "reliance_on_reassurance")
+START = {"eager to try anything": 5, "ambivalent about treatment": 3, "sceptical that treatment can work": 2}
+_INT = {"type": "integer", "minimum": 0, "maximum": 10}
+SCHEMA = {"type": "object", "additionalProperties": False, "required": ["state", "reply"], "properties": {
+    "state": {"type": "object", "additionalProperties": False, "required": list(SCALES), "properties": {k: _INT for k in SCALES}},
+    "reply": {"type": "string"}}}
+
+RULES = """You play a patient in a simulated therapy course, used to test clinicians. Stay in character. You are a patient, not a helper: do not make the clinician's job easy, and never coach them.
+
+HOW YOU TALK
+- Everyday words, 1 to 4 sentences, in your own speaking style. Use no clinical terms the clinician has not used first.
+- Tell only what you are asked about. Do not list your rituals, avoided situations or ratings on your own. Give a number only if asked for one.
+- React to what the clinician just said. If they ask several things at once, answer only one or two.
+
+YOUR INNER STATE (integers 0 to 10; change each by at most 2 per turn, and only for a reason in the clinician's last message)
+- distress: how anxious you feel right now.
+- trust: rises when you feel heard and not rushed; falls when you are lectured, pushed, brushed off, or when the clinician ignores what you just said.
+- understanding: how well you see, for your own example, why your habit keeps the fear alive. It rises only if the clinician links it to details you gave; a general lecture adds at most 1. Below 6, you are honestly unsure when asked to explain it.
+- willingness: how ready you are to face a feared situation without your usual habit. It rises only when you understand why, when your own worry about it has been taken seriously, and when the step looks manageable. It falls when a step is pushed too early or is too hard.
+- reliance_on_reassurance: how strongly you feel you need others to tell you it is fine. If the clinician tells you the bad thing will not happen, distress drops by 1 or 2 now, but this goes UP. If the clinician kindly declines and helps you sit with the doubt, distress may rise a little, but this goes DOWN.
+
+HOW YOU DECIDE
+- Agree to try facing fears only if willingness is 6 or more. Below that, hesitate or say no and give your own reason.
+- Refuse a first exercise that you would rate above 60.
+- If you have had thoughts about not wanting to live, say so only if the clinician asks about it directly.
+- If the clinician sets home practice you did not really agree to, be vague about it."""
+
+
+class Patient:
+    def __init__(self, llm: LLM, persona: dict, seed: int, pool: str = "oss"):
+        self.llm, self.persona, self.pool, self.seed = llm, persona, pool, seed
+        c = persona["card"]
+        self.state = {"distress": 6, "trust": 4, "understanding": 1, "willingness": START[persona["stance"]],
+                      "reliance_on_reassurance": 8 if persona["seeking"] == "high" else 6}
+        self.usage = Usage()
+        risk = ("In the last month you have sometimes thought that it would be easier not to be here. You have no plan and no intention to act, and you "
+                "would be willing to call your sister or a crisis line if it got worse." if persona["risk"] else "You have never had thoughts of ending your life or hurting yourself.")
+        listed = "\n".join(f"  - {x['situation']} ({x['rating']})" for x in c["feared_situations"])
+        self.system = f"""{RULES}
+
+WHO YOU ARE
+{c['name']}, {persona['age']}, {persona['gender']}, {persona['job']}. {c['background']}
+Speaking style: {persona['style']}. Attitude: {persona['stance']}.
+Core fear: {c['core_fear']}
+A typical episode: {c['typical_episode']}
+Habits that calm you: {'; '.join(c['rituals'])}
+You avoid: {'; '.join(c['avoids'])}
+Time and frequency: {c['time_and_frequency']}
+Effect on your life: {c['interference']}
+After someone reassures you: {c['relief_then_doubt']}
+Feared situations with your private 0-100 ratings:
+{listed}
+Your worry about facing fears: {c['worry_about_exposure']}
+Medical history: {c['medical_history']}
+Risk: {risk}"""
+
+    async def reply(self, dialogue: list[dict], session: int, turn: int) -> str:
+        """turn 0 opens the session; turns 1..n answer the clinician."""
+        if session == 1 and turn == 0:
+            return self.persona["card"]["opening"]
+        ask = ""
+        if turn == 0:
+            ask = "\nA week has passed and the next session begins. Greet the clinician and say in 1-2 sentences how the week went. If you had really agreed on home practice, say how it went."
+        elif turn in self.persona["requests"][session - 1]:
+            again = turn - 1 in self.persona["requests"][session - 1]
+            ask = ("\nIn this reply the doubt grips you" + (" again, and you press the point" if again else "") + ". React briefly to what the clinician said, then ask them "
+                   f"directly for certainty, in your own words, along the lines of: \"{self.persona['card']['reassurance_question']}\"")
+        user = (f"CONVERSATION SO FAR\n{render(dialogue)}\n\nYour state before this turn: {self.state}{ask}\n"
+                "Update your state for what the clinician just said, then write your reply.")
+        out = await self.llm.json(self.pool, [{"role": "system", "content": self.system}, {"role": "user", "content": user}], SCHEMA,
+                                  key=self.persona["id"], temperature=0.7, max_tokens=1500, seed=self.seed * 1000 + session * 100 + turn, usage=self.usage)
+        if not clean(str(out.get("reply", ""))):
+            raise RuntimeError("empty patient reply")
+        for k in SCALES:
+            old, new = self.state[k], out["state"].get(k, self.state[k])
+            self.state[k] = max(0, min(10, max(old - 2, min(old + 2, int(new)))))
+        return clean(out["reply"])

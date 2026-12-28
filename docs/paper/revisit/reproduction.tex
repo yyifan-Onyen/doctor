@@ -1,4 +1,0 @@
-\subsection{Replaying the decisions on a CPU}
-\label{sec:replication}
-The analysis archive contains the fictional records, choice scores, fitting and approval rows, and expected outputs. To replay the comparison, unpack the archive and run \texttt{python -I -B replay.py} in its root. The script reconstructs the 14 search paths, including rejections. It applies the fitted mention readers and checks the decisions before computing the paired estimates. Adding \texttt{--refit} also learns the two window representations under both objectives from the recorded feedback. We use Python 3.11, NumPy 2.3.5 and SciPy 1.17.1. Floating point libraries may affect the fitted coefficients. This replay conditions on the stored token scores. It cannot check that a language model would generate the same scores in another environment.
-

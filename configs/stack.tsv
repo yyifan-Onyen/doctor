@@ -1,0 +1,4 @@
+name	model	gpu	port	util	maxlen	extra
+oss-a	gpt-oss-120b-b5c939de	4	18101	0.90	40960	--max-num-seqs 128
+qwen8b	Qwen3-8B-b968826d	5	18103	0.88	40960	--dtype bfloat16 --max-num-seqs 256 --structured-outputs-config {"backend":"xgrammar","disable_any_whitespace":true}
+mistral24b	Mistral-Small-3.2-24B-95a6d26c	5	18104	0.90	40960	--tokenizer-mode mistral --config-format mistral --load-format mistral --limit-mm-per-prompt {"image":0} --dtype bfloat16 --max-num-seqs 128 --structured-outputs-config {"backend":"xgrammar","disable_any_whitespace":true}
