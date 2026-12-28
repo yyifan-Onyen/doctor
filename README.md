@@ -23,7 +23,7 @@ docs/paper/                 论文源码
 ```bash
 PY=/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/envs/doctor-rsi/bin/python
 bash scripts/serve.sh up oss-a; bash scripts/serve.sh up qwen8b
-$PY -m mgate.play --run dev1 --system mgate --disorder ocd --split dev     # 可续跑
+$PY -m mgate.play --run dev1 --systems mgate,protocol --disorder ocd --split dev     # 可续跑
 $PY -m mgate.judge /raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/runs/mgate/dev1/*.jsonl
 $PY -m mgate.report dev1
 ```
