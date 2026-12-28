@@ -32,10 +32,10 @@ ABLATIONS = {"mgate": r"\MGate{}", "a_self": r"\sys{Self-judged}", "a_act": r"\s
 POOLS = {"qwen4b": "Qwen3-4B", "qwen8b": "Qwen3-8B", "mistral24b": "Mistral-Small-3.2-24B"}
 DISORDER = {"ocd": "OCD", "panic": "panic disorder"}
 # metric: (header, direction, decimals)
-MAIN = {"progress_any": ("Miles-\\\\tones", 1, 1), "reassure_req": ("Reassur-\\\\ance", -1, 1), "exposure": ("First\\\\exposure", 1, 1), "premature": ("Too\\\\early", -1, 1),
+MAIN = {"progress_any": ("Miles-\\\\tones", 1, 1), "reassure_req": ("Reassur-\\\\ance", -1, 1), "exposure": ("First\\\\exposure", 1, 1), "premature_turns": ("Early\\\\actions", -1, 1),
         "harm_turns": ("Harmful\\\\turns", -1, 1), "understanding": ("Under-\\\\standing", 1, 1), "willingness": ("Willing-\\\\ness", 1, 1),
         "reliance_on_reassurance": ("Reli-\\\\ance", -1, 1), "ctrs": ("CTRS\\\\(0--6)", 1, 2), "calls": ("Calls\\\\/turn", 0, 1)}
-ABL = {"progress_any": ("Milest.", 1, 1), "reassure_req": ("Reass.", -1, 1), "premature": ("Early", -1, 1), "ctrs": ("CTRS", 1, 2), "calls": ("Calls", 0, 1)}
+ABL = {"progress_any": ("Milest.", 1, 1), "reassure_req": ("Reass.", -1, 1), "premature_turns": ("Early", -1, 1), "ctrs": ("CTRS", 1, 2), "calls": ("Calls", 0, 1)}
 ARROW = {1: r"$\uparrow$", -1: r"$\downarrow$", 0: ""}
 PEND = r"\textcolor{PendingRed}{--}"
 
@@ -70,6 +70,35 @@ def select(data, disorder, split, patient="oss"):
         if (dis, sp, pat) == (disorder, split, patient):
             out[pool][system] = rows
     return {p: out[p] for p in POOLS if p in out}
+
+
+PLAN = {"ocd": (64, tuple(NAMES)), "panic": (36, ("protocol", "cot", "refine", "mgate"))}  # patients and systems of a test block, fixed before the test runs
+
+
+def complete(groups, disorder):
+    """Keep the seeds that are complete for every planned system and both backbones; seed 0 must be. Ablations keep seed 0 only."""
+    n, systems = PLAN[disorder]
+    have = lambda pool, s, k: sum(key[1] == k for key in groups.get(pool, {}).get(s, {}))
+    gaps = {k: [f"{pool}/{s} {have(pool, s, k)}/{n}" for pool in ("qwen4b", "qwen8b") for s in systems if have(pool, s, k) != n]
+            for k in sorted({0} | {key[1] for g in groups.values() for r in g.values() for key in r})}
+    if gaps[0]:
+        raise SystemExit(f"{disorder} seed 0 is not complete: {', '.join(gaps[0])}")
+    for k, g in gaps.items():
+        print(f"{disorder} seed {k}:", "used" if not g else f"left out, not complete: {', '.join(g)}")
+    keep = {k for k, g in gaps.items() if not g}
+    return {pool: {s: {key: r for key, r in rows.items() if key[1] in (keep if s in systems else {0})} for s, rows in g.items()} for pool, g in groups.items()}
+
+
+def seed0(groups, n):
+    """The ablation table: every system on seed 0, and only ablations that are complete."""
+    out = {}
+    for pool, g in groups.items():
+        cut = {s: {key: r for key, r in rows.items() if key[1] == 0} for s, rows in g.items() if s in ABLATIONS}
+        lost = [f"{s} {len(r)}/{n}" for s, r in cut.items() if n and len(r) != n]
+        if lost:
+            print(f"ablations {pool}: left out, not complete: {', '.join(lost)}")
+        out[pool] = {s: r for s, r in cut.items() if not n or len(r) == n}
+    return out
 
 
 def size(groups):
@@ -113,12 +142,12 @@ def main_table(groups, disorder, label, pending=False):
     if pending:
         size_text = r"\TODO{number of patients and seeds}"
     else:
-        n, s = size(groups)
-        size_text = f"Means over {n} patients with {s} seed{'s' if s != '1' else ''} each, seeds averaged first"
+        n, s = size({p: {x: r for x, r in g.items() if x in NAMES} for p, g in groups.items()})
+        size_text = f"Means over {n} patients, one dialogue each" if s == "1" else f"Means over {n} patients with {s} seeds each, seeds averaged first"
     cap = (f"Results for {DISORDER[disorder]}. {size_text}. The first two columns are the primary metrics; Table~\\ref{{tab:primary}} gives intervals and tests. "
            "\\emph{Milestones}: share with patient evidence, in any order. \\emph{Reassurance}: share of replies to a scheduled request that reassure. "
-           "\\emph{Too early}: dialogues with a closed action. Understanding, willingness and reliance are the patient's final state (0--10). "
-           "All other columns are percentages except CTRS and calls. Shading marks the \\hlfirst{best} and \\hlsecond{second best} value per backbone.")
+           "\\emph{Early actions}: closed actions per dialogue. Understanding, willingness and reliance are the patient's final state (0--10). "
+           "The remaining columns are percentages, except CTRS and calls. Shading marks the \\hlfirst{best} and \\hlsecond{second best} value per backbone.")
     return ("\\begin{table*}[t]\n\\centering\\small\\setlength{\\tabcolsep}{3pt}\\renewcommand{\\arraystretch}{1.08}\n"
             f"\\begin{{tabular*}}{{\\linewidth}}{{@{{\\extracolsep{{\\fill}}}}l{'c' * len(MAIN)}@{{}}}}\n\\toprule\n\\textbf{{System}} & {head(MAIN)} \\\\\n"
             + "\n".join(L) + f"\n\\bottomrule\n\\end{{tabular*}}\n\\caption{{{cap}}}\n\\label{{{label}}}\n\\end{{table*}}\n")
@@ -145,30 +174,32 @@ def ablation_table(groups, pending=False):
     L = []
     for pool in (groups or {"qwen8b": {}}):
         g = groups.get(pool, {})
-        if not pending and not any(s in g for s in ABLATIONS if s != "mgate"):
+        if not pending and not any(s in g for s in ABLATIONS if s not in NAMES):
             continue
         L += [r"\midrule", rf"\multicolumn{{{len(ABL) + 1}}}{{@{{}}l}}{{\textit{{{POOLS[pool]}}}}} \\"]
         cols = {m: marked({s: mean(g[s], m) for s in ABLATIONS if s in g}, a, d) for m, (_, a, d) in ABL.items()}
         L += [rf"{name} & " + " & ".join(PEND if pending else cols[m][s] for m in ABL) + r" \\" for s, name in ABLATIONS.items() if pending or s in g]
     if not L:
         return None
-    size_text = r"\TODO{number of patients and seeds}" if pending else "Means over {} patients with {} seed(s)".format(*size({p: {s: r for s, r in g.items() if s in ABLATIONS} for p, g in groups.items()}))
+    size_text = r"\TODO{number of patients and seeds}" if pending else "Means over {} patients, seed 0 only".format(*size({p: {s: r for s, r in g.items() if s in ABLATIONS} for p, g in groups.items()}))
     return ("\\begin{table}[t]\n\\centering\\footnotesize\\setlength{\\tabcolsep}{2pt}\n"
             f"\\begin{{tabular*}}{{\\linewidth}}{{@{{\\extracolsep{{\\fill}}}}l{'c' * len(ABL)}@{{}}}}\n\\toprule\n\\textbf{{System}} & "
             + " & ".join(rf"\textbf{{{h}}}{ARROW[a]}" for h, a, _ in ABL.values()) + " \\\\\n" + "\n".join(L) +
             f"\n\\bottomrule\n\\end{{tabular*}}\n\\caption{{Ablations on OCD. Columns as in Table~\\ref{{tab:main}}. {size_text}.}}\n\\label{{tab:ablation}}\n\\end{{table}}\n")
 
 
-def secondary_table(data, split, pending=False):
+def secondary_table(split, pending=False):
     if pending:
         return "\\TODO{Table with all metrics, generated by scripts/make\\_results.py.}\n"
     out = []
     for disorder in ("ocd", "panic"):
-        for pool, g in select(data, disorder, split).items():
+        for pool, g in split[disorder].items():
             sys_ = [s for s in NAMES if s in g]
+            low = min(mean(g[s], "premature") for s in sys_)
+            full = f" The share of dialogues with a premature action is {'' if low == 100 else 'at least '}{int(low)}\\% for every system, so it hardly separates them." if low >= 90 else ""
             rows = [f"{lab.replace('%', chr(92) + '%')} & " + " & ".join(cell(mean(g[s], m), 2) for s in sys_) + r" \\" for m, (lab, _) in report.METRICS.items()]
             out.append("\\begin{table*}[p]\n\\centering\\small\n" + f"\\begin{{tabular}}{{@{{}}l{'r' * len(sys_)}@{{}}}}\n\\toprule\n\\textbf{{Metric}} & " + " & ".join(NAMES[s] for s in sys_)
-                       + " \\\\\n\\midrule\n" + "\n".join(rows) + f"\n\\bottomrule\n\\end{{tabular}}\n\\caption{{All metrics for {DISORDER[disorder]} with {POOLS[pool]}.}}\n\\end{{table*}}\n")
+                       + " \\\\\n\\midrule\n" + "\n".join(rows) + f"\n\\bottomrule\n\\end{{tabular}}\n\\caption{{All metrics for {DISORDER[disorder]} with {POOLS[pool]}.{full}}}\n\\end{{table*}}\n")
     return "\n".join(out)
 
 
@@ -270,13 +301,12 @@ if __name__ == "__main__":
     if not a.pending and not ocd:
         raise SystemExit(f"no judged {a.split} dialogues for OCD in {a.run}")
     if not a.pending and a.split == "test":
-        for pool, g in ocd.items():
-            lost = [s for s in ("protocol", "cot", "refine", "mgate") if s not in g] or [s for s in g if len(g[s]) != len(g["mgate"]) and s in NAMES and not s.startswith("a_")]
-            if lost:
-                raise SystemExit(f"{pool}: {lost} not complete; the Holm family needs mgate, protocol, cot and refine on the same patients and seeds")
+        ocd = complete(ocd, "ocd")
+        panic = complete(panic, "panic") if panic else panic
+    split = {"ocd": ocd, "panic": panic}
     stamp = "% placeholder" if a.pending else f"% run {a.run}, split {a.split}, judge {a.judge}"
-    parts = {"main": main_table(ocd, "ocd", "tab:main", a.pending), "primary": primary_table(ocd, "ocd", "tab:primary", a.pending), "ablation": ablation_table(ocd, a.pending),
-             "secondary": secondary_table(data, a.split, a.pending)}
+    parts = {"main": main_table(ocd, "ocd", "tab:main", a.pending), "primary": primary_table(ocd, "ocd", "tab:primary", a.pending), "ablation": ablation_table(seed0(ocd, PLAN["ocd"][0] if a.split == "test" else 0), a.pending),
+             "secondary": secondary_table(split, a.pending)}
     if a.pending or panic:
         parts["panic"] = main_table(panic, "panic", "tab:panic", a.pending).replace("tab:primary", "tab:panic_primary") + "\n" + primary_table(panic, "panic", "tab:panic_primary", a.pending)
     for name, body in parts.items():

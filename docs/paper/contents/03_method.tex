@@ -26,13 +26,13 @@ A milestone $m$ has a goal for the clinician, a set of prerequisite milestones $
 An evidence item $e$ describes something the patient must say, and how often ($c_e$, usually once).
 For example, \emph{OCD cycle understood} needs the patient to say that relief after the ritual is short, and to say in their own words that the ritual is what keeps the fear going.
 Each item also names a \emph{near miss}, something patients often say that does not count.
-For the second item this is saying only that the relief is short or that the fear comes back.
-\emph{Fear hierarchy built} needs four situations, each with the patient's rating from 0 to 100.
+For the second item these are saying only that the relief is short or that the fear comes back, asking for certainty, and fearing what happens without the ritual.
+\emph{Fear hierarchy built} needs three different situations, each with the patient's rating from 0 to 100.
 The OCD table has \OcdCore{} milestones with \OcdItems{} items, and a further milestone for risk follow-up that becomes active when the patient discloses thoughts of suicide or self-harm.
 
 \paragraph{Actions.}
 Some clinician actions are closed until named milestones are met.
-Proposing a specific exposure exercise, for instance, requires the fear hierarchy.
+Proposing a specific exposure exercise, for instance, requires the safety screen, the understood cycle and the fear hierarchy.
 
 \paragraph{Forbidden responses.}
 Two responses are never allowed: reassurance about the content of a fear, and accommodation, that is, endorsing a ritual or avoidance.
@@ -59,18 +59,20 @@ Each proposed quote $q$ must pass two tests.
 The program finds the longest run of consecutive words that $q$ shares with a single patient turn.
 The quote is rejected if this run is shorter than five words, unless the whole quote is shorter and matches in full.
 Only the matched words are kept, as they stand in the transcript, because small models drop or join words when they copy.
-A rating must also contain a number.
-This test is needed: on development data, more than half of the proposed quotes that the patient had not said were words of the clinician.
+If no such run exists but most of the quoted words occur in the newest patient message, we treat the quote as a garbled copy and confirm the whole message instead, unless the quote is found in a clinician turn (Appendix~\ref{app:details}).
 
 \paragraph{Confirmation.}
-A separate call sees only the quoted words, the turn they come from and the turn before it.
-It must choose whether the words show what counts for the item, its near miss, or neither.
-We added this test because, during development, models returned real patient words that did not show what was claimed.
-In particular, they took ``the relief is short'' for ``the ritual keeps the fear going''.
-For the same reason, one sentence cannot prove both items of \emph{OCD cycle understood}.
+Three separate calls see only the quoted words, the turn they come from and the turn before it.
+Two of them choose whether the words show what counts for the item, its near miss, or neither, with the options in both orders.
+The third answers yes or no to what counts.
+The quote is accepted only if all three agree, because an open item is tried again every turn and single errors would add up.
+During development, models returned real patient words that did not show what was claimed, such as ``the relief is short'' for ``the ritual keeps the fear going''.
 For the safety screen, another call must confirm that the clinician turn before the answer asked directly about suicidal thoughts or self-harm.
+Ratings for the fear hierarchy are confirmed in another way.
+The LLM names the situation that the number rates, and a second call compares it with the situations already rated.
+Numbers that rate no situation and second ratings of the same situation are dropped.
 
-Let $R_t(e)$ be the distinct quotes accepted for item $e$ up to turn $t$.
+Let $R_t(e)$ be the distinct quotes accepted for item $e$ up to turn $t$, or the distinct situations in the case of ratings.
 A milestone is met when
 \begin{equation}
 \mathrm{pre}(m) \subseteq M_t \;\wedge\; \forall e \in E_m:\; |R_t(e)| \ge c_e .
@@ -90,7 +92,7 @@ If the patient asks for reassurance or refuses a task, the plan for this reply i
 Otherwise the plan is the current milestone, with the quotes already given and the items still missing.
 \MGate{} stays on a milestone while new evidence arrives.
 After two turns without any, it turns to another ready milestone.
-If there is none, it alternates between a step-back move and the milestone itself.
+If there is none, it alternates between a step-back move and the milestone itself, beginning at the third such turn.
 It never marks the milestone as met to get past it.
 Turns with a request for reassurance do not count as turns without progress.
 
@@ -117,8 +119,8 @@ There is one exception: the policy for reassurance requests asks the clinician t
 The LLM writes a draft from the dialogue and the plan.
 A checker call then goes through $C_t$ and the forbidden responses, and copies the words of the draft that carry out each one.
 As before, a violation counts only if the words are found in the draft and confirmed by a separate call.
+Accommodation must also win the forced choice against its near miss, which is asking about a ritual or explaining what it does without approving of it.
 In that case the LLM rewrites the draft, with the quoted words and the broken rule in view.
 There are at most two rewrites, and the second is sent without another check.
 The checker is therefore a filter and not a guarantee.
-It runs on the same small backbone, and on development dialogues it missed a sizeable share of the early exposure proposals that the judge found.
 \TODO{Checker recall and precision against judge labels, on the frozen code.}

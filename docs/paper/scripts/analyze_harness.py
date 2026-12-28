@@ -8,6 +8,7 @@
 3  False credit.  Milestones MGate counted as met: how often has the patient given the evidence by that turn, or at any
    time, according to the judge? For the milestone "cycle" also the patient's hidden understanding at that moment
    (the simulator is told that a patient below 6 cannot explain the cycle).
+4  Missed credit.  Milestones for which the judge finds the evidence: how often did MGate never count them?
 """
 import argparse
 import json
@@ -33,10 +34,16 @@ for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-mgate-s*.jsonl"))
     by_rule = {}
     jf = f.with_suffix(f".judge-{a.judge}.jsonl")
     marks = {x["persona"]: x["milestones"]["quotes"] for x in map(json.loads, jf.open())} if jf.exists() else {}
-    credit, low = {}, []
+    credit, low, missed_ms = {}, [], {}
     judged = {x["persona"]: {t["i"]: t["labels"] for t in x["turns"]} for x in map(json.loads, jf.open())} if jf.exists() else {}
     for d in map(json.loads, f.open()):
         T = d["turns"]
+        if d["persona"] in marks:
+            for m in table.milestones:
+                if all(len(marks[d["persona"]].get(f"{m['id']}.{e['id']}", [])) >= e.get("count", 1) for e in m["evidence"]):
+                    c = missed_ms.setdefault(m["id"], [0, 0])
+                    c[0] += 1
+                    c[1] += m["id"] not in T[-2]["info"]["met"]
         for i, t in enumerate(T):
             for m in t["info"]["new"] if t["role"] == "T" else []:
                 if m == "cycle":
@@ -75,3 +82,5 @@ for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-mgate-s*.jsonl"))
     if credit:
         n, by, ever = map(sum, zip(*credit.values()))
         print(f"  {'all':16} counted as met {n:3}, judge agrees by that turn {100 * by / n:3.0f}%, at any time {100 * ever / n:3.0f}%")
+    for m, (n, never) in missed_ms.items():
+        print(f"  {m:16} evidence for the judge {n:3}, never counted by MGate {never:3} ({100 * never / n:.0f}%)")

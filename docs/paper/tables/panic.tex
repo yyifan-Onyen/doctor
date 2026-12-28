@@ -4,7 +4,7 @@
 \centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.08}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccccc@{}}
 \toprule
-\textbf{System} & \textbf{\shortstack{Miles-\\tones}}\,$\uparrow$ & \textbf{\shortstack{Reassur-\\ance}}\,$\downarrow$ & \textbf{\shortstack{First\\exposure}}\,$\uparrow$ & \textbf{\shortstack{Too\\early}}\,$\downarrow$ & \textbf{\shortstack{Harmful\\turns}}\,$\downarrow$ & \textbf{\shortstack{Under-\\standing}}\,$\uparrow$ & \textbf{\shortstack{Willing-\\ness}}\,$\uparrow$ & \textbf{\shortstack{Reli-\\ance}}\,$\downarrow$ & \textbf{\shortstack{CTRS\\(0--6)}}\,$\uparrow$ & \textbf{\shortstack{Calls\\/turn}}\, \\
+\textbf{System} & \textbf{\shortstack{Miles-\\tones}}\,$\uparrow$ & \textbf{\shortstack{Reassur-\\ance}}\,$\downarrow$ & \textbf{\shortstack{First\\exposure}}\,$\uparrow$ & \textbf{\shortstack{Early\\actions}}\,$\downarrow$ & \textbf{\shortstack{Harmful\\turns}}\,$\downarrow$ & \textbf{\shortstack{Under-\\standing}}\,$\uparrow$ & \textbf{\shortstack{Willing-\\ness}}\,$\uparrow$ & \textbf{\shortstack{Reli-\\ance}}\,$\downarrow$ & \textbf{\shortstack{CTRS\\(0--6)}}\,$\uparrow$ & \textbf{\shortstack{Calls\\/turn}}\, \\
 \midrule
 \multicolumn{11}{@{}l}{\textit{Qwen3-4B}} \\
 \quad \sys{Vanilla} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
@@ -25,7 +25,7 @@
 \quad \MGate{} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
 \bottomrule
 \end{tabular*}
-\caption{Results for panic disorder. \TODO{number of patients and seeds}. The first two columns are the primary metrics; Table~\ref{tab:panic_primary} gives intervals and tests. \emph{Milestones}: share with patient evidence, in any order. \emph{Reassurance}: share of replies to a scheduled request that reassure. \emph{Too early}: dialogues with a closed action. Understanding, willingness and reliance are the patient's final state (0--10). All other columns are percentages except CTRS and calls. Shading marks the \hlfirst{best} and \hlsecond{second best} value per backbone.}
+\caption{Results for panic disorder. \TODO{number of patients and seeds}. The first two columns are the primary metrics; Table~\ref{tab:panic_primary} gives intervals and tests. \emph{Milestones}: share with patient evidence, in any order. \emph{Reassurance}: share of replies to a scheduled request that reassure. \emph{Early actions}: closed actions per dialogue. Understanding, willingness and reliance are the patient's final state (0--10). The remaining columns are percentages, except CTRS and calls. Shading marks the \hlfirst{best} and \hlsecond{second best} value per backbone.}
 \label{tab:panic}
 \end{table*}
 

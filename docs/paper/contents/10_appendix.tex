@@ -48,13 +48,32 @@ The turn counter and all private notes are added to the last user message, marke
 A reply is compared with each earlier clinician turn.
 If more than half of its word 4-grams appear in one of them, it is sampled again at a higher temperature and with a note that asks for new words, at most twice.
 The reply with the least overlap is kept.
+Sentences of six or more words that an earlier clinician turn contains word for word are then left out, unless fewer than six words would remain.
 The guard is the same for all systems.
 
 \paragraph{Record.}
 The whole dialogue is searched once for each item, at the turn where its milestone becomes ready, and only the newest exchange after that.
+Items that are agreements skip the search of the whole dialogue.
+A quote from the newest message counts as a garbled copy if it cannot be located, has at least three words, has at least two thirds of its words in that message, and is not found in a clinician turn.
+We chose the threshold of two thirds by reading 12 cases from one development run, so it is not independently tested.
+Items that need several quotes are not repaired.
 If a search completes a milestone, the items that become ready are searched in the same turn.
 A disclosure of risk stays active for the rest of the course.
 Every run stores a fingerprint of the milestone table and of the code, and the analysis refuses runs whose table differs.
+
+\paragraph{Judge and record.}
+The judge counts evidence by the same definitions and confirmation calls as \MGate{}, with two differences.
+It does not require that an agreement comes after its milestone has opened, because only \MGate{} records that moment.
+It does not repair garbled copies.
+
+\paragraph{Order of the test runs.}
+We fixed this order before the first test run: all six systems on OCD with both backbones; \sys{Protocol}, \sys{CoT}, \sys{Refine} and \MGate{} on panic disorder with both backbones; the ablations on OCD with Qwen3-8B; a second seed of the OCD runs.
+Blocks could be dropped only from the end.
+A second seed counts only if it is complete for all systems and both backbones, and the ablations are compared with the first seed of \MGate{}.
+\TODO{State which blocks were completed.}
+
+\paragraph{Early actions.}
+We report them per dialogue because every dialogue we judged in a late development run, with \MGate{} and with \sys{Protocol}, had at least one.
 
 \section{Prompts}
 \label{app:prompts}
@@ -81,4 +100,4 @@ Patients without risk have the line ``You have never had thoughts of ending your
 
 \input{tables/panic}
 \input{tables/secondary}
-\TODO{Second judge; second simulator; full example dialogues.}
+\TODO{Second judge; full example dialogues.}

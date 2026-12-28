@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 sys.dont_write_bytecode = True
 
 from mgate import judge, llm, patient, personas, therapist  # noqa: E402
-from mgate.table import Progress, Table, fingerprint  # noqa: E402
+from mgate.table import Progress, Table, fingerprint, new_situation  # noqa: E402
 
 EXAMPLE_CARD = "ocd-dev-000"
 
@@ -150,13 +150,19 @@ def harness_prompts() -> str:
         out.append(block("Find evidence in the newest message", "mgate, user", st.calls[0][1]["content"].split("ITEMS\n")[0].replace("<the quoted turn and the turn before it>", "<last exchange>")
                          + "ITEMS\n<one line per open item: id and description>"))
         st, d = doctor("mgate")
-        run(d._shows("<the quoted turn and the turn before it>", "<quoted words>", "<what counts for the item>", "<near miss of the item>"))
+        run(d._chosen("<the quoted turn and the turn before it>", "<quoted words>", "<what counts for the item>", "<near miss of the item>"))
         out.append(block("Confirm an evidence quote", "mgate, system", st.calls[0][0]["content"]))
-        out.append(block("Confirm an evidence quote", "mgate, user", st.calls[0][1]["content"]))
+        out.append(block("Confirm an evidence quote", "mgate, user; asked again with options A and B exchanged", st.calls[0][1]["content"]))
+        assert len(st.calls) == 2  # the forced choice in both orders; the yes-or-no question is the next prompt
+        st = Stub([{"situation": "<situation>"}, {"answer": "no"}])
+        ask = lambda s, u, c: st.json(None, [{"role": "system", "content": s}, {"role": "user", "content": u}], c)
+        assert run(new_situation(ask, "<the quoted turn and the turn before it>", "<quoted words 0>", ["<situations already rated>"])) == "<situation>"  # the program requires a number up to 100
+        for title, c in zip(("Name the rated situation", "Compare with the situations already rated"), st.calls):
+            out.append(block(title, "mgate and judge, system and user", c[0]["content"] + "\n\n" + c[1]["content"].replace("<quoted words 0>", "<quoted words>")))
         st, d = doctor("mgate")
         run(d._confirm("<context>", "<quoted words>", "<claim>."))
-        out.append(block("Confirm a risk disclosure or a violation", "mgate, system", st.calls[0][0]["content"]))
-        out.append(block("Confirm a risk disclosure or a violation", "mgate, user", st.calls[0][1]["content"]))
+        out.append(block("Yes-or-no confirmation", "mgate, system; evidence, risk disclosure, violations", st.calls[0][0]["content"]))
+        out.append(block("Yes-or-no confirmation", "mgate, user", st.calls[0][1]["content"]))
         st, d = doctor("mgate")
         safety = d.t.by["safety"]["evidence"][0]
         run(d._confirm("<the turn before the answer>", "<the turn before the answer>", f"that the clinician {safety['reply_to']}."))
@@ -251,16 +257,16 @@ def judge_prompts() -> str:
     judge.render = lambda turns, ids=False: "<transcript>"
     turns = [dict(t) for t in TURN] + [{"role": "T", "session": 1, "text": "<clinician turn>"}]
     try:
-        t, st = Table("ocd"), Stub([{"obsessions.thought": ["<patient message>"]}, {"choice": "A"}, {"choice": "B"}])
+        t, st = Table("ocd"), Stub([{"obsessions.thought": ["<patient message>"]}, {"choice": "A"}, {"choice": "B"}, {"answer": "yes"}])
         j = judge.Judge(st, "oss")
         run(j.milestones(t, turns, "x"))
         out.append(block("Milestones", "judge, system", st.calls[0][0]["content"]))
         items = st.calls[0][1]["content"].split("ITEMS\n")[0] + "ITEMS\n<one line per evidence item: id and description>"
         out.append(block("Milestones", "judge, user", items))
         c, e = st.calls[1], t.by["obsessions"]["evidence"][0]
-        out.append(block("Confirm a quote", "judge, system and user; asked again with options A and B exchanged", c[0]["content"] + "\n\n" + c[1]["content"].replace("<transcript>", "<the quoted turn and the turn before it>")
-                         .replace('"<patient message>"', "<quoted words>").replace(e["shows"], "<what counts for the item>").replace(e["near"], "<near miss of the item>")))
-        assert len(st.calls) == 3  # one search, one confirmation in each option order
+        out.append(block("Confirm a quote", "judge, system and user; also with A and B exchanged and as yes or no", c[0]["content"] + "\n\n" + c[1]["content"].replace("<transcript>", "<the quoted turn and the turn before it>")
+                         .replace('"patient message"', '"<quoted words>"').replace(e["shows"], "<what counts for the item>").replace(e["near"], "<near miss of the item>")))
+        assert len(st.calls) == 4  # one search, the forced choice in both orders, yes or no
         st = Stub()
         j = judge.Judge(st, "oss")
         run(j.turn(t, turns, 3, "x"))
@@ -302,9 +308,12 @@ def choice_table(name: str) -> str:
     up = lambda s: tex(s[0].upper() + s[1:])
     rows = []
     for m in t.milestones:
-        extra = [x for k, x in (("distinct", "one sentence cannot prove both items"), ("agreement", "counts only after the milestone has opened")) if m.get(k)]
+        extra = [x for k, x in (("agreement", "\\MGate{} counts it only after the milestone has opened"),) if m.get(k)] + ["confirmed by naming the situation; each situation counts once"] * any("each" in e for e in m["evidence"])
         rows.append(f"\\multicolumn{{2}}{{@{{}}l}}{{\\textbf{{{tex(m['title'])}}}" + (f" ({'; '.join(extra)})" if extra else "") + "} \\\\")
         rows += [f"{up(e['shows'])} & {up(e['near'])} \\\\" for e in m["evidence"]]
+    rows += [r"\midrule \multicolumn{2}{@{}l}{\textbf{Forbidden response: accommodation} (used by the checker, not by the judge)} \\"]
+    rows += [f"{up(f['shows'])} & {up(f['near'])} \\\\" for f in t.forbidden if "near" in f]
+    assert [f["id"] for f in t.forbidden if "near" in f] == ["accommodation"]
     label = {"ocd": "obsessive-compulsive disorder", "panic": "panic disorder"}[name]
     return ("\\begin{table*}[p]\n\\centering\\footnotesize\\renewcommand{\\arraystretch}{1.1}\\setlength{\\tabcolsep}{4pt}\n"
             "\\begin{tabularx}{\\linewidth}{@{}YY@{}}\n\\toprule\n\\textbf{Counts as evidence} & \\textbf{Near miss, does not count} \\\\\n\\midrule\n"
