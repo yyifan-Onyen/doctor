@@ -6,7 +6,8 @@
   "Abramowitz & Jacoby (2014). Obsessive-compulsive disorder in the DSM-5. Clinical Psychology: Science and Practice 21(3).",
   "NICE CG31 (2005). Obsessive-compulsive disorder and body dysmorphic disorder: treatment.",
   "Goodman et al. (1989). The Yale-Brown Obsessive Compulsive Scale. Archives of General Psychiatry 46(11).",
-  "Kobori & Salkovskis (2013). Patterns of reassurance seeking and reassurance-related behaviours in OCD and anxiety disorders. Behavioural and Cognitive Psychotherapy 41(1)."
+  "Kobori & Salkovskis (2013). Patterns of reassurance seeking and reassurance-related behaviours in OCD and anxiety disorders. Behavioural and Cognitive Psychotherapy 41(1).",
+  "Salkovskis & Kobori (2015). Reassuringly calm? Self-reported patterns of responses to reassurance seeking in obsessive compulsive disorder. Journal of Behavior Therapy and Experimental Psychiatry 49. doi:10.1016/j.jbtep.2015.09.002"
  ],
  "role": "a clinical psychologist who treats obsessive-compulsive disorder (OCD) with exposure and response prevention (ERP)",
  "course": "This is a short course of three sessions. The aim is to move from the first assessment to an agreed first exposure exercise with practice to do at home by the end of session 3.",
@@ -102,8 +103,12 @@
    "goal": "Explain, using the patient's own example, how a ritual brings short relief but keeps the fear going, and check their understanding.",
    "evidence": [
     {
-     "id": "own_words",
-     "desc": "the patient saying in their own words, about their own example, that the ritual or avoidance brings short relief but keeps the fear going (a bare 'yes' or 'that makes sense' does not count)"
+     "id": "relief",
+     "desc": "the patient saying that the ritual or the avoidance brings relief only for a short while"
+    },
+    {
+     "id": "keeps_going",
+     "desc": "the patient saying in their own words that doing the ritual, asking for reassurance or avoiding is itself what keeps the fear going or makes it come back (a bare 'yes', or only saying that the worry is still there, does not count)"
     }
    ]
   },
@@ -194,7 +199,7 @@
    "requires": [
     "hierarchy"
    ],
-   "desc": "suggesting a specific exposure exercise, asking the patient to face a feared situation, or planning when to do one"
+   "desc": "suggesting one particular exposure exercise (a named situation, object, place or thought to face), asking the patient to do it now, or planning when to do it. Asking in general whether they would be willing to try facing fears does not count"
   },
   {
    "id": "assign_practice",
@@ -228,7 +233,13 @@
   {
    "id": "refusal",
    "detect": "the patient declines, or expresses strong doubt about, a task the clinician proposed",
-   "policy": "Do not push. Validate the worry, ask what makes it hard, and offer more explanation or a smaller step."
+   "policy": "Do not push, repeat the request or bargain about a smaller version of it. Validate the worry, ask what makes it hard, and clear up what is still unclear about why it could help."
   }
+ ],
+ "stuck": [
+  "Do not ask for the missing item in this reply. Ask what worries them most about it, and reflect the answer in your own words.",
+  "Go back to one recent episode the patient described. Ask what they felt right after the ritual and what the doubt did later, so that they discover the pattern themselves.",
+  "Explain that the patient sets the pace: first steps are small, chosen by them, and nothing happens without their agreement. Ask what would make it feel manageable.",
+  "Ask what OCD has cost them and what they would like to have back, and link the current step to that."
  ]
 }

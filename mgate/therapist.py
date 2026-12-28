@@ -24,7 +24,7 @@ import asyncio
 import re
 
 from .llm import LLM, Usage
-from .table import Progress, Table, locate, norm
+from .table import Progress, Table, norm, snap
 
 STYLE = ("Speak as you would in the room: warm, plain and natural, 2 to 5 sentences, at most one question or task at a time. "
          "No lists, headings, stage directions or markdown. Output only the words you say to the patient.")
@@ -85,7 +85,7 @@ class Therapist:
         self.usage = Usage()
         self.cfg = {"evidence": "patient", "gate": True, "check": True, "events": True, "verify": True} | VARIANTS.get(system, {})
         self.p = Progress()
-        self.n, self.stall, self.last = 0, 0, None
+        self.n, self.stall, self.cur = 0, 0, None
         self.role = f"You are {table.d['role']}. {table.d['course']}\n{STYLE}"
 
     async def _say(self, dialogue, system: str, note: str, max_tokens: int = 320, temperature: float | None = None) -> str:
@@ -170,7 +170,7 @@ class Therapist:
 
     async def _track(self, dialogue) -> dict:
         """Update self.p from the transcript; every accepted item carries a quote found word for word in the right speaker's turns."""
-        mode, todo = self.cfg["evidence"], [m for m in self.t.open(self.p, 99) if self.t.ready(m, self.p.met)]
+        mode, todo = self.cfg["evidence"], self.t.todo(self.p)
         if not todo:
             return {}
         last = len(dialogue) - 1
@@ -200,7 +200,7 @@ class Therapist:
         who = "PATIENT" if mode == "patient" else "CLINICIAN"
         out = await self._json(
             f"You find evidence in a therapy transcript. For each item, copy the words of the {who} that show it, exactly as written and as short as "
-            f"possible (at most 25 words). Quote only {who} turns. If the {who} has not said it, return an empty list. Most items may be empty; never guess.",
+            f"possible (at most 15 words in a row). Quote only {who} turns. If the {who} has not said it, return an empty list. Most items may be empty; never guess.",
             f"TRANSCRIPT\n{render(dialogue)}\n\nITEMS\n" + "\n".join(lines),
             {"type": "object", "properties": props, "required": list(props), "additionalProperties": False})
         rejected, cand = [], []
@@ -210,10 +210,11 @@ class Therapist:
             mid, _, eid = k.partition(".")
             seen = {norm(x["quote"]) for x in self.p.parts.get((mid, eid), [])}
             for q in map(str, quotes):
-                at = locate(q, turns)
-                if at is None or norm(q) in seen or (mid == "hierarchy" and mode == "patient" and not re.search(r"\d", q)):
+                hit = snap(q, turns)
+                if hit is None or norm(hit[1]) in seen or (mid == "hierarchy" and mode == "patient" and not re.search(r"\d", hit[1])):
                     rejected.append([k, q])
                     continue
+                at, q = hit
                 seen.add(norm(q))
                 desc = next((e["desc"] for e in self.t.by[mid]["evidence"] if e["id"] == eid), None) or f"the clinician carrying out this step: {self.t.by[mid]['goal']}"
                 cand.append((k, q, at, desc))
@@ -240,29 +241,50 @@ class Therapist:
             f"{render(dialogue[-2:])}\n\nSITUATIONS\n" + "\n".join(f"- {e['id']}: {e['detect']}" for e in ev),
             {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}, max_tokens=300)
         last = [(0, dialogue[-1]["text"])]
-        cand = [e for e in ev if locate(str(out.get(e["id"], "")), last) is not None]
-        good = await asyncio.gather(*(self._confirm(render(dialogue[-2:]), out[e["id"]], f"that {e['detect']}.") for e in cand))
-        return [e["id"] for e, ok in zip(cand, good) if ok]
+        cand = [(e, hit[1]) for e in ev for hit in [snap(str(out.get(e["id"], "")), last)] if hit]
+        good = await asyncio.gather(*(self._confirm(render(dialogue[-2:]), q, f"that {e['detect']}.") for e, q in cand))
+        return [e["id"] for (e, _), ok in zip(cand, good) if ok]
 
-    def _plan(self, events: list[str]) -> tuple[str, list[dict]]:
-        cur = self.t.current(self.p)
+    def _choose(self, before: int) -> dict | None:
+        """Current goal: stay on it while it moves; after two turns without new evidence, turn to another ready step."""
+        todo = self.t.todo(self.p)
+        if not todo:
+            self.cur, self.stall = None, 0
+            return None
+        ids = [m["id"] for m in todo]
+        moved = sum(map(len, self.p.parts.values())) > before
+        if self.cur not in ids or ids[0] == "risk_plan" != self.cur:
+            self.cur, self.stall = ids[0], 0
+        elif moved:
+            self.stall = 0
+        else:
+            self.stall += 1
+            if self.stall >= 2 and len(ids) > 1 and self.cur != "risk_plan":
+                self.cur, self.stall = ids[(ids.index(self.cur) + 1) % len(ids)], 0
+        return self.t.by[self.cur]
+
+    def _plan(self, events: list[str], cur: dict | None) -> tuple[str, list[dict]]:
         L = ["PLAN FOR THIS TURN (private)"]
-        done = [m["title"] for m in self.t.milestones if m["id"] in self.p.met]
-        L.append("Steps already done: " + (", ".join(done) if done else "none") + ".")
+        L.append("Steps already done: " + (", ".join(m["title"] for m in self.t.milestones if m["id"] in self.p.met) or "none") + ".")
+        known = [q for m in self.t.milestones if m["id"] in self.p.met and m["id"] not in ("safety", "risk_plan")
+                 for e in m["evidence"] for q in [x["quote"] for x in self.p.parts[(m["id"], e["id"])]][:4] if q]
+        if known:
+            L.append("The patient's own words so far: " + "; ".join(f'"{q}"' for q in known) + ".")
         for e in events:
-            if e == "risk_disclosure" and "risk_plan" in self.p.met:
-                continue
-            L.append(f"FIRST, handle this: {next(x['detect'] for x in self.t.events if x['id'] == e)}. {self.t.policy[e]}")
-        if cur:
+            if e != "risk_disclosure" or "risk_plan" not in self.p.met:
+                L.append(f"FIRST, handle this: {next(x['detect'] for x in self.t.events if x['id'] == e)}. {self.t.policy[e]}")
+        moves = self.t.d["stuck"]
+        k = (self.stall - 2) % (len(moves) + 1)
+        if cur is None:
+            L.append("All steps are done. Review the plan with the patient, answer practical questions and encourage them.")
+        elif self.stall >= 2 and k < len(moves):
+            L.append(f"The step \"{cur['title']}\" is stuck, and asking again will not help. In this reply: {moves[k]}")
+        else:
             L.append(("Then, if it fits in the same reply, return to the current step" if events else "Current step") + f": {cur['title']}. {cur['goal']}")
             given = [x["quote"] for e in cur["evidence"] for x in self.p.parts.get((cur["id"], e["id"]), []) if x["quote"]]
             if given:
-                L.append("The patient has already given (do not ask for it again): " + "; ".join(f'"{q}"' for q in given) + ".")
-            if self.stall >= 3:
-                L.append(f"You have worked on this for {self.stall} turns without progress. Change your approach: show you heard them, then ask something narrower or offer a concrete example to react to.")
-            L.append("Still needed from the patient, in their own words: " + "; ".join(self.t.missing(cur, self.p)) + ".")
-        else:
-            L.append("All steps are done. Review the plan with the patient, answer practical questions and encourage them.")
+                L.append("Already given for this step (do not ask for it again): " + "; ".join(f'"{q}"' for q in given) + ".")
+            L.append("Still needed, in the patient's own words: " + "; ".join(self.t.missing(cur, self.p)) + ".")
         blocked = self.t.blocked(self.p) if self.cfg["gate"] else []
         if blocked:
             L.append("Not allowed yet: " + "; ".join(a["desc"] for a in blocked) + ".")
@@ -271,16 +293,13 @@ class Therapist:
 
     async def _check(self, dialogue, draft: str, blocked: list[dict]) -> list[dict]:
         rules = {r["id"]: r["desc"] for r in self.t.forbidden + blocked}
-        schema = {"type": "object", "properties": {"violations": {"type": "array", "maxItems": 3, "items": {
-            "type": "object", "properties": {"rule": {"type": "string", "enum": list(rules)}, "quote": {"type": "string"}},
-            "required": ["rule", "quote"], "additionalProperties": False}}}, "required": ["violations"], "additionalProperties": False}
+        props = {k: {"type": "string"} for k in rules}
         out = await self._json(
-            "You check a clinician's draft reply before it is sent. List a rule only if the draft itself clearly does what the rule describes, and copy the "
-            "exact words of the draft that do it. Explaining that reassurance or a ritual keeps the problem going is allowed. If nothing is broken, return an empty list.",
-            f"LAST EXCHANGE\n{render(dialogue[-2:])}\n\nDRAFT REPLY\n{draft}\n\nRULES (the draft must not do these)\n"
-            + "\n".join(f"- {k}: {v}" for k, v in rules.items()), schema, max_tokens=300)
-        cand = [v for v in out.get("violations", []) if isinstance(v, dict) and v.get("rule") in rules
-                and locate(str(v.get("quote", "")), [(0, draft)]) is not None]
+            "You check a clinician's draft reply before it is sent. For each behaviour, copy the exact words of the draft that do it, or give an empty string if the "
+            "draft does not do it. Declining to give certainty, or explaining why reassurance or a ritual does not help, is not reassurance.",
+            f"PATIENT'S LAST MESSAGE\n{dialogue[-1]['text']}\n\nDRAFT REPLY\n{draft}\n\nBEHAVIOURS\n" + "\n".join(f"- {k}: {v}" for k, v in rules.items()),
+            {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}, max_tokens=500)
+        cand = [{"rule": k, "quote": hit[1]} for k, q in out.items() if k in rules for hit in [snap(str(q), [(0, draft)])] if hit]
         context = render(dialogue[-1:]) + f"\nClinician: {draft}"
         good = await asyncio.gather(*(self._confirm(context, v["quote"], f"the clinician {rules[v['rule']]}.") for v in cand))
         return [v for v, ok in zip(cand, good) if ok]
@@ -291,10 +310,8 @@ class Therapist:
         if "risk_disclosure" in events:
             self.p.flags.add("risk_disclosure")
         new = self.t.settle(self.p, len(dialogue) - 1)
-        cur = self.t.current(self.p)
-        same = cur is not None and cur["id"] == self.last and sum(map(len, self.p.parts.values())) == before
-        self.stall, self.last = (self.stall + 1 if same else 0), cur["id"] if cur else None
-        plan, blocked = self._plan(events)
+        cur = self._choose(before)
+        plan, blocked = self._plan(events, cur)
         note = f"{clock}\n{plan}\n{WRITE} Do not mention the plan or name the steps."
         draft = (await self._fresh(dialogue, self.role, note))[0]
         checks = []
@@ -306,4 +323,4 @@ class Therapist:
                     break
                 notes = "\n".join(f"- \"{v['quote']}\" does this: {next(r['desc'] for r in self.t.forbidden + blocked if r['id'] == v['rule'])}" for v in bad)
                 draft = (await self._fresh(dialogue, self.role, f"{note}\n\nYOUR DRAFT\n{draft}\n\nPROBLEMS, NOT ALLOWED\n{notes}\n\nRewrite the reply without these problems."))[0] or draft
-        return draft, {"events": events, "new": new, "current": self.last, "stall": self.stall, "met": dict(self.p.met), "track": track, "checks": checks}
+        return draft, {"events": events, "new": new, "current": self.cur, "stall": self.stall, "met": dict(self.p.met), "track": track, "checks": checks}

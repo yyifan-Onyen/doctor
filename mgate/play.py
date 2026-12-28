@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .llm import LLM, ROOT
 from .patient import Patient
-from .table import Table
+from .table import Table, fingerprint
 from .therapist import SYSTEMS, Therapist
 
 RUNS = Path("/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/runs/mgate")
@@ -35,7 +35,7 @@ async def dialogue(llm: LLM, table: Table, persona: dict, a) -> dict:
             turns.append({"role": "P", "session": s, "turn": k, "text": text, "state": dict(pat.state),
                           "request": k in persona["requests"][s - 1] and k > 0})
     return {"persona": persona["id"], "system": a.system, "pool": a.pool, "patient": a.patient, "disorder": a.disorder, "split": a.split,
-            "seed": a.seed, "turns": turns, "usage": doc.usage.as_dict(), "patient_usage": pat.usage.as_dict(), "seconds": round(time.time() - t0, 1)}
+            "seed": a.seed, "code": a.code, "turns": turns, "usage": doc.usage.as_dict(), "patient_usage": pat.usage.as_dict(), "seconds": round(time.time() - t0, 1)}
 
 
 def path(a, system: str, seed: int) -> Path:
@@ -48,6 +48,7 @@ async def main(a):
     people = [json.loads(l) for l in (ROOT / f"data/personas/{a.disorder}-{a.split}.jsonl").open()][: a.n]
     llm, table, gate = LLM(), Table(a.disorder), asyncio.Semaphore(a.active)
     (RUNS / a.run).mkdir(parents=True, exist_ok=True)
+    a.code = {"table": fingerprint(a.disorder), "play": fingerprint(a.disorder, "table", "therapist", "patient", "llm")}
 
     async def one(system, seed, p, out, failed):
         async with gate:
@@ -61,7 +62,10 @@ async def main(a):
 
     async def cell(system, seed):
         out, failed, t0 = path(a, system, seed), [], time.time()
-        done = {json.loads(l)["persona"] for l in out.open()} if out.exists() else set()
+        old = [json.loads(l) for l in out.open()] if out.exists() else []
+        if any(d.get("code") != a.code for d in old):
+            raise SystemExit(f"{out.name} was made with other code or another table; use a new --run")
+        done = {d["persona"] for d in old}
         await asyncio.gather(*(one(system, seed, p, out, failed) for p in people if p["id"] not in done))
         n = sum(1 for _ in out.open()) if out.exists() else 0
         print(f"{time.strftime('%H:%M')} {out.name}: {n}/{len(people)} dialogues, {time.time() - t0:.0f}s, unparsed JSON calls so far {llm.failures}, failed {failed}", flush=True)

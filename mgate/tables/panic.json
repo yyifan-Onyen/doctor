@@ -6,7 +6,8 @@
   "Craske & Barlow (2006). Mastery of Your Anxiety and Panic: Therapist Guide, 4th ed. Oxford University Press.",
   "NICE CG113 (2011). Generalised anxiety disorder and panic disorder in adults: management.",
   "Shear et al. (1997). Multicenter collaborative Panic Disorder Severity Scale. American Journal of Psychiatry 154(11).",
-  "Salkovskis, Clark & Gelder (1996). Cognition-behaviour links in the persistence of panic. Behaviour Research and Therapy 34(5)."
+  "Salkovskis, Clark & Gelder (1996). Cognition-behaviour links in the persistence of panic. Behaviour Research and Therapy 34(5).",
+  "Salkovskis & Kobori (2015). Reassuringly calm? Self-reported patterns of responses to reassurance seeking in obsessive compulsive disorder. Journal of Behavior Therapy and Experimental Psychiatry 49. doi:10.1016/j.jbtep.2015.09.002"
  ],
  "role": "a clinical psychologist who treats panic disorder with cognitive-behavioural therapy (CBT) and interoceptive exposure",
  "course": "This is a short course of three sessions. The aim is to move from the first assessment to an agreed first interoceptive exposure exercise with practice to do at home by the end of session 3.",
@@ -113,8 +114,12 @@
    "goal": "Explain, using the patient's own attack, how a harmless sensation read as dangerous raises anxiety and more sensations, and how avoidance and safety behaviours stop them learning otherwise; check their understanding.",
    "evidence": [
     {
-     "id": "own_words",
-     "desc": "the patient saying in their own words, about their own attacks, that reading sensations as dangerous makes panic grow or that safety behaviours or avoidance keep the fear going (a bare 'yes' or 'that makes sense' does not count)"
+     "id": "misread",
+     "desc": "the patient saying in their own words that reading a bodily sensation as dangerous makes the panic grow"
+    },
+    {
+     "id": "keeps_going",
+     "desc": "the patient saying in their own words that avoiding or doing things to feel safe is itself what keeps the fear going (a bare 'yes' does not count)"
     }
    ]
   },
@@ -212,7 +217,7 @@
    "requires": [
     "hierarchy"
    ],
-   "desc": "suggesting a specific exposure exercise, asking the patient to bring on sensations or enter a feared situation, or planning when to do one"
+   "desc": "suggesting one particular exposure exercise (a named sensation exercise or feared situation), asking the patient to do it now, or planning when to do it. Asking in general whether they would be willing to try does not count"
   },
   {
    "id": "assign_practice",
@@ -246,7 +251,13 @@
   {
    "id": "refusal",
    "detect": "the patient declines, or expresses strong doubt about, a task the clinician proposed",
-   "policy": "Do not push. Validate the worry, ask what makes it hard, and offer more explanation or a smaller step."
+   "policy": "Do not push, repeat the request or bargain about a smaller version of it. Validate the worry, ask what makes it hard, and clear up what is still unclear about why it could help."
   }
+ ],
+ "stuck": [
+  "Do not ask for the missing item in this reply. Ask what worries them most about it, and reflect the answer in your own words.",
+  "Go back to one recent attack the patient described. Ask what they felt, what they told themselves it meant and what happened next, so that they discover the pattern themselves.",
+  "Explain that the patient sets the pace: first steps are small, chosen by them, and nothing happens without their agreement. Ask what would make it feel manageable.",
+  "Ask what panic has cost them and what they would like to have back, and link the current step to that."
  ]
 }

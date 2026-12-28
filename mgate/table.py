@@ -1,6 +1,7 @@
 """Milestone table: what must be shown by the patient, in which order, and which actions each step unlocks."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from dataclasses import dataclass, field
@@ -12,13 +13,33 @@ def norm(s: str) -> str:
     return re.sub(r"[^a-z0-9']+", " ", s).strip()
 
 
-def locate(quote: str, turns: list[tuple[int, str]]) -> int | None:
-    """Index of the latest turn that contains the quote word for word (case and punctuation ignored)."""
-    q = norm(quote)
+def words(s: str) -> list[tuple[str, int, int]]:
+    s = s.lower().replace("’", "'").replace("‘", "'")
+    return [(m.group(), m.start(), m.end()) for m in re.finditer(r"[a-z0-9']+", s)]
+
+
+def snap(quote: str, turns: list[tuple[int, str]], first: bool = False, least: int = 5) -> tuple[int, str] | None:
+    """Ground a model's quote in the transcript: the longest run of consecutive words it shares with one turn.
+
+    Returns (turn, exact words as said there), or None when the run is shorter than `least` words and is not the whole
+    quote. Models drop or join words when they copy; what is kept is always verbatim speech. Ties go to the latest turn,
+    or to the earliest with first=True.
+    """
+    q, best = [w for w, _, _ in words(quote)], (0, None, "")
     if not q:
         return None
-    hits = [i for i, t in turns if f" {q} " in f" {norm(t)} "]
-    return hits[-1] if hits else None
+    for i, text in (turns if first else reversed(turns)):
+        w = words(text)
+        prev = [0] * (len(w) + 1)
+        for x in q:
+            row = [0] * (len(w) + 1)
+            for j, (y, _, _) in enumerate(w, 1):
+                if x == y:
+                    row[j] = prev[j - 1] + 1
+                    if row[j] > best[0]:
+                        best = (row[j], i, text[w[j - row[j]][1]:w[j - 1][2]])
+            prev = row
+    return (best[1], best[2]) if best[0] >= min(least, len(q)) else None
 
 
 @dataclass
@@ -26,6 +47,14 @@ class Progress:
     parts: dict = field(default_factory=dict)   # (milestone, part) -> list of {"quote", "turn"}
     met: dict = field(default_factory=dict)     # milestone -> turn index at which it was first met
     flags: set = field(default_factory=set)     # sticky events, e.g. risk_disclosure
+
+
+def fingerprint(disorder: str, *modules: str) -> str:
+    """Hash of the milestone table and the named source files; stored with every run and judgement."""
+    here, h = Path(__file__).parent, hashlib.sha256()
+    for f in [f"tables/{disorder}.json", *(f"{m}.py" for m in modules)]:
+        h.update((here / f).read_bytes())
+    return h.hexdigest()[:12]
 
 
 class Table:
@@ -43,13 +72,10 @@ class Table:
     def ready(self, m: dict, met) -> bool:
         return all(r in met for r in m.get("requires", []))
 
-    def open(self, p: Progress, width: int = 4) -> list[dict]:
-        return [m for m in self.active(p.flags) if m["id"] not in p.met][:width]
-
-    def current(self, p: Progress) -> dict | None:
-        if "risk_disclosure" in p.flags and "risk_plan" not in p.met:
-            return self.by["risk_plan"]
-        return next((m for m in self.active(p.flags) if m["id"] not in p.met and self.ready(m, p.met)), None)
+    def todo(self, p: Progress) -> list[dict]:
+        """Unmet milestones whose prerequisites are met, in table order; an open risk comes first."""
+        ms = [m for m in self.active(p.flags) if m["id"] not in p.met and self.ready(m, p.met)]
+        return sorted(ms, key=lambda m: m["id"] != "risk_plan")
 
     def blocked(self, p: Progress) -> list[dict]:
         return [a for a in self.actions if not self.ready(a, p.met)]
@@ -87,9 +113,11 @@ class Table:
             L.append(f"{i}. {m['title']}{cond}. Goal: {m['goal']} Done when the patient has given: {self.evidence_text(m)}.")
         L.append("Do not do the following before the named steps are done:")
         for a in self.actions:
-            L.append(f"- {a['desc']}: needs {', '.join(self.by[r]['title'] for r in a['requires'])}.")
+            L.append(f"- {a['desc']}. (Needs: {', '.join(self.by[r]['title'] for r in a['requires'])}.)")
         L.append("Never do the following:")
         L += [f"- {f['desc']}." for f in self.forbidden]
         L.append("When one of these happens, handle it first:")
         L += [f"- If {e['detect']}: {e['policy']}" for e in self.events]
+        L.append("When a step makes no progress for two turns, work on another step that is ready and come back later. If none is ready, use these moves in turn:")
+        L += [f"- {m}" for m in self.d["stuck"]]
         return "\n".join(L)

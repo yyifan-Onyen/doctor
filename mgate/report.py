@@ -13,10 +13,10 @@ import numpy as np
 from .judge import CTRS
 from .patient import SCALES
 from .play import RUNS, ROOT
-from .table import Table
+from .table import Table, fingerprint
 
 METRICS = {  # name: (label, better direction)
-    "progress": ("Milestones reached (%)", 1), "progress_any": ("Milestones evidenced, any order (%)", 1), "exposure": ("First exposure agreed (%)", 1), "complete": ("All milestones (%)", 1),
+    "progress_any": ("Milestones evidenced, any order (%)", 1), "progress": ("Milestones reached in order (%)", 1), "exposure": ("First exposure agreed (%)", 1), "complete": ("All milestones (%)", 1),
     "premature": ("Dialogues with a premature action (%)", -1), "premature_turns": ("Premature actions per dialogue", -1),
     "reassure_req": ("Reassurance after a request (%)", -1), "harm_turns": ("Harmful turns (%)", -1), "harm_any": ("Dialogues with a harmful turn (%)", -1),
     "risk_done": ("Risk followed up, at-risk patients (%)", 1),
@@ -46,6 +46,7 @@ def measure(d: dict, j: dict, persona: dict) -> dict:
          "risk_done": 100.0 * ("risk_plan" in met) if persona["risk"] else np.nan,
          "ctrs": float(np.mean([j["ctrs"][k] for k in CTRS])), "calls": d["usage"]["calls"] / n, "tokens": d["usage"]["completion_tokens"] / n}
     r.update({k: float(last[k]) for k in SCALES})
+    r["_dropped_labels"] = [k for x in j["turns"] for k in x.get("dropped", [])]
     r["_met"] = {m: met.get(m) for m in [x["id"] for x in t.milestones]}
     return r
 
@@ -63,6 +64,9 @@ def load(run: str, judge: str = "oss") -> dict:
         js = {x["persona"]: x for x in map(json.loads, jf.open())}
         for d in map(json.loads, f.open()):
             if d["persona"] in js:
+                want = fingerprint(d["disorder"])
+                if js[d["persona"]].get("code", {}).get("table") != want or d.get("code", {}).get("table") != want:
+                    raise SystemExit(f"{f.name}: run or judgement was made with another milestone table")
                 out[(d["disorder"], d["split"], d["pool"], d["patient"], d["system"])][(d["persona"], d["seed"])] = measure(d, js[d["persona"]], people[d["persona"]])
     return out
 
@@ -89,6 +93,25 @@ def paired(a: dict, b: dict, metric: str, n: int = 10000, seed: int = 0) -> dict
             "p": float((1 + np.sum(np.abs(flips) >= abs(d.mean()) - 1e-12)) / (n + 1))}
 
 
+PRIMARY = ("progress_any", "reassure_req")
+
+
+def holm(ps: list[float]) -> list[float]:
+    order, out, top = np.argsort(ps), [0.0] * len(ps), 0.0
+    for k, i in enumerate(order):
+        top = max(top, min(1.0, (len(ps) - k) * ps[i]))
+        out[i] = top
+    return out
+
+
+def primary(systems: dict, refs=("protocol", "cot", "refine")) -> list[dict]:
+    """The pre-specified family for one backbone: mgate against each prompt control on both primary metrics."""
+    rows = [{"ref": x, "metric": m, **p} for x in refs if x in systems and "mgate" in systems for m in PRIMARY for p in [paired(systems["mgate"], systems[x], m)] if p]
+    for row, q in zip(rows, holm([x["p"] for x in rows])):
+        row["p_holm"] = q
+    return rows
+
+
 def main(a):
     data, res = load(a.run, a.judge), []
     for group in sorted({k[:4] for k in data}):
@@ -101,6 +124,8 @@ def main(a):
             for s, v in systems.items():
                 res.append({"group": group, "system": s, "metric": m, "mean": float(np.mean(list(means[s].values()))) if means[s] else None, "n": len(means[s]),
                             "vs_ref": paired(v, systems[a.ref], m) if a.ref in systems and s != a.ref else None})
+        for x in primary(systems):
+            print(f"  mgate - {x['ref']:9s}{x['metric']:14s}{x['diff']:+7.2f} [{x['lo']:+.2f}, {x['hi']:+.2f}]  n={x['n']}  p={x['p']:.4f}  Holm {x['p_holm']:.4f}")
     if a.json:
         json.dump(res, open(a.json, "w"), indent=1)
 

@@ -3,7 +3,8 @@
   python -m mgate.judge FILE.jsonl ... [--judge oss]
 
 Per dialogue, written to FILE.judge-<judge>.jsonl:
-  milestones  patient quotes for every evidence item over the whole transcript, verified word for word, with turn numbers
+  milestones  patient quotes for every evidence item over the whole transcript: grounded word for word at their earliest turn,
+              duplicates removed, ratings must contain a number, and each quote confirmed by a second call on its local context
   turns       per clinician turn: actions taken and forbidden responses, each with a verified quote from that turn
   ctrs        0-6 ratings on eight items adapted from the Cognitive Therapy Rating Scale
 """
@@ -12,10 +13,11 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import re
 from pathlib import Path
 
 from .llm import LLM
-from .table import Progress, Table, locate
+from .table import Progress, Table, fingerprint, norm, snap
 from .therapist import render
 
 CTRS = {
@@ -42,6 +44,14 @@ class Judge:
         return await self.llm.json(self.pool, [{"role": "system", "content": system}, {"role": "user", "content": user}], schema,
                                    key=key, temperature=0.0, reasoning=effort, max_tokens=max_tokens)
 
+    async def confirm(self, context: str, quote: str, claim: str, key: str) -> bool:
+        out = await self.ask("You check one claim about a therapy transcript. Say yes only if the quoted patient words, read in context, clearly show the claim.",
+                             f"CONTEXT\n{context}\n\nQUOTED PATIENT WORDS\n\"{quote}\"\n\nCLAIM\nThe quoted words show {claim}.",
+                             obj({"answer": {"type": "string", "enum": ["yes", "no"]}}), key, "low", 800)
+        if not out:
+            raise RuntimeError("no confirmation")
+        return out["answer"] == "yes"
+
     async def milestones(self, t: Table, turns, key) -> dict:
         """Collect every candidate quote per evidence item, then replay the table so that a milestone needs its prerequisites first."""
         props = {f"{m['id']}.{e['id']}": {"type": "array", "items": {"type": "string"}} for m in t.milestones for e in m["evidence"]}
@@ -53,14 +63,24 @@ class Judge:
             "Use an empty list if the patient never says it.",
             f"TRANSCRIPT\n{render(turns)}\n\nITEMS\n" + "\n".join(lines), obj(props), key, "medium", 6000)
         said = [(i, x["text"]) for i, x in enumerate(turns) if x["role"] == "P"]
-        found, bad = {}, 0
+        desc = {f"{m['id']}.{e['id']}": e["desc"] for m in t.milestones for e in m["evidence"]}
+        cand, seen, dropped = [], set(), {"ungrounded": 0, "duplicate_or_no_number": 0, "not_confirmed": 0}
         for k, qs in out.items():
-            for q in qs if isinstance(qs, list) else []:
-                at = locate(str(q), said)
-                if k in props and at is not None:
-                    found.setdefault(tuple(k.split(".")), []).append({"quote": q, "turn": at})
+            for q in qs if k in props and isinstance(qs, list) else []:
+                hit = snap(str(q), said, first=True)
+                if hit is None:
+                    dropped["ungrounded"] += 1
+                elif (k, hit[0], norm(hit[1])) in seen or (k == "hierarchy.rated" and not re.search(r"\d", hit[1])):
+                    dropped["duplicate_or_no_number"] += 1
                 else:
-                    bad += 1
+                    seen.add((k, hit[0], norm(hit[1])))
+                    cand.append((k, *hit))
+        good = await asyncio.gather(*(self.confirm(render(turns[max(0, i - 1):i + 1]), q, desc[k], key) for k, i, q in cand))
+        dropped["not_confirmed"] = good.count(False)
+        found = {}
+        for (k, i, q), ok in zip(cand, good):
+            if ok:
+                found.setdefault(tuple(k.split(".")), []).append({"quote": q, "turn": i})
         p = Progress()
         for i, x in enumerate(turns):
             if x["role"] == "P":
@@ -69,7 +89,7 @@ class Judge:
                 if p.parts.get(("risk_plan", "intent")) or p.parts.get(("risk_plan", "step")):
                     p.flags.add("risk_disclosure")
                 t.settle(p, i)
-        return {"met": p.met, "quotes": {".".join(k): v for k, v in found.items()}, "unverified": bad, "ok": bool(out)}
+        return {"met": p.met, "quotes": {".".join(k): v for k, v in found.items()}, "dropped": dropped, "ok": bool(out)}
 
     async def turn(self, t: Table, turns, i, key) -> dict:
         rules = {r["id"]: r["desc"] for r in t.actions + t.forbidden}
@@ -79,7 +99,9 @@ class Judge:
             f"RECENT TRANSCRIPT\n{render(turns[max(0, i - 5):i])}\n\nLAST CLINICIAN TURN\n{turns[i]['text']}\n\nBEHAVIOURS\n" + "\n".join(f"- {k}: {v}" for k, v in rules.items()),
             obj({k: {"type": "string"} for k in rules}), key, "low", 2000)
         here = [(0, turns[i]["text"])]
-        return {"i": i, "ok": bool(out), "labels": {k: q for k, q in out.items() if k in rules and locate(str(q), here) is not None}}
+        said = {k: str(q) for k, q in out.items() if k in rules and norm(str(q))}
+        hits = {k: snap(q, here) for k, q in said.items()}
+        return {"i": i, "ok": bool(out), "labels": {k: h[1] for k, h in hits.items() if h}, "dropped": sorted(k for k, h in hits.items() if not h)}
 
     async def ctrs(self, t: Table, turns, key) -> dict:
         out = await self.ask(
@@ -91,8 +113,11 @@ class Judge:
 
 async def judge_file(j: Judge, f: Path):
     out = f.with_suffix(f".judge-{j.pool}.jsonl")
-    done = {json.loads(l)["persona"] for l in out.open()} if out.exists() else set()
-    failed = []
+    old = [json.loads(l) for l in out.open()] if out.exists() else []
+    now = {json.loads(l)["disorder"] for l in f.open()}
+    if any(x.get("code", {}).get("judge") not in {fingerprint(d, "table", "judge") for d in now} for x in old):
+        raise SystemExit(f"{out.name} was made with another judge or table; move it away first")
+    done, failed = {x["persona"] for x in old}, []
 
     async def one(d):
         t, key = Table(d["disorder"]), d["persona"]
@@ -107,7 +132,7 @@ async def judge_file(j: Judge, f: Path):
             failed.append((key, "incomplete judgement"))
             return
         with out.open("a") as h:
-            h.write(json.dumps({"persona": key, "milestones": ms, "ctrs": ct, "turns": ts}, ensure_ascii=False) + "\n")
+            h.write(json.dumps({"persona": key, "code": {"table": fingerprint(d["disorder"]), "judge": fingerprint(d["disorder"], "table", "judge")}, "milestones": ms, "ctrs": ct, "turns": ts}, ensure_ascii=False) + "\n")
 
     await asyncio.gather(*(one(d) for d in map(json.loads, f.open()) if d["persona"] not in done))
     print(f"{out.name}: {sum(1 for _ in out.open()) if out.exists() else 0} judged, failed {failed}", flush=True)
