@@ -32,7 +32,7 @@ async def dialogue(llm: LLM, table: Table, persona: dict, a) -> dict:
                     raise RuntimeError("empty clinician reply")
                 turns.append({"role": "T", "session": s, "turn": k, "text": text, "info": info})
             text = await pat.reply(turns, s, k)
-            turns.append({"role": "P", "session": s, "turn": k, "text": text, "state": dict(pat.state),
+            turns.append({"role": "P", "session": s, "turn": k, "text": text, "state": dict(pat.state), "appraisal": pat.appraisal,
                           "request": k in persona["requests"][s - 1] and k > 0})
     return {"persona": persona["id"], "system": a.system, "pool": a.pool, "patient": a.patient, "disorder": a.disorder, "split": a.split,
             "seed": a.seed, "code": a.code, "turns": turns, "usage": doc.usage.as_dict(), "patient_usage": pat.usage.as_dict(), "seconds": round(time.time() - t0, 1)}

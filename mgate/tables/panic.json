@@ -129,11 +129,11 @@
    "requires": [
     "cycle"
    ],
-   "goal": "Explain interoceptive exposure (bringing on the feared sensations on purpose, without safety behaviours, to learn they are not dangerous) and ask whether they are willing to try it.",
+   "goal": "Explain interoceptive exposure in plain words: bringing on the feared sensations on purpose, in small steps the patient chooses and without safety behaviours, to learn what they really do. Answer their worry about it, then ask whether they would be willing to try, even if nervous.",
    "evidence": [
     {
      "id": "willing",
-     "desc": "the patient saying they are willing to try bringing on the feared sensations on purpose"
+     "desc": "the patient saying they are willing to try bringing on the feared sensations on purpose (being nervous or unsure how it will go still counts; only wanting to hear more does not)"
     }
    ]
   },

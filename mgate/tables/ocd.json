@@ -118,11 +118,11 @@
    "requires": [
     "cycle"
    ],
-   "goal": "Explain exposure and response prevention (facing feared situations step by step without doing the ritual) and ask whether they are willing to try it.",
+   "goal": "Explain exposure and response prevention in plain words: facing feared situations in small steps the patient chooses, without the ritual, so that they learn they can bear the doubt and that it fades. Answer their worry about it, then ask whether they would be willing to try, even if nervous.",
    "evidence": [
     {
      "id": "willing",
-     "desc": "the patient saying they are willing to try facing feared situations without doing the ritual"
+     "desc": "the patient saying they are willing to try facing a feared situation or thought without doing the ritual (being nervous or unsure how it will go still counts; only wanting to hear more does not)"
     }
    ]
   },
