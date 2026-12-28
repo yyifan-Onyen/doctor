@@ -2,34 +2,34 @@
 % placeholder
 \begin{table*}[t]
 \centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.08}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccccc@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}
 \toprule
-\textbf{System} & \textbf{\shortstack{Miles-\\tones}}\,$\uparrow$ & \textbf{\shortstack{Reassur-\\ance}}\,$\downarrow$ & \textbf{\shortstack{First\\exposure}}\,$\uparrow$ & \textbf{\shortstack{Early\\actions}}\,$\downarrow$ & \textbf{\shortstack{Harmful\\turns}}\,$\downarrow$ & \textbf{\shortstack{Under-\\standing}}\,$\uparrow$ & \textbf{\shortstack{Willing-\\ness}}\,$\uparrow$ & \textbf{\shortstack{Reli-\\ance}}\,$\downarrow$ & \textbf{\shortstack{CTRS\\(0--6)}}\,$\uparrow$ & \textbf{\shortstack{Calls\\/turn}}\, \\
+\textbf{System} & \textbf{\shortstack{Miles-\\tones}}\,$\uparrow$ & \shortstack{\MGate{} minus\\this row} & \textbf{\shortstack{Reassur-\\ance}}\,$\downarrow$ & \shortstack{\MGate{} minus\\this row} & \textbf{\shortstack{First\\exposure}}\,$\uparrow$ & \textbf{\shortstack{Early\\actions}}\,$\downarrow$ & \textbf{\shortstack{CTRS\\(0--6)}}\,$\uparrow$ & \textbf{\shortstack{Calls\\/turn}}\, \\
 \midrule
-\multicolumn{11}{@{}l}{\textit{Qwen3-4B}} \\
-\quad \sys{Vanilla} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
-\quad \sys{Protocol} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
-\quad \sys{CoT} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
-\quad \sys{Refine} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
+\multicolumn{9}{@{}l}{\textit{Qwen3-4B}} \\
+\quad \sys{Vanilla} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
+\quad \sys{Protocol} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
+\quad \sys{CoT} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
+\quad \sys{Refine} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
 \addlinespace[1.5pt]
-\quad \sys{Checklist} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
-\quad \MGate{} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
+\quad \sys{Checklist} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
+\quad \MGate{} & \textcolor{PendingRed}{--} &  & \textcolor{PendingRed}{--} &  & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
 \midrule
-\multicolumn{11}{@{}l}{\textit{Qwen3-8B}} \\
-\quad \sys{Vanilla} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
-\quad \sys{Protocol} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
-\quad \sys{CoT} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
-\quad \sys{Refine} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
+\multicolumn{9}{@{}l}{\textit{Qwen3-8B}} \\
+\quad \sys{Vanilla} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
+\quad \sys{Protocol} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
+\quad \sys{CoT} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
+\quad \sys{Refine} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
 \addlinespace[1.5pt]
-\quad \sys{Checklist} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
-\quad \MGate{} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
+\quad \sys{Checklist} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
+\quad \MGate{} & \textcolor{PendingRed}{--} &  & \textcolor{PendingRed}{--} &  & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} & \textcolor{PendingRed}{--} \\
 \bottomrule
 \end{tabular*}
-\caption{Results for panic disorder. \TODO{number of patients and seeds}. The first two columns are the primary metrics; Table~\ref{tab:panic_primary} gives intervals and tests. \emph{Milestones}: share with patient evidence, in any order. \emph{Reassurance}: share of replies to a scheduled request that reassure. \emph{Early actions}: closed actions per dialogue. Understanding, willingness and reliance are the patient's final state (0--10). The remaining columns are percentages, except CTRS and calls. Shading marks the \hlfirst{best} and \hlsecond{second best} value per backbone.}
+\caption{Results for panic disorder. \TODO{number of patients and seeds}. \emph{Milestones}: share with patient evidence, in any order (\%). \emph{Reassurance}: share of replies to a scheduled request that reassure (\%). Next to these primary metrics: paired difference with 95\% bootstrap interval; $^{*}$Holm-adjusted $p<.05$, tested against \sys{Protocol}, \sys{CoT} and \sys{Refine} only (Table~\ref{tab:panic_primary}). \emph{Early actions}: closed actions per dialogue. Shading marks the \hlfirst{best} and \hlsecond{second best} value per backbone.}
 \label{tab:panic}
 \end{table*}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering\small\setlength{\tabcolsep}{2.5pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
@@ -48,4 +48,4 @@
 \end{tabular*}
 \caption{Primary comparisons for panic disorder: paired difference in percentage points, 95\% bootstrap interval, and sign-flip $p$ with Holm correction over the six tests of a backbone.}
 \label{tab:panic_primary}
-\end{table}
+\end{table*}

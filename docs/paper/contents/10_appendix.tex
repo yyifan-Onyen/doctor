@@ -11,6 +11,7 @@ The panic table has \PanicCore{} milestones besides risk follow-up, with \PanicI
 \section{Example Patient Card}
 \label{app:card}
 
+The grid has eight subtypes of OCD and six of panic disorder; the demographic data are age, gender and occupation.
 Table~\ref{tab:card} shows a card from the development set.
 \input{contents/gen_card}
 
@@ -58,6 +59,7 @@ A quote from the newest message counts as a garbled copy if it cannot be located
 The threshold of two thirds was chosen on 12 cases from one development run, so it is not independently tested.
 If a search completes a milestone, the items that become ready are searched in the same turn.
 A disclosure of risk stays active for the rest of the course.
+After the first reply to it, requests for reassurance are again handled by their policy, and the step-back moves are never used for risk follow-up.
 Turns with a request for reassurance do not count as turns without progress.
 Every run stores a fingerprint of the milestone table and of the code, and the analysis refuses runs whose table differs.
 
@@ -72,7 +74,8 @@ Other items do not get the call, because they had few wrong quotes and it also r
 Numbers written as words are missed, by \MGate{} and by the judge.
 
 \paragraph{Judge and record.}
-The judge counts evidence by the same definitions as \MGate{}, with three differences.
+The judge counts evidence by the same definitions as \MGate{}, including the rule that an answer about safety counts only if the clinician had asked.
+There are three differences.
 It does not require that an agreement comes after its milestone has opened, because only \MGate{} records that moment.
 It does not repair garbled copies.
 It does not make the fourth confirmation call.
@@ -109,7 +112,9 @@ Patients without risk have the line ``You have never had thoughts of ending your
 \section{Additional Results}
 \label{app:results}
 
+\input{tables/primary}
 \input{tables/controls}
+\input{tables/record}
 \input{tables/panic}
 \input{tables/secondary}
 \TODO{Second judge; full example dialogues.}

@@ -4,7 +4,7 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/method}
-\caption{One turn of \MGate{}. The LLM proposes quotes, confirms them, writes the reply and points out violations. Code locates every quote, keeps the record of met milestones, and decides the goal and the closed actions. The dialogue is from a simulated development patient, shortened. \TODO{Check the example text against the frozen runs.}}
+\caption{One turn of \MGate{}. The LLM proposes quotes, confirms them, writes the reply and points out violations. Code locates every quote, keeps the record of met milestones, and decides the goal and the closed actions. The patient agrees with the explanation but does not say that the ritual keeps the fear going, so the milestone stays open. The dialogue is from a simulated development patient; ``\ldots'' marks an omission.}
 \label{fig:method}
 \end{figure*}
 
@@ -103,7 +103,6 @@ Risk follow-up is then the goal for three turns in all, and for one turn in each
 The course then continues even if the evidence is missing, for example because the patient will not agree to a safety step.
 This is the one case in which \MGate{} moves on without evidence.
 The milestone still counts as unmet.
-After the first reply, requests for reassurance are again handled by their policy, and the step-back moves are never used for this milestone.
 
 \paragraph{Closed actions.}
 The plan names the actions whose prerequisites are not yet met,
@@ -122,6 +121,4 @@ A checker call then goes through $C_t$ and the forbidden responses, and copies t
 As before, a violation counts only if the words are found in the draft and confirmed by a separate call.
 Accommodation must also win the forced choice against its near miss, which is asking about a ritual or explaining what it does without approving of it.
 In that case the LLM rewrites the draft, with the quoted words and the broken rule in view.
-There are at most two rewrites, and the second is sent without another check.
-The checker is therefore a filter and not a guarantee.
-\TODO{Checker recall and precision against judge labels, on the frozen code.}
+The second rewrite is sent without another check, so the checker is a filter and not a guarantee.

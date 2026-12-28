@@ -32,7 +32,7 @@ for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-{a.system}-s*.jso
     if ".judge-" in f.name:
         continue
     lost = clinician = passed = missed = 0
-    by_rule, items = {}, {}
+    by_rule, items, spent, turns = {}, {}, {}, 0
     jf = f.with_suffix(f".judge-{a.judge}.jsonl")
     marks = {x["persona"]: x["milestones"]["quotes"] for x in map(json.loads, jf.open())} if jf.exists() else {}
     credit, low, missed_ms = {}, [], {}
@@ -68,6 +68,8 @@ for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-{a.system}-s*.jso
                 if snap(q, said["P"]) is None:
                     lost += 1
                     clinician += snap(q, said["T"]) is not None
+            turns += 1
+            spent[t["info"]["current"]] = spent.get(t["info"]["current"], 0) + 1
             checks = t["info"]["checks"]
             if d["persona"] in judged and checks and not checks[-1]["violations"]:
                 pr = Progress(met=t["info"]["met"])
@@ -84,6 +86,7 @@ for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-{a.system}-s*.jso
     print(f"  replies passed by the checker: {passed}, with a violation for the judge: {missed}" + (f" ({100 * missed / passed:.1f}%) {by_rule}" if passed else " (no judge file)"))
     for k, (yes, no, off) in sorted(items.items()):
         print(f"  {k:24} accepted {yes:3}, located but rejected {no:3} ({100 * no / max(1, yes + no):3.0f}% of located), not located {off:3}")
+    print(f"  clinician turns with the milestone as current goal, of {turns}: " + ", ".join(f"{k} {v}" for k, v in sorted(spent.items(), key=lambda x: -x[1])))
     if low:
         print(f"  cycle counted as met: {len(low)} times, with hidden understanding below 6: {sum(x < 6 for x in low)}")
     for m, (n, by, ever) in credit.items():

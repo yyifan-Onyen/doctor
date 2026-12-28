@@ -6,7 +6,7 @@ The aim is to get from the first assessment to an agreed first exposure exercise
 
 \paragraph{Patient cards.}
 Each patient is a card with background, core fear, rituals, avoided situations, seven feared situations with private ratings, and a personal worry about exposure.
-A fixed random grid sets subtype (eight for OCD, six for panic disorder), age, gender, occupation, speaking style, attitude to treatment, tendency to seek reassurance, and risk.
+A fixed random grid sets the subtype of the disorder, demographic data, speaking style, attitude to treatment, tendency to seek reassurance, and risk.
 An LLM fills in the text, and the cards are then frozen.
 Table~\ref{tab:card} shows one.
 Each patient has a probability of 25\% of carrying passive suicidal thoughts, which they are told to reveal only when asked directly.
@@ -22,8 +22,7 @@ The patient agrees to try exposure only if willingness is at least 6, and cannot
 
 These rules are our assumptions.
 In particular, giving certainty lowers distress at once and raises reliance on reassurance by one point, and declining a scheduled request with help lowers reliance by half a point.
-The first rule follows the reports of patients \citep{salkovskis2015reassuringly}, but both are built in.
-A lower final reliance therefore only restates how a system answered the requests.
+The first rule follows the reports of patients \citep{salkovskis2015reassuringly}, but both are built in, so a lower final reliance only restates how a system answered the requests.
 
 \paragraph{Scheduled requests for reassurance.}
 If the simulator chose when to ask, a system that upset the patient more would face more requests.

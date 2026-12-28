@@ -1,52 +1,58 @@
+% Skeleton. \Room{n} keeps n lines free: the length each part may have so that the paper stays within 8 pages.
+% Report every result as found, also if it is negative. Development numbers must not appear here.
 \section{Results}
 \label{sec:results}
 
-\input{tables/main}
-\input{tables/primary}
-
 \paragraph{Main comparison.}
-Table~\ref{tab:main} gives the results for OCD, and Table~\ref{tab:primary} the primary comparisons.
-\TODO{Primary metric 1 against Protocol, CoT and Refine per backbone: difference, interval, Holm-adjusted $p$. Then primary metric 2.}
-\TODO{CTRS and patient state: do they agree with the milestone score? Say so if MGate is worse.}
+Table~\ref{tab:main} gives the results for OCD.
+% Metric 1 against Protocol, CoT, Refine per backbone: difference, interval, Holm-adjusted p. Then metric 2 (Protocol was near the floor on development data, so a difference may be too small to detect).
+% Then CTRS and the final patient state (Tables tab:all_ocd_*): do they agree with the milestone score? Apply the support rule of the Setup literally.
+\TODO{Primary metrics, CTRS, patient state.}
+\Room{11}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/results}
-\caption{\TODO{Final caption after the test runs.} Left: share of patients who gave the evidence for each milestone. Right: share of replies that reassure, by the position of the request in a series of three.}
+\caption{\TODO{One-line finding.} Left: share of patients who gave the evidence for each milestone. Right: share of replies that reassure, by the position of the request in a series of three.}
 \label{fig:results}
 \end{figure*}
 
 \paragraph{Where the courses end.}
 Figure~\ref{fig:results} (left) shows how far patients get.
-\TODO{Which milestones separate the systems; where all systems stop. Say plainly how much of the difference comes from assessment (severity, safety, compulsions) and how much from ``cycle understood'' and ``rationale accepted''.}
+% Which milestones separate the systems; where all systems stop. Say how much of the difference comes from assessment (severity, safety, compulsions) and how much from ``cycle understood'' and ``rationale accepted''.
+\TODO{Milestones that separate the systems.}
+\Room{6}
 
 \paragraph{Repeated requests.}
 Figure~\ref{fig:results} (right) looks at patients who ask three times in a row.
-\TODO{Does reassurance rise with the second and third request for each system? On development data the rate for Protocol was already near the floor, so a difference may be too small to detect. Report the test result whatever it is.}
+\TODO{Trend over the three requests.}
+\Room{3}
 
 \input{tables/ablation}
 
-\paragraph{Is a checklist enough?}
-\TODO{MGate against Checklist on both backbones: milestones overall, ``cycle understood'' and ``rationale accepted'' separately, early actions, CTRS. If they do not differ, say that the patient quote adds nothing measurable.}
-
-\paragraph{Which parts matter.}
-\TODO{Table~\ref{tab:ablation}, intervals in Table~\ref{tab:controls}: Thinking tests whether the thinking mode alone explains a gain; Self-judged tests the patient quote; No confirmation the second look; No gate and No checker the effect on the reply; No events the policies. Report parts that do not help.}
+\paragraph{Controls and ablations.}
+Table~\ref{tab:ablation} gives the means, and Table~\ref{tab:controls} the paired differences.
+% Checklist (Table tab:main): does the patient's word add anything to a list of steps? If not, say that the quote adds nothing measurable.
+% Thinking: does the thinking mode alone explain a gain? Self-judged: the quote. No confirm.: the second look. No gate, No checker: the reply. No events: the policies. Report parts that do not help.
+\TODO{Checklist, Thinking, then the ablations.}
+\Room{10}
 
 \paragraph{Is the record right?}
-\TODO{For the milestones \MGate{} counted as met: how often the judge finds the evidence, per milestone, also for No confirm. Per item: share of located quotes that the confirmation calls reject. Checker: share of passed replies with a violation for the judge.}
+Table~\ref{tab:record} compares the record with the judge.
+% scripts/make_record_table.py and scripts/analyze_harness.py: for the milestones MGate counted as met, how often the judge finds the evidence, per milestone, for MGate and for No confirm.
+% Cycle step: credits, agreement, and turns spent on it, per backbone. Per item: share of located quotes that the calls reject.
+% Checker: share of passed replies with a violation for the judge.
+% Whose words (exploratory, added after looking at development dialogues): of the proposed quotes the patient never said, the share that are the clinician's.
+\TODO{Agreement per milestone, the cycle step, whose words.}
+\Room{10}
 
-\paragraph{Whose words?}
-This analysis is exploratory; we added it after looking at development dialogues.
-\TODO{Of the proposed quotes that the patient never said, the share that are the clinician's words, per backbone (scripts/analyze\_harness.py). It shows how often the model offers what was explained as evidence of what was understood.}
+\paragraph{Second disorder and second judge.}
+Table~\ref{tab:panic} has the results for panic disorder, with another table and the same code.
+% Then (scripts/judge_agreement.py): Mistral-Small-3.2-24B on 16 patients, MGate, Protocol, CoT: agreement on milestones and reassurance labels, order of the systems. Retest of gpt-oss-120b on the same dialogues.
+\TODO{Panic; agreement of judges; retest.}
+\Room{6}
 
-\paragraph{Second disorder.}
-\TODO{Panic disorder with the table exchanged and the code unchanged: same comparisons; Table~\ref{tab:panic} in the appendix.}
-
-\paragraph{Cost.}
-\TODO{Calls and output tokens per turn for each system; compare with Refine, which uses seven calls.}
-
-\paragraph{Robustness.}
-\TODO{Second judge (Mistral-Small-3.2-24B, first 16 patients, MGate, Protocol, CoT): agreement on milestones and reassurance labels, and whether the order of the systems holds. Same dialogues judged twice by gpt-oss-120b: retest agreement.}
-
-\paragraph{Errors.}
-\TODO{Reasons why courses stop, from a fixed sample of dialogues: missed evidence, wrongly confirmed evidence, missed violations, repeated questions, patient refusal.}
+\paragraph{Cost and errors.}
+% Calls and output tokens per turn against Refine (seven calls). Then why courses stop, from a fixed sample of dialogues; details in the appendix.
+\TODO{Calls, tokens; why courses stop.}
+\Room{5}

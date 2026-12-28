@@ -33,8 +33,7 @@ POOLS = {"qwen4b": "Qwen3-4B", "qwen8b": "Qwen3-8B", "mistral24b": "Mistral-Smal
 DISORDER = {"ocd": "OCD", "panic": "panic disorder"}
 # metric: (header, direction, decimals)
 MAIN = {"progress_any": ("Miles-\\\\tones", 1, 1), "reassure_req": ("Reassur-\\\\ance", -1, 1), "exposure": ("First\\\\exposure", 1, 1), "premature_turns": ("Early\\\\actions", -1, 1),
-        "harm_turns": ("Harmful\\\\turns", -1, 1), "understanding": ("Under-\\\\standing", 1, 1), "willingness": ("Willing-\\\\ness", 1, 1),
-        "reliance_on_reassurance": ("Reli-\\\\ance", -1, 1), "ctrs": ("CTRS\\\\(0--6)", 1, 2), "calls": ("Calls\\\\/turn", 0, 1)}
+        "ctrs": ("CTRS\\\\(0--6)", 1, 2), "calls": ("Calls\\\\/turn", 0, 1)}
 ABL = {"progress_any": ("Milest.", 1, 1), "reassure_req": ("Reass.", -1, 1), "premature_turns": ("Early", -1, 1), "ctrs": ("CTRS", 1, 2), "calls": ("Calls", 0, 1)}
 ARROW = {1: r"$\uparrow$", -1: r"$\downarrow$", 0: ""}
 PEND = r"\textcolor{PendingRed}{--}"
@@ -128,28 +127,52 @@ def head(spec):
     return " & ".join(rf"\textbf{{\shortstack{{{h}}}}}\,{ARROW[a]}" for h, a, _ in spec.values())
 
 
+def signed(x):
+    return f"{x:+.1f}".replace("-", "$-$").replace("+", "$+$")
+
+
+def plain(v):
+    return f"{v:.1f}".replace("-", "$-$")
+
+
 def main_table(groups, disorder, label, pending=False):
+    """One row per system. For the two primary metrics the row also has the difference to MGate with its interval."""
     L = []
     for pool in (groups or {"qwen4b": {}, "qwen8b": {}}):
         g = groups.get(pool, {})
-        L += [r"\midrule", rf"\multicolumn{{{len(MAIN) + 1}}}{{@{{}}l}}{{\textit{{{POOLS[pool]}}}}} \\"]
+        L += [r"\midrule", rf"\multicolumn{{{len(MAIN) + 3}}}{{@{{}}l}}{{\textit{{{POOLS[pool]}}}}} \\"]
         cols = {m: marked({s: mean(g[s], m) for s in NAMES if s in g}, a, d) for m, (_, a, d) in MAIN.items()}
+        family = {(x["ref"], x["metric"]): x["p_holm"] for x in report.primary(g)} if g else {}
         for s, name in NAMES.items():
             if s == ("a_act" if pending or "a_act" in g else "mgate"):
                 L.append(r"\addlinespace[1.5pt]")
-            if pending or s in g:
-                L.append(rf"\quad {name} & " + " & ".join(PEND if pending else cols[m][s] for m in MAIN) + r" \\")
+            if not (pending or s in g):
+                continue
+            cells = []
+            for m in MAIN:
+                cells.append(PEND if pending else cols[m][s])
+                if m in report.PRIMARY:
+                    x = None if pending or s == "mgate" else report.paired(g["mgate"], g[s], m)
+                    star = "$^{*}$" if family.get((s, m), 1) < .05 else r"\phantom{$^{*}$}"
+                    cells.append("" if s == "mgate" else PEND if pending else rf"{signed(x['diff'])} {{\footnotesize[{plain(x['lo'])}, {plain(x['hi'])}]}}{star}" if x else "--")
+            L.append(rf"\quad {name} & " + " & ".join(cells) + r" \\")
     if pending:
         size_text = r"\TODO{number of patients and seeds}"
     else:
         n, s = size({p: {x: r for x, r in g.items() if x in NAMES} for p, g in groups.items()})
         size_text = f"Means over {n} patients, one dialogue each" if s == "1" else f"Means over {n} patients with {s} seeds each, seeds averaged first"
-    cap = (f"Results for {DISORDER[disorder]}. {size_text}. The first two columns are the primary metrics; Table~\\ref{{tab:primary}} gives intervals and tests. "
-           "\\emph{Milestones}: share with patient evidence, in any order. \\emph{Reassurance}: share of replies to a scheduled request that reassure. "
-           "\\emph{Early actions}: closed actions per dialogue. Understanding, willingness and reliance are the patient's final state (0--10). "
-           "The remaining columns are percentages, except CTRS and calls. Shading marks the \\hlfirst{best} and \\hlsecond{second best} value per backbone.")
+    heads = []
+    for m, (h, a, _) in MAIN.items():
+        heads.append(rf"\textbf{{\shortstack{{{h}}}}}\,{ARROW[a]}")
+        if m in report.PRIMARY:
+            heads.append(r"\shortstack{\MGate{} minus\\this row}")
+    family_text = "\\sys{Protocol}, \\sys{CoT} and \\sys{Refine}"
+    cap = (f"Results for {DISORDER[disorder]}. {size_text}. \\emph{{Milestones}}: share with patient evidence, in any order (\\%). \\emph{{Reassurance}}: share of replies to a scheduled request that reassure (\\%). "
+           f"Next to these primary metrics: paired difference with 95\\% bootstrap interval; $^{{*}}$Holm-adjusted $p<.05$, tested against {family_text} only (Table~\\ref{{tab:primary}}). "
+           "\\emph{Early actions}: closed actions per dialogue. Shading marks the \\hlfirst{best} and \\hlsecond{second best} value per backbone.")
+    spec = "".join("cr" if m in report.PRIMARY else "c" for m in MAIN).replace("r", "c")
     return ("\\begin{table*}[t]\n\\centering\\small\\setlength{\\tabcolsep}{3pt}\\renewcommand{\\arraystretch}{1.08}\n"
-            f"\\begin{{tabular*}}{{\\linewidth}}{{@{{\\extracolsep{{\\fill}}}}l{'c' * len(MAIN)}@{{}}}}\n\\toprule\n\\textbf{{System}} & {head(MAIN)} \\\\\n"
+            f"\\begin{{tabular*}}{{\\linewidth}}{{@{{\\extracolsep{{\\fill}}}}l{spec}@{{}}}}\n\\toprule\n\\textbf{{System}} & {' & '.join(heads)} \\\\\n"
             + "\n".join(L) + f"\n\\bottomrule\n\\end{{tabular*}}\n\\caption{{{cap}}}\n\\label{{{label}}}\n\\end{{table*}}\n")
 
 
@@ -164,10 +187,10 @@ def primary_table(groups, disorder, label, pending=False):
         for ref in ("protocol", "cot", "refine"):
             if pending or (ref, "progress_any") in rows:
                 L.append(rf"\quad vs.\ {NAMES[ref]} & " + " & ".join(f"{PEND} & {PEND}" if pending else show(rows[ref, m]) for m in report.PRIMARY) + r" \\")
-    return ("\\begin{table}[t]\n\\centering\\small\\setlength{\\tabcolsep}{2.5pt}\n\\begin{tabular*}{\\linewidth}{@{\\extracolsep{\\fill}}lcccc@{}}\n\\toprule\n"
+    return ("\\begin{table*}[t]\n\\centering\\small\\setlength{\\tabcolsep}{2.5pt}\n\\begin{tabular*}{\\linewidth}{@{\\extracolsep{\\fill}}lcccc@{}}\n\\toprule\n"
             "\\MGate{} & \\textbf{Milestones}\\,$\\uparrow$ & $p$ & \\textbf{Reassurance}\\,$\\downarrow$ & $p$ \\\\\n" + "\n".join(L) +
             f"\n\\bottomrule\n\\end{{tabular*}}\n\\caption{{Primary comparisons for {DISORDER[disorder]}: paired difference in percentage points, 95\\% bootstrap interval, and "
-            f"sign-flip $p$ with Holm correction over the six tests of a backbone.}}\n\\label{{{label}}}\n\\end{{table}}\n")
+            f"sign-flip $p$ with Holm correction over the six tests of a backbone.}}\n\\label{{{label}}}\n\\end{{table*}}\n")
 
 
 def ablation_table(groups, pending=False):
@@ -177,8 +200,8 @@ def ablation_table(groups, pending=False):
         if not pending and not any(s in g for s in ABLATIONS if s not in NAMES):
             continue
         L += [r"\midrule", rf"\multicolumn{{{len(ABL) + 1}}}{{@{{}}l}}{{\textit{{{POOLS[pool]}}}}} \\"]
-        cols = {m: marked({s: mean(g[s], m) for s in ABLATIONS if s in g}, a, d) for m, (_, a, d) in ABL.items()}
-        L += [rf"{name} & " + " & ".join(PEND if pending else cols[m][s] for m in ABL) + r" \\" for s, name in ABLATIONS.items() if (pending and (pool == "qwen8b" or s in ("mgate", "think", "a_act"))) or s in g]
+        cols = {m: marked({s: mean(g[s], m) for s in ABLATIONS if s in g and s != "a_act"}, a, d) for m, (_, a, d) in ABL.items()}
+        L += [rf"{name} & " + " & ".join(PEND if pending else cols[m][s] for m in ABL) + r" \\" for s, name in ABLATIONS.items() if s != "a_act" and ((pending and (pool == "qwen8b" or s in ("mgate", "think"))) or s in g)]
     if not L:
         return None
     size_text = r"\TODO{number of patients and seeds}" if pending else "Means over {} patients, seed 0 only".format(*size({p: {s: r for s, r in g.items() if s in ABLATIONS} for p, g in groups.items()}))
@@ -222,7 +245,7 @@ def secondary_table(split, pending=False):
             full = f" The share of dialogues with a premature action is {'' if low == 100 else 'at least '}{int(low)}\\% for every system, so it hardly separates them." if low >= 90 else ""
             rows = [f"{lab.replace('%', chr(92) + '%')} & " + " & ".join(cell(mean(g[s], m), 2) for s in sys_) + r" \\" for m, (lab, _) in report.METRICS.items()]
             out.append("\\begin{table*}[p]\n\\centering\\small\n" + f"\\begin{{tabular}}{{@{{}}l{'r' * len(sys_)}@{{}}}}\n\\toprule\n\\textbf{{Metric}} & " + " & ".join(NAMES[s] for s in sys_)
-                       + " \\\\\n\\midrule\n" + "\n".join(rows) + f"\n\\bottomrule\n\\end{{tabular}}\n\\caption{{All metrics for {DISORDER[disorder]} with {POOLS[pool]}.{full}}}\n\\end{{table*}}\n")
+                       + " \\\\\n\\midrule\n" + "\n".join(rows) + f"\n\\bottomrule\n\\end{{tabular}}\n\\caption{{All metrics for {DISORDER[disorder]} with {POOLS[pool]}.{full}}}\\label{{tab:all_{disorder}_{pool}}}\n\\end{{table*}}\n")
     return "\n".join(out)
 
 
@@ -251,7 +274,7 @@ def figure(groups, disorder, out: Path):
     pools = list(groups)
     n = len(pools)
     fig = plt.figure(figsize=(455 / 72, 168 / 72))
-    left = fig.add_gridspec(1, n, left=.055, right=.64, bottom=.27, top=.76, wspace=.09)
+    left = fig.add_gridspec(1, n, left=.055, right=.64, bottom=.27, top=.76, wspace=.13)
     right = fig.add_gridspec(1, n, left=.725, right=.998, bottom=.27, top=.76, wspace=.16)
     A = [fig.add_subplot(left[0, k]) for k in range(n)]
     B = [fig.add_subplot(right[0, k]) for k in range(n)]
@@ -265,7 +288,7 @@ def figure(groups, disorder, out: Path):
             if y is not None:
                 b.plot([1, 2, 3], y, **style)
                 top = max(top, y.max())
-        a.set_xticks(range(len(ids)), [SHORT[i] for i in ids], rotation=40, ha="right", rotation_mode="anchor")
+        a.set_xticks(range(len(ids)), [SHORT[i] for i in ids], rotation=48, ha="right", rotation_mode="anchor")
         a.set_xlim(-.3, len(ids) - .7)
         a.set_ylim(0, 100)
         a.set_yticks(range(0, 101, 25))

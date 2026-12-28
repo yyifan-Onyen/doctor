@@ -3,9 +3,9 @@
 
 \paragraph{LLMs in the role of the therapist.}
 One line of work trains or prompts models to use counseling techniques.
-Cactus provides synthetic dialogues in cognitive behavioral therapy (CBT) for training \citep{lee2024cactus}, CAMI infers the client's state to choose motivational interviewing strategies \citep{yang2025cami}, and PanicToCalm trains an agent for acute panic attacks \citep{lee2025panictocalm}.
+Examples are Cactus for cognitive behavioral therapy (CBT) \citep{lee2024cactus}, CAMI for motivational interviewing \citep{yang2025cami} and PanicToCalm for panic attacks \citep{lee2025panictocalm}.
 PsyProbe is close to our evidence record: it fills the slots of a psychological profile with spans from the user's utterances and asks about the gaps \citep{park2026psyprobe}.
-It covers the exploration phase, and the slots do not decide which treatment actions are allowed.
+Its slots do not decide which treatment actions are allowed.
 For OCD, LLMs have been used to draft exposure hierarchies \citep{bernstein2025feasibility}.
 
 \paragraph{Controlling the course of a dialogue.}
@@ -26,12 +26,10 @@ Sycophancy has been measured in single answers \citep{sharma2023towards} and und
 In mental health it can feed harmful beliefs \citep{moore2025expressing}.
 For OCD the kind answer is itself the risk \citep{friars2025generative,barkhuff2026reassurance}.
 \citet{bn2026ai} report false reassurance and grounding at points where prolonged exposure therapy requires the patient to stay with distress.
-We measure reassurance at scheduled requests, including three in a row.
 
 \paragraph{Simulated patients and automatic judges.}
 LLM patients are used to train clinicians \citep{wang2024patient} and to evaluate LLM therapists \citep{kim2025can,pombal2025mindeval}.
-Known problems are excessive cooperation \citep{sabour2026patientact,jeong2026investigating} and drift over long sessions, which explicit state dynamics can reduce \citep{chen2026empirically}.
-How well simulated users stand in for real ones has been tested for tutoring and document writing \citep{dou2025simulatorarena}, not for the treatment of OCD.
+Known problems are excessive cooperation \citep{sabour2026patientact,jeong2026investigating}, drift over long sessions, which explicit state dynamics can reduce \citep{chen2026empirically}, and an uncertain match with real users \citep{dou2025simulatorarena}.
 LLM judges are convenient but biased \citep{zheng2023judging}.
 TherapyGym scores CBT sessions with an automated Cognitive Therapy Rating Scale and checks its judges against clinicians \citep{huang2026therapygym}, and MHSafeEval evaluates safety over whole interactions \citep{lee2026mhsafeeval}.
-We require quotes from the judge as well, but we have no ratings by clinicians (see Limitations).
+We require quotes from the judge as well.

@@ -23,6 +23,9 @@
 % A result that does not exist yet. Never replace it with an expected value.
 \definecolor{PendingRed}{HTML}{A92B29}
 \newcommand{\TODO}[1]{\textcolor{PendingRed}{\textbf{[TODO: #1]}}}
+% \Room{n}: n empty lines kept free for text that depends on test results. Remove together with the \TODO before it.
+\newcount\roomlines
+\newcommand{\Room}[1]{\par\begingroup\color{PendingRed}\roomlines=0 \loop\ifnum\roomlines<#1 \noindent\hbox to\linewidth{\dotfill}\par\advance\roomlines by 1 \repeat\endgroup}
 % Prompts in the appendix are generated from the code by scripts/make_appendix.py.
 \definecolor{PromptInk}{HTML}{214F63}
 \newcommand{\PromptField}[1]{{\color{PromptInk}\ttfamily\fontsize{8.2}{9.8}\selectfont\textless#1\textgreater}}
