@@ -20,8 +20,7 @@ For a trial on development data: `python scripts/make_results.py RUN --split dev
 For the hidden understanding: `python scripts/hidden_understanding.py RUN` writes `tables/understanding.tex`; the definition is at the top of the script.
 For the example dialogues: `python scripts/make_examples.py RUN` applies the fixed rule and writes `contents/gen_examples.tex`. `scripts/check_ratings.py RUN` counts numbers that were wrongly taken for ratings.
 For the retest of the main judge: `python scripts/judge_agreement.py RUN oss RUN-retest oss --tex` writes `tables/retest.tex`.
-If some ablations are not complete, set `\allablationsfalse` in `MGate.tex`; `make_results.py` names the missing runs in the caption of Table 2.
-For the second judge: `python scripts/judge_agreement.py RUN oss RUN mistral24b --tex` writes `tables/second_judge.tex`.
+For the second judge on all patients: `python scripts/second_judge.py RUN` writes `tables/second_judge.tex`; with `--sample` it prints the random replies whose reading Appendix F reports.
 To choose the teaser: `python scripts/show_requests.py RUN qwen8b protocol,mgate --split test`.
 `python scripts/make_record_table.py RUN` writes the table that compares the record with the judge.
 `python scripts/judge_agreement.py RUN JUDGE RUN2 JUDGE2` compares two sets of judgements of the same dialogues.

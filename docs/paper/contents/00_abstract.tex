@@ -6,17 +6,18 @@ It may skip the safety check, propose an exercise in the first session, or reass
 \else
 In exposure-based therapy for obsessive-compulsive disorder (OCD), a step is complete when the patient shows something: that they see how a ritual keeps the fear going, or that they agree to face a feared situation.
 A large language model (LLM) in the role of the therapist can lose sight of this.
-It may treat its own explanation as the patient's progress, and it may reassure a patient who keeps asking whether something bad will happen, although reassurance brings only short relief.
+It may treat its own explanation as the patient's progress, and it may reassure a patient who keeps asking whether something bad will happen.
 \fi
 We study \MGate{}, a training-free harness around a frozen LLM.
 A milestone table splits each treatment step into evidence items.
-An item counts only when the patient's own words are found in the transcript and a separate check confirms that these words show the item.
-The resulting record sets the next goal and keeps later treatment actions closed until their prerequisites are met.
-We compare \MGate{} with four prompting baselines, three of which receive the same table as text, and with a checklist control, on simulated treatment courses for OCD and panic disorder.
+An item counts only when the patient's own words are found in the transcript and a separate check confirms that they show the item.
+The resulting record sets the next goal and keeps treatment actions closed until earlier steps are met.
+On simulated treatment courses for OCD and panic disorder, we compare \MGate{} with four prompting baselines, three of which get the same table as text, and a checklist control.
 \MGate{} does not meet the condition that we had set for success.
-In both disorders, with Qwen3-4B and Qwen3-8B, it gathers patient evidence for more treatment steps than the same table in a prompt, with or without self-correction, and it reassures or supports rituals in fewer turns.
-Over chain-of-thought prompting there is no reliable gain in steps: the difference is significant in one of four settings.
-For OCD only, and in an unplanned comparison, more patients say how rituals keep the fear going (29 and 21 of 64, against at most 9 with any other system), though some may only echo the clinician.
-The price is five to six times as many model calls and, for OCD with the larger model, sessions of lower rated quality.
-Patients and judges are LLMs, so the results say nothing about clinical benefit.
+In both disorders, with Qwen3-4B and Qwen3-8B, it gathers patient evidence for more treatment steps than the same table in a prompt, with or without self-correction, and our main judge finds fewer turns that reassure or support rituals.
+Over chain-of-thought prompting, the gain in steps is significant in only one of four settings.
+For OCD only, and in an unplanned comparison, more patients say how rituals keep the fear going (29 and 21 of 64, against at most 9 with any baseline or control), but some may echo the clinician.
+In ablations on OCD with the larger model, over half of the gain in steps is lost without patient quotes; closing actions and checking the draft have no measurable effect.
+The price is five to six times the model calls of chain-of-thought prompting and, in the same setting, sessions that the main judge rates lower.
+Patients and judges are LLMs, so clinical benefit is unknown.
 \end{abstract}

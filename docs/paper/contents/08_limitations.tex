@@ -10,9 +10,10 @@ The results describe behavior in a simulation and not clinical efficacy.
 \paragraph{Shared model.}
 The same model plays the patient and judges the dialogue.
 It may recognize its own phrasing as evidence.
-A second judge agrees on most milestones, but it accepts the fear hierarchy in 9 of 96 courses instead of 34, and it finds more reassurance (12.3\% against 4.6\% of the replies to requests).
+A second judge agrees on most milestones, but it accepts the fear hierarchy in 95 of 768 OCD courses instead of 241.
+It finds more reassurance: 15.9\% against 6.6\% of the replies to requests on OCD, and 30.8\% against 7.6\% on panic disorder.
 The main judge is stable on reassurance when it judges twice, so this is a disagreement between judges and not noise.
-We do not know which judge is closer to a clinician.
+The samples that favor the main judge are small, were read by an AI agent that knew which judge had given the label, and do not replace a clinician's rating.
 The main results rest on one pass of one judge.
 We did not test a second simulator, so the results may depend on how this one behaves.
 
@@ -22,13 +23,14 @@ The baselines read the same table, the primary score ignores its order, and we r
 The judge also uses the same rule as \MGate{} for distress ratings and repeats its errors: some times and counts pass as ratings, with little effect on the scores (Appendix~\ref{app:examples}).
 The score counts what patients say, so it rewards a system that elicits statements, and \MGate{} is built to do this.
 This may explain part of its lead, and we cannot say how much.
+The same holds for the ablations of the evidence record, because the judge shares the definitions of evidence with it.
 A milestone without evidence does not mean that the patient lacks the understanding.
 On Qwen3-8B, 40 patients with \sys{Protocol}, 44 with \sys{Refine} and all 64 with \MGate{} reach the hidden level at which they can explain the cycle, but only 4, 0 and 21 say it (Table~\ref{tab:understanding}).
 
 \paragraph{Shared theory.}
 We wrote the rules by which reassurance raises reliance, and by which understanding and willingness come before exposure.
 A system built on the same theory has an advantage with such patients.
-In both disorders and on both backbones the final hidden understanding and willingness are highest with \MGate{}, while trust is highest with another system.
+In both disorders and on both backbones the final hidden understanding and willingness are higher with \MGate{} than with any baseline or control, while trust is highest with another system.
 This is weak evidence.
 Every personal explanation of the cycle raises the understanding score, and \MGate{} gives more of them: 4.4 and 9.3 per OCD course, against 1.6 and 4.3 with \sys{Protocol}.
 
@@ -43,8 +45,10 @@ The checker misses violations.
 Risk follow-up can end without an agreed safety step, so \MGate{} must not be used without a clinician who takes over at that point.
 Failed structured calls count as ``nothing found'', so a failure in the checker lets a draft pass.
 
-\paragraph{What the controls show.}
-\sys{Checklist} keeps the gate, the checker and the event policies of \MGate{}.
+\paragraph{What the controls and ablations show.}
+The ablations cover one backbone and one disorder, and they remove one part at a time.
+A part without a measurable effect in 64 courses may still have a small one, or one that shows only when another part is missing.
+\sys{Checklist} keeps the action gate, the checker and the event policies of \MGate{}.
 It tests whether the patient's words add anything inside the same harness, and not whether a bare checklist in the prompt would do as well.
 Letting the patient's replies decide about transitions is not new (\S\ref{sec:related}); our claim is limited to the combination.
 

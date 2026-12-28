@@ -34,7 +34,7 @@ If the clinician asks in words that the pattern misses, only the general instruc
 
 \paragraph{Sampling.}
 Qwen3 replies use temperature 0.7, top-$p$ 0.8, top-$k$ 20 and at most 320 tokens; \sys{CoT} has 1,100 tokens for analysis and reply, and \sys{Thinking} 2,400.
-If \sys{CoT} does not close its analysis or \sys{Thinking} does not finish its thoughts in three attempts, the model answers with the \sys{Protocol} prompt. \TODO{How often this happened to Thinking on the test runs.}
+If \sys{CoT} does not close its analysis or \sys{Thinking} does not finish its thoughts in three attempts, the model answers with the \sys{Protocol} prompt. With \sys{Thinking} this never happened in the test runs (0 of 3,840 turns). For \sys{CoT} the logs do not mark it, but none of its 6,000 analyses contains an unclosed tag.
 Structured calls of the backbones use JSON schema constraints.
 The model gpt-oss-120b receives the format in the prompt instead, because it looped on whitespace under constrained decoding.
 The patient is sampled at temperature 0.7 and the observer that appraises the clinician at temperature 0, both with low reasoning effort, the judge at temperature 0 with medium effort for milestones and CTRS and low effort for single turns.
@@ -71,6 +71,9 @@ The labels of these sentences were not made by clinicians. \TODO{Authors: state 
 Other items do not get the call, because they had few wrong quotes and it also rejects correct ones.
 
 \paragraph{Ratings.}
+Ratings for the hierarchy do not go through the confirming calls.
+The program finds every number from 0 to 100 in a patient message, the LLM names the situation that it rates, and a second call compares this situation with those already rated.
+Numbers that rate no situation and second ratings of the same situation are dropped.
 Numbers written as words are missed, by \MGate{} and by the judge.
 
 \paragraph{Judge and record.}
@@ -84,12 +87,10 @@ It does not make the fourth confirmation call.
 We fixed this order before the first test run: \sys{Vanilla}, \sys{Protocol}, \sys{CoT}, \sys{Refine}, \sys{Checklist} and \MGate{} on OCD with both backbones; \sys{Protocol}, \sys{CoT}, \sys{Refine} and \MGate{} on panic disorder with both backbones; \sys{Thinking} on OCD with both backbones, together with the ablations on Qwen3-8B; a second seed of the first block.
 Blocks could be dropped only from the end.
 \sys{Thinking} and the ablations are compared with \MGate{} on the same patients.
-A run of this block is reported only if it is complete for all 64 patients.
-\ifallablations\else
-The time limit cut this block. \TODO{Names} are not complete and are left out whatever their partial results.
-\fi
+All of them are complete for all 64 patients.
 The second seed was dropped for lack of time, after the results of the first block were known and before any of its dialogues was run.
 All results therefore use one dialogue per patient, system and backbone.
+The retest of the main judge and the second judge were planned for the first 16 OCD patients by identifier with \sys{Protocol}, \sys{CoT} and \MGate{}. We extended the second judge to all patients and systems of the main tables, including panic disorder, after the main results were known, because on the 16 patients the order of \MGate{} and \sys{CoT} on Qwen3-8B changed from one judging to the next.
 
 \paragraph{Early actions.}
 We report them per dialogue because every dialogue we judged in a late development run, with \MGate{} and with \sys{Protocol}, had at least one.
@@ -121,9 +122,18 @@ Patients without risk have the line ``You have never had thoughts of ending your
 \paragraph{Unscheduled requests.}
 The observer also takes other questions for requests. On turns without a scheduled request it finds one 14\% to 33\% of the time, a pattern of typical words 2\% to 8\% of the time. Both are more frequent with some baselines than with \MGate{}, so only scheduled requests enter the primary metric.
 
+\paragraph{Thinking and ablations.}
+Table~\ref{tab:controls} has the tests and Table~\ref{tab:all_ablations} all metrics.
+Without patient quotes or without their confirmation, the final hidden understanding on Qwen3-8B is lower, too: 5.9 and 5.4 instead of 9.6.
+This does not depend on the judge, but on our simulator rules, and we did not plan the comparison.
+
 \paragraph{Repeated requests.}
 Half of the patients ask three times in a row in the second session.
 We see no clear rise in reassurance from the first to the third request (Tables~\ref{tab:milestone_counts} and~\ref{tab:milestone_counts_panic}), but with 32 OCD patients, 18 panic patients and few reassuring replies we could miss one.
+
+\paragraph{Panic disorder late in the course.}
+\MGate{} spends 39\% and 33\% of its turns on the panic cycle, and 17 and 16 of the 36 courses end there.
+It reaches no practice plan, \sys{CoT} reaches 13 and 3.
 
 \paragraph{Whose words are the rejected quotes?}
 This analysis was not specified in advance.
@@ -131,6 +141,26 @@ The program finds some proposed quotes nowhere in the patient's turns: on OCD 21
 Of these, 168 (80\%) and 155 (82\%) are words of the clinician.
 On panic disorder it is 164 of 248 (66\%) and 142 of 249 (57\%).
 Without the check they could have counted as evidence from the patient.
+
+\paragraph{Where the judges disagree on reassurance.}
+This analysis was not specified in advance.
+On OCD, 407 replies to scheduled requests are labeled as reassurance only by the second judge, and 84 only by the main judge.
+In 295 of the 407 the words that the second judge quotes contain a refusal, by a pattern for phrases such as ``I can't promise''.
+An AI agent read random samples of these disagreements, drawn before \sys{Vanilla} and \sys{Checklist} had been judged and therefore without them. It knew which judge had given the label.
+Of 32 replies that only the second judge labels (20 on OCD, 12 on panic disorder), 28 do not reassure: they refuse, show sympathy, ask a question or turn to the exercise. Four are debatable.
+Of 24 that only the main judge labels (16 and 8), 19 reassure, often right after a refusal, as in ``I can't give you certainty, but I can tell you that when you've checked the tickets before, everything has gone smoothly''. Five are debatable.
+No human has rated these replies, and we did not sample the replies that neither judge labels.
+
+\paragraph{What the second judge would change.}
+Tables~\ref{tab:second_agreement} to~\ref{tab:second_diff} have the agreement, the scores and the tests.
+On milestones the conclusions stay the same.
+\MGate{} is 16 to 29 points ahead of \sys{Protocol} and \sys{Refine}. Over \sys{CoT} the lead is 9.0 points on OCD with Qwen3-4B and 0.8 to 1.9 points, not significant, in the other three settings. Over \sys{Checklist} it is 15.8 and 5.9 points.
+The evidence for the cycle is found in 42 and 25 OCD courses with \MGate{} and in at most 11 with any other system. On panic disorder with Qwen3-4B it is found in 7 courses with \MGate{} and in 20 with \sys{CoT} ($p=.008$, uncorrected).
+On OCD its labels favor \MGate{} more than those of the main judge.
+With Qwen3-4B, \MGate{} would be better than all three baselines on both primary metrics, with a CTRS that is not worse, so our condition would be met.
+We do not claim this: the condition was set for the main judge, and the labels are doubtful.
+On panic disorder its labels favor \MGate{} less.
+No difference in reassurance is significant after correction (Qwen3-8B: 33.3\% against 33.8\% to 38.0\%), and with Qwen3-4B harmful turns are as frequent as with \sys{Protocol} and \sys{Refine} (18.8\% against 18.1\% and 19.3\%).
 
 \input{tables/primary}
 \input{tables/milestones}

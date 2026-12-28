@@ -3,7 +3,8 @@
   python scripts/judge_agreement.py RUN JUDGE RUN2 JUDGE2 [--split test] [--disorder ocd]
   e.g. second judge: judge_agreement.py test oss test mistral24b      The two runs must hold the same dialogues.
   Retest of the main judge: judge_agreement.py test oss test-retest oss
-  --tex writes tables/second_judge.tex, or tables/retest.tex when both judges are the same: agreement per milestone and the scores of each system with both judges.
+  --tex writes tables/retest.tex (only when both judges are the same): agreement per milestone and the scores of each system in both passes.
+  The tables of the second judge on all patients come from scripts/second_judge.py.
 """
 from __future__ import annotations
 
@@ -65,6 +66,8 @@ for (pool, system), v in sorted(pairs.items()):
     print(f"{pool} {system:9} n={len(v):3}  milestones {100 * np.mean([np.mean(d[0][0]) for d in v]):5.1f} / {100 * np.mean([np.mean(d[0][1]) for d in v]):5.1f}   "
           f"reassurance {100 * np.mean([np.mean(d[1][0]) for d in v if d[1][0]]):5.1f} / {100 * np.mean([np.mean(d[1][1]) for d in v if d[1][1]]):5.1f}")
     print("      per milestone, yes: " + ", ".join(f"{m['id']} {sum(d[0][0][k] for d in v)}/{sum(d[0][1][k] for d in v)}" for k, m in enumerate(core)))
+if a.tex and a.judge != a.judge2:
+    raise SystemExit("--tex is for the retest; use scripts/second_judge.py for the second judge")
 if a.tex:
     pct = lambda x, y: f"{100 * np.mean(np.array(x) == np.array(y)):.1f}"
     num = lambda v: "--" if np.isnan(v) else f"{v:.2f}".replace("0.", ".", 1).replace("-", "$-$")
@@ -91,10 +94,8 @@ if a.tex:
             "\\begin{tabular}[t]{@{}lcccccc@{}}\n\\toprule\n & \\multicolumn{2}{c}{\\textbf{Milestones} (\\%)} & \\multicolumn{2}{c}{\\textbf{Reassurance} (\\%)} & \\multicolumn{2}{c}{\\textbf{Cycle shown}} \\\\\n"
             "\\textbf{System} & Main & SECOND & Main & SECOND & Main & SECOND \\\\\n" + end.join(low) + end + "\\bottomrule\n\\end{tabular}\n"
             rf"\caption{{WHO on the same {len(every)} OCD dialogues. Top: agreement and the number of positive labels. Bottom: scores of the {n} patients per system; the last two columns count patients.}}" + "\n\\label{tab:FILE}\n\\end{table*}\n")
-    again = a.judge == a.judge2
-    name = "retest" if again else "second_judge"
-    who = "The main judge (gpt-oss-120b), run twice," if again else "The main judge (gpt-oss-120b) and the second judge (Mistral-Small-3.2-24B)"
-    text = text.replace("SECOND", "Again" if again else "Second").replace("WHO", who).replace("tab:FILE", f"tab:{name}")
+    name = "retest"
+    text = text.replace("SECOND", "Again").replace("WHO", "The main judge (gpt-oss-120b), run twice,").replace("tab:FILE", f"tab:{name}")
     out = Path(__file__).resolve().parents[1] / "tables" / f"{name}.tex"
     out.write_text(text)
     print("wrote", out)

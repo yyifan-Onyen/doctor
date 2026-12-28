@@ -1,18 +1,16 @@
 % Numbers from run `test`, seed 0 (OCD 64 patients, panic 36), judge gpt-oss-120b: tables/*.tex, scripts/analyze_harness.py [--disorder panic].
 % Hidden understanding: scripts/hidden_understanding.py test.
-% Second judge: scripts/judge_agreement.py test oss test mistral24b --tex; retest: scripts/judge_agreement.py test oss test-retest oss --tex.
-% \Room{n} keeps n lines free for the block that is still running (Thinking and ablations).
+% Second judge: scripts/second_judge.py test; retest: scripts/judge_agreement.py test oss test-retest oss --tex.
 \section{Results}
 \label{sec:results}
 
 \paragraph{Primary metrics.}
 The condition that we set for our hypothesis is not met for either disorder or backbone (Table~\ref{tab:main}; panic disorder in Table~\ref{tab:panic}).
 \MGate{} gathers evidence for more milestones than \sys{Protocol} and \sys{Refine} in all four settings, by 26 to 29 points on OCD and 14 to 18 on panic disorder.
-Over \sys{CoT} there is no reliable gain.
-It is 9.0 points on OCD with Qwen3-4B, but the 6.1 points with Qwen3-8B are not significant ($p=.124$), and on panic disorder the two are level (50.6 and 50.0 against 53.1 and 50.6).
+Over \sys{CoT} there is no reliable gain: it is 9.0 points on OCD with Qwen3-4B, but the 6.1 points with Qwen3-8B are not significant ($p=.124$), and on panic disorder the two are level.
 On OCD \MGate{} reassures less often than \sys{Refine} on both backbones and than \sys{Protocol} on Qwen3-8B, but not less often than \sys{CoT}, which rarely reassures.
 On panic disorder it reassures less often than all three on Qwen3-8B (0.0\% against 7.9\% to 23.6\%); on Qwen3-4B no difference is significant after correction.
-So \MGate{} beats all three on one metric in two settings, and on both in none.
+\MGate{} never beats all three on both.
 
 \begin{figure}[t]
 \centering
@@ -23,56 +21,49 @@ So \MGate{} beats all three on one metric in two settings, and on both in none.
 
 \paragraph{Secondary metrics.}
 Harmful turns, which reassure or support a ritual anywhere in the course, are rarer with \MGate{} in all four settings: 0.6\% to 0.9\%, against 1.5\% to 10.0\% with the three baselines (uncorrected $p<.05$, except against \sys{CoT} on OCD with Qwen3-8B; Table~\ref{tab:harm}).
-On OCD, \sys{Checklist} has the same checker and policies and is as low, so patient quotes are not needed for this effect there. For panic disorder we have no such control.
-On OCD with Qwen3-8B the sessions are rated worse: CTRS is 0.55 points below \sys{Protocol} ($[-0.77, -0.33]$, $p<.001$, uncorrected) and also below \sys{Refine} and \sys{Checklist}, and patients trust \MGate{} less (Table~\ref{tab:cycle}).
-CTRS shows no loss elsewhere.
+On OCD, \sys{Checklist} is as low, so this effect does not need patient quotes there.
+On OCD with Qwen3-8B the main judge rates the sessions worse: CTRS is 0.55 points below \sys{Protocol} ($[-0.77, -0.33]$, $p<.001$, uncorrected) and also below \sys{Refine} and \sys{Checklist}, and patients trust \MGate{} less (Table~\ref{tab:cycle}).
+The second judge does not see this loss ($-0.08$, $p=.21$). Elsewhere CTRS shows no significant loss.
 \MGate{} needs five to six times the calls of \sys{CoT}.
 
 \paragraph{Where the courses end.}
 Over \sys{Protocol} and \sys{Refine}, much of the gain is assessment (Figure~\ref{fig:results}).
 On OCD with Qwen3-8B the safety question is asked and answered in 63 of 64 courses with \MGate{} and in 9 with \sys{Protocol}.
-\MGate{} loses late in the course.
-\sys{CoT} reaches a practice plan in 26 and 22 of 64 OCD courses and in 13 and 3 of 36 panic courses, \MGate{} in 8 and 1 and in none.
-It opens this step only once an exposure is agreed.
+\MGate{} loses late in the course: \sys{CoT} reaches a practice plan in 26 and 22 of 64 OCD courses, \MGate{} in 8 and 1, as it opens this step only after an agreed exposure.
 
 \paragraph{Explained and shown.}
 With every system that has the table, the clinician explains the cycle in most courses.
-On OCD the patients say it in their own words in 29 and 21 of 64 courses with \MGate{}, and in at most 9 with any other system (unplanned; $p<.01$ against each system with the table, uncorrected).
-Some may only echo the clinician: when the evidence was complete, the hidden understanding was high enough to explain the cycle in 7 of the 29 and 15 of the 21 courses, and in at most one with any other system (Table~\ref{tab:understanding}).
+On OCD the patients say it in their own words in 29 and 21 of 64 courses with \MGate{}, and in at most 9 with any baseline or control (unplanned; uncorrected $p<.01$ against each that has the table).
+Some may only echo the clinician: when the evidence was complete, the hidden understanding was high enough to explain the cycle in 7 of the 29 and 15 of the 21 courses, and in at most one with the others (Table~\ref{tab:understanding}).
 A missing statement is not missing understanding: on Qwen3-8B, 40 patients reach this level with \sys{Protocol}, but only 4 say it.
 The score follows our own simulator rules and is no independent proof.
-The lead does not carry over to panic disorder: the judge finds the cycle in 4 of 36 courses with \MGate{} on each backbone, and in 13 and 2 with \sys{CoT} ($p=.035$ on Qwen3-4B, uncorrected, in favor of \sys{CoT}).
-\MGate{} spends 39\% and 33\% of its turns on this step, and 17 and 16 courses end there.
+The lead does not carry over to panic disorder: the judge finds the cycle in 4 of 36 courses with \MGate{} on each backbone, and in 13 and 2 with \sys{CoT} (Qwen3-4B: uncorrected $p=.035$).
 
 \input{tables/ablation}
 
 \paragraph{Controls and ablations.}
-\sys{Checklist} is 18.9 and 7.5 points behind \MGate{} on OCD milestones and reassures about as rarely.
-% Thinking: does the thinking mode alone explain a gain? Self-judged: the quote. No confirm.: the second look. No gate, No checker: the reply. No events: the policies. Report parts that do not help.
-\ifallablations
-\TODO{Ablations.}
-\Room{5}
-\else
-% Partial version. Rule: a run is reported only if it is complete for all 64 patients; completion decides, not the result.
-Table~\ref{tab:ablation} has the runs that finished for all 64 patients.
-\TODO{Findings of these runs.}
-\Room{2}
-\noindent
-\TODO{Names} did not finish within our time limit, so we cannot say what \TODO{these parts} contribute.
-\fi
+Table~\ref{tab:ablation} takes the harness apart on OCD, one part at a time and with Qwen3-8B only (tests: Table~\ref{tab:controls}).
+\emph{The evidence record brings over half of the gain in steps.}
+Without patient quotes (\sys{Self-judged}) 14.6 of the 26.0 points over \sys{Protocol} are lost, without confirmation 8.2. Both survive Holm correction over the five ablations ($p<.001$, $p=.006$). The cycle falls from 21 courses to 8 in both.
+Counting the clinician's words (\sys{Checklist}) costs 18.9 points on Qwen3-4B and 7.5 on Qwen3-8B.
+\emph{The action gate and the checker have no measurable effect} on milestones, early actions or harmful turns.
+\emph{The event policies hold back harmful turns.}
+Without them the rate rises from 0.8\% to 2.3\% ($p=.004$, uncorrected), about half of the way to \sys{Protocol}, and CTRS and trust fall. Reassurance rises from 0.5\% to 4.2\% ($p=.026$, corrected $.13$).
+\emph{The evidence condition costs session quality.}
+Without quotes CTRS is 3.14 instead of 2.56, as with \sys{Protocol}, and trust is higher.
+\emph{The thinking mode is no substitute.}
+\sys{Thinking} is 14.8 points behind on Qwen3-4B. On Qwen3-8B the 4.5 points are not significant ($p=.069$) and its CTRS is higher, but it reassures (10.2\%) and acts early more often.
 
 \paragraph{Is the record right?}
 On OCD the judge agrees with 80\% and 85\% of the milestones that \MGate{} counted (Table~\ref{tab:record}).
-The weak point is the cycle.
-On Qwen3-4B the judge confirms only 22 of 51 credits, so the gate mostly opens wrongly.
-On Qwen3-8B it confirms 11 of 14, but the gate is too strict: 39 of 64 courses end on this step, and \MGate{} misses 10 of the 21 courses in which the judge finds the evidence.
+For the cycle it confirms only 22 of 51 credits on Qwen3-4B.
+On Qwen3-8B it confirms 11 of 14, but the condition is too strict: 39 of 64 courses end on this step, and \MGate{} misses 10 of the 21 courses with evidence for the judge.
 Finding quotes is the easier part: 89\% and 98\% of the real patient quotes proposed for ``the ritual keeps the fear going'' fail confirmation.
-These errors weaken the gate: the judge still finds an early action in all courses on Qwen3-4B and in 86\% on Qwen3-8B.
-\MGate{}'s own record had opened 70\% and 81\% of these.
+Wrong credits also open actions, which may be why the action gate shows no effect: \MGate{}'s record had opened 70\% and 81\% of the early ones.
 
 \paragraph{Judging again.}
-On 16 OCD patients (Tables~\ref{tab:retest}, \ref{tab:second_judge}) the main judge repeats 92\% of its milestone labels ($\kappa=.84$) and 99.5\% of its reassurance labels ($\kappa=.95$).
-Mistral-Small-3.2 agrees with it on 85\% ($\kappa=.70$) and 88\% ($\kappa=.25$).
-It finds more reassurance, and we do not know which judge is right.
-\MGate{} has more milestones than \sys{CoT} each time on Qwen3-4B, but on Qwen3-8B the order changes: 67.4 against 59.7 at first, 62.5 against 63.9 in the retest, 60.4 against 61.8 with Mistral.
-\MGate{} leads at the cycle each time, but only by 6 to 4 patients in the 8B retest.
+When the main judge rates 16 patients again, 92\% of its milestone and 99.5\% of its reassurance labels stay ($\kappa=.84$ and $.95$), but on Qwen3-8B the order of \MGate{} and \sys{CoT} changes (Table~\ref{tab:retest}).
+The second judge, on all patients, agrees with 86\% and 89\% of the milestone labels and supports the conclusions on milestones and the cycle, including the lead of \sys{CoT} on panic disorder (Table~\ref{tab:second_judge}).
+On reassurance the judges disagree ($\kappa=.30$ and $.05$).
+With the second judge our condition would be met for OCD with Qwen3-4B, while on panic disorder no significant difference in reassurance would be left, nor, with Qwen3-4B, fewer harmful turns than with \sys{Protocol} and \sys{Refine}.
+We rely on neither: 72\% of the OCD replies that only this judge labels contain a refusal (``I can't promise''). In small samples read by an AI agent, not a human, the main judge does better (Appendix~\ref{app:results}).

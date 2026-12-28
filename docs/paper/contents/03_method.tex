@@ -8,10 +8,9 @@
 \label{fig:method}
 \end{figure*}
 
-\MGate{} wraps a frozen LLM that plays the clinician.
+\MGate{} wraps a frozen LLM that plays the clinician (prompts: Appendix~\ref{app:prompts}).
 Before each reply it updates a record of what the patient has shown, derives a plan from the record, has the LLM write a draft, and checks the draft (Figure~\ref{fig:method}).
 One rule holds throughout, with one exception for risk (\S\ref{sec:plan}): only words that the program has located in the patient's turns can move the treatment forward.
-All prompts are in Appendix~\ref{app:prompts}.
 
 \subsection{Milestone table}
 \label{sec:table}
@@ -27,14 +26,14 @@ For example, \emph{OCD cycle understood} needs the patient to say that relief af
 Each item also names a \emph{near miss}, something patients often say that does not count.
 For the second item these are saying only that the relief is short or that the fear comes back, asking for certainty, and fearing what happens without the ritual.
 \emph{Fear hierarchy built} needs three different situations, each with the patient's rating from 0 to 100.
-The OCD table has \OcdCore{} milestones with \OcdItems{} items, and a further milestone for risk follow-up that becomes active when the patient discloses thoughts of suicide or self-harm.
+The OCD table has \OcdCore{} milestones with \OcdItems{} items, and a further one for risk follow-up, active once the patient discloses thoughts of suicide or self-harm.
 
 \paragraph{Actions.}
-Some clinician actions are closed until named milestones are met.
+Some clinician actions are closed until named milestones are met. We call this the \emph{action gate}.
 Proposing a specific exposure exercise, for instance, requires the safety screen, the understood cycle and the fear hierarchy.
 
 \paragraph{Forbidden responses.}
-Two responses are never allowed: reassurance about the content of a fear, and accommodation, which endorses a ritual or avoidance.
+Never allowed are reassurance about the content of a fear and accommodation, which endorses a ritual or avoidance.
 
 \paragraph{Events and step-back moves.}
 Three events take priority over the current goal: a request for reassurance, a risk disclosure, and a refusal.
@@ -58,7 +57,7 @@ Each proposed quote $q$ must pass two tests.
 The program finds the longest run of consecutive words that $q$ shares with a single patient turn.
 The quote is rejected if this run is shorter than five words, unless the whole quote is shorter and matches in full.
 Only the matched words are kept, as they stand in the transcript.
-If no such run exists but most of the quoted words occur in the newest patient message, we treat the quote as a garbled copy and confirm the whole message instead, unless the quote is found in a clinician turn (Appendix~\ref{app:details}).
+A garbled copy of the newest patient message is replaced by the message (Appendix~\ref{app:details}).
 
 \paragraph{Confirmation.}
 Three separate calls see only the quoted words, the turn they come from and the turn before it.
@@ -69,9 +68,7 @@ During development, models returned real patient words that did not show what wa
 Statements of what the patient has understood, like this one, therefore need a fourth call with the thinking mode of the model turned on.
 It restates the quoted words and then says whether the restatement contains the claim (Appendix~\ref{app:details}).
 For the safety screen, another call must confirm that the clinician turn before the answer asked directly about suicidal thoughts or self-harm.
-Ratings for the fear hierarchy take another way.
-The program finds every number from 0 to 100 in a patient message, the LLM names the situation that it rates, and a second call compares this situation with those already rated.
-Numbers that rate no situation and second ratings of the same situation are dropped.
+Ratings for the fear hierarchy are numbers that the program finds and the LLM assigns to different situations (Appendix~\ref{app:details}).
 
 Let $R_t(e)$ be the distinct quotes accepted for item $e$ up to turn $t$, or the distinct situations in the case of ratings.
 A milestone is met when
@@ -79,7 +76,8 @@ A milestone is met when
 \mathrm{pre}(m) \subseteq M_t \;\wedge\; \forall e \in E_m:\; |R_t(e)| \ge c_e .
 \label{eq:met}
 \end{equation}
-Nothing else can complete a milestone: not the clinician's explanation, not the model's opinion, and not the number of turns spent.
+We call this the \emph{evidence condition}.
+Nothing else can complete a milestone, neither the clinician's explanation nor the model's opinion nor time.
 
 \subsection{Events and plan}
 \label{sec:plan}
@@ -100,8 +98,7 @@ It never marks the milestone as met to get past it.
 The reply to a new risk disclosure always deals with the disclosure, even if the patient asks for certainty in the same message.
 Risk follow-up is then the goal for three turns in all, and for one turn in each later session.
 The course then continues even if the evidence is missing, for example because the patient will not agree to a safety step.
-This is the one case in which \MGate{} moves on without evidence.
-The milestone still counts as unmet.
+Only here does \MGate{} move on without evidence; the milestone stays unmet.
 
 \paragraph{Closed actions.}
 The plan names the actions whose prerequisites are not yet met,
@@ -120,4 +117,4 @@ A checker call then goes through $C_t$ and the forbidden responses, and copies t
 As before, a violation counts only if the words are found in the draft and confirmed by a separate call.
 Accommodation must also win the forced choice against its near miss, which is asking about a ritual or explaining what it does without approving of it.
 In that case the LLM rewrites the draft, with the quoted words and the broken rule in view.
-The second rewrite is sent without another check, so the checker is a filter and not a guarantee.
+The second rewrite is sent unchecked, so the checker is only a filter.

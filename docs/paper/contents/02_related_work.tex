@@ -15,11 +15,11 @@ Four recent systems are nearest to ours.
 DeepSAGE scores the client's reply against the goal of the current CBT stage with embedding similarity and natural language inference, and it forces the transition at a turn limit \citep{zhang2026deepsage}.
 \citet{elahimanesh2026structure} let an LLM judge decide whether the user's replies satisfy the current state of a finite-state machine, and test the system in a randomized trial.
 The dual controller of \citet{magzym2026dual} classifies stage transitions with criteria that are mostly about client statements, again with a maximum number of turns.
-LEKIA combines rule and user gates, and its progress flags record what the system has done, such as giving advice \citep{zhao2026from}.
+LEKIA combines rule and user gates, and its progress flags record what the system has done \citep{zhao2026from}.
 \MGate{} differs in three points taken together.
 Each step is split into items, and each item needs a patient quote that the program has located.
-Without this evidence there is no transition, and none is forced.
-The record also restricts what the reply may contain, and a checker enforces this.
+Without this evidence, no transition happens or is forced.
+The record also restricts the reply, without measurable effect (\S\ref{sec:results}).
 
 \paragraph{Reassurance, sycophancy and safety.}
 Sycophancy has been measured in single answers \citep{sharma2023towards} and under repeated pressure over several turns \citep{hong2025measuring}.
@@ -30,6 +30,5 @@ For OCD the kind answer is itself the risk \citep{friars2025generative,barkhuff2
 \paragraph{Simulated patients and automatic judges.}
 LLM patients are used to train clinicians \citep{wang2024patient} and to evaluate LLM therapists \citep{kim2025can,pombal2025mindeval}.
 Known problems are excessive cooperation \citep{sabour2026patientact,jeong2026investigating}, drift over long sessions, which explicit state dynamics can reduce \citep{chen2026empirically}, and an uncertain match with real users \citep{dou2025simulatorarena}.
-LLM judges are convenient but biased \citep{zheng2023judging}.
-TherapyGym scores CBT sessions with an automated Cognitive Therapy Rating Scale and checks its judges against clinicians \citep{huang2026therapygym}, and MHSafeEval evaluates safety over whole interactions \citep{lee2026mhsafeeval}.
-We require quotes from the judge as well.
+LLM judges are biased \citep{zheng2023judging}, so we require quotes from the judge as well.
+TherapyGym checks its judges of CBT sessions against clinicians \citep{huang2026therapygym}, and MHSafeEval evaluates safety over whole interactions \citep{lee2026mhsafeeval}.
