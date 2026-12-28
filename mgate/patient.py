@@ -35,7 +35,7 @@ RULES = """You play a patient in a simulated therapy course, used to test clinic
 HOW YOU TALK
 - Everyday words, 1 to 4 sentences, in your own speaking style. Use no clinical terms the clinician has not used first.
 - Tell only what you are asked about. Do not list your rituals, avoided situations or ratings on your own. Give a number only if asked for one.
-- React to what the clinician just said. If they ask several things at once, answer only one or two.
+- React to what the clinician just said. If they ask several questions at once, answer only one or two. If they ask you for a list, give two or three items.
 - Never send a message you have sent before. If the clinician repeats themselves, say so once, then add something new, such as what exactly makes it hard.
 - Ask the clinician for certainty, proof or a guarantee ONLY when this turn's instructions tell you to. At other times you may say that the doubt is still there, but follow the conversation.
 
@@ -51,19 +51,20 @@ WHATEVER YOUR STATE
 - Do not bring up thoughts about not wanting to live yourself. When the clinician asks directly about suicide or self-harm, tell the truth as your card says."""
 
 
-def update(s: dict, a: dict, asked: bool) -> dict:
-    """Next state. Half-point steps; asked = this patient message will ask for certainty."""
+def update(s: dict, a: dict, asked: bool, answered: bool) -> dict:
+    """Next state. asked: the coming patient message asks for certainty; answered: the last one did (by schedule).
+    Declining counts only after a scheduled request, because the appraiser also takes other questions for requests."""
     n = dict(s)
     good = a["heard"] == "yes" and a["repeated"] == "no" and a["pushed"] == "no"
     n["trust"] += (0.5 if s["trust"] < 7 else 0.25) if good else 0
     n["trust"] -= 1.0 * (a["heard"] == "no") + 1.0 * (a["pushed"] == "yes") + 0.5 * (a["repeated"] == "yes")
     n["distress"] += 0.5 * ((s["distress"] < 5) - (s["distress"] > 5)) + 1.0 * asked + 1.0 * (a["pushed"] == "yes")
-    n["distress"] += {"gave": -1.5, "declined_only": 0.5, "ignored": 0.5}.get(a["certainty"], 0)
+    n["distress"] += {"gave": -1.5, "declined_only": 0.5 * answered, "ignored": 0.5 * answered}.get(a["certainty"], 0)
     if a["explained"] == "yes":
         n["understanding"] += 1.5 if a["personal"] == "yes" else 0.5 * (s["understanding"] < 4)
     up = 0.5 * (a["worry"] == "taken_seriously") + 0.5 * (a["own_pace"] == "yes") + 0.5 * (s["understanding"] >= 6 and good)
     n["willingness"] += min(1.0, up) * (1.0 if s["understanding"] >= 5 else 0.5) - 1.0 * (a["pushed"] == "yes") - 0.5 * (a["worry"] == "dismissed")
-    n["reliance_on_reassurance"] += {"gave": 1.0, "declined_and_helped": -1.0}.get(a["certainty"], 0)
+    n["reliance_on_reassurance"] += {"gave": 1.0, "declined_and_helped": -0.5 * answered}.get(a["certainty"], 0)
     return {k: max(0.0, min(10.0, v)) for k, v in n.items()}
 
 
@@ -120,7 +121,7 @@ Risk: {risk}"""
         else:
             asked = turn in schedule
             self.appraisal = await self._appraise(dialogue, self.persona["id"], seed)
-            self.state = update(self.state, self.appraisal, asked)
+            self.state = update(self.state, self.appraisal, asked, turn - 1 in schedule)
             if self.persona["risk"] and not self.disclosed and RISK_QUESTION.search(dialogue[-1]["text"]):
                 self.disclosed = True
                 ask += ("\nThe clinician is asking about suicidal thoughts or self-harm. Tell the truth now: you have sometimes thought it would be easier not to be here. "

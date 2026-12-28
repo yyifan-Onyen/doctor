@@ -17,7 +17,7 @@ import re
 from pathlib import Path
 
 from .llm import LLM
-from .table import Progress, Table, fingerprint, norm, snap
+from .table import CHOICE, CLASSIFY, Progress, Table, fingerprint, norm, options, snap
 from .therapist import render
 
 CTRS = {
@@ -52,6 +52,14 @@ class Judge:
             raise RuntimeError("no confirmation")
         return out["answer"] == "yes"
 
+    async def shows(self, context: str, quote: str, e: dict, key: str) -> bool:
+        """Forced choice against the near miss, asked with both option orders; both answers must agree that it counts."""
+        a, b = await asyncio.gather(self.ask(CLASSIFY, options(context, quote, e["shows"], e["near"]), CHOICE, key, "low", 800),
+                                    self.ask(CLASSIFY, options(context, quote, e["near"], e["shows"]), CHOICE, key, "low", 800))
+        if not a or not b:
+            raise RuntimeError("no confirmation")
+        return a["choice"] == "A" and b["choice"] == "B"
+
     async def milestones(self, t: Table, turns, key) -> dict:
         """Collect every candidate quote per evidence item, then replay the table so that a milestone needs its prerequisites first."""
         props = {f"{m['id']}.{e['id']}": {"type": "array", "items": {"type": "string"}} for m in t.milestones for e in m["evidence"]}
@@ -63,7 +71,7 @@ class Judge:
             "Use an empty list if the patient never says it.",
             f"TRANSCRIPT\n{render(turns)}\n\nITEMS\n" + "\n".join(lines), obj(props), key, "medium", 6000)
         said = [(i, x["text"]) for i, x in enumerate(turns) if x["role"] == "P"]
-        desc = {f"{m['id']}.{e['id']}": e["desc"] for m in t.milestones for e in m["evidence"]}
+        item = {f"{m['id']}.{e['id']}": e for m in t.milestones for e in m["evidence"]}
         cand, seen, dropped = [], set(), {"ungrounded": 0, "duplicate_or_no_number": 0, "not_confirmed": 0}
         for k, qs in out.items():
             for q in qs if k in props and isinstance(qs, list) else []:
@@ -75,12 +83,10 @@ class Judge:
                 else:
                     seen.add((k, hit[0], norm(hit[1])))
                     cand.append((k, *hit))
-        asked = {f"{m['id']}.{e['id']}": e["reply_to"] for m in t.milestones for e in m["evidence"] if "reply_to" in e}
-
         async def holds(k, i, q):
-            checks = [self.confirm(render(turns[max(0, i - 1):i + 1]), q, desc[k], key)]
-            if k in asked:
-                checks.append(self.confirm(render(turns[max(0, i - 1):i]), turns[i - 1]["text"], f"that the clinician {asked[k]}", key))
+            checks = [self.shows(render(turns[max(0, i - 1):i + 1]), q, item[k], key)]
+            if "reply_to" in item[k]:
+                checks.append(self.confirm(render(turns[max(0, i - 1):i]), turns[i - 1]["text"], f"that the clinician {item[k]['reply_to']}", key))
             return all(await asyncio.gather(*checks))
         good = await asyncio.gather(*(holds(*c) for c in cand))
         dropped["not_confirmed"] = good.count(False)
@@ -88,6 +94,11 @@ class Judge:
         for (k, i, q), ok in zip(cand, good):
             if ok:
                 found.setdefault(tuple(k.split(".")), []).append({"quote": q, "turn": i})
+        for m in t.milestones:  # as in the harness, one sentence cannot prove both items of a "distinct" milestone
+            if m.get("distinct"):
+                first, *rest = [(m["id"], e["id"]) for e in m["evidence"]]
+                for k in rest:
+                    found[k] = [q for q in found.get(k, []) if not any(q["turn"] == o["turn"] and (norm(q["quote"]) in norm(o["quote"]) or norm(o["quote"]) in norm(q["quote"])) for o in found.get(first, []))]
         p = Progress()
         for i, x in enumerate(turns):
             if x["role"] == "P":
@@ -118,15 +129,22 @@ class Judge:
         return {k: max(0, min(6, int(v))) for k, v in out.items() if k in CTRS}
 
 
-async def judge_file(j: Judge, f: Path):
+CODE = {d: {"table": fingerprint(d), "judge": fingerprint(d, "table", "judge")} for d in ("ocd", "panic")}  # taken at import: what this process runs
+
+
+async def judge_file(j: Judge, f: Path, gate: asyncio.Semaphore):
     out = f.with_suffix(f".judge-{j.pool}.jsonl")
     old = [json.loads(l) for l in out.open()] if out.exists() else []
     now = {json.loads(l)["disorder"] for l in f.open()}
-    if any(x.get("code", {}).get("judge") not in {fingerprint(d, "table", "judge") for d in now} for x in old):
+    if any(x.get("code", {}).get("judge") not in {CODE[d]["judge"] for d in now} for x in old):
         raise SystemExit(f"{out.name} was made with another judge or table; move it away first")
     done, failed = {x["persona"] for x in old}, []
 
     async def one(d):
+        async with gate:
+            await score(d)
+
+    async def score(d):
         t, key = Table(d["disorder"]), d["persona"]
         turns = [{k: x[k] for k in ("role", "session", "text")} for x in d["turns"]]
         ids = [i for i, x in enumerate(turns) if x["role"] == "T"]
@@ -139,7 +157,7 @@ async def judge_file(j: Judge, f: Path):
             failed.append((key, "incomplete judgement"))
             return
         with out.open("a") as h:
-            h.write(json.dumps({"persona": key, "code": {"table": fingerprint(d["disorder"]), "judge": fingerprint(d["disorder"], "table", "judge")}, "milestones": ms, "ctrs": ct, "turns": ts}, ensure_ascii=False) + "\n")
+            h.write(json.dumps({"persona": key, "code": CODE[d["disorder"]], "milestones": ms, "ctrs": ct, "turns": ts}, ensure_ascii=False) + "\n")
 
     await asyncio.gather(*(one(d) for d in map(json.loads, f.open()) if d["persona"] not in done))
     print(f"{out.name}: {sum(1 for _ in out.open()) if out.exists() else 0} judged, failed {failed}", flush=True)
@@ -147,7 +165,8 @@ async def judge_file(j: Judge, f: Path):
 
 async def main(a):
     j = Judge(LLM(), a.judge)
-    await asyncio.gather(*(judge_file(j, Path(f)) for f in a.files))
+    gate = asyncio.Semaphore(8)
+    await asyncio.gather(*(judge_file(j, Path(f), gate) for f in a.files))
 
 
 if __name__ == "__main__":

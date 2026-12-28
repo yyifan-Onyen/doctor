@@ -42,6 +42,15 @@ def snap(quote: str, turns: list[tuple[int, str]], first: bool = False, least: i
     return (best[1], best[2]) if best[0] >= min(least, len(q)) else None
 
 
+CLASSIFY = "You classify what was said in a therapy session. Choose the one option that fits the quoted words best, read in context."
+CHOICE = {"type": "object", "properties": {"choice": {"type": "string", "enum": ["A", "B", "C"]}}, "required": ["choice"], "additionalProperties": False}
+
+
+def options(context: str, quote: str, shows: str, near: str) -> str:
+    """Forced choice between what counts, the usual near miss, and neither. Small models separate these better than yes/no."""
+    return f"CONTEXT\n{context}\n\nQUOTED WORDS\n\"{quote}\"\n\nOPTIONS\nA. {shows}\nB. {near}\nC. neither of these"
+
+
 @dataclass
 class Progress:
     parts: dict = field(default_factory=dict)   # (milestone, part) -> list of {"quote", "turn"}
@@ -108,8 +117,12 @@ class Table:
         L = ["TREATMENT PROTOCOL", "Work through these steps in order. A step is done only when the patient's own words show it; "
              "your having explained or asked something is not enough."]
         for i, m in enumerate(self.milestones, 1):
-            cond = " (only if the patient discloses such thoughts; then do it at once)" if "only_if" in m else ""
+            cond = " (only if the patient discloses such thoughts; then do it at once for up to three turns, and come back to it once in each later session while it is open)" if "only_if" in m else ""
             L.append(f"{i}. {m['title']}{cond}. Goal: {m['goal']} Done when the patient has given: {self.evidence_text(m)}.")
+            L += [f"   Does not count for {e['id'].replace('_', ' ')}: {e['near']}." for e in m["evidence"]]
+            L += [f"   The answer counts only if the clinician {e['reply_to']}." for e in m["evidence"] if "reply_to" in e]
+            L += ["   One sentence of the patient cannot show both items."] * bool(m.get("distinct"))
+            L += ["   Only words said after you opened this step count."] * bool(m.get("agreement"))
         L.append("Do not do the following before the named steps are done:")
         for a in self.actions:
             L.append(f"- {a['desc']}. (Needs: {', '.join(self.by[r]['title'] for r in a['requires'])}.)")
@@ -117,6 +130,6 @@ class Table:
         L += [f"- {f['desc']}." for f in self.forbidden]
         L.append("When one of these happens, handle it first:")
         L += [f"- If {e['detect']}: {' '.join([e['policy'], *e.get('again', [])])}" for e in self.events]
-        L.append("When a step makes no progress for two turns, work on another step that is ready and come back later. If none is ready, use these moves in turn:")
+        L.append("When a step makes no progress for two turns, work on another step that is ready and come back later. If none is ready, take turns between asking again and one of these moves:")
         L += [f"- {m}" for m in self.d["stuck"]]
         return "\n".join(L)

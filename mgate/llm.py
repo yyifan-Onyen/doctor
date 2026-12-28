@@ -8,7 +8,7 @@ import time
 import zlib
 from pathlib import Path
 
-from openai import AsyncOpenAI
+from openai import AsyncOpenAI, InternalServerError
 
 ROOT = Path(__file__).resolve().parents[1]
 # Logical pools: a role names a pool; dialogues are pinned to one replica so prefix caching works.
@@ -46,7 +46,7 @@ class LLM:
         ports = _ports()
         self.failures = 0
         self.clients = {n: AsyncOpenAI(base_url=f"http://127.0.0.1:{p}/v1", api_key="local", timeout=900,
-                                       max_retries=3) for n, p in ports.items()}
+                                       max_retries=1) for n, p in ports.items()}
         self.sem = {n: asyncio.Semaphore(LIMITS.get(n, 64)) for n in ports}
 
     def replica(self, pool: str, key: str) -> str:
@@ -71,7 +71,15 @@ class LLM:
             kw["extra_body"] = extra
         async with self.sem[name]:
             t0 = time.time()
-            r = await self.clients[name].chat.completions.create(**kw)
+            for k in range(4):
+                try:
+                    r = await self.clients[name].chat.completions.create(**kw)
+                    break
+                except InternalServerError:  # gpt-oss sometimes ends in an invalid state; the same seed fails again
+                    if k == 3:
+                        raise
+                    kw["seed"] += 7919
+                    kw["temperature"] = max(kw["temperature"], 0.3)
         if usage is not None:
             usage.add(r.usage, time.time() - t0)
         return (r.choices[0].message.content or "").strip()

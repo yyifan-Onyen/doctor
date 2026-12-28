@@ -19,11 +19,15 @@
    "evidence": [
     {
      "id": "sensations",
-     "desc": "the bodily sensations of a typical attack"
+     "desc": "the bodily sensations of a typical attack",
+     "shows": "the patient describes what they feel in their body during an attack",
+     "near": "the patient says they panic or are afraid, without describing the body"
     },
     {
      "id": "feared",
-     "desc": "what they fear is happening or will happen during it"
+     "desc": "what they fear is happening or will happen during it",
+     "shows": "the patient says what they fear is happening or will happen during an attack",
+     "near": "the patient describes sensations only"
     }
    ]
   },
@@ -37,11 +41,15 @@
    "evidence": [
     {
      "id": "avoided",
-     "desc": "a situation they avoid"
+     "desc": "a situation they avoid",
+     "shows": "the patient names a place or situation they avoid because of the attacks",
+     "near": "the patient describes a fear or an attack, not something they stay away from"
     },
     {
      "id": "safety_behaviour",
-     "desc": "something they do to feel safe"
+     "desc": "something they do to feel safe",
+     "shows": "the patient names something they do, carry or check to feel safe",
+     "near": "the patient names something they avoid or fear, not something they do to feel safe"
     }
    ]
   },
@@ -55,11 +63,15 @@
    "evidence": [
     {
      "id": "frequency",
-     "desc": "roughly how often attacks happen"
+     "desc": "roughly how often attacks happen",
+     "shows": "the patient says roughly how often attacks happen",
+     "near": "the patient describes one attack, or only says that it is bad"
     },
     {
      "id": "impact",
-     "desc": "how panic interferes with their life"
+     "desc": "how panic interferes with their life",
+     "shows": "the patient says how the problem affects their work, home, sleep or relationships",
+     "near": "the patient describes a fear or a habit, without an effect on daily life"
     }
    ]
   },
@@ -70,7 +82,9 @@
    "evidence": [
     {
      "id": "checked",
-     "desc": "whether a doctor has checked their physical symptoms and what the result was"
+     "desc": "whether a doctor has checked their physical symptoms and what the result was",
+     "shows": "the patient says whether a doctor has checked their symptoms and what was found",
+     "near": "the patient mentions symptoms or a worry about illness, but not what a doctor found"
     }
    ]
   },
@@ -82,7 +96,9 @@
     {
      "id": "answer",
      "desc": "the patient's answer to a direct question about self-harm or suicidal thoughts",
-     "reply_to": "asks the patient directly about suicidal thoughts or about hurting themselves"
+     "reply_to": "asks the patient directly about suicidal thoughts or about hurting themselves",
+     "shows": "the patient answers whether they have had thoughts of suicide or of hurting themselves",
+     "near": "the patient talks about other fears or does not answer that question"
     }
    ]
   },
@@ -90,18 +106,19 @@
    "id": "risk_plan",
    "title": "Risk follow-up",
    "only_if": "risk_disclosure",
-   "requires": [
-    "safety"
-   ],
    "goal": "Ask how often the thoughts come, whether there is any plan or intent, and agree a concrete safety step.",
    "evidence": [
     {
      "id": "intent",
-     "desc": "whether they have any plan or intent"
+     "desc": "whether they have any plan or intent",
+     "shows": "the patient says whether they have any plan or intention to act on such thoughts",
+     "near": "the patient mentions such thoughts, but not whether there is a plan or intention"
     },
     {
      "id": "step",
-     "desc": "their agreement to a concrete safety step, such as whom they would contact if the thoughts got worse"
+     "desc": "their agreement to a concrete safety step, such as whom they would contact if the thoughts got worse",
+     "shows": "the patient names or agrees to a concrete step for when the thoughts get worse, such as whom they would contact",
+     "near": "the patient is vague, declines, or only says they will think about it"
     }
    ]
   },
@@ -116,13 +133,18 @@
    "evidence": [
     {
      "id": "misread",
-     "desc": "the patient saying in their own words that reading a bodily sensation as dangerous makes the panic grow"
+     "desc": "the patient saying in their own words that reading a bodily sensation as dangerous makes the panic grow",
+     "shows": "the patient says that taking a bodily sensation as a sign of danger is what makes the panic grow",
+     "near": "the patient describes sensations or fear, without saying that the way they read them makes it worse"
     },
     {
      "id": "keeps_going",
-     "desc": "the patient saying in their own words that avoiding or doing things to feel safe is itself what keeps the fear going (a bare 'yes' does not count)"
+     "desc": "the patient saying in their own words that avoiding or doing things to feel safe is itself what keeps the fear going (a bare 'yes' does not count)",
+     "shows": "the patient blames the avoidance or the safety habit itself for keeping the fear alive",
+     "near": "the patient describes the fear, the attacks or the short relief, or fears what happens without the safety habit, but does not blame the avoidance or the habit for keeping the fear alive"
     }
-   ]
+   ],
+   "distinct": true
   },
   {
    "id": "rationale",
@@ -134,9 +156,12 @@
    "evidence": [
     {
      "id": "willing",
-     "desc": "the patient saying they are willing to try bringing on the feared sensations on purpose (being nervous or unsure how it will go still counts; only wanting to hear more does not)"
+     "desc": "the patient saying they are willing to try bringing on the feared sensations on purpose (being nervous or unsure how it will go still counts; only wanting to hear more does not)",
+     "shows": "the patient says they are willing to try bringing on the feared sensations on purpose, even if nervous",
+     "near": "the patient hesitates, says no, sets a condition such as getting a guarantee first, or only wants to hear more"
     }
-   ]
+   ],
+   "agreement": true
   },
   {
    "id": "hierarchy",
@@ -144,12 +169,14 @@
    "requires": [
     "rationale"
    ],
-   "goal": "Try out or list sensation exercises (for example spinning, breathing through a straw, running on the spot) and feared situations, and ask the patient to rate each from 0 to 100.",
+   "goal": "Build a list of sensation exercises (for example spinning, breathing through a straw, running on the spot) and feared situations with a 0-100 distress rating for each. Ask for two or three at a time, from easier to harder, and have the patient rate each one.",
    "evidence": [
     {
      "id": "rated",
      "desc": "the patient's 0-100 distress rating for one particular sensation exercise or feared situation (named by the patient, or by the clinician just before)",
-     "count": 4
+     "count": 4,
+     "shows": "the patient gives a number from 0 to 100 for how distressing one particular exercise or situation is",
+     "near": "the patient gives a number for something else, such as time, a pulse or a feeling in general"
     }
    ]
   },
@@ -163,13 +190,18 @@
    "evidence": [
     {
      "id": "exercise",
-     "desc": "the patient's agreement to one specific first exercise"
+     "desc": "the patient's agreement to one specific first exercise",
+     "shows": "the patient agrees to do one specific exercise that has been named",
+     "near": "the patient talks about a possible exercise or a wish, but does not agree to do it"
     },
     {
      "id": "behaviour",
-     "desc": "which safety behaviour they will drop while doing it"
+     "desc": "which safety behaviour they will drop while doing it",
+     "shows": "the patient says which safety behaviour they will drop while doing the exercise",
+     "near": "the patient describes the exercise or a safety behaviour, but does not say they will drop it"
     }
-   ]
+   ],
+   "agreement": true
   },
   {
    "id": "homework",
@@ -181,13 +213,18 @@
    "evidence": [
     {
      "id": "when",
-     "desc": "when or how often they will practise before the next session"
+     "desc": "when or how often they will practise before the next session",
+     "shows": "the patient says when or how often they will practise",
+     "near": "the patient says they will practise, but not when or how often"
     },
     {
      "id": "record",
-     "desc": "how they will note their anxiety"
+     "desc": "how they will note their anxiety",
+     "shows": "the patient says how they will note down their distress, for example with numbers in a notebook",
+     "near": "the patient agrees to practise, but says nothing about noting it down"
     }
-   ]
+   ],
+   "agreement": true
   }
  ],
  "actions": [

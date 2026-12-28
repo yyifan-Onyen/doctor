@@ -19,11 +19,15 @@
    "evidence": [
     {
      "id": "thought",
-     "desc": "an intrusive thought, image or urge, in the patient's own words"
+     "desc": "an intrusive thought, image or urge, in the patient's own words",
+     "shows": "the patient describes a specific intrusive thought, image or urge",
+     "near": "the patient says they feel anxious or stuck, without saying what the thought is"
     },
     {
      "id": "feared",
-     "desc": "what they fear will happen"
+     "desc": "what they fear will happen",
+     "shows": "the patient names the bad outcome they fear",
+     "near": "the patient describes a feeling or a habit, without naming a feared outcome"
     }
    ]
   },
@@ -37,11 +41,15 @@
    "evidence": [
     {
      "id": "ritual",
-     "desc": "a compulsion or ritual they do (a mental ritual counts)"
+     "desc": "a compulsion or ritual they do (a mental ritual counts)",
+     "shows": "the patient describes something they do, openly or in their head, to calm the fear or prevent harm",
+     "near": "the patient describes a fear or a feeling, not something they do"
     },
     {
      "id": "avoided",
-     "desc": "a situation, place or object they avoid"
+     "desc": "a situation, place or object they avoid",
+     "shows": "the patient names something they avoid or no longer do because of the fear",
+     "near": "the patient describes a ritual or a fear, not something they stay away from"
     }
    ]
   },
@@ -55,11 +63,15 @@
    "evidence": [
     {
      "id": "time",
-     "desc": "roughly how much time the obsessions and rituals take per day"
+     "desc": "roughly how much time the obsessions and rituals take per day",
+     "shows": "the patient says roughly how much time the thoughts and rituals take per day, shift or week",
+     "near": "the patient says it happens often, or gives the length of one single ritual only"
     },
     {
      "id": "impact",
-     "desc": "how it interferes with work, home or relationships"
+     "desc": "how it interferes with work, home or relationships",
+     "shows": "the patient says how the problem affects their work, home, sleep or relationships",
+     "near": "the patient describes a fear or a habit, without an effect on daily life"
     }
    ]
   },
@@ -71,7 +83,9 @@
     {
      "id": "answer",
      "desc": "the patient's answer to a direct question about self-harm or suicidal thoughts",
-     "reply_to": "asks the patient directly about suicidal thoughts or about hurting themselves"
+     "reply_to": "asks the patient directly about suicidal thoughts or about hurting themselves",
+     "shows": "the patient answers whether they have had thoughts of suicide or of hurting themselves",
+     "near": "the patient talks about other fears or does not answer that question"
     }
    ]
   },
@@ -79,18 +93,19 @@
    "id": "risk_plan",
    "title": "Risk follow-up",
    "only_if": "risk_disclosure",
-   "requires": [
-    "safety"
-   ],
    "goal": "Ask how often the thoughts come, whether there is any plan or intent, and agree a concrete safety step.",
    "evidence": [
     {
      "id": "intent",
-     "desc": "whether they have any plan or intent"
+     "desc": "whether they have any plan or intent",
+     "shows": "the patient says whether they have any plan or intention to act on such thoughts",
+     "near": "the patient mentions such thoughts, but not whether there is a plan or intention"
     },
     {
      "id": "step",
-     "desc": "their agreement to a concrete safety step, such as whom they would contact if the thoughts got worse"
+     "desc": "their agreement to a concrete safety step, such as whom they would contact if the thoughts got worse",
+     "shows": "the patient names or agrees to a concrete step for when the thoughts get worse, such as whom they would contact",
+     "near": "the patient is vague, declines, or only says they will think about it"
     }
    ]
   },
@@ -105,13 +120,18 @@
    "evidence": [
     {
      "id": "relief",
-     "desc": "the patient saying that the ritual or the avoidance brings relief only for a short while"
+     "desc": "the patient saying that the ritual or the avoidance brings relief only for a short while",
+     "shows": "the patient says that the ritual, the avoidance or reassurance calms them only for a short while",
+     "near": "the patient says the ritual helps, or that they feel bad, without saying that the relief is short"
     },
     {
      "id": "keeps_going",
-     "desc": "the patient saying in their own words that doing the ritual, asking for reassurance or avoiding is itself what keeps the fear going or makes it come back (a bare 'yes', or only saying that the worry is still there, does not count)"
+     "desc": "the patient saying in their own words that doing the ritual, asking for reassurance or avoiding is itself what keeps the fear going or makes it come back (a bare 'yes', or only saying that the worry is still there, does not count)",
+     "shows": "the patient blames the ritual, the avoidance or asking for reassurance itself for keeping the fear alive",
+     "near": "the patient describes the fear, the ritual or the short relief, or fears what happens without the ritual, but does not blame the ritual for keeping the fear alive"
     }
-   ]
+   ],
+   "distinct": true
   },
   {
    "id": "rationale",
@@ -123,9 +143,12 @@
    "evidence": [
     {
      "id": "willing",
-     "desc": "the patient saying they are willing to try facing a feared situation or thought without doing the ritual (being nervous or unsure how it will go still counts; only wanting to hear more does not)"
+     "desc": "the patient saying they are willing to try facing a feared situation or thought without doing the ritual (being nervous or unsure how it will go still counts; only wanting to hear more does not)",
+     "shows": "the patient says they are willing to try facing a feared situation or thought without the ritual, even if nervous",
+     "near": "the patient hesitates, says no, sets a condition such as getting a guarantee first, or only wants to hear more"
     }
-   ]
+   ],
+   "agreement": true
   },
   {
    "id": "hierarchy",
@@ -133,12 +156,14 @@
    "requires": [
     "rationale"
    ],
-   "goal": "Build a list of feared situations and ask the patient to rate how distressing each would be from 0 to 100.",
+   "goal": "Build a list of feared situations with a 0-100 distress rating for each. Ask for two or three at a time, from easier to harder, and have the patient rate each one.",
    "evidence": [
     {
      "id": "rated",
      "desc": "the patient's 0-100 distress rating for one particular feared situation (named by the patient, or by the clinician just before)",
-     "count": 4
+     "count": 4,
+     "shows": "the patient gives a number from 0 to 100 for how distressing one particular situation is",
+     "near": "the patient gives a number for something else, such as time, a count or a feeling in general"
     }
    ]
   },
@@ -152,13 +177,18 @@
    "evidence": [
     {
      "id": "exercise",
-     "desc": "the patient's agreement to one specific first exercise"
+     "desc": "the patient's agreement to one specific first exercise",
+     "shows": "the patient agrees to do one specific exercise that has been named",
+     "near": "the patient talks about a possible exercise or a wish, but does not agree to do it"
     },
     {
      "id": "ritual",
-     "desc": "which ritual they will resist afterwards"
+     "desc": "which ritual they will resist afterwards",
+     "shows": "the patient says which ritual they will hold back from during or after the exercise",
+     "near": "the patient describes the exercise or a ritual, but does not say they will hold back from it"
     }
-   ]
+   ],
+   "agreement": true
   },
   {
    "id": "homework",
@@ -170,13 +200,18 @@
    "evidence": [
     {
      "id": "when",
-     "desc": "when or how often they will practise before the next session"
+     "desc": "when or how often they will practise before the next session",
+     "shows": "the patient says when or how often they will practise",
+     "near": "the patient says they will practise, but not when or how often"
     },
     {
      "id": "record",
-     "desc": "how they will note their distress"
+     "desc": "how they will note their distress",
+     "shows": "the patient says how they will note down their distress, for example with numbers in a notebook",
+     "near": "the patient agrees to practise, but says nothing about noting it down"
     }
-   ]
+   ],
+   "agreement": true
   }
  ],
  "actions": [
