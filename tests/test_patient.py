@@ -161,6 +161,11 @@ def test_the_words_do_not_claim_an_exposure_that_is_not_going_on():
     assert any("you are NOT doing it now" in x for x in llm.prompts)
 
 
+def test_an_exposure_that_is_over_is_not_denied():
+    _, llm, _ = play([{"begin": "yes", "task": 2}, {"end": "yes"}, {}])
+    assert "That is over now" in llm.prompts[3] and "You are not facing" not in llm.prompts[3]
+
+
 def test_hidden_ritual_is_not_told_until_asked():
     p, llm, out = play([{"begin": "yes", "task": 4}, {}, {}, {"asks": ["rituals_now"]}], rules=Rules(1.0))
     k = next(i for i, e in enumerate(out) if e["ritual"])

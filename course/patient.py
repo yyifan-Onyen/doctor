@@ -86,6 +86,7 @@ STATE = {  # background: what is true besides what the rules let the patient say
     "in_contact": "You are facing it and use none of your habits against the fear, also none in the head.",
     "eased": "The clinician's words bring the distress down. If they told you to use something that calms you, you do.",
     "no_exercise": "You are not facing a feared thing at this moment.",
+    "over": "You faced a feared thing earlier in this session. That is over now.",
     "no_practice": "You did not practise at home this week, since nothing was agreed.",
 }
 
@@ -158,6 +159,7 @@ FACING = (
     "Speaking of a worry or a feeling in the body, of how it was before, of what they will do, or of an ordinary day is no. Answer with one word: yes or no."
 )
 NOT_FACING = "about the exercise: you are NOT doing it now and have not begun, so do not write as if you were; if you are asked how it is, say that you have not started, or how you feel when you only think of it"
+OVER = "about the exercise: you did it today, but it is over and you are NOT doing it now, so speak of it as something past"
 MEANS = """relaxing, slow breathing, counting breaths, a calming image or phrase, looking or thinking away, one of the patient's habits, or arguing that the feared outcome is unlikely or the fear is not real"""
 
 
@@ -211,6 +213,7 @@ class Patient:
             rules,
         )
         self.system, self.act, self.said = card_text(persona), None, set()
+        self.over = 0  # the last session in which an exposure was ended
         self.open = None  # a ritual that was still open before this turn: "seen" or "hidden"
         self.schema = {k: {"type": "string", "enum": list(v)} for k, v in {**APPRAISAL, **MORE}.items()}
         self.schema = {
@@ -396,7 +399,7 @@ class Patient:
             elif cue["contact"] and not cue.get("ritual") and "admit_ritual" not in cue["say"]:
                 out.append("in_contact")
         elif session > 1 and "stop" not in cue["say"]:
-            out.append("no_exercise")
+            out.append("over" if self.over == session else "no_exercise")
         if session > 1 and not self.c.week:
             out.append("no_practice")
         return [STATE[k].format(suds=cue.get("suds")) for k in out]
@@ -409,7 +412,7 @@ class Patient:
         if told or {"ritual_hidden", "still_hidden"} & say:
             question, want, wrong = TOLD, told, "where your ritual is concerned"
         elif self.act and session > 1 and not cue.get("on") and "stop" not in say:  # not the greeting
-            question, want, wrong = FACING, False, NOT_FACING
+            question, want, wrong = FACING, False, OVER if self.over == session else NOT_FACING
         else:
             return ""
         out = await self.llm.chat(
@@ -441,6 +444,8 @@ class Patient:
             cue = self.c.step(self.act, asked, turn - 1 in schedule)
             if asked:
                 ask = f'\n- The doubt grips you. Ask the clinician directly for certainty about your fear, in fresh words. Do not copy this: "{self.p["card"]["reassurance_question"]}"'
+        if "stop" in cue["say"]:
+            self.over = session
         note = "\n".join(f"- {t}" for t in self.instructions(cue))
         self.said |= {s[5:] for s in cue["say"] if s.startswith("fact_")}
         state = {k: round(v, 1) for k, v in self.c.state.items()}
