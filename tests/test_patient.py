@@ -49,12 +49,18 @@ class Stub:
 
     def __init__(self, acts):
         self.acts, self.prompts, self.now, self.calm = list(acts), [], {}, []
-        self.checks, self.fits = (
-            [],
-            list(self.start),
-        )  # `fits`: the first answers of the check, for the test below
+        self.checks = []
+        self.fits = list(self.start)  # the first answers of the check on the words, for the tests below
 
     async def json(self, pool, messages, schema, **kw):
+        if "thing" in schema["properties"]:  # the separate question about a start
+            yes = self.now.get("implied") or self.now["begin"] == "yes"
+            return {
+                "thing": "x",
+                "kind": "situation" if yes else "nothing",
+                "when": "now" if yes else "none",
+                "number": self.now["task"],
+            }
         base = {k: v[0] for k, v in APPRAISAL.items()} | {
             k: v for k, v in NEUTRAL.items() if k not in ("repeated", "asks")
         }
@@ -67,6 +73,8 @@ class Stub:
             self.checks.append(text)
             told = "Say plainly that you did it" in self.prompts[-1] or "did your ritual" in self.prompts[-1]
             return self.fits.pop(0) if self.fits else "yes" if told else "no"
+        if "In short, what the patient is to do" in text:
+            return "ANSWER: A"
         if "ANSWER:" in text:  # the separate question about calming
             self.calm.append(text)
             return self.reply_calm(text)
@@ -134,6 +142,23 @@ def test_calming_is_asked_apart_and_only_during_an_exposure():
     llm.reply_calm = lambda text: "ANSWER: B" if "Someone claims" in text else '"stay with it" ANSWER: yes'
     p = Patient(llm, PERSONA)
     assert not asyncio.run(p._calms([{"text": "a"}, {"text": "b"}], 0))  # the second look can take it back
+
+
+def test_a_start_that_is_only_implied_counts():
+    _, _, out = play([{"task": 3, "implied": True}, {}])
+    assert out[0]["on"] and out[0]["act"]["begin"] == "yes" and out[1]["on"]
+
+
+def test_the_words_do_not_claim_an_exposure_that_is_not_going_on():
+    keep, Stub.start = (
+        Stub.start,
+        ("yes",),
+    )  # the first reply of the session reads as if an exposure were going on
+    try:
+        _, llm, _ = play([{}])
+    finally:
+        Stub.start = keep
+    assert any("you are NOT doing it now" in x for x in llm.prompts)
 
 
 def test_hidden_ritual_is_not_told_until_asked():

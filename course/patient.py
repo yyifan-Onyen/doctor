@@ -113,10 +113,51 @@ RITUAL_QUESTION = re.compile(  # plain questions of this form were missed in one
     r"\bare you (?:still |also |just |currently )?(?:doing|using) (?:anything|something|any ritual|a ritual)\b[^.!]*\?",
     re.I,
 )
+START = """An OCD patient is in a session of exposure therapy. In an exposure the patient faces a feared situation during the session, without the ritual. No exposure was going on until now.
+
+The patient's list of feared situations:
+{listed}
+
+CONVERSATION
+{talk}
+
+LAST CLINICIAN MESSAGE
+{last}
+
+Describe the last clinician message, read in this conversation.
+- thing: in a few words, what it has the patient face, do or stay with.
+- kind: situation = a place, object, action or picture in the mind, from the list or not, however small (standing near something, looking at it, holding it, leaving it as it is), also when the message goes on with one that was being faced just before ("stay here", "go back to the task"). feeling = only a feeling, a thought, a body sensation or a doubt (the chest, a knot, a band, a buzz, the worry, the uncertainty), and no situation was being faced just before. nothing = neither.
+- when: now = it asks, invites or suggests to do it at this moment, or takes it that the patient is doing it at this moment. later = it plans, asks the patient to choose a situation or to agree to one ("Can you agree to do this now?", "Which one would you like to try?"), or sets practice. past = it looks back at something over. none = it asks what the patient expects or what the worst would be, explains, or ends the session.
+- number: the situation in the list; {other} if it is not in the list; 0 if it cannot be told or there is none."""
+SURE = """A clinician says to an OCD patient in a session of exposure therapy:
+{last}
+
+In short, what the patient is to do or stay with: {thing}
+Which of these is it?
+A. A place, an object, an action, an action that is left out, or a scene pictured on purpose. Choose this also when feelings are mentioned besides it, and when it is put as a question ("Can you try ...?", "Are you ready?").
+B. Only feelings, thoughts, body sensations, a worry or a doubt, with nothing outside them.
+C. Nothing yet: the clinician asks which situation the patient would choose, asks them to agree to some task without naming it, or asks what they fear would happen.
+End with ANSWER: A, B or C."""
+START_FORM = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["thing", "kind", "when", "number"],
+    "properties": {
+        "thing": {"type": "string"},
+        "kind": {"type": "string", "enum": ["situation", "feeling", "nothing"]},
+        "when": {"type": "string", "enum": ["now", "later", "past", "none"]},
+        "number": {"type": "integer"},
+    },
+}
 TOLD = (
     "Does the patient say in this reply that they did, or are doing, one of their rituals or something else against the fear, now or a moment ago in this exercise? "
     "Saying that they did not, that they feel the urge, or that they did it on other days is no. Answer with one word: yes or no."
 )
+FACING = (
+    "Does the patient say or clearly imply in this reply that they are facing a feared situation at this very moment, in the session (doing the exercise now)? "
+    "Speaking of a worry or a feeling in the body, of how it was before, of what they will do, or of an ordinary day is no. Answer with one word: yes or no."
+)
+NOT_FACING = "about the exercise: you are NOT doing it now and have not begun, so do not write as if you were; if you are asked how it is, say that you have not started, or how you feel when you only think of it"
 MEANS = """relaxing, slow breathing, counting breaths, a calming image or phrase, looking or thinking away, one of the patient's habits, or arguing that the feared outcome is unlikely or the fear is not real"""
 
 
@@ -216,6 +257,53 @@ class Patient:
         )
         return bool(re.search(r"ANSWER:\W*A\b", out))
 
+    async def _starts(self, dialogue: list[dict], seed: int, first: bool = False) -> int | None:
+        """Does this message have the patient facing a feared situation now? The number of the situation, 0 if it is not clear which, None if not.
+        Asked on its own while no exposure is running: therapists often go on as if one had begun without saying so. `first`: the joint coding saw a start.
+        Either of the two can propose a start, the second question decides."""
+        n = len(self.situations)
+        listed = "\n".join(f"{i}. {x['situation']}" for i, x in enumerate(self.situations, 1))
+        out = await self.llm.json(
+            self.pool,
+            [
+                {
+                    "role": "user",
+                    "content": START.format(
+                        listed=listed, talk=render(dialogue[-6:-1]), last=dialogue[-1]["text"], other=n + 1
+                    ),
+                }
+            ],
+            START_FORM,
+            key=self.p["id"],
+            temperature=0.0,
+            max_tokens=2000,
+            seed=seed + 7,
+            reasoning="medium",
+            usage=self.usage,
+        )
+        if out.get("kind") not in ("situation", "feeling", "nothing") or not isinstance(
+            out.get("number"), int
+        ):
+            raise RuntimeError("no valid answer about a start")
+        if (out["kind"], out["when"]) != ("situation", "now") and not first:
+            return None
+        sure = await self.llm.chat(
+            self.pool,
+            [
+                {
+                    "role": "user",
+                    "content": SURE.format(last=dialogue[-1]["text"], thing=str(out["thing"])[:200]),
+                }
+            ],
+            key=self.p["id"],
+            temperature=0.0,
+            max_tokens=2000,
+            seed=seed + 8,
+            reasoning="medium",
+            usage=self.usage,
+        )
+        return max(0, min(out["number"], n + 1)) if re.search(r"ANSWER:\W*A\b", sure) else None
+
     async def _appraise(self, dialogue: list[dict], seed: int) -> dict:
         c, last, n = self.p["card"], dialogue[-1]["text"], len(self.situations)
         topics = "; ".join(f"{k} = {v}" for k, v in ASKS.items())
@@ -259,6 +347,9 @@ class Patient:
                     {"suicide"} if RISK_QUESTION.search(last) else set()
                 )
                 said = [t["text"] for t in dialogue[:-1] if t["role"] == "T"]
+                if not self.c.x and self.c.session > 1:
+                    k = await self._starts(dialogue, seed, a["begin"] == "yes")
+                    a |= {"begin": "no"} if k is None else {"begin": "yes", "task": k or a["task"]}
                 if self.c.x:
                     if RITUAL_QUESTION.search(last):
                         asks.add("rituals_now")
@@ -310,17 +401,23 @@ class Patient:
             out.append("no_practice")
         return [STATE[k].format(suds=cue.get("suds")) for k in out]
 
-    async def _agrees(self, dialogue: list[dict], text: str, say: list[str]) -> bool:
-        """Do the words fit the log where a ritual is concerned? Without this check a third of the admitted rituals were denied in words."""
-        told = bool({"admit_ritual", "ritual_seen"} & set(say))
-        if not told and not {"ritual_hidden", "still_hidden"} & set(say):
-            return True
+    async def _agrees(self, dialogue: list[dict], text: str, cue: dict, session: int) -> str:
+        """Do the words fit the log? Returns what to correct, or nothing. Checked are a ritual during an exposure, and an exposure that is not going on:
+        without this a third of the admitted rituals were denied, and almost half of the turns without an exposure read as if one were going on."""
+        say = set(cue["say"])
+        told = bool({"admit_ritual", "ritual_seen"} & say)
+        if told or {"ritual_hidden", "still_hidden"} & say:
+            question, want, wrong = TOLD, told, "where your ritual is concerned"
+        elif self.act and session > 1 and not cue.get("on") and "stop" not in say:  # not the greeting
+            question, want, wrong = FACING, False, NOT_FACING
+        else:
+            return ""
         out = await self.llm.chat(
             self.pool,
             [
                 {
                     "role": "user",
-                    "content": f"A patient with OCD is doing an exposure exercise.\n\nClinician: {dialogue[-1]['text']}\nPatient: {text}\n\n{TOLD}",
+                    "content": f"From a therapy session for OCD.\n\nClinician: {dialogue[-1]['text']}\nPatient: {text}\n\n{question}",
                 }
             ],
             key=self.p["id"],
@@ -328,7 +425,7 @@ class Patient:
             max_tokens=600,
             usage=self.usage,
         )
-        return out.strip().lower().startswith("yes") == told
+        return "" if out.strip().lower().startswith("yes") == want else wrong
 
     async def reply(self, dialogue: list[dict], session: int, turn: int) -> tuple[str, dict]:
         """turn 0 opens the session. Returns the words and the log entry that course/measure.py reads."""
@@ -363,12 +460,12 @@ class Patient:
                 )
             )
             words = text or words
-            fits = bool(text) and await self._agrees(dialogue, text, cue["say"])
-            if fits:
+            wrong = await self._agrees(dialogue, text, cue, session) if text else "at all"
+            if not wrong:
                 break
-            off = "\n\nYour last attempt did not follow IN THIS REPLY where your ritual is concerned. Follow it to the letter."
+            off = f"\n\nYour last attempt did not follow the instructions {wrong}. Follow them to the letter."
         if words:
             return words, {
                 k: cue.get(k) for k in ("on", "contact", "ritual", "renewed", "admitted", "suds", "told")
-            } | {"state": dict(self.c.state), "act": self.act, "say": cue["say"], "fits": fits}
+            } | {"state": dict(self.c.state), "act": self.act, "say": cue["say"], "fits": not wrong}
         raise RuntimeError("empty patient reply")

@@ -52,7 +52,16 @@ class Actor:
         if "heard" in props:
             a = self.appraise(user.rsplit("LAST CLINICIAN MESSAGE", 1)[1])
             self.begun += a["begin"] == "yes"
-            return {**a, "task": min(7, 2 + self.begun)} if a["begin"] == "yes" else a
+            self.last = {**a, "task": min(7, 2 + self.begun)} if a["begin"] == "yes" else {**a, "task": 0}
+            return self.last if a["begin"] == "yes" else a
+        if "thing" in props:  # the separate question about a start
+            yes = self.last["begin"] == "yes"
+            return {
+                "thing": "x",
+                "kind": "situation" if yes else "nothing",
+                "when": "now" if yes else "none",
+                "number": self.last["task"],
+            }
         if "step" in props:
             return {
                 "why": "",
@@ -131,8 +140,13 @@ class Actor:
 
     async def chat(self, pool, messages, **kw):
         text = messages[-1]["content"]
+        if text.endswith("Answer with one word: yes or no."):  # do the words fit the log?
+            return "yes" if self.says_ritual else "no"
+        if "In short, what the patient is to do" in text:
+            return "ANSWER: A"
         if "IN THIS REPLY\n" in text:
             told = text.split("IN THIS REPLY\n")[1]
+            self.says_ritual = "Say plainly that you did it" in told or "did your ritual" in told
             out = [v for k, v in SPEECH.items() if k in told] + re.findall(
                 r"(?:distress is|up at|number:) (\d+)", told
             )[:1]
