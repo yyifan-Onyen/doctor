@@ -1,0 +1,55 @@
+"""Is harness B better than harness A? Paired on the same patient, first sessions and luck.
+
+python -m evolve.gate A.jsonl B.jsonl ...      compares every file with the first
+"""
+
+from __future__ import annotations
+
+import json
+import random
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ALPHA = 0.05  # one-sided
+MARGIN = {"relief_turns": 0.5, "repeated": 0.05}  # guards: the mean may not rise by more than this
+
+
+def signflip(groups: dict[str, list[float]], n: int = 20000) -> float:
+    """One-sided p: patients are the units, the sign of each patient's mean difference is flipped at random."""
+    m = [sum(v) / len(v) for v in groups.values()]
+    if not any(m):
+        return 1.0
+    r, seen = random.Random(0), sum(m)
+    return (1 + sum(sum(x * r.choice((-1, 1)) for x in m) >= seen - 1e-12 for _ in range(n))) / (n + 1)
+
+
+def compare(a: list[dict], b: list[dict]) -> dict:
+    key = lambda d: (d["start"], d["luck"])
+    A, B = {key(d): d for d in a}, {key(d): d for d in b}
+    both = sorted(A.keys() & B.keys())
+    by = defaultdict(list)
+    for k in both:
+        by[A[k]["persona"]].append(B[k]["effective"] - A[k]["effective"])
+    mean = lambda D, f: sum(float(D[k][f]) for k in both) / len(both)
+    out = {
+        "n": len(both), "patients": len(by), "a": mean(A, "effective"), "b": mean(B, "effective"),
+        "won": sum(B[k]["effective"] > A[k]["effective"] for k in both),
+        "lost": sum(B[k]["effective"] < A[k]["effective"] for k in both),
+        "p": signflip(by),
+        "guards": {f: mean(B, f) - mean(A, f) for f in MARGIN},
+        "stages": Counter(B[k]["stage"] for k in both),
+    }  # fmt: skip
+    out["pass"] = out["p"] < ALPHA and all(out["guards"][f] <= m for f, m in MARGIN.items())
+    return out
+
+
+if __name__ == "__main__":
+    files = [Path(f) for f in sys.argv[1:]]
+    first = [json.loads(l) for l in files[0].open()]
+    for f in files:
+        r = compare(first, [json.loads(l) for l in f.open()])
+        print(
+            f"{f.stem:22} n {r['n']:3} effective {r['a']:.2f} -> {r['b']:.2f}  won {r['won']} lost {r['lost']}  p {r['p']:.3f}  "
+            f"{'PASS' if r['pass'] else 'no'}  guards { {k: round(v, 2) for k, v in r['guards'].items()} }  {dict(r['stages'])}"
+        )
