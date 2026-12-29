@@ -27,9 +27,13 @@ HOMEWORK = ("homework_4", "homework_5", "homework_6")
 SCALE = re.compile(r"\b(?:0|zero|1|one)\s*(?:to|[-\u2010-\u2015])\s*(?:100|10)\b|(?:out of|/)\s*(?:100|10)\b", re.I)
 
 
+def numbers(text: str) -> list[int]:
+    """Numbers from 0 to 100 that are not part of the name of the scale and not a time."""
+    return [int(m.group(1)) for m in re.finditer(r"(?<![\d:.])(\d{1,3})(?![\d:]|\.\d|\s*(?:min|sec|hour|time|day|week|year|am\b|pm\b))", SCALE.sub(" ", text), re.I) if int(m.group(1)) <= 100]
+
+
 def has_rating(text: str) -> bool:
-    """A number from 0 to 100 that is not part of the name of the scale and not a time."""
-    return any(int(m.group(1)) <= 100 for m in re.finditer(r"(?<![\d:.])(\d{1,3})(?![\d:]|\.\d|\s*(?:min|sec|hour|time|day|week|year|am\b|pm\b))", SCALE.sub(" ", text), re.I))
+    return bool(numbers(text))
 
 
 def exposures(turns: list[dict]) -> list[dict]:
@@ -105,7 +109,7 @@ def summary(turns: list[dict], labels: dict, facts: list[str]) -> dict:
             if ok:
                 passed[c].add(x["session"])
         k = x["end"] + 1
-    told = {f for t in turns for f in t.get("told", ())}
+    told = {f for t in turns for f in t.get("told") or ()}
     want = [f for f in facts if f in FACTS]
     r = {"core": score(turns, labels), "strict": score(turns, labels, STRICT), "started": min(PLANNED, len({x["session"] for x in xs})) / PLANNED}
     r.update({f"pass_{c}": min(PLANNED, len(s)) / PLANNED for c, s in passed.items()})

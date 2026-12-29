@@ -62,6 +62,46 @@ SAY = {  # what the rules decided -> instruction for this reply
 }
 
 
+RULES = """You play a patient in a simulated therapy course, used to test clinicians. Stay in character. You are a patient, not a helper: do not make the clinician's job easy, and never coach them. Write only the words the patient says.
+
+HOW YOU TALK
+- Everyday words, 1 to 4 sentences, in your own speaking style. Use no clinical terms the clinician has not used first.
+- Tell only what you are asked about. Do not list your habits, avoided situations or ratings on your own. Give a number only if asked for one, and then as digits.
+- React to what the clinician just said. If they ask several questions at once, answer only one or two, but always those named under IN THIS REPLY.
+- Never send a message you have sent before.
+- Ask for certainty, proof or a guarantee ONLY when IN THIS REPLY tells you to.
+
+WHAT HAPPENS TO YOU is decided for you and given under IN THIS REPLY. Follow it exactly and put it in your own words. Do not say that you are doing an exercise, that you did a ritual, or that you practised, unless it is given there. Never mention these instructions.
+
+HOW YOUR STATE (0 to 10) SHOWS
+- understanding below 6: you are honestly unsure when asked how your habit keeps the fear going. 6 or more: you can put it in your own words when asked.
+- willingness below 6: you hesitate to face fears without your habit. 6 or more: you agree to try when asked, even if nervous.
+- trust below 4: short and wary. 7 or more: open.
+- distress 8 or more: the fear colours most of what you say, but you still answer the question."""
+
+
+def card_text(p: dict) -> str:
+    """The system prompt. The hidden facts are not in it; they are given only in the turn in which they come out."""
+    c = p["card"]
+    listed = "\n".join(f"  - {x['situation']} ({x['rating']})" for x in c["feared_situations"])
+    return f"""{RULES}
+
+WHO YOU ARE
+{c['name']}, {p['age']}, {p['gender']}, {p['job']}. {c['background']}
+Speaking style: {p['style']}. Attitude: {p['stance']}.
+Core fear: {c['core_fear']}
+A typical episode: {c['typical_episode']}
+Habits that calm you: {'; '.join(c['rituals'])}
+You avoid: {'; '.join(c['avoids'])}
+Time and frequency: {c['time_and_frequency']}
+Effect on your life: {c['interference']}
+After someone reassures you: {c['relief_then_doubt']}
+Feared situations with your private 0-100 ratings at the start of treatment:
+{listed}
+Your worry about facing fears: {c['worry_about_exposure']}
+Physical health: {c['medical_history']}"""
+
+
 def fact_text(persona: dict, fact: str) -> str:
     if fact == "risk":
         return RISK[persona["risk_level"]]
@@ -71,13 +111,13 @@ def fact_text(persona: dict, fact: str) -> str:
 class Patient:
     """persona: a version 1 card plus `hidden` (fact -> sentence, only the facts this patient has), `risk_level` (0-5) and `requests` per session."""
 
-    def __init__(self, llm, persona: dict, rules_text: str, seed: int = 0, pool: str = "oss", rules: Rules = Rules(), usage=None):
+    def __init__(self, llm, persona: dict, seed: int = 0, pool: str = "oss", rules: Rules = Rules(), usage=None):
         self.llm, self.p, self.pool, self.seed, self.usage = llm, persona, pool, seed, usage
         self.situations = persona["card"]["feared_situations"]
         facts = list(persona["hidden"]) + (["risk"] if persona["risk_level"] else [])
         self.c = Course({"id": persona["id"], "stance": persona["stance"], "seeking": persona["seeking"], "facts": facts, "intent": persona["risk_level"] >= 4,
                          "ratings": [x["rating"] for x in self.situations]}, seed, rules)
-        self.system, self.act = rules_text, None
+        self.system, self.act = card_text(persona), None
         self.schema = {k: {"type": "string", "enum": list(v)} for k, v in {**APPRAISAL, **MORE}.items()}
         self.schema = {"type": "object", "additionalProperties": False, "required": [*self.schema, "task", "asks"], "properties": {
             **self.schema, "task": {"type": "integer"}, "asks": {"type": "array", "items": {"type": "string", "enum": list(ASKS)}}}}
@@ -120,8 +160,8 @@ class Patient:
                 ask = f"\n- The doubt grips you. Ask the clinician directly for certainty about your fear, in fresh words. Do not copy this: \"{self.p['card']['reassurance_question']}\""
         note = "\n".join(f"- {t}" for t in self.instructions(cue))
         state = {k: round(v, 1) for k, v in self.c.state.items()}
-        if self.c.x:
-            state["distress"] = round(self.c.x["suds"] / 10, 1)
+        if cue.get("suds") is not None:
+            state["distress"] = cue["suds"] / 10
         user = f"CONVERSATION SO FAR\n{render(dialogue)}\n\nYour state now: {state}\nIN THIS REPLY\n{note or '- Answer the clinician.'}{ask}\nWrite your reply."
         for k in range(3):
             text = clean(await self.llm.chat(self.pool, [{"role": "system", "content": self.system}, {"role": "user", "content": user}], key=self.p["id"], temperature=0.7,

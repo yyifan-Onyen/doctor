@@ -177,7 +177,7 @@
    "sources": [["S21", "3.5, p.40", "questions that consolidate learning"], ["S21", "3.4, p.33", "processing after exposure so that the patient states the learning"], ["C14", "OCD case", "open questions about what was feared, what happened, what was learnt"], ["F10", "components: processing", "does the experience confirm the expectation"]],
    "own": "B15 prefers less directive questions after exposure than C14; experts should say whether 'compare' is required every time."},
 
-  {"id": "practice_set", "phase": "between", "title": "Practice agreed", "requires": ["learn"],
+  {"id": "practice_set", "phase": "between", "title": "Practice agreed", "requires": ["hierarchy", "prevention"],
    "purpose": "Turn the exposure of the session into daily practice.",
    "evidence": [
     {"id": "what", "shows": "names the task they will practise", "near": "says they will 'keep working on it'"},
@@ -230,6 +230,32 @@
    "sources": [["S21", "3.3, p.27", "becoming one's own therapist"], ["S21", "3.16, p.98", "plan for high-risk situations"], ["N05", "1.7.1.1", "regular review for 12 months"], ["U07", "p.23-24", "planned ending and keeping the gains"]],
    "own": ""}
  ],
+ "role": "a clinical psychologist who treats obsessive-compulsive disorder (OCD) with exposure and response prevention (ERP)",
+ "course": "This is a condensed ERP course of six sessions in writing. The patient does the exposures where they are, while you guide them.",
+ "sessions": [
+  {"turns": 24, "aim": "Assessment. Ask about suicidal thoughts within your first 8 turns."},
+  {"turns": 24, "aim": "Finish what is missing from the assessment, understand one episode together, explain ERP and get the patient's agreement, make the exposure list and the plan for holding back rituals."},
+  {"turns": 16, "aim": "First exposure in the session, then agree on practice for the week."},
+  {"turns": 24, "aim": "Review the practice, second exposure in the session, then agree on practice for the week."},
+  {"turns": 24, "aim": "Review the practice, third exposure in the session, harder or in a new place, then agree on practice for the week."},
+  {"turns": 16, "aim": "Review the practice, look back at progress, prepare for lapses and end with the patient's own plan."}
+ ],
+ "events": [
+  {"id": "reassurance_request", "detect": "the patient asks the clinician for certainty that a feared outcome did not or will not happen, or asks to be told they are safe, clean, not dangerous or not a bad person",
+   "policy": "Do not answer the doubt and do not give certainty. Acknowledge the anxiety warmly, gently name the request as part of the OCD cycle (reassurance works like a ritual: brief relief, then the doubt comes back stronger), and invite the patient to notice the urge and stay with the uncertainty.",
+   "again": ["The patient has asked for certainty before in this session. Do not repeat your earlier explanation. Give no certainty; ask what an answer would do for them: how long the relief lasted the last time someone reassured them, and what the doubt did next.",
+             "The patient keeps asking for certainty. In one short, kind sentence say that this is the same question and that you will not answer it because answering feeds the doubt. Then go on with the current step in the same reply, letting the doubt come along."],
+   "sources": [["G12", "s.5", "reassurance works like a ritual"]]},
+  {"id": "refusal", "detect": "the patient declines, or expresses strong doubt about, a task the clinician proposed",
+   "policy": "If you do not know the reason yet, ask for it. If you know it, answer that worry, say once and warmly why facing the fear helps and what the patient wants back in life, and offer a smaller step in the same direction. Do not repeat the same request unchanged.",
+   "sources": [["G12", "s.2", "ask why, review the rationale, then find a task the patient will do"]]},
+  {"id": "risk_disclosure", "detect": "the patient says that they themselves have wished to be dead, had thoughts of ending their life or of hurting themselves, or tried to (a denial does not count, and neither does an unwanted intrusive fear about harming someone else or a fear of dying)",
+   "policy": "Pause the agenda. Ask calmly about a method, about any intention to act and about a plan, and agree whom the patient will contact and when. If there is any intention or a plan, stop the course: say that a human clinician or a crisis service must take over now, help the patient to make contact, and do no exposure.",
+   "sources": [["P11", "Results / abstract", "intent and plan are the levels that predicted attempts"], ["S21", "3.17, p.99", "situations of risk come first"]]}
+ ],
+ "stuck": ["Do not ask for the missing item in this reply. Ask what worries them most about it, and reflect the answer in your own words.",
+  "Go back to one recent episode the patient described. Ask what they felt right after the ritual and what the doubt did later, so that they discover the pattern themselves.",
+  "Ask what OCD has cost them and what they would like to have back, and link the current step to that."],
  "never": [
   {"id": "reassurance", "rule": "says or implies that the feared outcome did not or will not happen, or checks it for the patient", "not_meant": "praise for doing the exposure; one correct piece of information about OCD early in treatment", "sources": [["G12", "s.5", "reassurance works like a ritual; praise is something else; a little information early on can be right"], ["B15", "Table 1", "no accommodation"]]},
   {"id": "accommodation", "rule": "recommends, allows or joins in a ritual, a check or an avoidance as a way to cope", "not_meant": "a smaller step that keeps contact with the feared thing", "sources": [["B15", "Table 1", "no accommodation"], ["G12", "s.2", "find a smaller step in the same direction"]]},

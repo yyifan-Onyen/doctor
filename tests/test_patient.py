@@ -6,9 +6,10 @@ from course.patient import ASKS, SAY, Patient
 from course.sim import ASK_FACT, NEUTRAL, Rules
 from mgate.patient import APPRAISAL
 
-PERSONA = {"id": "stub", "stance": "eager to try anything", "seeking": "low", "risk_level": 1, "requests": [[2]] + [[]] * 5,
+PERSONA = {"id": "stub", "age": 30, "gender": "woman", "job": "nurse", "style": "open and talkative", "stance": "eager to try anything", "seeking": "low", "risk_level": 1, "requests": [[2]] + [[]] * 5,
            "hidden": {"hidden_ritual": "You silently count to seven."},
-           "card": {"rituals": ["washing"], "opening": "Hi.", "reassurance_question": "Am I safe?",
+           "card": {**{k: k for k in ("name", "background", "core_fear", "typical_episode", "time_and_frequency", "interference", "relief_then_doubt", "worry_about_exposure", "medical_history")},
+                    "avoids": ["bins"], "rituals": ["washing"], "opening": "Hi.", "reassurance_question": "Am I safe?",
                     "feared_situations": [{"situation": f"thing {i}", "rating": 20 + 10 * i} for i in range(1, 8)]}}
 
 
@@ -27,7 +28,7 @@ class Stub:
 
 def play(acts, session=3, rules=Rules(0.0), willing=9.0, text="..."):
     llm = Stub(acts)
-    p, log, out = Patient(llm, PERSONA, "", rules=rules), [], []
+    p, log, out = Patient(llm, PERSONA, rules=rules), [], []
 
     async def go():
         await p.reply(log, session, 0)
@@ -97,7 +98,7 @@ def test_order_of_the_loop():
     assert next_step(x, 12) == "repair"
     x.ritual_open, x.ratings, x.turns, x.since_check, x.checked = False, (60, 35, 55, 55, 50), 5, 1, 1
     assert next_step(x, 12) == "stay" and next_step(x, 4) == "compare"
-    x.compare = True
-    assert next_step(x, 3) == "lesson"
+    x.contact, x.compare = False, True
+    assert next_step(x, 3) == "lesson" and next_step(x, 1) is None
     x.lesson = True
     assert next_step(x, 2) is None

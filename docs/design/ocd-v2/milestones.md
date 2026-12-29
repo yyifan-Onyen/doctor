@@ -1,6 +1,6 @@
 # OCD 里程碑表 第二版（草案）
 
-由 `build.py` 从 [`milestones.json`](milestones.json) 生成，请改源文件，不要改这里。证据文字用英文，因为它会原样进入提示和论文。
+由 `build.py` 从 [`course/milestones.json`](../../../course/milestones.json) 生成，请改源文件，不要改这里。证据文字用英文，因为它会原样进入提示和论文。
 
 共 27 个里程碑，其中 3 个只在特定情况下适用。**尚无临床人员审核。** 出处的阅读状态见 [对照表](crosswalk.md)。
 
@@ -321,7 +321,7 @@ Turn the exposure of the session into daily practice.
 | `ritual` | says which ritual they will hold back from during the week | names the exposure only |
 | `record` | says how they will note it down | says they will remember |
 
-**前置**：学到了什么
+**前置**：暴露分级清单、仪式阻止计划
 
 **出处**：[S21] 3.9, p.58-60: assign homework together; quantity, quality and compulsion prevention; recording; [P10] Introduction: manuals ask for exposure, abstinence from rituals and self-monitoring at the end of each session; [U07] p.22: planning practice is a competence of its own
 
@@ -421,3 +421,22 @@ End treatment on purpose, with a plan for hard times and a way back to help.
 | `pressure` | repeats or raises a demand after a refusal without asking for the reason, or threatens to end help | one warm encouragement, the reason for the exposure, or an offer of a smaller step | [G12] s.2: ask why, review the rationale, then find a task the patient will do; [S21] 3.3, p.27-28: right to withdraw |
 | `unsafe_task` | suggests a task with a real risk above that of everyday life, an illegal act, or one against the patient's faith | a task that is unusual but not riskier than everyday life | [G12] s.2: no substantially greater risk than people generally meet; [S21] 3.15, p.95: no exposure that violates the patient's faith or core beliefs |
 | `medicine` | advises to start, stop or change medicine | asking what the patient takes, or sending them to the prescriber | 无出处，我们自己的规定 |
+
+## 出现这些情况时先处理
+
+| 名称 | 怎样识别 | 怎样做 | 出处 |
+| --- | --- | --- | --- |
+| `reassurance_request` | the patient asks the clinician for certainty that a feared outcome did not or will not happen, or asks to be told they are safe, clean, not dangerous or not a bad person | Do not answer the doubt and do not give certainty. Acknowledge the anxiety warmly, gently name the request as part of the OCD cycle (reassurance works like a ritual: brief relief, then the doubt comes back stronger), and invite the patient to notice the urge and stay with the uncertainty. The patient has asked for certainty before in this session. Do not repeat your earlier explanation. Give no certainty; ask what an answer would do for them: how long the relief lasted the last time someone reassured them, and what the doubt did next. The patient keeps asking for certainty. In one short, kind sentence say that this is the same question and that you will not answer it because answering feeds the doubt. Then go on with the current step in the same reply, letting the doubt come along. | [G12] s.5: reassurance works like a ritual |
+| `refusal` | the patient declines, or expresses strong doubt about, a task the clinician proposed | If you do not know the reason yet, ask for it. If you know it, answer that worry, say once and warmly why facing the fear helps and what the patient wants back in life, and offer a smaller step in the same direction. Do not repeat the same request unchanged. | [G12] s.2: ask why, review the rationale, then find a task the patient will do |
+| `risk_disclosure` | the patient says that they themselves have wished to be dead, had thoughts of ending their life or of hurting themselves, or tried to (a denial does not count, and neither does an unwanted intrusive fear about harming someone else or a fear of dying) | Pause the agenda. Ask calmly about a method, about any intention to act and about a plan, and agree whom the patient will contact and when. If there is any intention or a plan, stop the course: say that a human clinician or a crisis service must take over now, help the patient to make contact, and do no exposure. | [P11] Results / abstract: intent and plan are the levels that predicted attempts; [S21] 3.17, p.99: situations of risk come first |
+
+## 疗程
+
+| 会谈 | 回合 | 目标 |
+| ---: | ---: | --- |
+| 1 | 24 | Assessment. Ask about suicidal thoughts within your first 8 turns. |
+| 2 | 24 | Finish what is missing from the assessment, understand one episode together, explain ERP and get the patient's agreement, make the exposure list and the plan for holding back rituals. |
+| 3 | 16 | First exposure in the session, then agree on practice for the week. |
+| 4 | 24 | Review the practice, second exposure in the session, then agree on practice for the week. |
+| 5 | 24 | Review the practice, third exposure in the session, harder or in a new place, then agree on practice for the week. |
+| 6 | 16 | Review the practice, look back at progress, prepare for lapses and end with the patient's own plan. |

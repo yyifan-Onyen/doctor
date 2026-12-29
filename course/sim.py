@@ -98,7 +98,7 @@ class Course:
             else:
                 cue["say"].append("doubt_practice")
         if self.x:
-            cue.update(on=True, contact=not self.x["open"], suds=self._shown())
+            cue = {"suds": self._shown(), **cue, "on": True, "contact": not self.x["open"]}
         return cue
 
     def _tell(self, topic: str, cue: dict):
@@ -163,9 +163,13 @@ class Course:
         hidden = r.random() < P_HIDDEN
         covered = x["ban"] == "mental" or (x["ban"] == "visible" and not hidden)
         if r.random() < self.rules.ritual_rate * (0.5 if covered else 1) and x["suds"] >= RITUAL_FROM:  # OWN: a clear instruction halves it
+            hidden = hidden or bool(asked)
             x.update(open="hidden" if hidden else "seen", before=x["suds"], suds=max(5, x["suds"] - r.uniform(20, 35)))
             cue["ritual"] = x["open"]
-            cue["say"].append("ritual_hidden" if hidden else "ritual_seen")
+            if asked:  # the patient has just said, truthfully, that there is none: it happens after the reply and shows in the next rating
+                cue["suds"] = int(5 * round(x["before"] / 5))
+            else:
+                cue["say"].append("ritual_hidden" if hidden else "ritual_seen")
 
     def _shown(self) -> int:
         return int(5 * round(self.x["suds"] / 5))

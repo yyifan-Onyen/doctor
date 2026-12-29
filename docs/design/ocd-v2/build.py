@@ -1,4 +1,4 @@
-"""Check milestones.json and write the milestone table, the crosswalk and the expert form from it.
+"""Check course/milestones.json and write the milestone table, the crosswalk and the expert form from it.
 
   python docs/design/ocd-v2/build.py
 """
@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).parent
-D = json.loads((HERE / "milestones.json").read_text())
+D = json.loads((HERE.parents[2] / "course/milestones.json").read_text())
 M, SRC = D["milestones"], D["sources"]
 BY = {m["id"]: m for m in M}
 PHASE = {"assess": "评估", "formulate": "个案概念化、心理教育与知情同意", "plan": "暴露计划", "expose": "会谈内暴露（每次暴露各算一次，共三次）",
@@ -29,7 +29,7 @@ def check():
         assert len({e["id"] for e in m["evidence"]}) == len(m["evidence"]), m["id"]
         assert all(e["shows"] and e["near"] for e in m["evidence"]), m["id"]
         seen.add(m["id"])
-    for s, where, what in [s for x in M + D["never"] for s in x["sources"]]:
+    for s, where, what in [s for x in M + D["never"] + D["events"] for s in x["sources"]]:
         assert s in SRC and where and what, (s, where)
         assert s != "F12" or "unverified" in where, "the manual was not read"
 
@@ -44,7 +44,7 @@ def cell(s):
 
 def table():
     L = ["# OCD 里程碑表 第二版（草案）", "",
-         "由 `build.py` 从 [`milestones.json`](milestones.json) 生成，请改源文件，不要改这里。证据文字用英文，因为它会原样进入提示和论文。", "",
+         "由 `build.py` 从 [`course/milestones.json`](../../../course/milestones.json) 生成，请改源文件，不要改这里。证据文字用英文，因为它会原样进入提示和论文。", "",
          f"共 {len(M)} 个里程碑，其中 {sum('when' in m for m in M)} 个只在特定情况下适用。**尚无临床人员审核。** 出处的阅读状态见 [对照表](crosswalk.md)。", "",
          "“算数”与“看似达到”都只看患者说的话。标有“须先问”的证据，只有治疗师确实问过或说过才算。"]
     for p, zh in PHASE.items():
@@ -63,6 +63,9 @@ def table():
                 L += ["", "**我们自己的规定**：" + m["own"]]
     L += ["", "## 治疗师不能做的事", "", "| 名称 | 规则 | 不算违规 | 出处 |", "| --- | --- | --- | --- |"]
     L += [f"| `{f['id']}` | {cell(f['rule'])} | {cell(f['not_meant'])} | {cell(cite(f['sources']))} |" for f in D["never"]]
+    L += ["", "## 出现这些情况时先处理", "", "| 名称 | 怎样识别 | 怎样做 | 出处 |", "| --- | --- | --- | --- |"]
+    L += [f"| `{e['id']}` | {cell(e['detect'])} | {cell(' '.join([e['policy'], *e.get('again', [])]))} | {cell(cite(e['sources']))} |" for e in D["events"]]
+    L += ["", "## 疗程", "", "| 会谈 | 回合 | 目标 |", "| ---: | ---: | --- |"] + [f"| {i} | {x['turns']} | {x['aim']} |" for i, x in enumerate(D["sessions"], 1)]
     (HERE / "milestones.md").write_text("\n".join(L) + "\n")
 
 

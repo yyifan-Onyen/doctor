@@ -57,6 +57,15 @@ def test_hidden_ritual_lowers_distress_and_stays_until_repaired():
     assert back["contact"] and back["renewed"] and back["suds"] > cue["suds"]
 
 
+def test_a_ritual_after_a_denial_shows_only_in_the_next_rating():
+    for i in range(50):
+        c = ready(i, rules=Rules(ritual_rate=1.0))
+        first = on(c, task=6, ban="none")["suds"]
+        cue = c.step({"asks": ("rituals_now",)})
+        assert cue["ritual"] == "hidden" and "no_ritual_now" in cue["say"] and "ritual_hidden" not in cue["say"] and cue["suds"] > first - 30
+        assert c.step({})["suds"] <= cue["suds"] - 15
+
+
 def test_learning_rules():
     def end(rules, relief=False, prediction=True, n=5):
         c = ready(rules=rules)
