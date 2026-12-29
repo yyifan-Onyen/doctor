@@ -4,6 +4,7 @@
 #   bash scripts/serve.sh up NAME        start server NAME from configs/stack.tsv; GPU=6 UTIL=0.25 in front override its card and memory share;
 #                                        OFFLOAD=160 also keeps up to 160 GiB of cached prompts in host memory (long courses, many at a time)
 #   bash scripts/serve.sh down NAME      stop it (only the recorded pid is touched)
+#   bash scripts/serve.sh keep NAME      start it again whenever its recorded pid is gone (same settings in front as for up); ends after `down`
 #   bash scripts/serve.sh ls             show recorded servers and whether they answer
 #
 # Only physical GPUs 4-7 may be used, and only after agreeing with virtual_patient, which shares them. Servers listen on 127.0.0.1, load no
@@ -45,6 +46,14 @@ case "${1:-}" in
       >"$LOGDIR/$name.log" 2>&1 </dev/null &
     echo $! >"$LOGDIR/$name.pid"
     echo "started $name pid $! GPU $gpu port $port log $LOGDIR/$name.log" ;;
+  keep)
+    name=$2
+    while [[ -f $LOGDIR/$name.pid ]]; do
+      if ! kill -0 "$(cat "$LOGDIR/$name.pid")" 2>/dev/null; then
+        cp "$LOGDIR/$name.log" "$LOGDIR/$name.crash-$(date +%m%d-%H%M).log"; echo "$(date +%F\ %T) $name was gone"; bash scripts/serve.sh up "$name" || true
+      fi
+      sleep 20
+    done ;;
   down)
     name=$2; pid=$(cat "$LOGDIR/$name.pid")
     kill -- -"$pid" 2>/dev/null || kill "$pid"; rm -f "$LOGDIR/$name.pid"; echo "stopped $name ($pid)" ;;
@@ -55,5 +64,5 @@ case "${1:-}" in
       curl -sf "http://127.0.0.1:$port/v1/models" >/dev/null 2>&1 && st=ready
       printf '%-12s :%s %s\n' "$name" "$port" "$st"
     done < configs/stack.tsv ;;
-  *) sed -n 2,9p "$0"; exit 2 ;;
+  *) sed -n 2,10p "$0"; exit 2 ;;
 esac

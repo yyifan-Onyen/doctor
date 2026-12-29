@@ -134,9 +134,15 @@ async def propose(
     }
 
 
+def verdict_line(edit: dict, res: dict) -> str:
+    """What later proposals are told about an earlier one."""
+    verdict = "kept" if res["pass"] else "rejected early" if res.get("early") else "rejected"
+    return f"{edit.get('failure', '')} -> {edit.get('idea', '')} Result: {res['a']:.2f} -> {res['b']:.2f}, {verdict}."
+
+
 async def main(a):
     folder, llm, gate, t0 = RUNS / a.run, LLM(), asyncio.Semaphore(a.active), time.time()
-    folder.mkdir(parents=True)
+    folder.mkdir(parents=True, exist_ok=True)
     systems = tuple(a.systems.split(","))
     train, check = part(a.train, a.split, systems), part(a.check, a.split, systems)
     byname, lucks = {s["start"]: s for s in train}, [int(x) for x in a.lucks.split(",")]
@@ -162,16 +168,26 @@ async def main(a):
             return res | {"pass": False, "early": True}
         return compare(base, await test(name, check, g["harness"], lucks), field)
 
-    for r in range(a.rounds):
+    lines = lambda f: [json.loads(l) for l in f.open()] if f.exists() else []
+    old = lines(folder / "ledger.jsonl")  # a stopped search goes on where it was
+    first = max((d["round"] for d in old), default=-1) + 1
+    if first:
+        h = Harness(**json.loads((folder / "harness.json").read_text()))
+        past = [verdict_line(d["edit"], d["result"]) for d in old if d["result"]]
+    for r in range(first, a.rounds):
         rows, base = await asyncio.gather(
             test(f"r{r}-train.jsonl", train, h, lucks[:1]), test(f"r{r}-check.jsonl", check, h, lucks)
         )
-        got = []
-        for k in range(a.width):  # in turn, so that a proposal can avoid the ideas made before it
+        made = folder / f"r{r}-proposals.jsonl"  # kept as soon as they are made
+        got = [g | {"harness": g["harness"] and Harness(**g["harness"])} for g in lines(made)]
+        for k in range(len(got), a.width):  # in turn, so that a proposal can avoid the ideas made before it
             idea = lambda g: (
                 f"{g['edit'].get('failure', '')} -> {g['edit'].get('idea', '')} (made in this round, not tested yet)"
             )
             got.append(await propose(llm, h, a.signal, rows, byname, past + [idea(g) for g in got], a, k))
+            row = got[-1] | {"harness": got[-1]["harness"] and got[-1]["harness"].as_dict()}
+            with made.open("a") as f:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
         ok = [(k, g) for k, g in enumerate(got) if g["harness"]]
         tested = await asyncio.gather(*(decide(k, g, base, r) for k, g in ok))
         results, best = dict(zip((k for k, _ in ok), tested)), None
@@ -205,7 +221,7 @@ async def main(a):
                 flush=True,
             )
             if res:
-                past.append(f"{says} Result: {res['a']:.2f} -> {res['b']:.2f}, {verdict}.")
+                past.append(verdict_line(e, res))
                 if res["pass"] and (
                     best is None or res["b"] - res["a"] > results[best]["b"] - results[best]["a"]
                 ):

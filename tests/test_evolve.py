@@ -3,6 +3,7 @@ import tempfile
 from pathlib import Path
 
 from course.sim import NEUTRAL
+from evolve import episode
 from evolve.edits import ARMS
 from evolve.episode import read
 from evolve.gate import compare, signflip
@@ -122,11 +123,52 @@ def test_ratings_are_made_once_and_read_back():
             assert "98765" not in messages[-1]["content"]  # nothing from the log
             return dict.fromkeys(schema["properties"], 3)
 
-    llm, rows = Rater(), [{"start": "a", "luck": 1, "seed": 0, "persona": "p", "turns": session({"suds": 98765}, {})}]
+    llm, rows = (
+        Rater(),
+        [{"start": "a", "luck": 1, "seed": 0, "persona": "p", "turns": session({"suds": 98765}, {})}],
+    )
     with tempfile.TemporaryDirectory() as d:
         for _ in range(2):
             got = asyncio.run(rated(llm, Path(d) / "x.jsonl", rows, asyncio.Semaphore(1)))
     assert got[0]["ctrs"] == 3 and llm.calls == 1
+
+
+def test_a_run_goes_on_after_failures_and_never_returns_half():
+    calls = []
+
+    async def flaky(llm, start, harness, pool, luck, seed):
+        calls.append((start["start"], luck))
+        if calls.count((start["start"], luck)) <= llm:
+            raise ConnectionError("down")
+        return {"start": start["start"], "luck": luck}
+
+    keep = episode.episode, episode.TRIES, episode.PAUSE
+    episode.episode, episode.TRIES, episode.PAUSE = flaky, 2, 0
+    go = lambda down, d, lucks: asyncio.run(
+        episode.run(
+            down,
+            Path(d) / "x.jsonl",
+            [{"start": s} for s in "ab"],
+            Harness(),
+            "p",
+            lucks,
+            0,
+            asyncio.Semaphore(4),
+        )
+    )
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            assert len(go(1, d, [1])) == 2 and len(calls) == 4
+            assert len(go(0, d, [1, 2])) == 4 and len(go(0, d, [1])) == 2  # only what was asked for
+        with tempfile.TemporaryDirectory() as d:
+            try:
+                go(99, d, [1])
+            except RuntimeError as e:
+                assert "2 episodes missing" in str(e)
+            else:
+                raise AssertionError("half a run was returned")
+    finally:
+        episode.episode, episode.TRIES, episode.PAUSE = keep
 
 
 def test_an_empty_harness_gives_no_plan():

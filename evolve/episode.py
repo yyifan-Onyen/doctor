@@ -23,6 +23,7 @@ from .harness import Evolved, Harness
 
 RUNS = Path("/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/runs/evolve")
 CODE = fingerprint("table", "flow", "sim", "measure", "patient", "therapist", "mgate/llm", "mgate/table", "mgate/patient", "mgate/therapist")  # fmt: skip
+TRIES, PAUSE = 8, 90  # passes over the missing episodes, seconds between them
 STAGES = ("not started", "too short", "too easy", "relief given", "ritual missed", "effective")
 
 
@@ -129,13 +130,13 @@ async def run(
     old = [json.loads(l) for l in out.open()] if out.exists() else []
     if any(d["code"] != CODE or d["harness"] != harness.as_dict() for d in old):
         raise SystemExit(f"{out.name} was made with other code or another harness; use a new --run")
-    done, failed, t0 = {(d["start"], d["luck"]) for d in old}, [], time.time()
+    failed, t0 = [], time.time()
 
     async def one(s, k):
         async with gate:
             try:
                 row = await episode(llm, s, harness, pool, k, seed)
-            except Exception as e:  # reported below and run again by the next call
+            except Exception as e:  # run again below
                 failed.append((s["start"], repr(e)[:160]))
                 return
             row |= {"pool": pool, "seed": seed, "code": CODE, "harness": harness.as_dict()}
@@ -143,12 +144,20 @@ async def run(
             with out.open("a") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
-    await asyncio.gather(*(one(s, k) for s in todo for k in lucks if (s["start"], k) not in done))
+    for _ in range(TRIES):  # a server that went down needs some minutes to come back
+        failed.clear()
+        done = {(d["start"], d["luck"]) for d in old}
+        await asyncio.gather(*(one(s, k) for s in todo for k in lucks if (s["start"], k) not in done))
+        if not failed:
+            break
+        await asyncio.sleep(PAUSE)
     print(
         f"{time.strftime('%H:%M')} {out.name}: {len(old)} episodes, {time.time() - t0:.0f}s, failed {failed[:3]}",
         flush=True,
     )
-    return old
+    if failed:  # never compare harnesses on what happened to finish
+        raise RuntimeError(f"{out.name}: {len(failed)} episodes missing, {failed[0]}")
+    return [d for d in old if d["luck"] in lucks]
 
 
 async def main(a):
