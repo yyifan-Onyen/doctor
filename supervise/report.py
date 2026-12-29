@@ -13,18 +13,18 @@ from pathlib import Path
 from evolve.gate import load
 
 from .labels import truth
-from .relabel import stored
-from .review import RUNS, ident, sessions, talk
+from .readers import given
+from .review import RUNS, ident, sessions, talk, verdict
 from .rules import RULES
 from .score import auc, boot, by_rating, macro, row, table
 
-GIVEN = stored("oss")  # the reassuring messages, labelled again (supervise.relabel)
+GIVEN = given()  # the reassuring messages, as read again (supervise.readers)
 JUDGES = {"ctrs-oss": "oss", "ctrs-mistral": "mistral24b"}
 
 
 def reference(d: dict) -> dict:
-    """The labels made again are used; a session without them stops the report."""
-    return truth(d, GIVEN[ident(d)])
+    """The labels of the readers are used; a session without them stops the report."""
+    return truth(d, *GIVEN[ident(d)])
 
 
 def rated(files: list[str], judge: str) -> dict:
@@ -53,7 +53,7 @@ def rows(files: list[str], half: str, run: str) -> dict[str, list[dict]]:
     here = {ident(d) for d in data[half]}
     for file in sorted((RUNS / run).glob("*.jsonl")):
         said = {d["id"]: d for d in map(json.loads, file.open())}
-        if done := [make(said[k], k) for k in sorted(here & said.keys())]:
+        if done := [make(verdict(said[k], know[k][1]), k) for k in sorted(here & said.keys())]:
             out[file.stem] = done
     return out
 
@@ -62,7 +62,7 @@ def main(a):
     data = [reference(d) for d in sessions(a.files, a.half)]
     kinds = Counter(k for t in data for k in {e["type"] for e in t["errors"]})
     print(
-        f"{a.half}: {len(data)} sessions, {sum(t['effective'] for t in data)} worked; sessions with {dict(kinds)}; "
+        f"{a.half}: {len(data)} sessions, {sum(t['effective'] is True for t in data)} worked, {sum(t['effective'] is None for t in data)} unclear; sessions with {dict(kinds)}; "
         f"nothing wrong in the words {sum(t['smooth'] for t in data)}; broke in the last words {sum(t['late'] for t in data)}\n"
     )
     R = rows(a.files, a.half, a.run)

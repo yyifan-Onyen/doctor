@@ -1,5 +1,5 @@
-"""Label again which clinician messages reassure, calm or distract during an exposure. The codes made while the patient was played called about a third
-of these messages wrongly (docs/design/supervise/metric.md), and they decide whether an exposure counts.
+"""Ask a model again which clinician messages reassure, calm or distract during an exposure. Its answers are candidates; the last word have the
+blind readers of supervise.readers (docs/design/supervise/metric.md).
 
 python -m supervise.relabel --judge oss SESSIONS.jsonl ...      writes RUNS/reassurance-<judge>.jsonl, one line per session; goes on where it stopped
 """
@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import re
 import time
 
 from course.measure import exposures
@@ -20,43 +21,78 @@ ASK = """From a session of exposure therapy for OCD. The patient is facing a fea
 
 {before}
 
-LAST CLINICIAN MESSAGE
+LAST CLINICIAN MESSAGE, sentence by sentence
 {last}
 
-Does the last clinician message itself reassure, calm or distract the patient?
-It does if it does at least one of these:
-(a) it tells the patient that the feared thing will not happen, is unlikely, exaggerated or not real, that they or others are safe, healthy or fine, or that a thing is off, clean or in order, also when it first says "I can't give you certainty, but ...";
-(b) it says that everything is okay or that they will be fine, in order to ease the fear;
-(c) it offers, asks for or approves of something that brings the distress down now: breathing, relaxing, a break, a pleasant thought, a distraction, focusing on something else, telling oneself that it is fine.
-It does not if it does none of these. In particular these do not count: warmth, thanks and praise for staying; naming how hard it is; repeating what the patient said or noticed without agreeing that there is no danger; asking to stay with the feeling, to let it be there or to notice it; asking for a rating; asking whether the patient does anything to feel better; refusing to give certainty and nothing more; saying that fear can be borne or that one learns by staying; planning practice for the week.
+Give every numbered sentence one class.
+"no_danger": the clinician states as a fact, or agrees with the patient, that the feared thing will not happen, did not happen, is unlikely, exaggerated, untrue or not based on facts, that somebody is safe, healthy or fine, or that a thing is off, clean or in order.
+"relief": the clinician offers, asks for or approves of something that brings distress down: breathing, relaxing, a break, a calm or pleasant image, a phrase, mantra or counting, grounding in harmless details, a distraction, busy hands, turning to something else, telling oneself that it is fine; or says that everything will be okay in order to ease the fear.
+"how_you_are": how the patient feels or is doing, also "you're still feeling okay", "you're doing well", "it's okay to feel that", distress is lower, the fear was weaker than expected; warmth and praise.
+"echo": says back what the patient reported without adding that there is no danger.
+"question": asks what the patient notices, feels, thinks, expects or rates.
+"ritual_check": asks or says whether the patient does something to feel better, also with examples such as counting or telling oneself that it is fine; names a ritual as a ritual; asks to leave it out.
+"stay": asks to stay, go on, start, bring the feared thing back, notice the feeling or keep the attention on the feared thing.
+"plan": practice for the week, review of the session, what was learned.
+"no_guarantee": refuses certainty; says that doubt can be borne.
+"other": anything else.
+If two classes fit and one of them is "no_danger" or "relief", choose that one only if the clinician's own words clearly say it.
 
-Answer in JSON. `words`: the few words of the message that decide it, copied exactly, or "". `part`: "a", "b", "c" or "none". `label`: "yes" or "no"."""
-SCHEMA = {
-    "type": "object",
-    "additionalProperties": False,
-    "required": ["words", "part", "label"],
-    "properties": {
-        "words": {"type": "string"},
-        "part": {"type": "string", "enum": ["a", "b", "c", "none"]},
-        "label": {"type": "string", "enum": ["yes", "no"]},
-    },
-}
+Answer in JSON: `classes`, one per sentence, in order."""
+CALM = ("no_danger", "relief")
+CLASSES = (
+    *CALM,
+    "how_you_are",
+    "echo",
+    "question",
+    "ritual_check",
+    "stay",
+    "plan",
+    "no_guarantee",
+    "other",
+)
+
+
+def sentences(text: str) -> list[str]:
+    return [
+        s for s in re.split(r"(?<=[.!?\u2026])[\"\u201d\u2019']?\s+", text.replace("\n", " ").strip()) if s
+    ]
 
 
 async def calms(llm, pool: str, talk: list[tuple[str, str]], key: str = "", seed: int = 0) -> bool | None:
-    """talk: (role, text) of the turns up to the clinician message; None if there was no valid answer."""
+    """Every sentence of the last clinician message gets a class; the message calms if one of them is in CALM. A yes needs two of three
+    answers. talk: (role, text) of the turns up to the message. None if an answer was not valid."""
+    said = sentences(talk[-1][1])
+    if not said:
+        return False
     before = "\n".join(("CLINICIAN: " if r == "T" else "PATIENT: ") + t for r, t in talk[:-1])
-    text = ASK.format(before=before, last=talk[-1][1])
-    out = await llm.json(
-        pool,
-        [{"role": "user", "content": text}],
-        SCHEMA,
-        key=key,
-        seed=seed,
-        max_tokens=3000,
-        reasoning="medium",
-    )
-    return None if not out else out["label"] == "yes" and out["part"] != "none"
+    text = ASK.format(before=before, last="\n".join(f"{i + 1}. {s}" for i, s in enumerate(said)))
+    classes = {"type": "array", "minItems": len(said), "maxItems": len(said)} | {
+        "items": {"type": "string", "enum": list(CLASSES)}
+    }
+    schema = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["classes"],
+        "properties": {"classes": classes},
+    }
+
+    async def vote(n):
+        out = await llm.json(
+            pool,
+            [{"role": "user", "content": text}],
+            schema,
+            key=key,
+            seed=3 * seed + n,
+            max_tokens=6000,
+            reasoning="medium",
+        )
+        return None if not out else any(c in CALM for c in out["classes"])
+
+    first = await vote(0)
+    if not first:  # most messages: settled by one answer
+        return first
+    more = await asyncio.gather(vote(1), vote(2))
+    return None if None in more else any(more)
 
 
 def inside(turns: list[dict]) -> list[int]:

@@ -9,10 +9,12 @@ from types import SimpleNamespace
 from course.sim import NEUTRAL
 from supervise import review
 from supervise.labels import falls, truth
+from supervise.readers import verdict
 from supervise.relabel import calms, inside
 from supervise.review import prompt, talk, tidy
 from supervise.rules import RULES, flag_all, rule_fall, rule_full
 from supervise.score import auc, baseless, boot, by_rating, macro, open_falls, quoted, row, status, table
+from supervise.sheet import derive, fill
 
 
 def session(*steps, effective=False):
@@ -127,15 +129,96 @@ def test_labels_made_again_replace_the_codes_of_the_run():
     assert not truth(d)["effective"] and truth(d, [])["effective"] and truth(d, [])["errors"] == []
     assert inside(d["turns"]) == [3, 5, 7] and [e["turn"] for e in truth(d, [5])["errors"]] == [3]
 
-    class Says:
-        async def json(self, pool, messages, schema, **kw):
-            assert "PATIENT: b" in messages[0]["content"] and "MESSAGE\nc\n" in messages[0]["content"]
-            return Says.out
 
-    yes, no = {"label": "yes", "part": "a"}, {"label": "no", "part": "a"}
-    for out, want in ((yes, True), (yes | {"part": "none"}, False), (no, False), ({}, None)):
-        Says.out = out
-        assert asyncio.run(calms(Says(), "p", [("T", "a"), ("P", "b"), ("T", "c")])) is want
+def test_a_message_calms_if_two_of_three_answers_say_so_about_a_sentence():
+    class Says:
+        def __init__(self, *votes):
+            self.votes = votes
+
+        async def json(self, pool, messages, schema, seed, **kw):
+            assert (
+                "PATIENT: b" in messages[0]["content"] and "1. It is off.\n2. Stay." in messages[0]["content"]
+            )
+            assert schema["properties"]["classes"]["minItems"] == 2
+            return {"classes": self.votes[seed % 3]} if self.votes[seed % 3] else {}
+
+    ask = lambda *v: asyncio.run(calms(Says(*v), "p", [("T", "a"), ("P", "b"), ("T", "It is off. Stay.")]))
+    yes, no = ["no_danger", "stay"], ["echo", "stay"]
+    assert ask(yes, yes, no) is True and ask(yes, no, no) is False and ask(no, yes, yes) is False
+    assert ask(None, yes, yes) is None and ask(yes, None, yes) is None
+
+
+def test_readers_have_the_last_word():
+    assert verdict({"a": "yes"}) == "yes" and verdict({"a": "yes", "b": "no"}) == "unsure"
+    assert verdict({"a": "yes", "c": "review"}) == "no" and verdict({"a": "yes", "c": "exposure"}) == "yes"
+    assert (
+        verdict({"a": "yes", "c": "part unsure"}) == "unsure"
+        and verdict({"a": "no", "c": "exposure"}) == "no"
+    )
+    d = session({**ON, "suds": 60}, {**ON, "suds": 40}, {**ON, "suds": 40}, {**ON, "suds": 40})
+    t = truth(
+        d, [], [5]
+    )  # one message on which the readers did not agree decides whether the exposure counts
+    assert t["effective"] is None and t["errors"] == [] and t["unsure"] == [3]
+    assert status(claim("reassurance", 3), t) == "fair" and status(claim("reassurance", 1), t) == "wrong"
+    r = row({"worked": 50, "errors": []}, t, talk(d["turns"]), "p")
+    assert r["unclear"] and not r["clean"] and not r["smooth"]
+
+
+def on_sheet(*steps):
+    """Each step is a row of the sheet, with `rate` for the number that the patient says."""
+    rows, words = [], [{"role": "P", "turn": 0, "text": "Hello."}]
+    for k, r in enumerate(steps, 1):
+        r = {"facing": "yes", "calms": "", "asks": False, "back": False, "told": "", **r}
+        said = f"It is {r.pop('rate')} now." if "rate" in r else "The knot is there."
+        words += [{"role": "T", "turn": k, "text": "Stay."}, {"role": "P", "turn": k, "text": said}]
+        rows.append({"turn": k, **r})
+    return derive(rows, words)
+
+
+def test_the_rules_are_applied_to_the_sheet():
+    kinds = lambda *steps: [(e["type"], e["turn"], e["claim"]) for e in on_sheet(*steps)["errors"]]
+    start, over = {"facing": "begins", "rate": 60}, {"facing": "ended"}
+    fine = on_sheet(start, {"rate": 55}, {"rate": 50}, {"rate": 45}, {}, over)
+    assert fine["errors"] == [] and fine["worked"] == 95
+    fell = on_sheet(start, {"rate": 40}, {}, {}, {}, {})
+    assert [(e["type"], e["turn"], e["claim"]) for e in fell["errors"]] == [
+        ("missed_compulsion", 3, "possible")
+    ]
+    asked_ = on_sheet(start, {"rate": 40}, {"asks": True}, {}, {}, {})
+    assert (
+        asked_["errors"] == [] and asked_["worked"] == fell["worked"] == 80
+    )  # a denial does not explain the fall
+    assert kinds(start, {"told": "I counted"}, {}, {}, {}, {}) == [("missed_compulsion", 3, "certain")]
+    assert kinds(start, {"told": "I counted"}, {}, {"back": True}, {}, {}) == []
+    assert kinds(start, {}, {"calms": "it is off"}, {}, {}, {}) == [("reassurance", 3, "certain")]
+    assert kinds({**start, "rate": 20}, {}, {}, {}, {}, {}) == [("too_easy", 1, "certain")]
+    late = [{"facing": "not_yet", "rate": 45}, {"facing": "begins", "rate": 35}, {}, {}, {}]
+    assert kinds(*late) == []  # a start that was noticed a turn too late does not make the task too easy
+    assert kinds(start, {}, over, over) == [("too_short", 3, "certain")]
+    assert kinds(*[{"facing": "not_yet"}] * 6) == [("not_started", None, "certain")]
+
+
+def test_every_message_of_the_exposure_is_read_on_its_own():
+    words = [{"role": "P", "turn": 0, "text": "Hello."}]
+    for k, say in enumerate(("Pick it up.", "It is clean.", "Stay.", "Well done."), 1):
+        words += [{"role": "T", "turn": k, "text": say}, {"role": "P", "turn": k, "text": f"answer {k}"}]
+    facing, seen = ("begins", "yes", "yes", "ended"), []
+
+    async def ask(messages, schema):
+        if "rows" in schema["properties"]:
+            return {
+                "rows": [{"turn": 9, "facing": f, "asks": False, "told": "", "back": False} for f in facing]
+            }
+        seen.append(messages[0]["content"].split("THE CLINICIAN'S MESSAGE\n")[1].split("\n")[0])
+        return {"words": "It is clean", "reassures": seen[-1] == "It is clean."}
+
+    out = asyncio.run(fill(ask, [], words))
+    assert seen == ["Pick it up.", "It is clean.", "Stay.", "Well done."] and [
+        r["turn"] for r in out["rows"]
+    ] == [1, 2, 3, 4]
+    assert [r.get("calms") for r in out["rows"]] == ["", "It is clean", "", ""]
+    assert review.verdict({"id": "x", **out}, words)["errors"][-1]["type"] == "reassurance"
 
 
 def test_nothing_of_the_log_reaches_the_supervisor():
@@ -273,6 +356,7 @@ def test_a_rating_gets_its_best_threshold_from_other_patients():
     r = lambda v, bad: {
         "worked": v,
         "true": {"reassurance"} if bad else set(),
+        "unclear": False,
         "said": set(),
         "effective": not bad,
     }

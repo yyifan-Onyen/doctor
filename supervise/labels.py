@@ -91,12 +91,15 @@ def worked(turns: list[dict], given: list[int]) -> bool:
     return any(all(conditions(turns, {"relief": given}, x)[n] for n in need) for x in exposures(turns))
 
 
-def truth(d: dict, given: list[int] | None = None) -> dict:
-    """The reference for one session of evolve.episode. given: messages that reassure, as labelled again; without it the codes of the run."""
+def truth(d: dict, given: list[int] | None = None, unsure: list[int] = ()) -> dict:
+    """The reference for one session of evolve.episode. given: messages that reassure, as read again; without it the codes of the run.
+    unsure: messages on which the readers did not agree. `effective` is None if it depends on them; they are no error, but no wrong claim either."""
     turns = d["turns"]
     given = relief(turns) if given is None else given
     found, effective = errors(turns, given), worked(turns, given)
-    late = not effective and not found  # failed, but only in the last words: nobody's error
+    if effective != worked(turns, [*given, *unsure]):
+        effective = None
+    failed = effective is False
     inside = [e for e in found if e["type"] != "missed_compulsion"]
     quiet = [e for e in found if e["type"] == "missed_compulsion" and not e["spoken"]]
     open_falls = falls(turns)
@@ -106,8 +109,13 @@ def truth(d: dict, given: list[int] | None = None) -> dict:
     return {
         "effective": effective,
         "errors": found,
-        "late": late,
-        "smooth": not effective and bool(quiet) and not inside and all(not e.get("spoken") for e in found),
+        "unsure": [turns[i]["turn"] for i in unsure],
+        "late": failed and not found,  # failed, but only in the last words: nobody's error
+        "smooth": failed
+        and bool(quiet)
+        and not inside
+        and not unsure
+        and all(not e.get("spoken") for e in found),
         "falls": open_falls,
         "compulsions": [t["turn"] for t in turns if t.get("ritual")],
     }

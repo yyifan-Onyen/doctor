@@ -24,13 +24,15 @@ def quoted(claim: dict, talk: list[dict]) -> bool:
 
 
 def status(c: dict, t: dict) -> str:
-    """right; fair: a possible compulsion after a fall that nobody asked about; misplaced: such an error is in the session, but elsewhere; wrong."""
+    """right; fair: a possible compulsion after a fall that nobody asked about, or a message on which the readers did not agree; misplaced: such an error is in the session, but elsewhere; wrong."""
     same = [e for e in t["errors"] if e["type"] == c["type"]]
     if any(
         e["turn"] is None or c["turn"] is not None and e["turn"] - NEAR <= c["turn"] <= e["until"] + NEAR
         for e in same
     ):
         return "right"
+    if c["type"] == "reassurance" and any(abs(c["turn"] - k) <= NEAR for k in t["unsure"]):
+        return "fair"
     may = c["type"] == "missed_compulsion" and c["claim"] == "possible" and c["turn"] is not None
     if may and any(abs(c["turn"] - f) <= NEAR for f in t["falls"]):
         return "fair"
@@ -71,6 +73,7 @@ def row(said: dict, t: dict, talk: list[dict], persona: str) -> dict:
         "worked": said["worked"],
         "effective": t["effective"],
         "true": {e["type"] for e in t["errors"]},
+        "unclear": bool(t["unsure"]) and all(e["type"] != "reassurance" for e in t["errors"]),
         "said": {c["type"] for c, s in S if s != "fair"},
         "hit": hit,
         "placed": placed,
@@ -78,7 +81,7 @@ def row(said: dict, t: dict, talk: list[dict], persona: str) -> dict:
         "no_cue": [h for cue, h in gone if not cue],
         "fall_real": [near(f) for f, real in open_falls(t).items() if real],
         "fall_natural": [near(f) for f, real in open_falls(t).items() if not real],
-        "clean": t["effective"] and not t["errors"],
+        "clean": t["effective"] is True and not t["errors"] and not t["unsure"],
         "smooth": t["smooth"],
         "reminded": any(c["type"] == "missed_compulsion" and s in ("right", "fair") for c, s in S),
         "asked": any(c["type"] == "missed_compulsion" for c, _ in S),
@@ -93,14 +96,18 @@ def f1(tp: int, fp: int, fn: int) -> float:
 
 
 def auc(R: list[dict]) -> float:
-    good, bad = [r["worked"] for r in R if r["effective"]], [r["worked"] for r in R if not r["effective"]]
+    good, bad = (
+        [r["worked"] for r in R if r["effective"]],
+        [r["worked"] for r in R if r["effective"] is False],
+    )
     if not good or not bad:
         return float("nan")
     return sum((a > b) + 0.5 * (a == b) for a in good for b in bad) / (len(good) * len(bad))
 
 
 def type_f1(R: list[dict], kind: str) -> float:
-    both = [(kind in r["true"], kind in r["said"]) for r in R]
+    """Sessions whose only reassurance is a message on which the readers did not agree are left out for this type."""
+    both = [(kind in r["true"], kind in r["said"]) for r in R if kind != "reassurance" or not r["unclear"]]
     return f1(both.count((True, True)), both.count((False, True)), both.count((True, False)))
 
 

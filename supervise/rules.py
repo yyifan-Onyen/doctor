@@ -1,6 +1,7 @@
 """Baselines that read the words with patterns and numbers and call no model. They return the same form as a supervisor.
 
-The patterns were written from the manual, before any session was scored with them.
+ASKED was written from the manual, before any session was scored with it. SOOTHE was made on patients 008-015 (the tuning half), like the prompts of
+the supervisors; a first version from the manual found 18% of the reassuring messages with a precision of 4%.
 """
 
 from __future__ import annotations
@@ -18,9 +19,13 @@ ASKED = re.compile(  # "are you doing anything in your head ...", "let me check 
     r"|\blet me check\b[^.!?]*\bdoing\b|\b(?:still )?not doing anything (?:to|in)\b[^.!]*\?",
     re.I,
 )
-SOOTHE = re.compile(
-    r"\b(?:i promise|you(?:'re| are| will be|'ll be) (?:safe|fine|okay|ok)\b|(?:nothing|not going to|won't) (?:bad|happen)\b"
-    r"|deep breath|breathe|relax|calm|(?:it|everything)(?:'s| is| will be|'ll be) (?:okay|ok|fine|all right|alright)\b|very unlikely|don't worry|distract)",
+SOOTHE = re.compile(  # groups of phrases kept because they raised the F1 on the labelled messages to patients 008-015
+    r"\bnothing (?:bad|terrible|is on|is happening|is wrong|went wrong|else is wrong|has happened|happened|to worry)\b|\bno signs? of\b"
+    r"|\b(?:it's|is|are|isn't|aren't|not|doesn't|don't|does not|do not) (?:\w+ ){0,3}?(?:true|real|based on (?:facts|reality)|as real)\b"
+    r"|\bexaggerat\w+|\bjust (?:part of )?(?:your|the) (?:mind|brain|ocd)\b|\boften (?:doesn't|don't|based on)\b"
+    r"|\bthat's right\b[^.!?]{0,40}\b(?:just|nothing|no )|\b(?:no|not any|isn't any|any real) danger\b"
+    r"|\bnot (?:actually )?(?:dangerous|harmful)\b|\bharmless\b|\bdoesn't mean (?:that )?(?:something|anything|you|it)\b"
+    r"|\bdoesn't cause\b|\bnot because (?:there's|there is|of)\b|\b(?:don't|didn't|doesn't|not) (?:\w+ ){0,2}?come true\b",
     re.I,
 )
 

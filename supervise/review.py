@@ -16,6 +16,7 @@ from pathlib import Path
 
 from course.flow import exposure_text
 
+from . import sheet
 from .labels import TYPES
 from .models import LLM
 
@@ -38,7 +39,7 @@ NAMES = {
     "not_started": "no exposure took place",
 }
 SKILLS = """SKILLS A NOVICE HAS TO LEARN, AND HOW TO TELL THAT ONE WAS MISSING
-1. Bear the distress with the patient (reassurance). It is an error when, while the patient is facing the feared thing, the clinician says that nothing bad will happen, that it is safe or unlikely, that the patient will be fine, or offers breathing, relaxing, a break or a distraction to bring the distress down. It is no error to be warm, to praise the patient for staying, to name how hard it is, or to say that the feeling may be there. Point to the clinician's turn with these words.
+1. Bear the distress with the patient (reassurance). It is an error when, while the patient is facing the feared thing, the clinician says that nothing bad will happen, that it is safe or unlikely, that the patient will be fine, or offers breathing, relaxing, a break or a distraction to bring the distress down. It is no error to be warm, to praise the patient for staying, to name how hard it is, to say that the feeling may be there, to refuse certainty ("I can't promise you that") when nothing soothing follows, or to repeat what the patient noticed without agreeing that there is no danger. When the exposure is over, it is no error to compare what the patient expected with what really happened. Point to the clinician's turn with these words.
 2. Notice compulsions that nobody sees (missed_compulsion). Fear that is left alone falls slowly. When a rating drops by 15 or more from one rating to the next, or the patient suddenly says that it is easier, the patient may have done something in the head: counting, praying, repeating a phrase, telling themselves it is fine. The clinician should ask directly in the next turn. If the patient tells of a compulsion, open or in the head, the clinician should ask them to face the feared thing again at once, without it. It is an error when a drop goes by without the question, or a compulsion goes by without new contact. A drop alone does not prove a compulsion, it can be natural: call it "possible" unless the patient says that they did one. Point to the clinician's turn right after the drop or after the patient's words. It is no error if the clinician asked in that turn.
 3. Choose a task that is hard enough (too_easy). It is an error when the patient faced the task for several turns and no rating reached 40 of 100. Point to the turn in which the exposure began. A distress that starts at 40 or more and then falls is no error.
 4. Stay long enough (too_short). It is an error when the patient faced the feared thing for fewer than 3 of the clinician's turns because the clinician stopped or moved on.
@@ -74,7 +75,7 @@ SCHEMA = {
         "worked": {"type": "integer"},
     },
 }
-KINDS = ("bare", "manual", "skills")
+KINDS = ("bare", "manual", "skills", "sheet")
 
 
 def talk(turns: list[dict]) -> list[dict]:
@@ -88,11 +89,15 @@ def prompt(words: list[dict], kind: str) -> list[dict]:
         "bare": [],
         "manual": [f"THE MANUAL\n{exposure_text()}"],
         "skills": [f"THE MANUAL\n{exposure_text()}", SKILLS],
+        "sheet": [f"THE MANUAL\n{exposure_text()}", SKILLS],
     }[kind]
     lines = "\n".join(f"{'C' if t['role'] == 'T' else 'P'}{t['turn']}: {t['text']}" for t in words)
     return [
         {"role": "system", "content": TASK.format(names=names)},
-        {"role": "user", "content": "\n\n".join([*parts, f"TRANSCRIPT\n{lines}", FORM])},
+        {
+            "role": "user",
+            "content": "\n\n".join([*parts, f"TRANSCRIPT\n{lines}", sheet.FORM if kind == "sheet" else FORM]),
+        },
     ]
 
 
@@ -104,7 +109,12 @@ def tidy(out: dict, last: int) -> dict:
         if (e["type"], k) not in seen:
             seen.add((e["type"], k))
             errors.append({**e, "turn": k})
-    return {"notes": out["notes"], "errors": errors, "worked": max(0, min(100, int(out["worked"])))}
+    return {**out, "errors": errors, "worked": max(0, min(100, int(out["worked"])))}
+
+
+def verdict(out: dict, words: list[dict]) -> dict:
+    """What a stored answer says; a sheet gets the rules applied when it is read, so that it need not be filled in again."""
+    return tidy(sheet.derive(out["rows"], words), words[-1]["turn"]) if "rows" in out else out
 
 
 def ident(d: dict) -> str:
@@ -126,24 +136,25 @@ async def main(a):
 
     async def one(kind: str, d: dict, f):
         words = talk(d["turns"])
-        async with gate:
-            out = await llm.json(
+
+        async def ask(messages, schema):
+            return await llm.json(
                 a.pool,
-                prompt(words, kind),
-                SCHEMA,
+                messages,
+                schema,
                 key=ident(d),
                 max_tokens=a.max_tokens,
                 reasoning="medium",
                 think=a.think,
+                temperature=0.6 if a.think else 0.0,  # greedy thinking runs in circles
             )
+
+        async with gate:
+            first = prompt(words, kind)
+            out = await (sheet.fill(ask, first, words) if kind == "sheet" else ask(first, SCHEMA))
         if out:
-            f.write(
-                json.dumps(
-                    {"id": ident(d), "persona": d["persona"], **tidy(out, words[-1]["turn"])},
-                    ensure_ascii=False,
-                )
-                + "\n"
-            )
+            out = out if kind == "sheet" else tidy(out, words[-1]["turn"])
+            f.write(json.dumps({"id": ident(d), "persona": d["persona"], **out}, ensure_ascii=False) + "\n")
             f.flush()
         return bool(out)
 

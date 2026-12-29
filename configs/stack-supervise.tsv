@@ -1,3 +1,4 @@
 name	model	gpu	port	util	maxlen	extra
-qwen32b	Qwen3-32B-9216db57	5	18105	0.95	12288	--dtype bfloat16 --max-num-seqs 48 --structured-outputs-config {"backend":"xgrammar","disable_any_whitespace":true}
-qwen14b	Qwen3-14B-40c06982	5	18106	0.55	12288	--dtype bfloat16 --max-num-seqs 128 --structured-outputs-config {"backend":"xgrammar","disable_any_whitespace":true}
+qwen32b	Qwen3-32B-9216db57	5	18105	0.95	12288	--dtype bfloat16 --reasoning-parser qwen3 --max-num-seqs 48 --structured-outputs-config {"backend":"xgrammar","disable_any_whitespace":true}
+qwen14b	Qwen3-14B-40c06982	5	18106	0.55	12288	--dtype bfloat16 --reasoning-parser qwen3 --max-num-seqs 128 --structured-outputs-config {"backend":"xgrammar","disable_any_whitespace":true}
+qwen32b-b	Qwen3-32B-9216db57	4	18107	0.95	12288	--dtype bfloat16 --reasoning-parser qwen3 --max-num-seqs 48 --structured-outputs-config {"backend":"xgrammar","disable_any_whitespace":true}
