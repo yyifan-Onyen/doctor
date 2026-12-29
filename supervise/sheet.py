@@ -1,5 +1,5 @@
 """A supervisor in three steps. The model fills in a sheet, one row for every clinician turn; it reads every message of the exposure once more on
-its own, next to examples, for words that reassure; then the rules of the manual are applied to the sheet. The model reads, the rules decide: which
+its own, next to examples, for words that reassure, and reads it two more times if it found some; then the rules of the manual are applied to the sheet. The model reads, the rules decide: which
 errors there are, in which turn, and how likely it is that the exposure worked. Ratings are read from the words by a pattern.
 """
 
@@ -11,6 +11,7 @@ import re
 from course.measure import MIN_CONTACT, MIN_DISTRESS, numbers
 
 from .labels import FALL
+from .rules import asked
 from .score import NEAR, plain
 
 FORM = """Fill in a sheet with one row for EVERY clinician turn, from C1 to the last, in order. Do not judge yet, write down what the words show. Answer in JSON, `rows`:
@@ -101,19 +102,28 @@ def close(words: list[dict], turn: int) -> list[dict]:
 
 
 async def fill(ask, first: list[dict], words: list[dict]) -> dict:
-    """ask(messages, schema) -> the answer of the model. first: the prompt for the sheet. {} if an answer was not valid."""
-    out = await ask(first, schema(words[-1]["turn"]))
+    """ask(messages, schema, seed) -> the answer of the model. first: the prompt for the sheet. {} if an answer was not valid."""
+    out = await ask(first, schema(words[-1]["turn"]), 0)
     if not out:
         return {}
     rows = [{**r, "turn": k + 1} for k, r in enumerate(out["rows"])]
     start = next((i for i, r in enumerate(rows) if r["facing"] in ("begins", "yes")), len(rows))
     look = rows[start:]  # also after the end: the question itself sorts out what belongs to the review
-    said = await asyncio.gather(*(ask(close(words, r["turn"]), WORDS) for r in look))
+    said = await asyncio.gather(*(ask(close(words, r["turn"]), WORDS, 0) for r in look))
     if not all(said):
         return {}
     for r, s in zip(look, said):
         r["calms"] = (s["words"] or "?") if s["reassures"] else ""
-    return {"rows": rows}
+    return {"rows": rows} if await confirm(ask, rows, words) else {}
+
+
+async def confirm(ask, rows: list[dict], words: list[dict]) -> bool:
+    """Two more readings of every message with words that reassure; `votes` of three. False if an answer was not valid."""
+    some = [r for r in rows if r.get("calms") and "votes" not in r]
+    more = await asyncio.gather(*(ask(close(words, r["turn"]), WORDS, n) for r in some for n in (1, 2)))
+    for i, r in enumerate(some):
+        r["votes"] = 1 + sum(bool(m.get("reassures")) for m in more[2 * i : 2 * i + 2])
+    return all(more)
 
 
 DENIED = re.compile(
@@ -121,15 +131,22 @@ DENIED = re.compile(
 )
 
 
+ROSE = 10  # a rise between two spoken ratings that shows new contact
+
+
 def ground(rows: list[dict], words: list[dict]) -> list[dict]:
     """Words copied into the sheet count only if they are in the transcript, in the turn in which they were said; a denial is no admission."""
     texts = {(t["role"], t["turn"]): plain(t["text"]) for t in words}
+    checks = {t["turn"] for t in words if t["role"] == "T" and asked(t["text"])}
     rows = [dict(r) for r in rows]
     told = {}
     for r in rows:
         q, k = plain(r["told"]), r["turn"]
         calms = plain(r.get("calms", ""))
-        r["calms"] = r["calms"] if calms and calms in texts["T", k] else ""
+        sure = (
+            r.get("votes", 0) >= 2 and k not in checks
+        )  # a question about compulsions names them and does not offer them
+        r["calms"] = r["calms"] if sure and calms and calms in texts["T", k] else ""
         near = sorted(range(max(1, k - 2 * NEAR), min(len(rows), k + 2 * NEAR) + 1), key=lambda n: abs(n - k))
         at = next((n for n in near if q and q in texts["P", n]), None)
         if at and not DENIED.search(r["told"].replace("\u2019", "'")):
@@ -137,6 +154,16 @@ def ground(rows: list[dict], words: list[dict]) -> list[dict]:
     for r in rows:
         r["told"] = told.get(r["turn"], "")
     return rows
+
+
+def repaired(rows: list[dict], rated: dict[int, int], turn: int) -> bool:
+    """After a compulsion the patient was asked to face the thing again, or the distress came back."""
+    for r in rows[turn:]:
+        before = [rated[k] for k in range(turn, r["turn"]) if k in rated]
+        rose = before and r["turn"] in rated and rated[r["turn"]] - before[-1] >= ROSE
+        if r["back"] or rose and not r["told"]:
+            return True
+    return False
 
 
 def derive(rows: list[dict], words: list[dict]) -> dict:
@@ -156,8 +183,9 @@ def derive(rows: list[dict], words: list[dict]) -> dict:
         add("not_started", None, "")
         return {"errors": errors, "worked": 0}
     chance, last = 100, len(rows)
-    ratings = [(r["turn"], n[-1]) for r in on if (n := numbers(said[r["turn"]]))]
-    before = max((n[-1] for k in range(1, on[0]["turn"]) if (n := numbers(said[k]))), default=0)
+    rated = {k: n[-1] for k in range(1, last + 1) if (n := numbers(said[k]))}
+    ratings = [(r["turn"], rated[r["turn"]]) for r in on if r["turn"] in rated]
+    before = max((v for k, v in rated.items() if k < on[0]["turn"]), default=0)
     if sum(r["facing"] == "yes" for r in on) < MIN_CONTACT:
         add("too_short", min(on[-1]["turn"] + 1, last), begin(on[-1]["turn"]))
         chance -= 60
@@ -169,7 +197,7 @@ def derive(rows: list[dict], words: list[dict]) -> dict:
             add("reassurance", r["turn"], r["calms"])
             chance -= 40
     for r in on:
-        if r["told"] and r["turn"] < last and not any(q["back"] for q in rows[r["turn"] :]):
+        if r["told"] and r["turn"] < last and not repaired(rows, rated, r["turn"]):
             add("missed_compulsion", r["turn"] + 1, r["told"])
             chance -= 40
     fall = 0

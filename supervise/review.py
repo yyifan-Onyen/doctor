@@ -137,12 +137,13 @@ async def main(a):
     async def one(kind: str, d: dict, f):
         words = talk(d["turns"])
 
-        async def ask(messages, schema):
+        async def ask(messages, schema, seed=0):
             return await llm.json(
                 a.pool,
                 messages,
                 schema,
                 key=ident(d),
+                seed=seed,
                 max_tokens=a.max_tokens,
                 reasoning="medium",
                 think=a.think,

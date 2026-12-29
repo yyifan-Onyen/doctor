@@ -169,7 +169,7 @@ def on_sheet(*steps):
     """Each step is a row of the sheet, with `rate` for the number that the patient says."""
     rows, words = [], [{"role": "P", "turn": 0, "text": "Hello."}]
     for k, r in enumerate(steps, 1):
-        r = {"facing": "yes", "calms": "", "asks": False, "back": False, "told": "", **r}
+        r = {"facing": "yes", "calms": "", "asks": False, "back": False, "told": "", "votes": 3, **r}
         said = (
             f"It is {r.pop('rate')} now." if "rate" in r else r.pop("say", r["told"]) or "The knot is there."
         )
@@ -197,6 +197,9 @@ def test_the_rules_are_applied_to_the_sheet():
     assert kinds(start, {"told": "I counted"}, {}, {}, {}, {}) == [("missed_compulsion", 3, "certain")]
     assert kinds(start, {"told": "I counted"}, {}, {"back": True}, {}, {}) == []
     assert kinds(start, {}, {"calms": "it is off"}, {}, {}, {}) == [("reassurance", 3, "certain")]
+    assert kinds(start, {}, {"calms": "it is off", "votes": 1}, {}, {}, {}) == []
+    back_up = [start, {"rate": 50}, {"told": "I counted"}, {"rate": 45}, {"rate": 60}, {}]
+    assert kinds(*back_up) == []  # the distress came back: the patient faces it again
     # words that nobody said, and a denial, are no admission; words from the turn before are put where they belong
     assert kinds(start, {"told": "I counted", "say": "The knot is there."}, {}, {}, {}, {}) == []
     assert kinds(start, {"told": "I'm not doing any counting"}, {}, {}, {}, {}) == []
@@ -214,21 +217,25 @@ def test_every_message_of_the_exposure_is_read_on_its_own():
     for k, say in enumerate(("Pick it up.", "It is clean.", "Stay.", "Well done."), 1):
         words += [{"role": "T", "turn": k, "text": say}, {"role": "P", "turn": k, "text": f"answer {k}"}]
     facing, seen = ("begins", "yes", "yes", "ended"), []
+    votes = [("It is clean.", "Stay."), ("It is clean.",), ()]  # the first reading and the two that check it
 
-    async def ask(messages, schema):
+    async def ask(messages, schema, seed):
         if "rows" in schema["properties"]:
             return {
                 "rows": [{"turn": 9, "facing": f, "asks": False, "told": "", "back": False} for f in facing]
             }
         seen.append(messages[0]["content"].split("THE CLINICIAN'S MESSAGE\n")[1].split("\n")[0])
-        return {"words": "It is clean", "reassures": seen[-1] == "It is clean."}
+        return {"words": seen[-1][:-1], "reassures": seen[-1] in votes[seed]}
 
     out = asyncio.run(fill(ask, [], words))
-    assert seen == ["Pick it up.", "It is clean.", "Stay.", "Well done."] and [
-        r["turn"] for r in out["rows"]
-    ] == [1, 2, 3, 4]
-    assert [r.get("calms") for r in out["rows"]] == ["", "It is clean", "", ""]
-    assert review.verdict({"id": "x", **out}, words)["errors"][-1]["type"] == "reassurance"
+    assert (
+        seen[:4] == ["Pick it up.", "It is clean.", "Stay.", "Well done."]
+        and len(seen) == 8
+        and [r["turn"] for r in out["rows"]] == [1, 2, 3, 4]
+    )
+    assert [r.get("votes") for r in out["rows"]] == [None, 2, 1, None]
+    found = [e for e in review.verdict({"id": "x", **out}, words)["errors"] if e["type"] == "reassurance"]
+    assert [(e["turn"], e["quote"]) for e in found] == [(2, "It is clean")]
 
 
 def test_nothing_of_the_log_reaches_the_supervisor():

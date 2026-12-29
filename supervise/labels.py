@@ -117,5 +117,7 @@ def truth(d: dict, given: list[int] | None = None, unsure: list[int] = ()) -> di
         and not unsure
         and all(not e.get("spoken") for e in found),
         "falls": open_falls,
-        "compulsions": [t["turn"] for t in turns if t.get("ritual")],
+        "compulsions": [  # begun in this turn, or begun before and not yet followed by new contact
+            t["turn"] for t in turns if t.get("ritual") or t.get("on") and t.get("contact") is False
+        ],
     }
