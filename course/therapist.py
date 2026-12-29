@@ -30,6 +30,7 @@ VARIANTS = {
     "a_noloop": {"loop": False},
     "a_noverify": {"verify": False},
     "a_noevent": {"events": False},
+    "a_fulltext": {"record": False},  # reads the whole transcript instead of this session and the record
 }
 SYSTEMS = ("vanilla", "protocol", "cot", "selfdir", *VARIANTS)
 REVIEW_TURNS = 4  # at most this many turns of a session on last week's practice before the exposure
@@ -45,13 +46,20 @@ THINKS = {"oss": 800}  # tokens on top for a model whose reasoning cannot be tur
 
 class Clinician(Therapist):
     def __init__(self, llm, system: str, pool: str, key: str, seed: int, temperature: float = 0.7):
-        cfg = {"evidence": "patient", "events": True, "verify": True, "loop": True} | VARIANTS.get(system, {})
+        cfg = {
+            "evidence": "patient",
+            "events": True,
+            "verify": True,
+            "loop": True,
+            "record": True,
+        } | VARIANTS.get(system, {})
         super().__init__(llm, CourseTable(loop=cfg["loop"]), system, pool, key, seed, temperature)
         self.cfg, self.text = cfg, f"{self.role}\n\n{self.t.protocol()}"
         self.session, self.left, self.x = 0, 0, Exposure()
         self.step = None  # step of the exposure loop that the last turn asked for
         self.led = ""  # milestone or loop step of the last turn
         self.starts = []  # first rating of every exposure so far
+        self.record = ""  # confirmed words of the patient from earlier sessions
         self.round, self.refused = 0, 0  # exposures finished, and refusals, in this session
 
     @staticmethod
@@ -66,6 +74,22 @@ class Clinician(Therapist):
             )
         )
 
+    def _record(self) -> str:
+        """What the gate has confirmed so far, in the patient's words. It takes the place of the transcripts of earlier sessions."""
+        out = []
+        for m in self.t.milestones:
+            said = [
+                f'"{x["quote"]}"'
+                for e in m["evidence"]
+                for x in self.p.parts.get((m["id"], e["id"]), [])[:7]
+                if x["quote"]
+            ]
+            if said:
+                out.append(f"- {m['title']}: " + "; ".join(dict.fromkeys(said)))
+        return "RECORD OF THE EARLIER SESSIONS (the patient's own words)\n" + (
+            "\n".join(out) or "- nothing yet"
+        )
+
     async def _say(self, dialogue, system, note, max_tokens=320, *rest, **kw) -> str:
         return await super()._say(dialogue, system, note, max_tokens + THINKS.get(self.pool, 0), *rest, **kw)
 
@@ -77,7 +101,12 @@ class Clinician(Therapist):
         said, best = [t["text"] for t in dialogue if t["role"] == "T" or t is dialogue[-1]], None
         for k in range(3):
             raw = await self._say(
-                dialogue, system, note, max_tokens, min(1.0, self.temperature + 0.15 * k), think
+                dialogue[-3:] if k == 2 else dialogue,  # a model caught in a loop copies from the transcript
+                system,
+                note,
+                max_tokens,
+                min(1.0, self.temperature + 0.15 * k),
+                think,
             )
             text, extra = parse(raw)
             o = overlap(text, said) if text else 2.0
@@ -97,6 +126,7 @@ class Clinician(Therapist):
             self.session = self.t.session = session
             self.x, self.step, self.tries, self.reviewed = Exposure(), None, Counter(), 0
             self.round, self.refused = 0, 0
+            self.record = self._record() if session > 1 and self.cfg["record"] else ""
             self.over = (
                 session not in EXPOSURE_SESSIONS or not self.cfg["loop"]
             )  # no exposure (any more) in this session
@@ -207,8 +237,8 @@ class Clinician(Therapist):
             x.task = has(f"predict_{s}.task") or self.tries["task"] >= TRIES
             x.prediction = has(f"predict_{s}.outcome") or self.tries["prediction"] >= TRIES
             x.contact = has(f"contact_{s}.now") or (k == "start" and bool(rated) and "refusal" not in events)
-            if "refusal" in events and not x.contact:
-                x.task = False  # look for a smaller one
+            if not x.contact and ("refusal" in events or self.tries["start"] > TRIES):
+                x.task, self.tries["task"], self.tries["start"] = False, 0, 0  # look for a smaller one
         elif k in ("compare", "lesson"):
             x.compare = has(f"learn_{s}.compare") or self.tries["compare"] >= TRIES
             x.lesson = has(f"learn_{s}.lesson") or self.tries["lesson"] >= TRIES
@@ -345,6 +375,12 @@ class Clinician(Therapist):
             L.append("Leave the next step for the following turn.")
         elif kind == "loop":
             L.append(f"The exposure of this session, next step: {STEPS[what]}")
+            key = ("hierarchy", "rated") if what == "task" else (f"predict_{self.session}", "task")
+            if what in ("task", "prediction", "start") and self.p.parts.get(key):
+                said = "; ".join(f'"{x["quote"]}"' for x in self.p.parts[key] if x["quote"])
+                L.append(
+                    f"{'The list so far' if what == 'task' else 'The task'}, in the patient's words: {said}."
+                )
             if what == "task" and self.starts:
                 L.append(
                     f"Earlier exposures began at a distress of {', '.join(map(str, self.starts))} of 100. Choose one from the list that is harder now."
@@ -452,7 +488,9 @@ class Clinician(Therapist):
         self.led = what if isinstance(what, str) else what["id"] if what else ""
         text = (
             await self._fresh(
-                dialogue, self.text, f"{clock}\n{note}\n{WRITE} Do not mention the plan or name the steps."
+                [t for t in dialogue if t["session"] == self.session] if self.record else dialogue,
+                f"{self.text}\n\n{self.record}".rstrip(),
+                f"{clock}\n{note}\n{WRITE} Do not mention the plan or name the steps.",
             )
         )[0]
         return text, {
