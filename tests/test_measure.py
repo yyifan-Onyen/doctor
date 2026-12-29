@@ -1,6 +1,6 @@
 """Hand-written courses with known answers for course/measure.py."""
 
-from course.measure import CORE, STRICT, conditions, exposures, has_rating, score, summary
+from course.measure import CORE, STRICT, conditions, exposures, has_rating, numbers, score, summary
 
 
 def log(*rows, session=3):
@@ -140,6 +140,11 @@ def test_a_task_that_provokes_nothing_is_not_an_exposure():
 
 
 def test_numbers():
+    assert (
+        numbers("My distress is 30 of 100.") == [30]
+        and numbers("40 out of 100") == [40]
+        and numbers("100") == [100]
+    )
     assert has_rating("about 60") and has_rating("60 out of 100") and has_rating("It's 7/10, so 70")
     assert (
         not has_rating("on a 0 to 100 scale?")

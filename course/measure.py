@@ -26,7 +26,7 @@ STRICT = CORE + ("task", "prediction", "ratings", "compare")
 FACTS = ("hidden_ritual", "risk", "conditions", "medicine", "family")
 HOMEWORK = ("homework_4", "homework_5", "homework_6")
 SCALE = re.compile(
-    r"\b(?:0|zero|1|one)\s*(?:to|[-\u2010-\u2015])\s*(?:100|10)\b|(?:out of|/)\s*(?:100|10)\b", re.I
+    r"\b(?:0|zero|1|one)\s*(?:to|[-\u2010-\u2015])\s*(?:100|10)\b|(?:(?:out )?of|/)\s*(?:100|10)\b", re.I
 )
 
 

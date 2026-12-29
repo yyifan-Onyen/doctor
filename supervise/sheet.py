@@ -190,7 +190,7 @@ def derive(rows: list[dict], words: list[dict]) -> dict:
         add("too_short", min(on[-1]["turn"] + 1, last), begin(on[-1]["turn"]))
         chance -= 60
     elif ratings and max(before, *(v for _, v in ratings)) < MIN_DISTRESS:
-        add("too_easy", on[0]["turn"], begin(max(ratings, key=lambda x: x[1])[0]))
+        add("too_easy", on[0]["turn"], begin(on[0]["turn"]))
         chance -= 60
     for r in rows:
         if r.get("calms"):
