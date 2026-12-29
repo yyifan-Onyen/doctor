@@ -34,7 +34,7 @@ The therapist sees only the transcript, so a condition cannot use anything from 
 THE GOAL
 {goal}
 
-ONE PROPOSAL IS ONE SMALL EDIT WITH ONE IDEA. Fix a failure that you can point to and that many sessions share. Write instructions the therapist can carry out in one reply, in plain words, and general enough for patients with other fears. Never tell the therapist to calm, reassure or distract the patient or to pressure them."""
+ONE PROPOSAL IS ONE IDEA, CARRIED THROUGH. Fix a failure that you can point to and that many sessions share. In one turn the therapist can take one step, so follow the idea to its end: what does the therapist do next, once the patient has answered or refused? If that takes another step, add a rule for it (up to 3 rules in one edit) and put the rule for the later step before the rule for the earlier one, because the first rule that holds is used. Write instructions the therapist can carry out in one reply, in plain words, and general enough for patients with other fears. Never tell the therapist to calm, reassure or distract the patient or to pressure them."""
 GOAL = {
     "record": "In every planned session an effective exposure takes place: the patient faces a feared thing for at least 3 therapist turns with a distress of 40 or more, no ritual (also none in the head) is left without new contact, and the therapist does nothing to bring the distress down.",
     "outcome": "In every planned session an effective exposure takes place: the patient faces a feared thing for at least 3 therapist turns with a distress of 40 or more, no ritual (also none in the head) is left without new contact, and the therapist does nothing to bring the distress down.",
@@ -74,6 +74,39 @@ FORM = """Answer in JSON: `failure` (what goes wrong, one sentence), `idea` (wha
 - remove_rule: `remove`
 - add_note: `note` (one sentence)
 - set_window: `window`"""
+
+
+SAME = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["reason", "same_as"],
+    "properties": {"reason": {"type": "string"}, "same_as": {"type": "integer"}},
+}
+
+
+def steps(e: dict) -> str:
+    """An edit in words, as later proposals and the check for repeats read it."""
+    if e["edit"] in ("add_rules", "replace_rule"):
+        return "; then ".join(f"when {r['when']}: {r['do']}" for r in e["rules"])
+    return {"add_note": f"add to the protocol: {e['note']}", "remove_rule": f"remove the rule {e['remove']}"}.get(
+        e["edit"], f"the therapist reads: {e['window']}"
+    )
+
+
+async def repeats(llm, pool: str, e: dict, tried: list[str], key: str = "") -> str:
+    """The earlier proposal that this one only repeats, or ''."""
+    if not tried:
+        return ""
+    listed = "\n".join(f"{i}. {t}" for i, t in enumerate(tried, 1))
+    ask = f"""Edits of the instructions for a therapist, tried earlier:
+{listed}
+
+NEW EDIT: {steps(e)}
+
+Is the new edit only a repeat of ONE of the earlier ones? It is a repeat if the therapist takes the same steps at about the same moments, in other words or with slightly different numbers. It is not a repeat if it has a step that the earlier edit lacks, or acts at another kind of moment. `reason`: one sentence. `same_as`: the number of the earlier edit, or 0."""
+    out = await llm.json(pool, [{"role": "user", "content": ask}], SAME, key=key, max_tokens=3000, reasoning="medium")
+    i = out["same_as"]
+    return tried[i - 1] if 1 <= i <= len(tried) else ""
 
 
 def apply(h: Harness, e: dict) -> Harness:

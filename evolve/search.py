@@ -1,6 +1,9 @@
 """Improve a harness from its own sessions: run, find the break, propose one edit, check it on other patients, keep it only if the gate lets it through.
 
-python -m evolve.search --run B-record-0 --signal record --train FOLDER:000-007 --check FOLDER:008-015 --rounds 2 --width 8
+python -m evolve.search --run B2-record-0 --signal record --train FOLDER:000-007 --check FOLDER:008-023 --rounds 2 --width 8
+
+The gate has two steps. Screen: all proposals of a round are ranked against each other on the check patients. Fresh: the best ones and the harness as it
+is run again with luck that nobody has seen, and only these sessions decide. No control of the screen can sink or lift a whole round.
 
 Every proposal, also an impossible or a rejected one, goes to RUN/ledger.jsonl. Patients: `train` sessions are shown to the proposer, `check` sessions
 decide and are never shown; a third group stays unseen until the search is over (evolve.final).
@@ -21,11 +24,11 @@ from mgate.llm import LLM
 from .episode import RUNS, STAGES, run, starts
 from .gate import compare
 from .harness import Harness, used_in
-from .propose import FORM, SCHEMA, SIGNALS, apply, diagnosis, prompt
+from .propose import FORM, SCHEMA, SIGNALS, apply, diagnosis, prompt, repeats, steps
 from .rate import rated
 
 SHOWN = 3  # sessions per proposal
-TRIES = 3  # answers per proposal until one is a possible edit
+TRIES = 5  # answers per proposal until one is a possible edit
 
 
 def part(spec: str, split: str, systems: tuple) -> list[dict]:
@@ -58,7 +61,7 @@ def share(stages: list[str], width: int) -> list[str]:
 
 
 async def propose(
-    llm, h: Harness, signal: str, rows: list[dict], byname: dict, past: list[str], a, k: int
+    llm, h: Harness, signal: str, rows: list[dict], byname: dict, past: list[str], tried: list[str], a, k: int
 ) -> dict:
     bad = (
         [d for d in rows if not d["effective"]]
@@ -112,6 +115,8 @@ async def propose(
                 raise ValueError(
                     f"never used in any of the training sessions, whatever says() answers: {', '.join(sorted(idle))}"
                 )
+            if old := await repeats(llm, a.proposer, out, tried, key=f"{k}"):
+                raise ValueError(f"it repeats an earlier proposal: {old}")
             return {
                 "edit": out,
                 "harness": new,
@@ -134,10 +139,14 @@ async def propose(
     }
 
 
-def verdict_line(edit: dict, res: dict) -> str:
-    """What later proposals are told about an earlier one."""
-    verdict = "kept" if res["pass"] else "rejected early" if res.get("early") else "rejected"
-    return f"{edit.get('failure', '')} -> {edit.get('idea', '')} Result: {res['a']:.2f} -> {res['b']:.2f}, {verdict}."
+def said(d: dict) -> str:
+    """What later proposals are told about an earlier one: its steps and, once it was run, what came of it."""
+    return f"{steps(d['edit'])} -> {d.get('verdict', 'made in this round, not tested yet')}"
+
+
+def luck(r: int, a) -> tuple[list[int], list[int]]:
+    """Random draws of round r for the screen and for the fresh sessions; no draw is used twice."""
+    return [100 * r + i for i in range(1, a.screen + 1)], [100 * r + 50 + i for i in range(1, a.fresh + 1)]
 
 
 async def main(a):
@@ -145,94 +154,77 @@ async def main(a):
     folder.mkdir(parents=True, exist_ok=True)
     systems = tuple(a.systems.split(","))
     train, check = part(a.train, a.split, systems), part(a.check, a.split, systems)
-    byname, lucks = {s["start"]: s for s in train}, [int(x) for x in a.lucks.split(",")]
+    byname, field = {s["start"]: s for s in train}, "ctrs" if a.signal == "ctrs" else "effective"
     assert not {s["persona"]["id"] for s in train} & {s["persona"]["id"] for s in check}
     print(
         f"train {len(train)} starts, check {len(check)} starts, budget {a.rounds} x {a.width} proposals",
         flush=True,
     )
-    log = lambda row: (folder / "ledger.jsonl").open("a").write(json.dumps(row, ensure_ascii=False) + "\n")
-    h, past, field = Harness(), [], "ctrs" if a.signal == "ctrs" else "effective"
 
-    async def test(name, some, harness, k):
+    async def test(name, some, harness, lucks):
         """Sessions of one harness; for the `ctrs` signal also their ratings, which then decide as well."""
-        rows = await run(llm, folder / name, some, harness, a.pool, k, a.seed, gate)
-        return await rated(llm, folder / name, rows, gate) if field == "ctrs" else rows
-
-    async def decide(k, g, base, r):
-        """The gate in two steps: no gain with the first luck ends it there. Stopping early can only reject, so it lets no more false edits through."""
-        name, need = f"r{r}-p{k}.jsonl", len(lucks)
-        got = await test(name, check, g["harness"], lucks[:1])
-        res = compare(base, got, field)
-        if res["b"] <= res["a"] and need > 1:
-            return res | {"pass": False, "early": True}
-        return compare(base, await test(name, check, g["harness"], lucks), field)
+        rows = await run(llm, folder / f"{name}.jsonl", some, harness, a.pool, lucks, a.seed, gate)
+        return await rated(llm, folder / f"{name}.jsonl", rows, gate) if field == "ctrs" else rows
 
     lines = lambda f: [json.loads(l) for l in f.open()] if f.exists() else []
-    old = lines(folder / "ledger.jsonl")  # a stopped search goes on where it was
-    first = max((d["round"] for d in old), default=-1) + 1
-    if first:
+    old, h = lines(folder / "ledger.jsonl"), Harness()  # a stopped search goes on where it was
+    if old:
         h = Harness(**json.loads((folder / "harness.json").read_text()))
-        past = [verdict_line(d["edit"], d["result"]) for d in old if d["result"]]
-    for r in range(first, a.rounds):
-        rows, base = await asyncio.gather(
-            test(f"r{r}-train.jsonl", train, h, lucks[:1]), test(f"r{r}-check.jsonl", check, h, lucks)
-        )
+    for r in range(max((d["round"] for d in old), default=-1) + 1, a.rounds):
+        screen, fresh = luck(r, a)
+        rows = await test(f"r{r}-train", train, h, screen[:1])
         made = folder / f"r{r}-proposals.jsonl"  # kept as soon as they are made
-        got = [g | {"harness": g["harness"] and Harness(**g["harness"])} for g in lines(made)]
-        for k in range(len(got), a.width):  # in turn, so that a proposal can avoid the ideas made before it
-            idea = lambda g: (
-                f"{g['edit'].get('failure', '')} -> {g['edit'].get('idea', '')} (made in this round, not tested yet)"
+        new = lines(made)
+        for k in range(len(new), a.width):  # in turn, so that a proposal can avoid the ideas made before it
+            seen = [d for d in old + new if d["harness"]]
+            g = await propose(
+                llm,
+                h,
+                a.signal,
+                rows,
+                byname,
+                [said(d) for d in seen],
+                [steps(d["edit"]) for d in seen],
+                a,
+                k,
             )
-            got.append(await propose(llm, h, a.signal, rows, byname, past + [idea(g) for g in got], a, k))
-            row = got[-1] | {"harness": got[-1]["harness"] and got[-1]["harness"].as_dict()}
+            new.append(
+                g
+                | {"round": r, "k": k, "signal": a.signal, "harness": g["harness"] and g["harness"].as_dict()}
+            )
             with made.open("a") as f:
-                f.write(json.dumps(row, ensure_ascii=False) + "\n")
-        ok = [(k, g) for k, g in enumerate(got) if g["harness"]]
-        tested = await asyncio.gather(*(decide(k, g, base, r) for k, g in ok))
-        results, best = dict(zip((k for k, _ in ok), tested)), None
-        for k, g in enumerate(got):
-            res = results.get(k)
-            log(
-                {
-                    "round": r,
-                    "k": k,
-                    "signal": a.signal,
-                    **g,
-                    "harness": g["harness"] and g["harness"].as_dict(),
-                    "result": res,
-                }
+                f.write(json.dumps(new[-1], ensure_ascii=False) + "\n")
+        able = [d for d in new if d["harness"]]
+        for d, got in zip(
+            able,
+            await asyncio.gather(
+                *(test(f"r{r}-p{d['k']}", check, Harness(**d["harness"]), screen) for d in able)
+            ),
+        ):
+            d["screen"] = sum(x[field] for x in got) / len(got)
+            d["verdict"] = f"screened {d['screen']:.2f}, not among the best"
+        best = sorted(able, key=lambda d: (-d["screen"], d["k"]))[: a.best]
+        names = [(f"r{r}-base-fresh", h)] + [(f"r{r}-p{d['k']}-fresh", Harness(**d["harness"])) for d in best]
+        base, *tested = await asyncio.gather(*(test(n, check, x, fresh) for n, x in names))
+        for d, got in zip(best, tested):
+            res = d["result"] = compare(base, got, field)
+            d["verdict"] = (
+                f"{'kept' if res['pass'] else 'rejected'}, {res['a']:.2f} -> {res['b']:.2f} on fresh sessions"
             )
-            e = g["edit"]
-            says = f"{e.get('failure', '')} -> {e.get('idea', '')}"
-            verdict = (
-                "impossible"
-                if not res
-                else "kept"
-                if res["pass"]
-                else "rejected early"
-                if res.get("early")
-                else "rejected"
-            )
+        won = max((d for d in best if d["result"]["pass"]), key=lambda d: d["result"]["b"], default=None)
+        if won:
+            h = Harness(**won["harness"])
+        (folder / "harness.json").write_text(json.dumps(h.as_dict(), indent=1, ensure_ascii=False))
+        with (folder / "ledger.jsonl").open("a") as f:
+            f.writelines(json.dumps(d, ensure_ascii=False) + "\n" for d in new)
+        old += new
+        for d in new:
+            p = f" p {d['result']['p']:.3f} {dict(d['result']['stages'])}" if d.get("result") else ""
             print(
-                f"r{r} p{k} {verdict:14} "
-                + (f"{res['a']:.2f} -> {res['b']:.2f} p {res['p']:.3f} {dict(res['stages'])} " if res else "")
-                + says[:300],
+                f"r{r} p{d['k']} {d.get('verdict', 'impossible: ' + d.get('error', ''))}{p} | {steps(d['edit'])[:400]}",
                 flush=True,
             )
-            if res:
-                past.append(verdict_line(e, res))
-                if res["pass"] and (
-                    best is None or res["b"] - res["a"] > results[best]["b"] - results[best]["a"]
-                ):
-                    best = k
-        if best is not None:
-            h = got[best]["harness"]
-        (folder / "harness.json").write_text(json.dumps(h.as_dict(), indent=1, ensure_ascii=False))
-        print(
-            f"round {r}: kept {best}, {Counter(bool(x['pass']) for x in results.values())}, {time.time() - t0:.0f}s",
-            flush=True,
-        )
+        print(f"round {r}: kept {won and won['k']}, {time.time() - t0:.0f}s", flush=True)
 
 
 if __name__ == "__main__":
@@ -247,7 +239,14 @@ if __name__ == "__main__":
     p.add_argument("--proposer", default="oss")
     p.add_argument("--rounds", type=int, default=2)
     p.add_argument("--width", type=int, default=8)
-    p.add_argument("--lucks", default="1,2")
+    p.add_argument("--screen", type=int, default=2, help="sessions per start for every proposal")
+    p.add_argument(
+        "--fresh",
+        type=int,
+        default=4,
+        help="new sessions per start for the best proposals and the harness as it is",
+    )
+    p.add_argument("--best", type=int, default=2, help="proposals of a round that get fresh sessions")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--active", type=int, default=72)
     asyncio.run(main(p.parse_args()))

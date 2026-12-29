@@ -9,7 +9,7 @@ import traceback
 
 def run(stem: str) -> int:
     bad = n = 0
-    for name, fn in vars(importlib.import_module(f"tests.{stem}")).items():
+    for name, fn in list(vars(importlib.import_module(f"tests.{stem}")).items()):
         if name.startswith("test_") and callable(fn):
             n += 1
             try:
