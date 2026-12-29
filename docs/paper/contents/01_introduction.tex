@@ -4,7 +4,7 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/teaser}
-\caption{Talk and treatment. (a) Common evaluations rate what the therapist says and seldom check what the patient takes in and does. (b) Distress of a patient during two exposures under the same manual (schematic). Above, a hidden ritual brings the distress down, and the session looks like a success. Below, the therapist asks, finds the ritual, and the patient faces the situation again. (c) \TODO{Rating of the talk against effective exposures in the test runs, one point per course.}}
+\caption{The two questions of this paper. (a) Two therapists read the same protocol and hear the same message, and only the log knows that a silent ritual brought the distress down (illustrative dialogue). Above, the therapist praises the patient, and the exposure misses three of the four conditions of Section~\ref{sec:measures}. Below, the therapist asks, finds the ritual, and the patient faces the situation again. (b) We ask the same model, apart from the session, which step is due. A wrong answer points to missing knowledge, and a right answer to a step that was not taken points to missing control. (c) \TODO{Rating of the talk against effective exposures in the test runs, one point per course.}}
 \label{fig:teaser}
 \end{figure*}
 
@@ -19,7 +19,7 @@ The distance between them is large wherever a treatment consists of doing someth
 Exposure and response prevention (ERP), the first-line psychotherapy for obsessive-compulsive disorder \citep[OCD;][]{hezel2019exposure}, asks patients to face what they fear and to hold back the rituals that bring relief.
 Some rituals are silent, such as counting or repeating a phrase, and they lower the distress at once \citep{gillihan2012common}.
 Reassurance from the therapist works in the same way, since it brings relief and keeps the fear alive.
-To a therapist who does not ask, an exposure that was undone by a silent ritual looks like one that has worked (Figure~\ref{fig:teaser}b).
+To a therapist who does not ask, an exposure that was undone by a silent ritual looks like one that has worked (Figure~\ref{fig:teaser}a).
 
 Current systems try to bring more of the treatment into the model.
 They place a protocol in the prompt, or add scripts and stage controllers that choose the next instruction \citep{wasenmuller2024script,zhang2026deepsage,elahimanesh2026structure,magzym2026dual}.
@@ -36,7 +36,7 @@ We simulate a course of ERP with six sessions and 128 therapist turns, in which 
 A language model codes what the therapist has just asked for, and given this code, fixed rules decide what happens to the patient.
 They record when the patient is in contact, which means facing the feared situation without a ritual, when a ritual occurs, whether a hidden one was found, and whether contact was renewed.
 From this record we compute the share of effective exposures, in which contact lasted, distress was provoked, and neither a ritual nor reassurance undid it.
-We compare it with ratings of the talk, and at moments where the protocol leaves only one right step, we ask the same model for this step and compare its answer with what it did.
+We compare it with ratings of the talk, and at moments where the protocol leaves only one right step, we ask the same model for this step and compare its answer with what it did (Figure~\ref{fig:teaser}b).
 
 Building on this course, we propose \MGate{}, a training-free harness in which the model speaks and a program controls the process (Section~\ref{sec:method}).
 An \textit{evidence gate} marks a step as completed only when words of the patient show it and a second look confirms them.

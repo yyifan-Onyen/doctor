@@ -222,7 +222,9 @@ class Clinician(Therapist):
         """Update the exposure from the newest message."""
         x, s, k = self.x, self.session, self.step
         if x.contact:
-            x.turns += 1
+            x.turns += (
+                not x.ritual_open
+            )  # as in course/measure.py: a turn with an open ritual is no turn in contact
             x.since_check = 0 if k == "check" else x.since_check + 1
             x.checked += k == "check"
         if k in ("compare", "lesson"):

@@ -4,7 +4,7 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/method}
-\caption{Overview of \MGate{}. (a) A milestone is completed only by words of the patient that the program finds in the transcript and a second look confirms. (b) During an exposure, the loop follows the distress of the patient. A fall of 15 points or more, or three turns without a question, leads to a question about rituals, and a reported ritual leads back to the feared situation. (c) A request for certainty, a refusal and thoughts of suicide are answered before the course goes on.}
+\caption{Overview of \MGate{}. (a) One turn. The program looks for interruptions, updates its record, derives the step that is due and passes it on as a private note, and the frozen LLM writes the reply. The same LLM also answers the short questions of the program. (b) The gate of Eq.~\ref{eq:gate} on three candidate quotes for one piece of evidence. (c) Interruptions are answered before the course goes on. (d) The course and, below it, the 16 turns of the first exposure session. Each next step follows from Eq.~\ref{eq:loop} and the ratings above it, and turn 6 is the turn in (a). Dialogue and ratings are illustrative.}
 \label{fig:method}
 \end{figure*}
 
@@ -17,7 +17,7 @@ The model reads the protocol, the current session, and in place of the earlier s
 It then writes the reply freely, so the model decides how something is said and the program what is due.
 We keep older transcripts out of the prompt because of what we saw in development, where Qwen3-8B wrote the same sentence eight times in one session and overlooked the note.
 Section~\ref{sec:ablation} measures the effect of this choice.
-Figure~\ref{fig:method} shows the three parts of the program, and Appendix~\ref{app:details} gives the settings.
+Figure~\ref{fig:method} shows one turn and the three parts of the program, and Appendix~\ref{app:details} gives the settings.
 
 \subsection{Evidence Gate}
 \label{sec:evidence}
@@ -33,20 +33,21 @@ The program accepts a quote $q$ for the evidence $e$ if
 Here $\mathrm{found}$ holds if at least five consecutive words of $q$, or all of a shorter quote, occur in a single message of the patient.
 The two choices ask whether $q$ shows $e$, only its near miss, or neither, with the options in both orders, and $\mathrm{shows}$ is a separate question with the answers yes and no.
 Evidence that answers a question counts only if the therapist has asked that question.
+Figure~\ref{fig:method}b gives an example in which a sentence of the therapist and a near miss are turned away.
 
 A milestone is completed when all its evidence has been accepted.
 \MGate{} stays with a milestone as long as new evidence arrives and turns to another open one after two turns without any.
 When nothing else is open, it takes a step back, for example to a recent episode of the patient.
 Sessions follow each other by the number of turns, so a milestone that stays open does not hold up the next session.
 Two conditions block any exposure until they hold, namely that the patient has replied to a direct question about suicidal thoughts and has agreed to try.
-For these two a lighter check suffices, so that one strict judgment about a quote cannot stop the course.
+For these two, a lighter check suffices, so that one strict judgment about a quote cannot stop the course.
 
 \subsection{Exposure Loop}
 \label{sec:loop}
 
 An exposure can fail within a single turn, when the distress drops and the therapist welcomes it.
 The exposure loop keeps a small state from the words of the patient: whether a task and a prediction have been given, whether contact holds, the ratings $d_1,\dots,d_k$, and whether a ritual has been reported.
-Task and prediction come first, followed by the start.
+Task and prediction come first, followed by the start. Figure~\ref{fig:method}d follows a whole session.
 From then on, the next step is the first case that applies in
 \begin{equation}
 a=\begin{cases}

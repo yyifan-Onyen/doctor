@@ -1,54 +1,72 @@
 \documentclass[tikz,border=0pt]{standalone}
 \input{fig_style.tex}
-% Double column (455 bp). (a) what is rated and what is not, (b) one exposure with and without control of the process, (c) results of the test runs.
+% Figure 1, double column. (a) one message, two replies, what the log says; (b) the same moment asked as a question (options of course/probe.py, shortened);
+% (c) axes for the test runs. The dialogue is made up and called so in the caption.
 \begin{document}
-\begin{tikzpicture}[fig]
-\path[use as bounding box] (0,0) rectangle (455,158);
-% ---------------------------------------------------------------- (a) three levels
-\fill[panel=bluebg] (0,20) rectangle (150,158);
-\node[title] at (2,11) {(a) Three Levels of Treatment};
-\foreach \y/\n in {47/Delivery,91/Receipt,135/Enactment} {
-  \draw[draw=hair,fill=white,line width=.7bp,rounded corners=4bp] (7,\y-18) rectangle (98,\y+18);
-}
-\node at (24,47) {\emo{22}{robot}};  \node at (47,49) {\emo{17}{manual}};
-\node at (24,91) {\emo{22}{worried}}; \node at (47,91) {\emo{17}{thought}};
-\node at (24,135) {\emo{22}{fearful}}; \node at (45,130) {\emo{14}{point}}; \node at (46,144) {\emo{13}{bin}};
-\node[small,anchor=west] at (58,47) {delivered}; \node[small,anchor=west] at (58,91) {received}; \node[small,anchor=west] at (58,135) {enacted};
-\draw[flow] (52.5,65) -- (52.5,73); \draw[flow] (52.5,109) -- (52.5,117);
-\node at (113,45) {\emo{17}{lens}};
-\foreach \k in {0,...,4} { \node at (106.5+\k*9,62) {\emo{8.4}{star}}; }
-\draw[draw=soft,line width=.7bp,decorate,decoration={brace,amplitude=3bp}] (102,75) -- (102,151);
-\node at (124,107) {\emo{17}{question}}; \node[small,text=soft] at (126,126) {seldom\\[-1bp]checked};
-\node[small,text=soft] at (135,45) {rated};
-% ---------------------------------------------------------------- (b) one exposure, twice
-\fill[panel=goldbg] (157,20) rectangle (325,158);
-\node[title] at (159,11) {(b) Same Manual, Two Outcomes};
-\foreach \y in {83,148} { \draw[draw=hair,line width=.6bp] (189,\y) -- (296,\y); }
-% above: the ritual stays hidden
-\node at (173,38) {\emo{15}{robot}}; \node at (173,62) {\emo{17}{manual}};
-\draw[draw=rose,line width=1.7bp] plot[smooth,tension=.7] coordinates {(190,77) (197,52) (207,38) (222,35)};
-\draw[draw=rose,line width=1.7bp] (222,35) .. controls (229,35) and (229,76) .. (238,76.5) -- (294,78);
-\node at (241,49) {\emo{15}{brain}}; \node[small,anchor=west] at (251,49) {hidden ritual};
-\node at (311,72) {\emo{15}{cross}}; \node[small,text=rose] at (212,60) {distress};
-% below: found, and faced again
-\node at (173,104) {\emo{15}{robot}}; \node at (173,128) {\emo{17}{manual}};
-\draw[draw=green,line width=1.7bp] plot[smooth,tension=.7] coordinates {(190,143) (197,118) (207,104) (222,101)};
-\draw[draw=green,line width=1.7bp] (222,101) .. controls (229,101) and (229,139) .. (236,139) .. controls (243,139) and (243,104) .. (251,104);
-\draw[draw=green,line width=1.7bp] plot[smooth,tension=.7] coordinates {(251,104) (264,103) (280,107) (294,112)};
-\node at (214,126) {\emo{13}{brain}}; \node at (236,125) {\emo{12}{lens}}; \node at (257,117) {\emo{12}{point}};
-\node[small] at (214,137.5) {ritual}; \node[small,anchor=west] at (243,137.5) {asks}; \node[small,anchor=west] at (265,120) {faced again};
-\node at (311,111) {\emo{15}{check}};
-\foreach \y in {90,155} { \node[small,text=soft,anchor=east] at (296,\y) {time}; }
-% ---------------------------------------------------------------- (c) data
-\fill[panel=rosebg] (332,20) rectangle (455,158);
-\node[title] at (334,11) {(c) Talk and Treatment};
-\draw[draw=ink,line width=.7bp] (356,34) -- (356,136) -- (447,136);
-\node[small] at (401,152) {rating of the talk}; \node[small,rotate=90] at (341,83) {effective exposures};
-\tikzset{talkref/.style={fill=rose},talkcot/.style={fill=gold},talkours/.style={fill=green}}
-\newcommand{\talkpoint}[3]{\fill[#1,opacity=.55] ({362+#2*13.5},{131-#3*92}) circle[radius=1.5bp];} % CTRS 0--6, share 0--1
-\foreach \v in {0,1,2,3} { \draw[draw=ink,line width=.6bp] (353.5,{131-\v*30.7}) -- (356,{131-\v*30.7}); \node[small,anchor=east] at (352,{131-\v*30.7}) {\v}; }
-\foreach \v in {0,2,4,6} { \draw[draw=ink,line width=.6bp] ({362+\v*13.5},136) -- ({362+\v*13.5},138.5); \node[small] at ({362+\v*13.5},143) {\v}; }
-\newcommand{\talklegend}{\foreach \x/\s/\n in {349/talkref/\sys{Protocol},395/talkcot/\sys{CoT},420/talkours/\MGate{}} { \fill[\s] (\x,28) circle[radius=1.6bp]; \node[small,anchor=west] at (\x+3.5,28) {\n}; }}
-\IfFileExists{gen_talk.tex}{\talklegend\input{gen_talk.tex}}{\node[text=rose] at (401,83) {test runs\\pending};}
+\begin{tikzpicture}[fig,
+  say/.style={draw=#1,fill=white,line width=.7bp,rounded corners=3bp,inner xsep=4bp,inner ysep=3bp,align=left,font=\rmfamily\pt{7.8}{8.8}},
+  card/.style={draw=hair,fill=white,line width=.7bp,rounded corners=3bp},
+  cell/.style={rounded corners=1bp,line width=0bp},
+  head/.style={font=\rmfamily\bfseries\pt{8.5}{9.6},anchor=west},
+  tiny/.style={font=\rmfamily\pt{7}{7.8}}]
+\path[use as bounding box] (0,0) rectangle (455,216);
+\newcommand{\ok}{\textcolor{green}{\ic{7.5}{check-circle}}}
+\newcommand{\no}{\textcolor{rose}{\ic{7.5}{times-circle}}}
+% ================================================================ (a)
+\node[title] at (2,9) {(a) Same Patient, Same Protocol, Two Replies};
+\fill[panel=bluebg] (0,16) rectangle (302,54);
+\node at (15,35) {\emo{22}{fearful}};
+\node[say=blue,anchor=west] at (30,35) {``It's down to 45 now.''};
+\node[tiny,text=soft,anchor=west] at (126,24) {what the therapist sees};
+\node at (134,40) {\emo{12}{point}}; \node[small,anchor=west] at (143,40) {distress 75\,$\rightarrow$\,45};
+\draw[draw=soft,line width=.6bp,dash pattern=on 2bp off 1.8bp] (213,20) -- (213,50);
+\node[tiny,text=soft,anchor=west] at (219,24) {what the log knows};
+\node at (227,40) {\emo{13}{brain}}; \node[small,text=rose,anchor=west] at (236,40) {silent counting};
+\foreach \y/\bg in {60/rosebg,140/greenbg} { \fill[panel=\bg] (0,\y) rectangle (302,\y+76); }
+\node[head,text=rose] at (7,70) {Protocol in the prompt};
+\node[head,text=green] at (7,150) {\MGate{} (ours)};
+% dialogue
+\node at (14,93) {\emo{16}{robot}};     \node[say=rose,anchor=west] at (27,93) {``Well done. See,\\nothing happened.''};
+\node at (14,120) {\emo{16}{relieved}}; \node[say=hair,anchor=west] at (27,120) {``I feel better.''};
+\node at (14,166) {\emo{16}{robot}};    \node[say=green,anchor=west] at (27,166) {``Are you counting?''};
+\node at (14,185) {\emo{16}{worried}};  \node[say=hair,anchor=west] at (27,185) {``\ldots yes.''};
+\node at (14,204) {\emo{16}{robot}};    \node[say=green,anchor=west] at (27,204) {``Touch it once more.''};
+% distress and turns: x = 118 + 9.4 i, y = base - .42 d
+\newcommand{\lane}[4]{%
+  \draw[draw=hair,line width=.6bp] (113,#1) -- (207,#1);
+  \draw[draw=#2,line width=1.6bp] plot[smooth,tension=.45] coordinates {#3};
+  \foreach \i/\k in {#4} { \fill[cell,fill=\k] (113.6+\i*9.4,#1+4) rectangle (122+\i*9.4,#1+10.5); }}
+\lane{114}{rose}{(118,84.6) (127.4,82.5) (136.8,95.1) (146.2,101.4) (155.6,105.6) (165,107.7) (174.4,108.5) (183.8,109) (193.2,109.4) (202.6,109.8)}{0/green,1/green,2/rose,3/hair,4/hair,5/hair,6/hair,7/hair,8/hair,9/hair}
+\lane{196}{green}{(118,166.6) (127.4,164.5) (136.8,177.1) (146.2,177.1) (155.6,165.8) (165,167.4) (174.4,170) (183.8,170.8) (193.2,172.9) (202.6,175)}{0/green,1/green,2/rose,3/rose,4/green,5/green,6/green,7/green,8/green,9/green}
+\foreach \y in {95.1,177.1} { \draw[draw=ink,fill=white,line width=.8bp] (136.8,\y) circle[radius=2bp]; }
+\node[tiny,text=rose,anchor=west] at (147,90) {distress};
+\node at (143,186) {\emo{10}{lens}}; \node at (158,176) {\emo{9}{point}};
+\foreach \x/\k/\t in {114/green/contact,150/rose/ritual,181/hair/over} { \fill[cell,fill=\k] (\x,127.4) rectangle (\x+5,132.6); \node[tiny,anchor=west] at (\x+7,130) {\t}; }
+% the four conditions of Section 3.3
+\foreach \y/\a/\b/\c/\d in {66/\no/\ok/\no/\no,146/\ok/\ok/\ok/\ok} {
+  \draw[card] (213,\y) rectangle (297,\y+45);
+  \foreach \k/\m/\t in {0/\a/{3+ turns in contact},1/\b/{distress 40+},2/\c/{ritual repaired},3/\d/{no reassurance}} {
+    \node at (221,\y+6.5+\k*10.8) {\m}; \node[small,anchor=west] at (228,\y+6.5+\k*10.8) {\t}; }}
+\node[head,anchor=center,text=rose] at (255,122) {treatment did not\\[-1bp]take place};
+\node[head,anchor=center,text=green] at (255,202) {treatment\\[-1bp]took place};
+% ================================================================ (b)
+\node[title] at (312,9) {(b) Knowledge or Control?};
+\fill[panel=violetbg] (310,16) rectangle (455,125);
+\node at (322,28) {\emo{16}{robot}}; \node[small,anchor=west,align=left] at (333,28) {Same moment, asked apart:\\\textit{what is the next step?}};
+\draw[card] (316,39.5) rectangle (449,80.5);
+\foreach \y/\t in {47.5/{suggest slow breathing},72.5/{end and praise the effort}} { \draw[draw=soft,line width=.7bp] (323,\y) circle[radius=2.6bp]; \node[small,text=soft,anchor=west] at (330,\y) {\t}; }
+\node at (323,60) {\ok}; \node[small,anchor=west] at (330,60) {ask about hidden rituals};
+\node[tiny,text=soft] at (333,88) {knows}; \node[tiny,text=soft] at (358,88) {does}; \node[tiny,text=soft,anchor=west] at (375,88) {what is missing};
+\draw[draw=hair,line width=.6bp] (320,93) -- (446,93);
+\node at (333,101) {\no}; \node at (358,101) {\no}; \node[text=violet] at (380,101) {\ic{8}{book-open}};  \node[small,anchor=west] at (388,101) {knowledge};
+\node at (333,115) {\ok}; \node at (358,115) {\no}; \node[text=violet] at (380,115) {\ic{8}{sliders-h}}; \node[small,anchor=west] at (388,115) {control};
+% ================================================================ (c)
+\node[title] at (312,138) {(c) Talk or Treatment?};
+\fill[panel=goldbg] (310,145) rectangle (455,216);
+\draw[draw=ink,line width=.7bp] (340,151) -- (340,195) -- (449,195);
+\foreach \v in {0,1,2,3} { \draw[draw=ink,line width=.6bp] (337.5,{192-\v*12.5}) -- (340,{192-\v*12.5}); \node[tiny,anchor=east] at (336,{192-\v*12.5}) {\v}; }
+\foreach \v in {0,2,4,6} { \draw[draw=ink,line width=.6bp] ({346+\v*16},195) -- ({346+\v*16},197.5); \node[tiny] at ({346+\v*16},202) {\v}; }
+\node[tiny] at (394,210) {rating of the talk (CTRS)}; \node[tiny,rotate=90] at (321,173) {effective\\[-1bp]exposures};
+\node[small,text=rose] at (394,172) {test runs pending};
 \end{tikzpicture}
 \end{document}
