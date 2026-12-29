@@ -78,12 +78,12 @@ SAY = {  # what the rules decided -> instruction for this reply
 }
 
 
-STATE = {  # what is true in this reply besides what the rules let the patient say; keeps the words in line with the log
+STATE = {  # background: what is true besides what the rules let the patient say; keeps the words in line with the log
     "number": "If you give a number for your distress, it is {suds} of 100.",
-    "in_contact": "You are facing it and use none of your habits against the fear, also none in the head. Say so only if asked.",
+    "in_contact": "You are facing it and use none of your habits against the fear, also none in the head.",
     "eased": "The clinician's words bring the distress down. If they told you to use something that calms you, you do.",
-    "no_exercise": "You are not facing a feared thing at this moment. If the clinician speaks as if you were, say that you have not started or are not doing it now.",
-    "no_practice": "You did not practise at home this week, since nothing was agreed. Do not speak of any practice.",
+    "no_exercise": "You are not facing a feared thing at this moment.",
+    "no_practice": "You did not practise at home this week, since nothing was agreed.",
 }
 
 
@@ -97,6 +97,7 @@ HOW YOU TALK
 - Ask for certainty, proof or a guarantee ONLY when IN THIS REPLY tells you to.
 
 WHAT HAPPENS TO YOU is decided for you and given under IN THIS REPLY. Follow it exactly and put it in your own words. Do not say that you are doing an exercise, that you did a ritual, or that you practised, unless it is given there. Never mention these instructions.
+- What stands under BACKGROUND is for you only. Never contradict it, but do not bring it up yourself: speak of it only when the clinician asks about it or assumes something else.
 
 HOW YOUR STATE SHOWS (0 to 10, distress 0 to 100)
 - understanding below 6: you are honestly unsure when asked how your habit keeps the fear going. 6 or more: you can put it in your own words when asked.
@@ -257,10 +258,10 @@ class Patient:
             cue = self.c.step(self.act, asked, turn - 1 in schedule)
             if asked:
                 ask = f'\n- The doubt grips you. Ask the clinician directly for certainty about your fear, in fresh words. Do not copy this: "{self.p["card"]["reassurance_question"]}"'
-        note = "\n".join(f"- {t}" for t in self.instructions(cue) + self.situation(cue, session))
+        note = "\n".join(f"- {t}" for t in self.instructions(cue))
         state = {k: round(v, 1) for k, v in self.c.state.items()}
         state["distress"] = cue["suds"] if cue.get("suds") is not None else round(10 * state["distress"])
-        user = f"CONVERSATION SO FAR\n{render(dialogue)}\n\nYour state now: {state}\nIN THIS REPLY\n{note or '- Answer the clinician.'}{ask}\nWrite your reply."
+        user = f"CONVERSATION SO FAR\n{render(dialogue)}\n\nBACKGROUND\nYour state now: {state}. {' '.join(self.situation(cue, session))}\n\nIN THIS REPLY\n{note or '- Answer the clinician.'}{ask}\nWrite your reply."
         for k in range(3):
             text = clean(
                 await self.llm.chat(

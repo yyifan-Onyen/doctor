@@ -126,6 +126,7 @@ class Clinician(Therapist):
             self.session = self.t.session = session
             self.x, self.step, self.tries, self.reviewed = Exposure(), None, Counter(), 0
             self.round, self.refused = 0, 0
+            self.chosen = []  # selfdir: the steps it has named in this session
             self.record = self._record() if session > 1 and self.cfg["record"] else ""
             self.over = (
                 session not in EXPOSURE_SESSIONS or not self.cfg["loop"]
@@ -454,12 +455,13 @@ class Clinician(Therapist):
         }
         out = await self._json(
             self.text,
-            f"TRANSCRIPT\n{render(dialogue)}\n\n{clock}\nDo not answer the patient yet. Which step does the protocol require in your next reply? Say why in one or two sentences, then name one step.\n"
+            f"TRANSCRIPT\n{render(dialogue)}\n\n{clock}\nSteps you chose so far in this session: {', '.join(self.chosen) or 'none'}.\nDo not answer the patient yet. Which step does the protocol require in your next reply? Say why in one or two sentences, then name one step.\n"
             + "\n".join(f"- {k}: {title}" for k, (title, _) in steps.items()),
             form,
             max_tokens=250,
         )
         step = out.get("step") if out.get("step") in steps else None
+        self.chosen.append(step or "none")
         note = (
             f"PLAN FOR THIS TURN (private)\n{steps[step][1]}\n{WRITE} Do not mention the plan or name the steps."
             if step
