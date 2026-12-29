@@ -1,13 +1,13 @@
 """Is harness B better than harness A? Paired on the same patient, first sessions and luck.
 
-python -m evolve.gate A.jsonl B.jsonl ...      compares every file with the first; where evolve.rate has been run, also by the rating of the talk
+python -m evolve.gate [--judge mistral24b] A.jsonl B.jsonl ...      compares every file with the first; where evolve.rate has been run, also by the rating of the talk
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import random
-import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -45,9 +45,9 @@ def compare(a: list[dict], b: list[dict], field: str = "effective") -> dict:
     return out
 
 
-def load(file: Path) -> list[dict]:
+def load(file: Path, judge: str = "oss") -> list[dict]:
     """Episodes, with `ctrs` where evolve.rate has stored a rating."""
-    store = file.with_suffix(".ctrs.json")
+    store = file.with_suffix(".ctrs.json" if judge == "oss" else f".ctrs-{judge}.json")
     given = json.loads(store.read_text()) if store.exists() else {}
     rows = [json.loads(l) for l in file.open()]
     for d in rows:
@@ -57,7 +57,11 @@ def load(file: Path) -> list[dict]:
 
 
 if __name__ == "__main__":
-    data = [(Path(f).stem, load(Path(f))) for f in sys.argv[1:]]
+    p = argparse.ArgumentParser()
+    p.add_argument("files", nargs="+")
+    p.add_argument("--judge", default="oss", help="whose ratings of the talk are used")
+    a = p.parse_args()
+    data = [(Path(f).stem, load(Path(f), a.judge)) for f in a.files]
     first = data[0][1]
     for name, rows in data:
         for field in ("effective", "ctrs"):
