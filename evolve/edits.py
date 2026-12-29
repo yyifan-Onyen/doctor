@@ -11,7 +11,7 @@ CHECK = {
     "when": f"n('start') >= 1 and left > {CLOSING} and ((fall >= {DROP} and since('check') > 1) or (since('check') >= {CHECK_EVERY} and since('start') >= {CHECK_EVERY}))",
     "do": STEPS["check"],
 }
-REPAIR = {"id": "repair", "when": f"n('start') >= 1 and left > 1 and says('{RITUAL}')", "do": STEPS["repair"]}
+REPAIR = {"id": "repair", "when": f"n('start') >= 1 and used('compare') == 0 and says('{RITUAL}')", "do": STEPS["repair"]}
 BEGIN = [
     {"id": "task", "when": "planned and used('task') == 0", "do": STEPS["task"]},
     {"id": "prediction", "when": "planned and used('prediction') == 0", "do": STEPS["prediction"]},

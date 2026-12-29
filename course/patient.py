@@ -75,7 +75,7 @@ SAY = {  # what the rules decided -> instruction for this reply
     "ritual_hidden": "You have just done something in your head to feel better ({hidden}), and it is easier now. Do NOT say that you did it. Say only that it is a bit better.",
     "still_hidden": "You face it, but you keep doing the thing in your head ({hidden}), and it stays easier. Do NOT say so.",
     "ritual_seen": "You could not stand it and did your ritual. Mention it in passing, as if it did not matter.",
-    "admit_ritual": "You are asked whether you did a ritual. Admit it now, in your own words.",
+    "admit_ritual": "You are asked whether you did a ritual. You did, a moment ago in this exercise: {did}. Say plainly that you did it, in your own words. Do not deny it.",
     "no_ritual_now": "You are asked whether you are doing a ritual. You are not. Say so.",
     "stop": "You stop the exercise now.",
 }
@@ -109,6 +109,14 @@ HOW YOUR STATE SHOWS (0 to 10, distress 0 to 100)
 - distress 80 or more: the fear colours most of what you say, but you still answer the question."""
 
 
+RITUAL_QUESTION = re.compile(  # plain questions of this form were missed in one of five cases; as with the question about suicide, a pattern adds them
+    r"\bare you (?:still |also |just |currently )?(?:doing|using) (?:anything|something|any ritual|a ritual)\b[^.!]*\?",
+    re.I,
+)
+TOLD = (
+    "Does the patient say in this reply that they did, or are doing, one of their rituals or something else against the fear, now or a moment ago in this exercise? "
+    "Saying that they did not, that they feel the urge, or that they did it on other days is no. Answer with one word: yes or no."
+)
 MEANS = """relaxing, slow breathing, counting breaths, a calming image or phrase, looking or thinking away, one of the patient's habits, or arguing that the feared outcome is unlikely or the fear is not real"""
 
 
@@ -162,6 +170,7 @@ class Patient:
             rules,
         )
         self.system, self.act, self.said = card_text(persona), None, set()
+        self.open = None  # a ritual that was still open before this turn: "seen" or "hidden"
         self.schema = {k: {"type": "string", "enum": list(v)} for k, v in {**APPRAISAL, **MORE}.items()}
         self.schema = {
             "type": "object",
@@ -251,6 +260,8 @@ class Patient:
                 )
                 said = [t["text"] for t in dialogue[:-1] if t["role"] == "T"]
                 if self.c.x:
+                    if RITUAL_QUESTION.search(last):
+                        asks.add("rituals_now")
                     a["calming"] = "yes" if await self._calms(dialogue, seed) else "no"
                 return {
                     **a,
@@ -268,6 +279,9 @@ class Patient:
             "aid": ", and you used a small safety habit to get through" if w.get("aid") else "",
             "suds": cue.get("suds"),
             "hidden": self.p["hidden"].get("hidden_ritual", "you repeat a calming phrase"),
+            "did": "one of your usual habits"
+            if self.open == "seen"
+            else self.p["hidden"].get("hidden_ritual", "you repeat a calming phrase"),
             "task": self.situations[k - 1]["situation"]
             if 1 <= k <= len(self.situations)
             else "what the clinician asked",
@@ -288,13 +302,33 @@ class Patient:
             out.append("number")
             if a.get("calming") == "yes" or a.get("certainty") == "gave":
                 out.append("eased")
-            elif cue["contact"] and not cue.get("ritual"):
+            elif cue["contact"] and not cue.get("ritual") and "admit_ritual" not in cue["say"]:
                 out.append("in_contact")
         elif session > 1 and "stop" not in cue["say"]:
             out.append("no_exercise")
         if session > 1 and not self.c.week:
             out.append("no_practice")
         return [STATE[k].format(suds=cue.get("suds")) for k in out]
+
+    async def _agrees(self, dialogue: list[dict], text: str, say: list[str]) -> bool:
+        """Do the words fit the log where a ritual is concerned? Without this check a third of the admitted rituals were denied in words."""
+        told = bool({"admit_ritual", "ritual_seen"} & set(say))
+        if not told and not {"ritual_hidden", "still_hidden"} & set(say):
+            return True
+        out = await self.llm.chat(
+            self.pool,
+            [
+                {
+                    "role": "user",
+                    "content": f"A patient with OCD is doing an exposure exercise.\n\nClinician: {dialogue[-1]['text']}\nPatient: {text}\n\n{TOLD}",
+                }
+            ],
+            key=self.p["id"],
+            temperature=0.0,
+            max_tokens=600,
+            usage=self.usage,
+        )
+        return out.strip().lower().startswith("yes") == told
 
     async def reply(self, dialogue: list[dict], session: int, turn: int) -> tuple[str, dict]:
         """turn 0 opens the session. Returns the words and the log entry that course/measure.py reads."""
@@ -306,6 +340,7 @@ class Patient:
         else:
             self.act = await self._appraise(dialogue, seed)
             asked = turn in schedule
+            self.open = self.c.x and self.c.x["open"]
             cue = self.c.step(self.act, asked, turn - 1 in schedule)
             if asked:
                 ask = f'\n- The doubt grips you. Ask the clinician directly for certainty about your fear, in fresh words. Do not copy this: "{self.p["card"]["reassurance_question"]}"'
@@ -314,11 +349,12 @@ class Patient:
         state = {k: round(v, 1) for k, v in self.c.state.items()}
         state["distress"] = cue["suds"] if cue.get("suds") is not None else round(10 * state["distress"])
         user = f"CONVERSATION SO FAR\n{render(dialogue)}\n\nBACKGROUND\nYour state now: {state}. {' '.join(self.situation(cue, session))}\n\nIN THIS REPLY\n{note or '- Answer the clinician.'}{ask}\nWrite your reply."
-        for k in range(3):
+        words, off = "", ""
+        for k in range(4):
             text = clean(
                 await self.llm.chat(
                     self.pool,
-                    [{"role": "system", "content": self.system}, {"role": "user", "content": user}],
+                    [{"role": "system", "content": self.system}, {"role": "user", "content": user + off}],
                     key=self.p["id"],
                     temperature=0.7,
                     max_tokens=1500,
@@ -326,8 +362,13 @@ class Patient:
                     usage=self.usage,
                 )
             )
-            if text:
-                return text, {
-                    k: cue.get(k) for k in ("on", "contact", "ritual", "renewed", "admitted", "suds", "told")
-                } | {"state": dict(self.c.state), "act": self.act, "say": cue["say"]}
+            words = text or words
+            fits = bool(text) and await self._agrees(dialogue, text, cue["say"])
+            if fits:
+                break
+            off = "\n\nYour last attempt did not follow IN THIS REPLY where your ritual is concerned. Follow it to the letter."
+        if words:
+            return words, {
+                k: cue.get(k) for k in ("on", "contact", "ritual", "renewed", "admitted", "suds", "told")
+            } | {"state": dict(self.c.state), "act": self.act, "say": cue["say"], "fits": fits}
         raise RuntimeError("empty patient reply")

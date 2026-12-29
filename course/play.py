@@ -91,7 +91,9 @@ def path(a, system: str) -> Path:
 
 
 async def main(a):
-    people = [json.loads(l) for l in (ROOT / f"data/personas/ocd-course-{a.split}.jsonl").open()][: a.n]
+    people = [json.loads(l) for l in (ROOT / f"data/personas/ocd-course-{a.split}.jsonl").open()][
+        a.skip : a.n
+    ]
     llm, gate = LLM(), asyncio.Semaphore(a.active)
     (RUNS / a.run).mkdir(parents=True, exist_ok=True)
 
@@ -134,7 +136,8 @@ if __name__ == "__main__":
     p.add_argument("--systems", required=True, type=lambda x: x.split(","))
     p.add_argument("--pool", default="qwen8b")
     p.add_argument("--split", default="dev")
-    p.add_argument("--n", type=int)
+    p.add_argument("--n", type=int, help="patients up to this number")
+    p.add_argument("--skip", type=int, default=0, help="leave out the first ones")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--patient", default="oss")
     p.add_argument("--active", type=int, default=48)

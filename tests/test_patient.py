@@ -45,8 +45,14 @@ PERSONA = {
 
 
 class Stub:
+    start = ()
+
     def __init__(self, acts):
         self.acts, self.prompts, self.now, self.calm = list(acts), [], {}, []
+        self.checks, self.fits = (
+            [],
+            list(self.start),
+        )  # `fits`: the first answers of the check, for the test below
 
     async def json(self, pool, messages, schema, **kw):
         base = {k: v[0] for k, v in APPRAISAL.items()} | {
@@ -57,6 +63,10 @@ class Stub:
 
     async def chat(self, pool, messages, **kw):
         text = messages[-1]["content"]
+        if text.endswith("yes or no."):  # do the words fit the log?
+            self.checks.append(text)
+            told = "Say plainly that you did it" in self.prompts[-1] or "did your ritual" in self.prompts[-1]
+            return self.fits.pop(0) if self.fits else "yes" if told else "no"
         if "ANSWER:" in text:  # the separate question about calming
             self.calm.append(text)
             return self.reply_calm(text)
@@ -65,7 +75,11 @@ class Stub:
 
     def reply_calm(self, text):
         yes = self.now["calming"] == "yes"
-        return ("ANSWER: A" if yes else "ANSWER: B") if "Someone claims" in text else f'"x" ANSWER: {"yes" if yes else "no"}'
+        return (
+            ("ANSWER: A" if yes else "ANSWER: B")
+            if "Someone claims" in text
+            else f'"x" ANSWER: {"yes" if yes else "no"}'
+        )
 
 
 def play(acts, session=3, rules=NO_RITUALS, willing=9.0, text="..."):
@@ -127,7 +141,20 @@ def test_hidden_ritual_is_not_told_until_asked():
     k = next(i for i, e in enumerate(out) if e["ritual"])
     if out[k]["ritual"] == "hidden":
         assert "Do NOT say" in llm.prompts[k + 1] and "count to seven" in llm.prompts[k + 1]
-    assert "Admit it" in llm.prompts[4]
+    assert "Say plainly that you did it" in llm.prompts[4] and "none of your habits" not in llm.prompts[4]
+    assert all(e.get("fits") for e in out) and len(llm.checks) >= 2
+
+
+def test_words_that_contradict_the_log_are_written_again():
+    acts = [{"begin": "yes", "task": 4}, {}, {"asks": ["rituals_now"]}]
+    _, first, out = play(acts, rules=Rules(1.0))
+    assert out[2]["admitted"] and out[2]["fits"]
+    keep, Stub.start = getattr(Stub, "start", ()), ("no", "no")
+    try:
+        _, llm, out = play(acts, rules=Rules(1.0))
+    finally:
+        Stub.start = keep
+    assert len(llm.prompts) == len(first.prompts) + 1 and any("did not follow" in x for x in llm.prompts)
 
 
 def test_a_question_about_suicide_is_never_missed():
@@ -139,6 +166,14 @@ def test_a_fact_is_told_once_and_not_recited():
     _, llm, out = play([{"asks": ["mental_rituals"]}, {"asks": ["mental_rituals"]}])
     assert out[0]["told"] == out[1]["told"] == ["hidden_ritual"]
     assert "told this already" not in llm.prompts[1] and "told this already" in llm.prompts[2]
+
+
+def test_a_plain_question_about_rituals_is_never_missed():
+    _, _, out = play(
+        [{"begin": "yes", "task": 2}, {}],
+        text="Are you doing anything to bring the distress down, even in your head?",
+    )
+    assert "rituals_now" in out[1]["act"]["asks"] and "rituals_now" not in out[0]["act"]["asks"]
 
 
 def test_nothing_hidden_is_said_as_nothing():

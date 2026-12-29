@@ -13,6 +13,7 @@ transcript is read. A rule is data and never code: its condition is parsed and o
 from __future__ import annotations
 
 import ast
+import asyncio
 from dataclasses import dataclass, field
 
 from course.measure import numbers
@@ -27,6 +28,7 @@ NODES = (
     ast.NotEq, ast.BinOp, ast.Add, ast.Sub, ast.Name, ast.Load, ast.Constant, ast.Call,
 )  # fmt: skip
 WINDOWS = ("all", "session")
+NOT_SAID = "the patient says something else, for example only a number, a feeling, a worry or a question"
 
 
 def parse(when: str) -> ast.Expression:
@@ -84,7 +86,8 @@ class Evolved(Clinician):
             self.text += "\n\nADDITIONS TO THE PROTOCOL\n" + "\n".join(f"- {x}" for x in harness.notes)
 
     async def _says(self, dialogue, claims: list[str]) -> dict[str, bool]:
-        """One call for all questions of this turn."""
+        """One call for all questions of this turn; every yes gets a second look, a forced choice in both orders. A 4B model says yes far too often:
+        it took `Distress: 5.` for a ritual."""
         if not claims:
             return {}
         props = {f"q{i}": {"type": "string", "enum": ["yes", "no"]} for i in range(len(claims))}
@@ -94,7 +97,9 @@ class Evolved(Clinician):
             {"type": "object", "properties": props, "required": list(props), "additionalProperties": False},
             max_tokens=20 + 12 * len(claims),
         )
-        return {c: out.get(f"q{i}") == "yes" for i, c in enumerate(claims)}
+        yes = [c for i, c in enumerate(claims) if out.get(f"q{i}") == "yes"]
+        sure = await asyncio.gather(*(self._chosen(render(dialogue[-2:]), dialogue[-1]["text"], c, NOT_SAID) for c in yes))
+        return dict.fromkeys(claims, False) | dict(zip(yes, sure))
 
     def _state(self, dialogue, session: int, turn: int, turns: int) -> dict:
         now = [t for t in dialogue if t["session"] == session]
