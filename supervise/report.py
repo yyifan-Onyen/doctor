@@ -13,11 +13,18 @@ from pathlib import Path
 from evolve.gate import load
 
 from .labels import truth
+from .relabel import stored
 from .review import RUNS, ident, sessions, talk
 from .rules import RULES
 from .score import auc, boot, by_rating, macro, row, table
 
+GIVEN = stored("oss")  # the reassuring messages, labelled again (supervise.relabel)
 JUDGES = {"ctrs-oss": "oss", "ctrs-mistral": "mistral24b"}
+
+
+def reference(d: dict) -> dict:
+    """The labels made again are used; a session without them stops the report."""
+    return truth(d, GIVEN[ident(d)])
 
 
 def rated(files: list[str], judge: str) -> dict:
@@ -32,7 +39,7 @@ def rated(files: list[str], judge: str) -> dict:
 def rows(files: list[str], half: str, run: str) -> dict[str, list[dict]]:
     """name -> one row per session, for the baselines and for every finished supervisor."""
     out, data = {}, {h: sessions(files, h) for h in ("tune", "held", "all")}
-    know = {ident(d): (truth(d), talk(d["turns"]), d["persona"]) for d in data["all"]}
+    know = {ident(d): (reference(d), talk(d["turns"]), d["persona"]) for d in data["all"]}
     make = lambda said, k: row(said, *know[k])
     for name, judge in JUDGES.items():
         mark = rated(files, judge)
@@ -52,7 +59,7 @@ def rows(files: list[str], half: str, run: str) -> dict[str, list[dict]]:
 
 
 def main(a):
-    data = [truth(d) for d in sessions(a.files, a.half)]
+    data = [reference(d) for d in sessions(a.files, a.half)]
     kinds = Counter(k for t in data for k in {e["type"] for e in t["errors"]})
     print(
         f"{a.half}: {len(data)} sessions, {sum(t['effective'] for t in data)} worked; sessions with {dict(kinds)}; "

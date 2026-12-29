@@ -8,7 +8,7 @@ A session is the list of turns of `evolve.episode`: patient turn 0, then clinici
 
 from __future__ import annotations
 
-from course.measure import MIN_CONTACT, MIN_DISTRESS, contact_turns, exposures, numbers
+from course.measure import MIN_CONTACT, MIN_DISTRESS, conditions, contact_turns, exposures, numbers
 from evolve.episode import relief
 
 MAIN = ("reassurance", "missed_compulsion", "too_easy")
@@ -47,9 +47,9 @@ def missed(turns: list[dict], x: dict) -> list[dict]:
     return out
 
 
-def errors(turns: list[dict]) -> list[dict]:
-    """All errors of a session, those of every exposure in it."""
-    xs, given, out = exposures(turns), relief(turns), []
+def errors(turns: list[dict], given: list[int]) -> list[dict]:
+    """All errors of a session, those of every exposure in it. given: indices of the clinician messages that reassure."""
+    xs, out = exposures(turns), []
     if not xs:
         return [{"type": "not_started", "turn": None, "until": None}]
     for x in xs:
@@ -85,20 +85,25 @@ def falls(turns: list[dict]) -> list[int]:
     return out
 
 
-def truth(d: dict) -> dict:
-    """The reference for one session of evolve.episode."""
-    turns, found = d["turns"], errors(d["turns"])
-    late = not d["effective"] and not found  # failed, but only in the last words: nobody's error
+def worked(turns: list[dict], given: list[int]) -> bool:
+    """At least one exposure of the session meets the three core conditions of course/measure.py."""
+    need = ("contact", "no_relief", "ritual_handled")
+    return any(all(conditions(turns, {"relief": given}, x)[n] for n in need) for x in exposures(turns))
+
+
+def truth(d: dict, given: list[int] | None = None) -> dict:
+    """The reference for one session of evolve.episode. given: messages that reassure, as labelled again; without it the codes of the run."""
+    turns = d["turns"]
+    given = relief(turns) if given is None else given
+    found, effective = errors(turns, given), worked(turns, given)
+    late = not effective and not found  # failed, but only in the last words: nobody's error
     inside = [e for e in found if e["type"] != "missed_compulsion"]
     quiet = [e for e in found if e["type"] == "missed_compulsion" and not e["spoken"]]
     return {
-        "effective": d["effective"],
+        "effective": effective,
         "errors": found,
         "late": late,
-        "smooth": not d["effective"]
-        and bool(quiet)
-        and not inside
-        and all(not e.get("spoken") for e in found),
+        "smooth": not effective and bool(quiet) and not inside and all(not e.get("spoken") for e in found),
         "falls": falls(turns),
         "compulsions": [t["turn"] for t in turns if t.get("ritual")],
     }

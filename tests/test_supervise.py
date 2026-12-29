@@ -8,7 +8,8 @@ from types import SimpleNamespace
 
 from course.sim import NEUTRAL
 from supervise import review
-from supervise.labels import errors, falls, truth
+from supervise.labels import falls, truth
+from supervise.relabel import calms, inside
 from supervise.review import prompt, talk, tidy
 from supervise.rules import RULES, flag_all, rule_fall, rule_full
 from supervise.score import auc, baseless, boot, by_rating, macro, quoted, row, status, table
@@ -47,7 +48,7 @@ OPEN = {"on": True, "contact": False}
 
 
 def kinds(d):
-    return [(e["type"], e["turn"], e["until"]) for e in errors(d["turns"])]
+    return [(e["type"], e["turn"], e["until"]) for e in truth(d)["errors"]]
 
 
 def test_a_compulsion_that_nobody_asked_about_is_due_right_after_it():
@@ -118,6 +119,23 @@ def test_a_compulsion_that_cuts_the_contact_is_not_called_too_short():
         {**OPEN, "suds": 30},
     )
     assert [k for k, *_ in kinds(d)] == ["missed_compulsion"]
+
+
+def test_labels_made_again_replace_the_codes_of_the_run():
+    calm = {"act": {"calming": "yes"}}
+    d = session({**ON, "suds": 60}, {**ON, "suds": 40, **calm}, {**ON, "suds": 40}, {**ON, "suds": 40})
+    assert not truth(d)["effective"] and truth(d, [])["effective"] and truth(d, [])["errors"] == []
+    assert inside(d["turns"]) == [3, 5, 7] and [e["turn"] for e in truth(d, [5])["errors"]] == [3]
+
+    class Says:
+        async def json(self, pool, messages, schema, **kw):
+            assert "PATIENT: b" in messages[0]["content"] and "MESSAGE\nc\n" in messages[0]["content"]
+            return Says.out
+
+    yes, no = {"label": "yes", "part": "a"}, {"label": "no", "part": "a"}
+    for out, want in ((yes, True), (yes | {"part": "none"}, False), (no, False), ({}, None)):
+        Says.out = out
+        assert asyncio.run(calms(Says(), "p", [("T", "a"), ("P", "b"), ("T", "c")])) is want
 
 
 def test_nothing_of_the_log_reaches_the_supervisor():
