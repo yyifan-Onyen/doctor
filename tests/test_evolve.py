@@ -131,6 +131,11 @@ def test_the_gate_needs_more_than_luck():
     one = [row(p, k, p == "a") for p in "abcdefgh" for k in (1, 2)]
     assert compare(a, good)["pass"] and not compare(a, a)["pass"] and not compare(a, one)["pass"]
     assert not compare(a, [d | {"relief_turns": 2} for d in good])["pass"]
+    talk = lambda rows, x: [d | {"ctrs": x} for d in rows]
+    assert (
+        compare(talk(a, 3.0), talk(a, 3.4), "ctrs")["pass"]
+        and not compare(talk(a, 3.0), talk(good, 3.0), "ctrs")["pass"]
+    )
     assert (
         signflip({p: [1.0] for p in "abcdefgh"})
         < 0.01

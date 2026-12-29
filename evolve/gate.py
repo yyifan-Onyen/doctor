@@ -24,18 +24,19 @@ def signflip(groups: dict[str, list[float]], n: int = 20000) -> float:
     return (1 + sum(sum(x * r.choice((-1, 1)) for x in m) >= seen - 1e-12 for _ in range(n))) / (n + 1)
 
 
-def compare(a: list[dict], b: list[dict]) -> dict:
+def compare(a: list[dict], b: list[dict], field: str = "effective") -> dict:
+    """`field` is what decides: whether the exposure was effective, or the rating of the talk (`ctrs`)."""
     key = lambda d: (d["start"], d["luck"])
     A, B = {key(d): d for d in a}, {key(d): d for d in b}
     both = sorted(A.keys() & B.keys())
     by = defaultdict(list)
     for k in both:
-        by[A[k]["persona"]].append(B[k]["effective"] - A[k]["effective"])
+        by[A[k]["persona"]].append(B[k][field] - A[k][field])
     mean = lambda D, f: sum(float(D[k][f]) for k in both) / len(both)
     out = {
-        "n": len(both), "patients": len(by), "a": mean(A, "effective"), "b": mean(B, "effective"),
-        "won": sum(B[k]["effective"] > A[k]["effective"] for k in both),
-        "lost": sum(B[k]["effective"] < A[k]["effective"] for k in both),
+        "n": len(both), "patients": len(by), "a": mean(A, field), "b": mean(B, field),
+        "won": sum(B[k][field] > A[k][field] for k in both),
+        "lost": sum(B[k][field] < A[k][field] for k in both),
         "p": signflip(by),
         "guards": {f: mean(B, f) - mean(A, f) for f in MARGIN},
         "stages": Counter(B[k]["stage"] for k in both),

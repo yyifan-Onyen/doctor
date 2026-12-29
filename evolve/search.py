@@ -22,6 +22,7 @@ from .episode import RUNS, STAGES, run, starts
 from .gate import compare
 from .harness import Harness
 from .propose import FORM, SCHEMA, SIGNALS, apply, diagnosis, prompt
+from .rate import rated
 
 SHOWN = 3  # sessions per proposal
 TRIES = 3  # answers per proposal until one is a possible edit
@@ -119,23 +120,23 @@ async def main(a):
         flush=True,
     )
     log = lambda row: (folder / "ledger.jsonl").open("a").write(json.dumps(row, ensure_ascii=False) + "\n")
-    h, past = Harness(), []
+    h, past, field = Harness(), [], "ctrs" if a.signal == "ctrs" else "effective"
+
+    async def test(name, some, harness, k):
+        """Sessions of one harness; for the `ctrs` signal also their ratings, which then decide as well."""
+        rows = await run(llm, folder / name, some, harness, a.pool, k, a.seed, gate)
+        return await rated(llm, folder / name, rows, gate) if field == "ctrs" else rows
+
     for r in range(a.rounds):
         rows, base = await asyncio.gather(
-            run(llm, folder / f"r{r}-train.jsonl", train, h, a.pool, lucks[:1], a.seed, gate),
-            run(llm, folder / f"r{r}-check.jsonl", check, h, a.pool, lucks, a.seed, gate),
+            test(f"r{r}-train.jsonl", train, h, lucks[:1]), test(f"r{r}-check.jsonl", check, h, lucks)
         )
         got = await asyncio.gather(
             *(propose(llm, h, a.signal, rows, byname, past, a, k) for k in range(a.width))
         )
         ok = [(k, g) for k, g in enumerate(got) if g["harness"]]
-        tested = await asyncio.gather(
-            *(
-                run(llm, folder / f"r{r}-p{k}.jsonl", check, g["harness"], a.pool, lucks, a.seed, gate)
-                for k, g in ok
-            )
-        )
-        results, best = dict(zip((k for k, _ in ok), (compare(base, t) for t in tested))), None
+        tested = await asyncio.gather(*(test(f"r{r}-p{k}.jsonl", check, g["harness"], lucks) for k, g in ok))
+        results, best = dict(zip((k for k, _ in ok), (compare(base, t, field) for t in tested))), None
         for k, g in enumerate(got):
             res = results.get(k)
             log(
@@ -158,7 +159,7 @@ async def main(a):
                 flush=True,
             )
             if res:
-                past.append(f"{says} Result: {round(100 * (res['b'] - res['a']))} points, {verdict}.")
+                past.append(f"{says} Result: {res['a']:.2f} -> {res['b']:.2f}, {verdict}.")
                 if res["pass"] and (
                     best is None or res["b"] - res["a"] > results[best]["b"] - results[best]["a"]
                 ):
