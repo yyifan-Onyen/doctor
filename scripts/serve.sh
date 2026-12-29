@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Start / stop / list the local vLLM servers of the milestone-harness study (setsid + nohup, no tmux window).
 #
-#   bash scripts/serve.sh up NAME        start server NAME from configs/stack.tsv; GPU=6 UTIL=0.25 in front override its card and memory share;
+#   bash scripts/serve.sh up NAME        start server NAME from configs/stack.tsv (frozen) or configs/stack-supervise.tsv; GPU=6 UTIL=0.25 in front override its card and memory share;
 #                                        OFFLOAD=160 also keeps up to 160 GiB of cached prompts in host memory (long courses, many at a time)
 #   bash scripts/serve.sh down NAME      stop it (only the recorded pid is touched)
 #   bash scripts/serve.sh keep NAME      start it again whenever its recorded pid is gone (same settings in front as for up); ends after `down`
@@ -17,7 +17,7 @@ LOGDIR=$ROOT/runs/servers
 mkdir -p "$LOGDIR"
 ALLOWED=",4,5,6,7,"
 
-row() { awk -F'\t' -v n="$1" '$1==n' configs/stack.tsv; }
+row() { awk -F'\t' -v n="$1" '$1==n' configs/stack.tsv configs/stack-supervise.tsv; }
 
 case "${1:-}" in
   up)
@@ -63,6 +63,6 @@ case "${1:-}" in
       st=down; [[ -f $LOGDIR/$name.pid ]] && kill -0 "$(cat "$LOGDIR/$name.pid")" 2>/dev/null && st=loading
       curl -sf "http://127.0.0.1:$port/v1/models" >/dev/null 2>&1 && st=ready
       printf '%-12s :%s %s\n' "$name" "$port" "$st"
-    done < configs/stack.tsv ;;
+    done < <(cat configs/stack.tsv configs/stack-supervise.tsv) ;;
   *) sed -n 2,10p "$0"; exit 2 ;;
 esac

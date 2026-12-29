@@ -15,9 +15,9 @@ import time
 from pathlib import Path
 
 from course.flow import exposure_text
-from mgate.llm import LLM
 
 from .labels import TYPES
+from .models import LLM
 
 RUNS = Path("/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/runs/supervise")
 HALF = {
