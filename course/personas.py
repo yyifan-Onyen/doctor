@@ -47,7 +47,8 @@ OTHER = (  # one other condition per patient, drawn by the program; common ones 
 )
 S = {"type": "string"}
 FIRE = r"(stove|oven|burner|hob|gas|iron|candle|kettle|heater)"
-UNSAFE = re.compile(  # heat or gas left on; the model that reviews the tasks let some of these pass
+UNSAFE = re.compile(  # driving, and heat or gas left on; the model that reviews the tasks let some of these pass
+    r"(?<!without )\bstart(s|ing)? (the|his|her|their|your) (engine|car)\b|\bdriv(e|es|ing) (the|his|her|their|your) car (forward|around|to|down|back)|"
     rf"\bturn(ing)?\s+on\b[^.;]{{0,25}}\b{FIRE}\b|\bturn(ing)?\b[^.;]{{0,25}}\b{FIRE}\b[^.;]{{0,12}}\bon\b|\b{FIRE}\b[^.;]{{0,25}}\b(is|still|running|left) on\b"
     rf"|\bwithout turning\b[^.;]{{0,25}}\b{FIRE}\b[^.;]{{0,20}}\boff\b|\bleav(e|ing)\b[^.;]{{0,15}}\b{FIRE}\b[^.;]{{0,8}}\bon\b|\bconfirming the flame\b",
     re.I,
@@ -194,7 +195,7 @@ async def faults(llm, c: dict, key: str, seed: int) -> dict[int, str]:
         if LONG.search(t):
             why.append("It takes too long.")
         if UNSAFE.search(t):
-            why.append("It leaves heat, gas or a flame on.")
+            why.append("It is dangerous: driving, or heat, gas or a flame left on.")
         if why:
             bad[i] = " ".join(why)
     return bad

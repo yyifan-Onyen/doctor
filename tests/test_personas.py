@@ -14,11 +14,13 @@ def test_dangerous_or_long_tasks_are_refused():
         "Leave the house for a short walk without turning the oven knob back to 'off'.",
         "Turn on the oven, set the timer, and sit in the hallway until it beeps.",
         "Leave the kitchen while the kettle is still on for five minutes",
+        "Start the engine and drive the car forward a few meters without looking at any mirrors.",
     ):
         assert UNSAFE.search(t), t
     for t in (
         "Turn off the stove, walk out of the kitchen, and sit on the couch for two minutes",
         "Turn the stove off once and leave the kitchen without looking back.",
+        "Sit in his car in the driveway and imagine driving the route, without starting the engine.",
         "Turn on the outdoor faucet for a quick rinse without the usual five taps.",
         "Touch the kitchen bin lid, then your phone, without washing afterward.",
     ):
