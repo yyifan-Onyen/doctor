@@ -21,7 +21,7 @@
 
 ## 2. 已有工作与空白
 
-**E0 已查完（2026-12-29 04:15），结论：可以做，新意较窄。** 逐篇的核对、抽查的原文和检索范围见 [related-work.md](../docs/design/supervise/related-work.md)。
+**E0 已查完（2026-12-29 04:11），结论：可以做，新意较窄。** 逐篇的核对、抽查的原文和检索范围见 [related-work.md](../docs/design/supervise/related-work.md)。
 
 - 没有找到用“患者做了但没说出口”的行为来检查督导的研究。最接近的两篇各做了一半：[MyMentorLLM](https://arxiv.org/abs/2607.25667) 用患者的真实诊断给受训者打分；[MedConceal](https://arxiv.org/abs/2604.08788) 用模拟患者的内部状态给医生打分。
 - 没有找到针对强迫症暴露治疗的 AI 督导。强迫症虚拟患者、暴露治疗的练习工具都已经有了。
