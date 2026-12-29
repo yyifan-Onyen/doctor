@@ -1,17 +1,12 @@
 \begin{abstract}
-In exposure-based therapy for obsessive-compulsive disorder (OCD), a step is complete when the patient shows something: that they see how a ritual keeps the fear going, or that they agree to face a feared situation.
-A large language model (LLM) in the role of the therapist can lose sight of this.
-It may treat its own explanation as the patient's progress, and it may reassure a patient who keeps asking whether something bad will happen.
-We study \MGate{}, a training-free harness around a frozen LLM.
-A milestone table splits each treatment step into evidence items.
-An item counts only when the patient's own words are found in the transcript and a separate check confirms that they show the item.
-The resulting record sets the next goal and keeps treatment actions closed until earlier steps are met.
-On simulated treatment courses for OCD and panic disorder, we compare \MGate{} with four prompting baselines, three of which get the same table as text, and a checklist control.
-\MGate{} does not meet the condition that we had set for success.
-In both disorders, with Qwen3-4B and Qwen3-8B, it gathers patient evidence for more treatment steps than the same table in a prompt, with or without self-correction, and our main judge finds fewer turns that reassure or support rituals.
-Over chain-of-thought prompting, the gain in steps is significant in only one of four settings.
-For OCD only, and in an unplanned comparison, more patients say how rituals keep the fear going (29 and 21 of 64, against at most 9 with any baseline or control), but some may echo the clinician.
-In ablations on OCD with the larger model, over half of the gain in steps is lost without patient quotes; closing actions and checking the draft have no measurable effect.
-The price is five to six times the model calls of chain-of-thought prompting and, in the same setting, sessions that the main judge rates lower.
-Patients and judges are LLMs, so clinical benefit is unknown.
+Large language models (LLMs) now act as therapists, and they are mostly judged by how good their replies sound.
+Treatment research asks for more, because what a therapist delivers must also be received and carried out by the patient.
+Exposure and response prevention (ERP) for obsessive-compulsive disorder (OCD) makes this difference visible.
+A fluent session changes nothing if the patient never faces the feared situation, or cancels it with a ritual in the head that nobody asked about.
+In this work, we ask whether the treatment takes place when an LLM holds the whole protocol.
+We build a simulated ERP course of six sessions in which exposures are carried out during the session.
+Fixed rules decide what the patient does and record contact, hidden rituals and their repair, so that an exposure is judged by what happened and not by how it was described.
+We then propose \MGate{}, a training-free harness that takes the control of the process out of the model.
+Its evidence gate advances the treatment only on confirmed words of the patient, and its exposure loop decides when to stay, when to ask about rituals and when to face the situation again.
+\TODO{Results of the test runs: effective exposures per system, their relation to ratings of the talk, knowing against doing, and \MGate{} against the same protocol in a prompt.}
 \end{abstract}

@@ -1,5 +1,6 @@
-"""Clinician systems of version 2. All of them use one frozen model, see the same transcript and read the same protocol text, exposure steps included.
+"""Clinician systems of version 2. All of them use one frozen model and see the same transcript; all but `vanilla` read the same protocol text, exposure steps included.
 
+vanilla     role, course and the aim of each session, but no protocol
 protocol    the protocol as a prompt
 cot         protocol, and a written private analysis before every reply
 mgate       protocol, and control of the process: the patient's own words, confirmed by a second look, decide which step is open; situations
@@ -27,7 +28,7 @@ VARIANTS = {
     "a_noverify": {"verify": False},
     "a_noevent": {"events": False},
 }
-SYSTEMS = ("protocol", "cot", *VARIANTS)
+SYSTEMS = ("vanilla", "protocol", "cot", *VARIANTS)
 REVIEW_TURNS = 4  # at most this many turns of a session on last week's practice before the exposure
 TRIES = 2  # a step that prepares or closes an exposure is asked for at most this often
 HANDOVER = (

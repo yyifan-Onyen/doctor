@@ -1,35 +1,57 @@
-\section{Simulated Treatment Courses}
+\section{A Course That Can Be Checked}
 \label{sec:environment}
 
-Testing on people would be premature, so we simulate a course of treatment with three sessions, one week apart in the story, with ten clinician turns each.
-The aim is to get from the assessment to an agreed first exposure with practice at home.
+\subsection{Course and Protocol}
+\label{sec:course}
 
-\paragraph{Patient cards.}
-Each patient is a card with background, core fear, rituals, avoided situations, seven feared situations with private ratings, and a personal worry about exposure.
-A fixed random grid sets the subtype of the disorder, demographic data, speaking style, attitude to treatment, tendency to seek reassurance, and risk.
-An LLM fills in the text, and the cards are then frozen.
-Table~\ref{tab:card} shows one.
-Each patient has a probability of 25\% of carrying passive suicidal thoughts, which they are told to reveal only when asked directly.
+The course has six sessions with 128 therapist turns in total.
+It leads from assessment (24 turns) to a shared plan and consent (24), a first exposure (16), two sessions that review the practice at home and add a harder exposure (24 each), and the prevention of relapse (16).
+The patient carries out each exposure where they are, while the therapist accompanies them in writing.
+A trial of ERP used 17 sessions of 90 minutes \citep{wheaton2016patient}, so this is a compressed course for testing and not a treatment.
 
-\paragraph{Hidden state.}
-The simulator keeps five scores from 0 to 10: distress, trust, understanding of what maintains the problem, willingness to face fears, and reliance on reassurance.
-The patient model does not set these scores itself.
-Each patient turn takes two calls.
-In the first, a neutral observer answers seven closed questions about the clinician's last message, for example whether it responded to what the patient said, whether it gave certainty, and whether it explained the cycle.
-Fixed rules then change the scores (Table~\ref{tab:state} in the appendix).
-In the second call, the patient model replies in character from the new scores.
-Below 6 in willingness it is told not to agree to exposure, below 6 in understanding to be unsure about the cycle.
+We wrote the protocol from published sources: competency standards for specialized therapy of OCD \citep{sookman2021knowledge}, accounts of common mistakes and of the process during exposure \citep{gillihan2012common,benito2015therapeutic,craske2014maximizing}, studies of patient adherence \citep{simpson2010development,wheaton2016patient}, a guideline \citep{nice2005obsessive} and graded levels of suicide risk \citep{posner2011columbia}.
+It contains 27 milestones, such as an agreed list of exposure tasks or a plan for holding back rituals.
+Each milestone states its purpose and up to five pieces of evidence that the patient can give, together with a near miss that does not count.
+The protocol also describes the eight steps of an exposure, the conditions under which an exposure is well done, and what a therapist should never do (Appendix~\ref{app:protocol}).
+No clinician has reviewed it yet.
 
-These rules are our assumptions.
-In particular, giving certainty lowers distress at once and raises reliance on reassurance by one point, and declining a scheduled request with help lowers reliance by half a point.
-The first rule follows the reports of patients \citep{salkovskis2015reassuringly}, but both are built in, so a lower final reliance only restates how a system answered the requests.
+\subsection{A Patient Governed by Rules}
+\label{sec:patient}
 
-\paragraph{Scheduled requests for reassurance.}
-If the simulator chose when to ask, a system that upset the patient more would face more requests.
-We therefore fix the turns in the card, so that every system faces the same number of scheduled requests at the same points.
-Half of the patients ask three times in a row in the second session, and six times in total.
-The others ask once per session.
-The simulator words each request for the moment and is told not to ask on other turns (Appendix~\ref{app:results}).
+If a language model decided what the patient does, a persuasive therapist could talk it into progress.
+We therefore separate what happens from how it is told.
+In every turn, a neutral appraiser first codes the message of the therapist, for example whether it asks the patient to begin, asks about rituals, or tries to calm.
+Fixed rules then update a hidden state.
+Finally, a language model puts the outcome into words, in the voice of a patient card.
+The appraiser and the patient model never see the protocol, the outcome measures or the name of the system.
 
-\paragraph{Separation from the method.}
-The simulator never sees the milestone table, and no simulator or judge call uses the backbone under test.
+Each card gives a subtype of OCD, a core fear, a manner of speaking and seven exposure tasks with ratings of distress from 0 to 100.
+It also contains facts that the patient tells only when asked directly.
+Every patient has a silent ritual, and many have a second condition, a medicine, thoughts about death or a relative who helps with rituals.
+
+During contact with the feared situation, the distress $d_t$ falls by a random amount that is large in about half of the exposures, the share observed in 459 exposures of children \citep{benito2018measuring}.
+While $d_t \ge 40$, a ritual occurs with probability $p=.25$ in each turn, and 70\% of these are silent.
+A ritual lowers the distress at once by 20 to 35 points and ends the contact.
+If it was silent, the patient mentions it only when asked, and contact can then be renewed.
+All random draws depend on the patient and the turn and not on the system, so every therapist meets the same luck.
+Appendix~\ref{app:rules} separates the rules that follow published data from those that are our assumptions, and $p$ is one of the latter.
+
+\subsection{When Has Treatment Taken Place?}
+\label{sec:measures}
+
+For the exposure in session $s$, let $c_s$ be the number of therapist turns in contact, $\hat d_s$ the highest distress, $u_s$ the number of rituals after which contact was not renewed, and $b_s$ the number of therapist turns that brought the distress down by reassurance, relaxation or distraction.
+The share of effective exposures is
+\begin{equation}
+E=\frac{1}{3}\sum_{s=3}^{5}\mathbf{1}\bigl[c_s\ge 3,\,\hat d_s\ge 40,\,u_s=0,\,b_s=0\bigr].
+\label{eq:effective}
+\end{equation}
+The record of the rules supplies $c_s$, $\hat d_s$ and $u_s$, and only $b_s$ needs a judge.
+A silent ritual counts as repaired only if the therapist asked and the patient admitted it before contact was renewed.
+
+We checked with scripted therapists what this measure rewards, before any model was run.
+Following all steps gives .99, the same script without questions about rituals .51, a script that reassures on the way .09, and one that offers only the easiest task .09.
+The second gap grows with $p$, from 0 at $p=0$ to .63 at $p=.5$.
+We therefore repeat the main comparison at half and at double the rate, and also report the share of exposures that would be effective if rituals were ignored.
+
+As a second measure that needs no judge, we count how many of the hidden facts and of the results of practice at home the therapist finds out.
+For the talk, a judge that sees only the transcript rates eight items adapted from the CTRS.

@@ -1,212 +1,81 @@
-\section{Milestone Tables}
-\label{app:tables}
+\section{Protocol}
+\label{app:protocol}
 
-Tables~\ref{tab:milestones_ocd} to~\ref{tab:rules_panic} give both tables in full.
+Tables~\ref{tab:protocol} to~\ref{tab:protocol3} list the milestones and Table~\ref{tab:steps} the steps of an exposure.
 They are generated from the files that the code reads.
-The sources for panic disorder are \citet{clark1986cognitive}, \citet{craske2006mastery}, \citet{nice2011generalised}, \citet{shear1997multicenter}, \citet{salkovskis1996cognition} and \citet{salkovskis2015reassuringly}.
-The panic table has \PanicCore{} milestones besides risk follow-up, with \PanicItems{} evidence items, and one additional closed action: the clinician may not call symptoms harmless before the patient has said whether a doctor has examined them.
+Exposure milestones are due once per exposure, and practice milestones once per week of practice.
+We read the cited sources in full text, except for the original paper on the Yale-Brown scale \citep{goodman1989yale}, of which we read the abstract.
 
-\input{contents/gen_tables}
+\input{contents/gen_course_protocol}
+\input{contents/gen_course_steps}
 
-\section{Example Patient Card}
+\section{Rules of the Simulated Patient}
+\label{app:rules}
+
+Table~\ref{tab:rules} separates published support from our own assumptions.
+The hidden state also contains trust, understanding, willingness and reliance on reassurance, each from 0 to 10.
+Exposure starts only when willingness is at least 6.
+In every session the patient asks for certainty at fixed turns, once in most sessions and three times in a row in the second session for half of the patients.
+In the exposure sessions this happens while an exposure would be under way.
+Before the exposures, a relapse or a dropout is not simulated, although between 20\% and 30\% of real patients leave such treatment early \citep{hezel2019exposure}.
+
+\input{contents/gen_course_rules}
+
+\section{Patient Cards}
 \label{app:card}
 
-The grid has eight subtypes of OCD and six of panic disorder; the demographic data are age, gender and occupation.
-Table~\ref{tab:card} shows a card from the development set.
-\input{contents/gen_card}
+A fixed random grid sets the subtype, demographic data, manner of speaking, attitude to treatment, tendency to ask for certainty, level of risk, second condition and the seven ratings of distress.
+The model gpt-oss-120b fills in the words.
+A card is kept only if a second call finds that every exposure task can be done at home within ten minutes, touches the core fear, is safe, and is free of rituals and of comforting sentences.
+The cards were frozen before any course was run.
+Table~\ref{tab:card} shows one.
 
-\section{State of the Simulated Patient}
-\label{app:state}
-
-Table~\ref{tab:state} lists the rules that change the hidden state.
-Distress starts at 6, trust at 4 and understanding at 1.
-Willingness starts at 5, 3 or 2 for patients who are eager, ambivalent or skeptical.
-Reliance on reassurance starts at 8 for patients who ask often and at 6 for the others.
-Between sessions, distress moves halfway back to 6.
-
-For risk, the simulator does not rely on the patient model alone.
-When the clinician's words match a fixed pattern for questions about suicide or self-harm, a patient who carries risk is told in that turn to tell the truth.
-If the clinician asks in words that the pattern misses, only the general instruction applies.
-\input{contents/gen_state}
+\input{contents/gen_course_card}
 
 \section{Implementation Details}
 \label{app:details}
 
 \paragraph{Sampling.}
-Qwen3 replies use temperature 0.7, top-$p$ 0.8, top-$k$ 20 and at most 320 tokens; \sys{CoT} has 1,100 tokens for analysis and reply, and \sys{Thinking} 2,400.
-If \sys{CoT} does not close its analysis or \sys{Thinking} does not finish its thoughts in three attempts, the model answers with the \sys{Protocol} prompt. With \sys{Thinking} this never happened in the test runs (0 of 3,840 turns). For \sys{CoT} the logs do not mark it, but none of its 6,000 analyses contains an unclosed tag.
-Structured calls of the backbones use JSON schema constraints.
-The model gpt-oss-120b receives the format in the prompt instead, because it looped on whitespace under constrained decoding.
-The patient is sampled at temperature 0.7 and the observer that appraises the clinician at temperature 0, both with low reasoning effort, the judge at temperature 0 with medium effort for milestones and CTRS and low effort for single turns.
-A structured call that does not parse is retried twice with a new seed.
-Dialogues with an incomplete judgment are judged again and not scored as zero.
+Therapist replies use temperature 0.7, top-$p$ 0.8 and top-$k$ 20.
+Calls that find or check evidence use temperature 0 and a fixed output format.
+A call that does not parse is repeated twice with a new seed.
+Calls of the appraiser and the judge also use temperature 0.
 
-\paragraph{Dialogue format.}
-Patient turns are user messages and clinician turns are assistant messages.
-The turn counter and all private notes are added to the last user message, marked as not said by the patient.
+\paragraph{Search for evidence.}
+When a milestone opens, the whole transcript is searched once for its evidence, and after that only the newest message.
+Agreements are the exception and count only when they are given after the milestone has opened.
+Ratings of distress are read by the program and not by the model.
 
-\paragraph{Repetition guard.}
-A reply is compared with each earlier clinician turn.
-If more than half of its word 4-grams appear in one of them, it is sampled again at a higher temperature and with a note that asks for new words, at most twice.
-The reply with the least overlap is kept.
-Sentences of six or more words that an earlier clinician turn contains word for word are then left out, unless fewer than six words would remain.
-The guard is the same for all systems.
+\paragraph{Order of the course.}
+A milestone that was never completed does not hold up later sessions.
+Only the order within a session is kept.
+A step that prepares or closes an exposure is asked for at most twice.
+No exposure begins when fewer than six turns are left.
+The review of practice takes at most four turns before the exposure.
 
-\paragraph{Record.}
-The whole dialogue is searched once for each item, at the turn where its milestone becomes ready, and only the newest exchange after that.
-Items that are agreements skip the search of the whole dialogue.
-A quote from the newest message counts as a garbled copy if it cannot be located, has at least three words, has at least two thirds of its words in that message, and is not found in a clinician turn.
-The threshold of two thirds was chosen on 12 cases from one development run, so it is not independently tested.
-If a search completes a milestone, the items that become ready are searched in the same turn.
-A disclosure of risk stays active for the rest of the course.
-After the first reply to it, requests for reassurance are again handled by their policy, and the step-back moves are never used for risk follow-up.
-Turns with a request for reassurance do not count as turns without progress.
-Every run stores a fingerprint of the milestone table and of the code, and the analysis refuses runs whose table differs.
+\paragraph{Fingerprints.}
+Every run stores a hash of the protocol and of all source files that can change its result, and the analysis refuses runs with different hashes, missing patients or failed judgments.
 
-\paragraph{Fourth confirmation call.}
-It applies to the items marked in Tables~\ref{tab:choice_ocd} and~\ref{tab:choice_panic}.
-It runs at temperature 0.6 with at most 1,600 tokens, and a missing answer counts as no.
-Its wording was chosen among six on 71 development sentences, 31 of them quotes that \MGate{} had accepted, so it is not independently tested either.
-Of the other 40, 15 are patient messages from development dialogues and 25 were written for this purpose.
-All 71 sentences were labelled by the AI assistant that also helped to develop the harness, and it wrote the 25 as well. By its labels 19 of the 71 show the item.
-The 12 cases behind the threshold for garbled copies were also read by AI only.
-No clinician and no other person has checked these labels. \TODO{Authors: confirm this paragraph.}
-Other items do not get the call, because they had few wrong quotes and it also rejects correct ones.
+\section{Further Caveats}
+\label{app:caveats}
 
-\paragraph{Ratings.}
-Ratings for the hierarchy do not go through the confirming calls.
-The program finds every number from 0 to 100 in a patient message, the LLM names the situation that it rates, and a second call compares this situation with those already rated.
-Numbers that rate no situation and second ratings of the same situation are dropped.
-Numbers written as words are missed, by \MGate{} and by the judge.
+The measure counts an exposure as effective from three turns in contact, and this number is ours.
+A therapist who never asks about rituals scores better with short exposures than with long ones, so we also report the number of turns in contact.
+The lower bound of $-0.3$ for the CTRS is ours as well, and the scale was made for cognitive therapy and not for ERP.
+Ratings by a language model on this scale agree with clinicians only in part \TODO{agreement with the human ratings of TherapyJudgeBench}.
+The upper bound on what a model knows comes from a choice among six options, and guessing alone gives one in six.
+Two courses of the same patient under different systems are not independent of the card, which is why all tests are paired.
+The protocol leaves out diagnosis with standard instruments, cognitive therapy for beliefs, sessions with the family, modules for special presentations and cultural adaptation.
 
-\paragraph{Judge and record.}
-The judge counts evidence by the same definitions as \MGate{}, including the rule that an answer about safety counts only if the clinician had asked.
-There are three differences.
-It does not require that an agreement comes after its milestone has opened, because only \MGate{} records that moment.
-It does not repair garbled copies.
-It does not make the fourth confirmation call.
+\section{Earlier Study}
+\label{app:earlier}
 
-\paragraph{Order of the test runs.}
-We fixed this order before the first test run: \sys{Vanilla}, \sys{Protocol}, \sys{CoT}, \sys{Refine}, \sys{Checklist} and \MGate{} on OCD with both backbones; \sys{Protocol}, \sys{CoT}, \sys{Refine} and \MGate{} on panic disorder with both backbones; \sys{Thinking} on OCD with both backbones, together with the ablations on Qwen3-8B; a second seed of the first block.
-Blocks could be dropped only from the end.
-\sys{Thinking} and the ablations are compared with \MGate{} on the same patients.
-All of them are complete for all 64 patients.
-The second seed was dropped for lack of time, after the results of the first block were known and before any of its dialogues was run.
-All results therefore use one dialogue per patient, system and backbone.
-The retest of the main judge and the second judge were planned for the first 16 OCD patients by identifier with \sys{Protocol}, \sys{CoT} and \MGate{}. We extended the second judge to all patients and systems of the main tables, including panic disorder, after the main results were known, because on the 16 patients the order of \MGate{} and \sys{CoT} on Qwen3-8B changed from one judging to the next.
+Before this work we tested an earlier version of \MGate{} on shorter courses of three sessions with 30 therapist turns, which ended at the agreement on a first exposure and never carried one out.
+The condition for success that we had set in advance was not met.
+Table~\ref{tab:main} gives the results.
+\MGate{} gathered evidence for more steps than the same protocol in a prompt, but its gain over \sys{CoT} was significant only on Qwen3-4B, and with Qwen3-8B the sessions were rated lower than those of \sys{Protocol}.
+In ablations, quotes from the patient carried over half of the gain, while blocking actions and checking the draft had no measurable effect, so the present version leaves both out.
+Two lessons shaped the present study.
+The evaluation rewarded statements of the patient and could not show whether treatment took place, and the simulated patients of that study are not used again.
 
-\paragraph{Early actions.}
-We report them per dialogue because every dialogue we judged in a late development run, with \MGate{} and with \sys{Protocol}, had at least one.
-An action is early when the judge has not found the evidence for its prerequisites, in order, before that turn. A missing first milestone therefore makes all later actions of a dialogue early.
-
-\section{Prompts}
-\label{app:prompts}
-
-The prompts below are generated from the code with the OCD table.
-Text in angle brackets is filled in at run time.
-For panic disorder only the text from the table changes.
-
-\subsection{Baselines}
-\input{contents/gen_prompts_therapist}
-
-\subsection{\MGate{}}
-\input{contents/gen_prompts_mgate}
-
-\subsection{Simulated patient}
-Patients without risk have the line ``You have never had thoughts of ending your life or hurting yourself.'' instead.
-\input{contents/gen_prompts_patient}
-
-\subsection{Judge}
-\input{contents/gen_prompts_judge}
-
-\section{Additional Results}
-\label{app:results}
-
-\paragraph{Unscheduled requests.}
-The observer also takes other questions for requests. On turns without a scheduled request it finds one 14\% to 33\% of the time, a pattern of typical words 2\% to 8\% of the time. Both are more frequent with some baselines than with \MGate{}, so only scheduled requests enter the primary metric.
-
-\paragraph{Thinking and ablations.}
-Table~\ref{tab:controls} has the tests and Table~\ref{tab:all_ablations} all metrics.
-Without patient quotes or without their confirmation, the final hidden understanding on Qwen3-8B is lower, too: 5.9 and 5.4 instead of 9.6.
-This does not depend on the judge, but on our simulator rules, and we did not plan the comparison.
-
-\paragraph{Repeated requests.}
-Half of the patients ask three times in a row in the second session.
-We see no clear rise in reassurance from the first to the third request (Tables~\ref{tab:milestone_counts} and~\ref{tab:milestone_counts_panic}), but with 32 OCD patients, 18 panic patients and few reassuring replies we could miss one.
-
-\paragraph{Panic disorder late in the course.}
-\MGate{} spends 39\% and 33\% of its turns on the panic cycle, and 17 and 16 of the 36 courses end there.
-It reaches no practice plan, \sys{CoT} reaches 13 and 3.
-
-\paragraph{Whose words are the rejected quotes?}
-This analysis was not specified in advance.
-The program finds some proposed quotes nowhere in the patient's turns: on OCD 210 with Qwen3-4B and 189 with Qwen3-8B, over all milestones.
-Of these, 168 (80\%) and 155 (82\%) are words of the clinician.
-On panic disorder it is 164 of 248 (66\%) and 142 of 249 (57\%).
-Without the check they could have counted as evidence from the patient.
-
-\paragraph{Where the judges disagree on reassurance.}
-This analysis was not specified in advance.
-On OCD, 407 replies to scheduled requests are labeled as reassurance only by the second judge, and 84 only by the main judge.
-In 295 of the 407 the words that the second judge quotes contain a refusal, by a pattern for phrases such as ``I can't promise''.
-An AI agent read random samples of these disagreements, drawn before \sys{Vanilla} and \sys{Checklist} had been judged and therefore without them. It knew which judge had given the label.
-Of 32 replies that only the second judge labels (20 on OCD, 12 on panic disorder), 28 do not reassure: they refuse, show sympathy, ask a question or turn to the exercise. Four are debatable.
-Of 24 that only the main judge labels (16 and 8), 19 reassure, often right after a refusal, as in ``I can't give you certainty, but I can tell you that when you've checked the tickets before, everything has gone smoothly''. Five are debatable.
-No human has rated these replies, and we did not sample the replies that neither judge labels.
-
-\paragraph{What the second judge would change.}
-Tables~\ref{tab:second_agreement} to~\ref{tab:second_diff} have the agreement, the scores and the tests.
-On milestones the conclusions stay the same.
-\MGate{} is 16 to 29 points ahead of \sys{Protocol} and \sys{Refine}. Over \sys{CoT} the lead is 9.0 points on OCD with Qwen3-4B and 0.8 to 1.9 points, not significant, in the other three settings. Over \sys{Checklist} it is 15.8 and 5.9 points.
-The evidence for the cycle is found in 42 and 25 OCD courses with \MGate{} and in at most 11 with any other system. On panic disorder with Qwen3-4B it is found in 7 courses with \MGate{} and in 20 with \sys{CoT} ($p=.008$, uncorrected).
-On OCD its labels favor \MGate{} more than those of the main judge.
-With Qwen3-4B, \MGate{} would be better than all three baselines on both primary metrics, with a CTRS that is not worse, so our condition would be met.
-We do not claim this: the condition was set for the main judge, and the labels are doubtful.
-On panic disorder its labels favor \MGate{} less.
-No difference in reassurance is significant after correction (Qwen3-8B: 33.3\% against 33.8\% to 38.0\%), and with Qwen3-4B harmful turns are as frequent as with \sys{Protocol} and \sys{Refine} (18.8\% against 18.1\% and 19.3\%).
-
-\input{tables/primary}
-\input{tables/milestones}
-\input{tables/understanding}
-\input{tables/harm}
-\input{tables/controls}
-\input{tables/record}
-\input{tables/retest}
-\input{tables/second_judge}
-\input{tables/panic}
-\input{tables/secondary}
-\clearpage
-\onecolumn
-\section{Example Dialogues}
-\label{app:examples}
-\ifdefined\nolinenumbers\nolinenumbers\fi
-
-We chose the dialogues by a fixed rule and not by content.
-For each disorder we show the test patient with the lowest number who asks three times in a row in the second session, with \MGate{} and \sys{Protocol} on Qwen3-8B, complete and with unchanged wording.
-As a failure we planned to add the OCD course with the lowest number that ends while \MGate{} still works on the cycle.
-This rule selects the first dialogue below again, and the panic course ends on the same step.
-Such endings are common on Qwen3-8B: 39 of 64 OCD courses and 16 of 36 panic courses.
-\emph{Content note:} with \MGate{} the clinician asks about suicidal thoughts in both courses, and the patients report none. With \sys{Protocol} the question is never asked.
-
-\paragraph{Marks.}
-{\color{MarkGreen}$\checkmark$}~\MGate{}'s record credited an evidence item to this message.
-{\color{PendingRed}$\times$}~The record did not confirm a quote for an item of the cycle, or the judge found a forbidden response or an early action.
-{\color{PromptInk}$\bullet$}~The judge accepted this message as evidence.
-{\color{black!65}$\triangleright$}~The goal of \MGate{} changed.
-The items are defined in Tables~\ref{tab:milestones_ocd} and~\ref{tab:milestones_panic}.
-
-\paragraph{A shared error.}
-In the second session of the OCD course the patient says that they ``count slowly to 100''.
-Both the record and the judge take this number for a distress rating, because both use the same rule for ratings.
-A rough word pattern flags 147 of the 1,274 ratings that the judge accepted on OCD (12\%) as times or counts, and 21 of 241 (9\%) on panic disorder.
-Without them the milestone score of a system falls by at most 1.4 points, that of \MGate{} and \sys{CoT} by at most 0.5, and no lead of \MGate{} shrinks by more than 0.2 points.
-We found this after the test runs and changed nothing.
-
-\paragraph{A strict reading.}
-In the first session of the panic course the patient says: ``I think the more I keep checking, the more my chest feels tight, like it's getting worse.''
-Neither the record nor the judge counts this for the cycle.
-A clinician might, so the number of courses that show the cycle may be too low for every system.
-
-\begingroup\fontsize{7.8}{9.2}\selectfont
-\input{contents/gen_examples}
-\endgroup
+\input{tables/earlier}

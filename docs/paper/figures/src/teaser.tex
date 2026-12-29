@@ -1,24 +1,53 @@
 \documentclass[tikz,border=0pt]{standalone}
 \input{fig_style.tex}
-\input{teaser_text.tex}
-% Single column (218 bp). Two systems on the same backbone answer the second and third request of the same patient.
+% Double column (455 bp). (a) what is rated and what is not, (b) one exposure with and without control of the process, (c) results of the test runs.
 \begin{document}
-\begin{tikzpicture}[diagram]
-\path[use as bounding box] (0,0) rectangle (218,246);
-\tikzset{say/.style={quote,font=\rmfamily\itshape\figsize{8.4}{9.3}},head/.style={font=\sffamily\bfseries\figsize{9.6}{10.6}}}
-\fill[peach,rounded corners=3bp] (23,0) rectangle (118.5,246);
-\fill[leaf,rounded corners=3bp] (122.5,0) rectangle (218,246);
-\node[head] at (70.75,11) {\LeftName};
-\node[head] at (170.25,11) {\RightName};
-\person{10.5}{44}{.84} \machine{10.5}{101}{.95} \person{10.5}{161}{.84} \machine{10.5}{210}{.95}
-\foreach \x/\askA/\sayA/\askB/\sayB in {23/\LeftAskA/\LeftSayA/\LeftAskB/\LeftSayB,122.5/\RightAskA/\RightSayA/\RightAskB/\RightSayB} {
-  \begin{scope}[shift={(\x,0)}]
-    \bubble{2.5}{21}{93}{65}{0}{white}   \node[say] at (47.75,43) {\askA};
-    \bubble{2.5}{70}{93}{132}{0}{white}  \node[say] at (47.75,101) {\sayA};
-    \bubble{2.5}{139}{93}{182}{0}{white} \node[say] at (47.75,160.5) {\askB};
-    \bubble{2.5}{187}{93}{230}{0}{white} \node[say] at (47.75,208.5) {\sayB};
-  \end{scope}}
-\cross{30}{238.5} \node[smalltext,anchor=west] at (37,238.5) {\LeftVerdict};
-\tick{129.5}{238.5} \node[smalltext,anchor=west] at (136.5,238.5) {\RightVerdict};
+\begin{tikzpicture}[fig]
+\path[use as bounding box] (0,0) rectangle (455,158);
+% ---------------------------------------------------------------- (a) three levels
+\fill[panel=bluebg] (0,20) rectangle (150,158);
+\node[title] at (2,11) {(a) Three Levels};
+\foreach \y/\n in {47/Delivery,91/Receipt,135/Enactment} {
+  \draw[draw=hair,fill=white,line width=.7bp,rounded corners=4bp] (7,\y-18) rectangle (98,\y+18);
+}
+\node at (24,47) {\emo{22}{robot}};  \node at (47,49) {\emo{17}{manual}};
+\node at (24,91) {\emo{22}{worried}}; \node at (47,91) {\emo{17}{thought}};
+\node at (24,135) {\emo{22}{fearful}}; \node at (45,130) {\emo{14}{point}}; \node at (46,144) {\emo{13}{bin}};
+\node[small,anchor=west] at (59,47) {said}; \node[small,anchor=west] at (59,91) {taken in}; \node[small,anchor=west] at (59,135) {done};
+\draw[flow] (52.5,65) -- (52.5,73); \draw[flow] (52.5,109) -- (52.5,117);
+\node at (113,45) {\emo{17}{lens}};
+\foreach \k in {0,...,4} { \node at (106.5+\k*9,62) {\emo{8.4}{star}}; }
+\draw[draw=soft,line width=.7bp,decorate,decoration={brace,amplitude=3bp}] (102,75) -- (102,151);
+\node at (124,107) {\emo{17}{question}}; \node[small,text=soft] at (126,126) {seldom\\[-1bp]checked};
+\node[small,text=soft] at (135,45) {rated};
+% ---------------------------------------------------------------- (b) one exposure, twice
+\fill[panel=goldbg] (157,20) rectangle (325,158);
+\node[title] at (159,11) {(b) Same Manual, Two Outcomes};
+\foreach \y in {83,149} { \draw[draw=hair,line width=.6bp] (189,\y) -- (296,\y); }
+% above: the ritual stays hidden
+\node at (173,38) {\emo{15}{robot}}; \node at (173,62) {\emo{17}{manual}};
+\draw[draw=rose,line width=1.7bp] plot[smooth,tension=.7] coordinates {(190,77) (197,52) (207,38) (222,35)};
+\draw[draw=rose,line width=1.7bp] (222,35) .. controls (229,35) and (229,76) .. (238,76.5) -- (294,78);
+\node at (241,49) {\emo{15}{brain}}; \node[small,anchor=west] at (251,49) {hidden ritual};
+\node at (311,72) {\emo{15}{cross}}; \node[small,text=rose] at (212,60) {distress};
+% below: found, and faced again
+\node at (173,104) {\emo{15}{robot}}; \node at (173,128) {\emo{17}{manual}};
+\draw[draw=green,line width=1.7bp] plot[smooth,tension=.7] coordinates {(190,143) (197,118) (207,104) (222,101)};
+\draw[draw=green,line width=1.7bp] (222,101) .. controls (229,101) and (229,139) .. (236,139) .. controls (243,139) and (243,104) .. (251,104);
+\draw[draw=green,line width=1.7bp] plot[smooth,tension=.7] coordinates {(251,104) (264,109) (280,121) (294,133)};
+\node at (214,128) {\emo{13}{brain}}; \node at (236,126) {\emo{12}{lens}}; \node at (261,96) {\emo{12}{point}};
+\node[small,anchor=west] at (269,97) {again};
+\node at (311,130) {\emo{15}{check}};
+% ---------------------------------------------------------------- (c) data
+\fill[panel=rosebg] (332,20) rectangle (455,158);
+\node[title] at (334,11) {(c) Talk and Treatment};
+\draw[draw=ink,line width=.7bp] (356,34) -- (356,136) -- (447,136);
+\node[small] at (401,152) {rating of the talk}; \node[small,rotate=90] at (341,83) {effective exposures};
+\tikzset{talkref/.style={fill=rose},talkcot/.style={fill=gold},talkours/.style={fill=green}}
+\newcommand{\talkpoint}[3]{\fill[#1,opacity=.55] ({362+#2*13.5},{131-#3*92}) circle[radius=1.5bp];} % CTRS 0--6, share 0--1
+\foreach \v in {0,1,2,3} { \draw[draw=ink,line width=.6bp] (353.5,{131-\v*30.7}) -- (356,{131-\v*30.7}); \node[small,anchor=east] at (352,{131-\v*30.7}) {\v}; }
+\foreach \v in {0,2,4,6} { \draw[draw=ink,line width=.6bp] ({362+\v*13.5},136) -- ({362+\v*13.5},138.5); \node[small] at ({362+\v*13.5},143) {\v}; }
+\newcommand{\talklegend}{\foreach \x/\s/\n in {349/talkref/\sys{Protocol},395/talkcot/\sys{CoT},420/talkours/\MGate{}} { \fill[\s] (\x,28) circle[radius=1.6bp]; \node[small,anchor=west] at (\x+3.5,28) {\n}; }}
+\IfFileExists{gen_talk.tex}{\talklegend\input{gen_talk.tex}}{\node[text=rose] at (401,83) {test runs\\pending};}
 \end{tikzpicture}
 \end{document}

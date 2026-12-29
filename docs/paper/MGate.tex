@@ -57,22 +57,21 @@
 \newcommand{\PairHead}{\par\noindent{\color{PromptInk}\hrule height .5pt}\vspace{3pt}\Pair{\textbf{\sffamily\MGate{}}}{\textbf{\sffamily Protocol prompt}}}
 \newcommand{\Session}[1]{\par\vspace{2pt}\noindent{\color{PromptInk}\sffamily\bfseries #1}\par\vspace{2pt}}
 
+% A number that does not exist yet.
+\newcommand{\pend}{\textcolor{black!35}{--}}
+
 % ---- title ----
-% Alternative subtitle for the authors to decide on: it avoids "gating", because closing actions had no measurable effect in the ablations.
-%   \title{What the Therapist Said, What the Patient Showed:\\Crediting Treatment Steps on Patient Evidence}
-%   \hypersetup{pdftitle={What the Therapist Said, What the Patient Showed: Crediting Treatment Steps on Patient Evidence}}
-\title{What the Therapist Said, What the Patient Showed:\\Gating Treatment Steps on Patient Evidence}
-\hypersetup{pdftitle={What the Therapist Said, What the Patient Showed: Gating Treatment Steps on Patient Evidence}}
+\title{Does the Treatment Take Place?\\LLM Therapists in a Full Course of Exposure Therapy}
+\hypersetup{pdftitle={Does the Treatment Take Place? LLM Therapists in a Full Course of Exposure Therapy}}
 \author{Anonymous submission}
 
-\input{contents/gen_numbers}
 \begin{document}
 \maketitle
 \input{contents/00_abstract}
 \input{contents/01_introduction}
 \input{contents/02_related_work}
-\input{contents/03_method}
 \input{contents/04_environment}
+\input{contents/03_method}
 \input{contents/05_setup}
 \input{contents/06_results}
 \input{contents/07_conclusion}

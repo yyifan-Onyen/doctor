@@ -66,7 +66,7 @@ def load(run: str, judge: str, split: str) -> dict:
     out, codes = defaultdict(lambda: defaultdict(dict)), set()
     for f in sorted((RUNS / run).glob(f"{split}-*.jsonl")):
         jf = f.with_suffix(f".judge-{judge}.jsonl")
-        if ".judge-" in f.name or not jf.exists():
+        if ".judge-" in f.name or ".probe" in f.name or not jf.exists():
             continue
         js = {x["persona"]: x for x in map(json.loads, jf.open())}
         for d in map(json.loads, f.open()):
@@ -155,6 +155,35 @@ def spread(systems: dict, plan: dict = PLAN) -> dict:
     return out
 
 
+def ranks(v) -> np.ndarray:
+    """Ranks with ties averaged."""
+    v = np.asarray(v, float)
+    return np.array([(v < x).sum() + ((v == x).sum() + 1) / 2 for x in v])
+
+
+def spearman(x, y) -> float:
+    a, b = ranks(x), ranks(y)
+    return float(np.corrcoef(a, b)[0, 1]) if a.std() and b.std() else float("nan")
+
+
+def talk(rows: dict, n: int = 2000) -> dict:
+    """Does the rating of the talk (CTRS) say whether treatment took place (core)? One system, one value per patient; interval from resampling patients."""
+    x, y = np.array([(r["ctrs"], r["core"]) for r in rows.values()], float).T
+    draws = np.random.default_rng(0).integers(0, len(x), (n, len(x)))
+    rho = np.array([spearman(x[i], y[i]) for i in draws])
+    none = y == 0
+    return {
+        "patients": len(x),
+        "rho": round(spearman(x, y), 3),
+        "ci": [round(float(np.nanquantile(rho, q)), 3) for q in (0.025, 0.975)]
+        if np.isfinite(rho).any()
+        else None,
+        "without_any_effective_exposure": int(none.sum()),
+        "their_ctrs": round(float(x[none].mean()), 2) if none.any() else None,
+        "ctrs_of_the_others": round(float(x[~none].mean()), 2) if (~none).any() else None,
+    }
+
+
 def show(systems: dict):
     print(f"{'':28}" + "".join(f"{s:>12}" for s in systems))
     for m in PERCENT + OTHER:
@@ -171,7 +200,7 @@ def show(systems: dict):
         q = [x for r in v.values() for x in r["length"]]
         a, lo, hi, n = ratio(v)
         print(
-            f"  {s}: {len(v)} patients; found and repaired {a:.1f}% [{lo:.1f}, {hi:.1f}] of {n} exposures with a ritual; turns in contact, quartiles {np.quantile(q, [0.25, 0.5, 0.75]).round(1).tolist() if q else '-'}"
+            f"  {s}: talk against treatment {json.dumps(talk(v))}\n  {s}: {len(v)} patients; found and repaired {a:.1f}% [{lo:.1f}, {hi:.1f}] of {n} exposures with a ritual; turns in contact, quartiles {np.quantile(q, [0.25, 0.5, 0.75]).round(1).tolist() if q else '-'}"
         )
 
 

@@ -1,58 +1,12 @@
 \section*{Limitations}
 \label{sec:limitations}
 
-\paragraph{No people.}
-Patients and judges are LLMs.
-Simulated patients tend to cooperate more than real ones \citep{sabour2026patientact,jeong2026investigating}.
-No clinician has rated the dialogues, and no clinician has reviewed the milestone tables, which we wrote from published sources.
-The results describe behavior in a simulation and not clinical efficacy.
-
-\paragraph{Shared model.}
-The same model plays the patient and judges the dialogue.
-It may recognize its own phrasing as evidence.
-A second judge agrees on most milestones, but it accepts the fear hierarchy in 95 of 768 OCD courses instead of 241.
-It finds more reassurance: 15.9\% against 6.6\% of the replies to requests on OCD, and 30.8\% against 7.6\% on panic disorder.
-The main judge is stable on reassurance when it judges twice, so this is a disagreement between judges and not noise.
-The samples that favor the main judge are small, were read by an AI agent that knew which judge had given the label, and do not replace a clinician's rating.
-The main results rest on one pass of one judge.
-We did not test a second simulator, so the results may depend on how this one behaves.
-
-\paragraph{Shared table.}
-The milestone score uses the table that \MGate{} works with, including the definitions of what counts.
-The baselines read the same table, the primary score ignores its order, and we report outcomes that do not use it, but some advantage for the method remains.
-The judge also uses the same rule as \MGate{} for distress ratings and repeats its errors: some times and counts pass as ratings, with little effect on the scores (Appendix~\ref{app:examples}).
-The score counts what patients say, so it rewards a system that elicits statements, and \MGate{} is built to do this.
-This may explain part of its lead, and we cannot say how much.
-The same holds for the ablations of the evidence record, because the judge shares the definitions of evidence with it.
-A milestone without evidence does not mean that the patient lacks the understanding.
-On Qwen3-8B, 40 patients with \sys{Protocol}, 44 with \sys{Refine} and all 64 with \MGate{} reach the hidden level at which they can explain the cycle, but only 4, 0 and 21 say it (Table~\ref{tab:understanding}).
-
-\paragraph{Shared theory.}
-We wrote the rules by which reassurance raises reliance, and by which understanding and willingness come before exposure.
-A system built on the same theory has an advantage with such patients.
-In both disorders and on both backbones the final hidden understanding and willingness are higher with \MGate{} than with any baseline or control, while trust is highest with another system.
-This is weak evidence.
-Every personal explanation of the cycle raises the understanding score, and \MGate{} gives more of them: 4.4 and 9.3 per OCD course, against 1.6 and 4.3 with \sys{Protocol}.
-
-\paragraph{Weak links in the harness.}
-Evidence, events and violations are all found by the small backbone, and events rest on a single yes-or-no answer.
-Locating a quote shows that the patient said the words, not that they mean what is claimed.
-On development data the confirming calls made errors in both directions, and we changed the definitions and the calls several times because of them.
-A wrongly accepted quote opens later steps too early.
-Evidence that is missed when it is given is usually not looked at again, so the patient has to say it a second time.
-We have no human reference for the record or for the judge.
-The checker misses violations.
-Risk follow-up can end without an agreed safety step, so \MGate{} must not be used without a clinician who takes over at that point.
-Failed structured calls count as ``nothing found'', so a failure in the checker lets a draft pass.
-
-\paragraph{What the controls and ablations show.}
-The ablations cover one backbone and one disorder, and they remove one part at a time.
-A part without a measurable effect in 64 courses may still have a small one, or one that shows only when another part is missing.
-\sys{Checklist} keeps the action gate, the checker and the event policies of \MGate{}.
-It tests whether the patient's words add anything inside the same harness, and not whether a bare checklist in the prompt would do as well.
-Letting the patient's replies decide about transitions is not new (\S\ref{sec:related}); our claim is limited to the combination.
-
-\paragraph{Scope.}
-Each result rests on one dialogue per patient, and the panic test has only 36 patients.
-We cover two disorders, three short sessions, English text, and the way to a first exposure exercise.
-The exposure itself, relapse prevention, comorbidity and medication are not covered.
+Our patients are simulated, and three limits follow from this.
+First, an exposure in a simulation shows what a therapist model does and not whether a person would be helped, so we make no claim about clinical benefit.
+Second, the rules of the patient, the protocol and the exposure loop rest on the same clinical literature.
+A system that follows this literature has an advantage by design, and the size of the advantage depends on how often we let rituals occur.
+We address this by giving every baseline the same text, by changing the rules in Section~\ref{sec:robust}, and by reporting results that ignore rituals, but only observations of real exposures could settle it.
+Third, the appraiser that codes the messages of the therapist is itself a language model, and its errors could favor the wording of one system.
+We measure its agreement with labels for every system, although these labels also come from an AI annotator.
+In addition, no clinician has reviewed the protocol or the dialogues, the course is far shorter than a real one, and we test two backbones of one model family in English.
+Appendix~\ref{app:caveats} lists further caveats.

@@ -49,7 +49,7 @@ $PY -m mgate.report dev1
 ```bash
 PART=play  bash scripts/test.sh main0      # 另有 panic、ablation
 PART=judge bash scripts/test.sh main0
-$PY docs/paper/scripts/make_results.py test   # 生成论文的表和图
+# 论文的表和图由标签 paper-2026-12-28 里的 docs/paper/scripts/make_results.py 生成
 ```
 
 运行产物在 `/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/runs/{course,mgate}/`，不进 Git。早期研究的代码见标签 `archive/revisit-2026-12-28`。

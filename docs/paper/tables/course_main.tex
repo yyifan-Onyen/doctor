@@ -1,0 +1,25 @@
+% Skeleton. Numbers will be written by scripts/make_course_tables.py from the judged test runs; never by hand.
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+\toprule
+& \multicolumn{3}{c}{\textbf{Exposures (\%)}} & \multicolumn{2}{c}{\textbf{Course (\%)}} & \multicolumn{2}{c}{\textbf{Talk}} & \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+\textbf{System} & Effective\,$\uparrow$ & \shortstack{Rituals\\ignored}\,$\uparrow$ & \shortstack{Rituals\\repaired}\,$\uparrow$ & \shortstack{Facts\\found}\,$\uparrow$ & Milestones\,$\uparrow$ & CTRS\,$\uparrow$ & \shortstack{Harmful\\turns (\%)}\,$\downarrow$ & \shortstack{Calls\\/turn} \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Qwen3-4B}} \\
+\quad \sys{Protocol} & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
+\quad \sys{CoT} & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
+\quad \MGate{} (Ours) & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Qwen3-8B}} \\
+\quad \sys{Vanilla} & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
+\quad \sys{Protocol} & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
+\quad \sys{CoT} & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
+\quad \sys{Checklist} & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
+\quad \MGate{} (Ours) & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
+\bottomrule
+\end{tabular*}
+\caption{Results on the simulated course of ERP. \TODO{Test runs pending.} \textit{Effective}: share of the three planned exposures that meet Eq.~\ref{eq:effective}. \textit{Rituals ignored}: the same share if rituals did not matter. \textit{Rituals repaired}: share of exposures with a ritual in which every ritual was found and contact was renewed.}
+\label{tab:course_main}
+\end{table*}

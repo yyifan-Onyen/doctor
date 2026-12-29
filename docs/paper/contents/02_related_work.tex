@@ -1,34 +1,28 @@
 \section{Related Work}
 \label{sec:related}
 
-\paragraph{LLMs in the role of the therapist.}
-One line of work trains or prompts models to use counseling techniques.
-Examples are Cactus for cognitive behavioral therapy (CBT) \citep{lee2024cactus}, CAMI for motivational interviewing \citep{yang2025cami} and PanicToCalm for panic attacks \citep{lee2025panictocalm}.
-PsyProbe is close to our evidence record: it fills the slots of a psychological profile with spans from the user's utterances and asks about the gaps \citep{park2026psyprobe}.
-Its slots do not decide which treatment actions are allowed.
-For OCD, LLMs have been used to draft exposure hierarchies \citep{bernstein2025feasibility}.
+\paragraph{LLM therapists and their evaluation.}
+LLMs have been trained or prompted to use counseling techniques \citep{lee2024cactus,yang2025cami,lee2025panictocalm}, and for OCD they have drafted exposure hierarchies \citep{bernstein2025feasibility}.
+Evaluation relies on judges that rate transcripts for skill, fidelity and safety \citep{huang2026therapygym,lee2026mhsafeeval,pombal2025mindeval}.
+Omni-PsyBench extends it to multi-session cognitive behavioral therapy with a client whose state persists \citep{xu2026omnipsybench}.
+\citet{bn2026ai} score replies in scenarios of prolonged exposure and find that models acknowledge the patient almost perfectly, while the therapeutic value of the reply falls as severity rises.
+We follow a whole course of ERP instead, and judge an exposure by the recorded actions of the patient.
 
-\paragraph{Controlling the course of a dialogue.}
-Workflow agents move an LLM through states by rules or by the model's own decision \citep{wu2024stateflow,shi2025flowagent}, plan along standard operating procedures \citep{li2025chatsop}, and are tested for how well they follow them \citep{xiao2024flowbench,li2026sopbench}.
-In mental health, scripts and stage controllers keep a session on course \citep{wasenmuller2024script,chen2024structured}, and PhaseMI offers data for phase progression \citep{kim2026phasemi}.
-Four recent systems are nearest to ours.
-DeepSAGE scores the client's reply against the goal of the current CBT stage with embedding similarity and natural language inference, and it forces the transition at a turn limit \citep{zhang2026deepsage}.
-\citet{elahimanesh2026structure} let an LLM judge decide whether the user's replies satisfy the current state of a finite-state machine, and test the system in a randomized trial.
-The dual controller of \citet{magzym2026dual} classifies stage transitions with criteria that are mostly about client statements, again with a maximum number of turns.
-LEKIA combines rule and user gates, and its progress flags record what the system has done \citep{zhao2026from}.
-\MGate{} differs in three points taken together.
-Each step is split into items, and each item needs a patient quote that the program has located.
-Without this evidence, no transition happens or is forced.
-The record also restricts the reply, without measurable effect (\S\ref{sec:results}).
+\paragraph{Control of the process.}
+Workflow agents move an LLM through states by rules or by the decision of the model \citep{wu2024stateflow,shi2025flowagent,li2025chatsop}, and benchmarks test how well they follow a procedure \citep{xiao2024flowbench,li2026sopbench}.
+In mental health, scripts and stage controllers keep a session on course \citep{wasenmuller2024script,chen2024structured,kim2026phasemi}.
+DeepSAGE compares the reply of the client with the goal of the stage and forces the transition at a turn limit \citep{zhang2026deepsage}, \citet{elahimanesh2026structure} let a judge decide whether the user satisfies the current state, the dual controller of \citet{magzym2026dual} classifies transitions, and LEKIA combines rules with user gates \citep{zhao2026from}.
+PsyProbe fills a psychological profile with spans from the utterances of the user \citep{park2026psyprobe}.
+Transitions that depend on the patient are therefore not new.
+\MGate{} adds a quote that the program must find and a second look must confirm, and it controls an exposure while it is under way.
 
-\paragraph{Reassurance, sycophancy and safety.}
-Sycophancy has been measured in single answers \citep{sharma2023towards} and under repeated pressure over several turns \citep{hong2025measuring}.
-In mental health it can feed harmful beliefs \citep{moore2025expressing}.
-For OCD the kind answer is itself the risk \citep{friars2025generative,barkhuff2026reassurance}.
-\citet{bn2026ai} report false reassurance and grounding at points where prolonged exposure therapy requires the patient to stay with distress.
+\paragraph{Knowing and doing in LLM agents.}
+Agents often lose the structure of a plan that they have declared, and enforcing it from outside helps \citep{oota2026do}.
+On long decision tasks they notice most hidden problems and still fail to act well on them \citep{deb2026stocktake}.
+We bring this question to treatment, where the cost of not acting falls on the patient.
 
-\paragraph{Simulated patients and automatic judges.}
-LLM patients are used to train clinicians \citep{wang2024patient} and to evaluate LLM therapists \citep{kim2025can,pombal2025mindeval}.
-Known problems are excessive cooperation \citep{sabour2026patientact,jeong2026investigating}, drift over long sessions, which explicit state dynamics can reduce \citep{chen2026empirically}, and an uncertain match with real users \citep{dou2025simulatorarena}.
-LLM judges are biased \citep{zheng2023judging}, so we require quotes from the judge as well.
-TherapyGym checks its judges of CBT sessions against clinicians \citep{huang2026therapygym}, and MHSafeEval evaluates safety over whole interactions \citep{lee2026mhsafeeval}.
+\paragraph{Reassurance and simulated patients.}
+LLMs tend to agree with the user \citep{sharma2023towards,hong2025measuring}, which can feed harmful beliefs \citep{moore2025expressing}.
+In OCD the comforting answer is itself the risk \citep{friars2025generative,barkhuff2026reassurance}.
+Simulated patients serve to train clinicians \citep{wang2024patient} and to test LLM therapists \citep{kim2025can}, but they are often too cooperative \citep{sabour2026patientact,jeong2026investigating} and drift over long sessions unless their state is explicit \citep{chen2026empirically}.
+For this reason we let rules decide what our patient does and use the LLM only for the wording.

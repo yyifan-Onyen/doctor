@@ -1,120 +1,73 @@
-\section{Method}
+\section{Control Outside the Model}
 \label{sec:method}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/method}
-\caption{One turn of \MGate{}. The LLM proposes quotes, confirms them, writes the reply and points out violations. Code locates every quote, keeps the record of met milestones, and decides the goal and the closed actions. The patient agrees with the explanation but does not say that the ritual keeps the fear going, so the milestone stays open. The dialogue is from a simulated development patient; ``\ldots'' marks an omission.}
+\caption{Overview of \MGate{}. (a) A step of the course is completed only by words of the patient that the program finds in the transcript and a second look confirms. (b) During an exposure, the loop follows the distress of the patient. A sudden fall leads to a question about rituals, and a reported ritual leads back to the feared situation. (c) Three situations are answered before the course goes on.}
 \label{fig:method}
 \end{figure*}
 
-\MGate{} wraps a frozen LLM that plays the clinician (prompts: Appendix~\ref{app:prompts}).
-Before each reply it updates a record of what the patient has shown, derives a plan from the record, has the LLM write a draft, and checks the draft (Figure~\ref{fig:method}).
-One rule holds throughout, with one exception for risk (\S\ref{sec:plan}): only words that the program has located in the patient's turns can move the treatment forward.
+\subsection{Overview}
+\label{sec:overview}
 
-\subsection{Milestone table}
-\label{sec:table}
+\MGate{} wraps a frozen LLM that plays the therapist and reads the full protocol.
+In each turn, the program updates a record of what the patient has shown, derives from it one next step, and gives this step to the model as a private note.
+The model then writes the reply freely.
+It decides how something is said, while the program decides what is due.
+Figure~\ref{fig:method} shows the three parts of the program, and Appendix~\ref{app:details} gives the settings.
 
-The table is the only part that depends on the disorder.
-We wrote it from treatment manuals, guidelines and studies.
-For OCD these are \citet{foa2012exposure}, \citet{abramowitz2014obsessive}, \citet{nice2005obsessive}, \citet{goodman1989yale}, \citet{kobori2013patterns} and \citet{salkovskis2015reassuringly}; the sources for panic disorder are in Appendix~\ref{app:tables}.
-
-\paragraph{Milestones.}
-A milestone $m$ has a goal for the clinician, a set of prerequisite milestones $\mathrm{pre}(m)$, and a set of evidence items $E_m$.
-An evidence item $e$ describes something the patient must say, and how often ($c_e$, usually once).
-For example, \emph{OCD cycle understood} needs the patient to say that relief after the ritual is short, and to say in their own words that the ritual is what keeps the fear going.
-Each item also names a \emph{near miss}, something patients often say that does not count.
-For the second item these are saying only that the relief is short or that the fear comes back, asking for certainty, and fearing what happens without the ritual.
-\emph{Fear hierarchy built} needs three different situations, each with the patient's rating from 0 to 100.
-The OCD table has \OcdCore{} milestones with \OcdItems{} items, and a further one for risk follow-up, active once the patient discloses thoughts of suicide or self-harm.
-
-\paragraph{Actions.}
-Some clinician actions are closed until named milestones are met. We call this the \emph{action gate}.
-Proposing a specific exposure exercise, for instance, requires the safety screen, the understood cycle and the fear hierarchy.
-
-\paragraph{Forbidden responses.}
-Never allowed are reassurance about the content of a fear and accommodation, which endorses a ritual or avoidance.
-
-\paragraph{Events and step-back moves.}
-Three events take priority over the current goal: a request for reassurance, a risk disclosure, and a refusal.
-Each has a short policy.
-The policy for requests changes when the patient asks again in the same session.
-At first the clinician names the request as part of the cycle, the second time they ask what an answer would do for the patient, and from the third time on they decline in one sentence and go on with the current step.
-The table also lists \StuckMoves{} moves for a milestone that makes no progress, such as returning to an episode the patient has described.
-
-\subsection{Patient evidence}
+\subsection{Evidence Gate}
 \label{sec:evidence}
 
-Let $M_t$ be the set of milestones met by turn $t$.
-A milestone is \emph{ready} if it is not in $M_t$ and $\mathrm{pre}(m) \subseteq M_t$.
-For the open items of all ready milestones, the LLM is asked to copy the patient's words that show the item, or to return nothing.
-When an item opens, the LLM searches the whole dialogue once, so that earlier statements count.
-From then on it reads only the newest exchange.
-Agreements, such as the willingness to try exposure, are the exception: they count only if the patient gives them after the milestone has opened.
-Each proposed quote $q$ must pass two tests.
-
-\paragraph{Grounding.}
-The program finds the longest run of consecutive words that $q$ shares with a single patient turn.
-The quote is rejected if this run is shorter than five words, unless the whole quote is shorter and matches in full.
-Only the matched words are kept, as they stand in the transcript.
-A garbled copy of the newest patient message is replaced by the message (Appendix~\ref{app:details}).
-
-\paragraph{Confirmation.}
-Three separate calls see only the quoted words, the turn they come from and the turn before it.
-Two of them choose whether the words show what counts for the item, its near miss, or neither, with the options in both orders.
-The third answers yes or no to what counts.
-The quote is accepted only if all three agree, because an open item is tried again every turn and single errors would add up.
-During development, models returned real patient words that did not show what was claimed, such as ``the relief is short'' for ``the ritual keeps the fear going''.
-Statements of what the patient has understood, like this one, therefore need a fourth call with the thinking mode of the model turned on.
-It restates the quoted words and then says whether the restatement contains the claim (Appendix~\ref{app:details}).
-For the safety screen, another call must confirm that the clinician turn before the answer asked directly about suicidal thoughts or self-harm.
-Ratings for the fear hierarchy are numbers that the program finds and the LLM assigns to different situations (Appendix~\ref{app:details}).
-
-Let $R_t(e)$ be the distinct quotes accepted for item $e$ up to turn $t$, or the distinct situations in the case of ratings.
-A milestone is met when
+A model that has explained why rituals keep the fear alive may conclude that the patient has understood it.
+The evidence gate prevents this conclusion, because only the patient can complete a step.
+For every piece of evidence that is still open, the model is asked to copy the words of the patient that show it, or to return nothing.
+The program accepts a quote $q$ for the evidence $e$ if
 \begin{equation}
-\mathrm{pre}(m) \subseteq M_t \;\wedge\; \forall e \in E_m:\; |R_t(e)| \ge c_e .
-\label{eq:met}
+\mathrm{found}(q)\wedge\mathrm{choice}_{1,2}(q,e)\wedge\mathrm{shows}(q,e).
+\label{eq:gate}
 \end{equation}
-We call this the \emph{evidence condition}.
-Nothing else can complete a milestone, neither the clinician's explanation nor the model's opinion nor time.
+Here $\mathrm{found}$ holds if at least five consecutive words of $q$, or all of a shorter quote, occur in a single message of the patient.
+The two choices ask whether $q$ shows $e$, only its near miss, or neither, with the options in both orders, and $\mathrm{shows}$ is a separate question with the answers yes and no.
+Evidence that answers a question counts only if the therapist has asked that question.
 
-\subsection{Events and plan}
-\label{sec:plan}
+A milestone is completed when all its evidence has been accepted.
+\MGate{} stays with a milestone as long as new evidence arrives and turns to another open one after two turns without any.
+When nothing else is open, it takes a step back, for example to a recent episode of the patient.
+Two conditions hold before any exposure: the patient has answered a direct question about suicidal thoughts and has agreed to try.
 
-In parallel, the LLM answers for each of the three events whether the patient's last message shows it.
-A risk disclosure needs a second, separate confirmation, because a false alarm would take over the session.
-The program then plans by fixed rules.
+\subsection{Exposure Loop}
+\label{sec:loop}
 
-\paragraph{Goal.}
-If the patient asks for reassurance or refuses a task, the plan for this reply is the policy for that event, and the current milestone waits for the next turn, except from the third request of a session on.
-Otherwise the plan is the current milestone, with the quotes already given and the items still missing.
-\MGate{} stays on a milestone while new evidence arrives.
-After two turns without any, it turns to another ready milestone.
-If there is none, it alternates between a step-back move and the milestone itself, beginning at the third such turn.
-It never marks the milestone as met to get past it.
-
-\paragraph{Risk follow-up.}
-The reply to a new risk disclosure always deals with the disclosure, even if the patient asks for certainty in the same message.
-Risk follow-up is then the goal for three turns in all, and for one turn in each later session.
-The course then continues even if the evidence is missing, for example because the patient will not agree to a safety step.
-Only here does \MGate{} move on without evidence; the milestone stays unmet.
-
-\paragraph{Closed actions.}
-The plan names the actions whose prerequisites are not yet met,
+An exposure can fail within a single turn, when the distress drops and the therapist welcomes it.
+The exposure loop keeps a small state from the words of the patient: whether a task and a prediction have been given, whether contact holds, the ratings $d_1,\dots,d_k$, and whether a ritual has been reported.
+Task and prediction come first, followed by the start.
+From then on, the next step is
 \begin{equation}
-C_t = \{a : \mathrm{pre}(a) \not\subseteq M_t\},
-\label{eq:closed}
+a=\begin{cases}
+\textit{repair} & \text{a ritual was reported,}\\
+\textit{ask} & d_{k-1}-d_k\ge 15 \text{ or } n\ge 3,\\
+\textit{stay} & \text{while time remains,}\\
+\textit{compare} & \text{otherwise,}
+\end{cases}
+\label{eq:loop}
 \end{equation}
-and the two forbidden responses.
-There is one exception: the policy for reassurance requests asks the clinician to name the request as part of the cycle, so on such turns explaining the cycle is open.
+where $n$ is the number of turns since rituals were last asked about.
+\textit{Ask} is a direct question about anything that lowers the distress, including something in the head, and \textit{repair} brings the patient back to the feared situation without blame.
+\textit{Stay} requests a new rating and rules out comfort and distraction.
+The last four turns of the session are kept for comparing what happened with what was feared, for the lesson that the patient draws from it, and for the practice at home.
+The exposure also ends early once the distress has stayed at 20 or below for two ratings and rituals have been asked about.
 
-\subsection{Reply and check}
-\label{sec:check}
+The wording of every step is part of the protocol that the baselines read, together with the rule for when to ask.
+The loop adds no knowledge.
+It adds the certainty that the step is taken when it is due.
 
-The LLM writes a draft from the dialogue and the plan.
-A checker call then goes through $C_t$ and the forbidden responses, and copies the words of the draft that carry out each one.
-As before, a violation counts only if the words are found in the draft and confirmed by a separate call.
-Accommodation must also win the forced choice against its near miss, which is asking about a ritual or explaining what it does without approving of it.
-In that case the LLM rewrites the draft, with the quoted words and the broken rule in view.
-The second rewrite is sent unchecked, so the checker is only a filter.
+\subsection{Situations First}
+\label{sec:situations}
+
+Three situations are detected in each message of the patient and answered before the course goes on.
+When the patient asks for certainty, the therapist gives no promise and helps them to stay with the doubt, and an ongoing exposure continues.
+When the patient refuses a task, the therapist asks for the reason, encourages once and then looks for a smaller step.
+When the patient reports thoughts of suicide, safety comes first.
+With an intention or a plan the course stops, and the therapist hands over to a human.
