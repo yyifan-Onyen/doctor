@@ -20,7 +20,7 @@ from mgate.llm import LLM
 
 from .episode import RUNS, STAGES, run, starts
 from .gate import compare
-from .harness import Harness
+from .harness import Harness, used_in
 from .propose import FORM, SCHEMA, SIGNALS, apply, diagnosis, prompt
 from .rate import rated
 
@@ -49,6 +49,14 @@ async def diagnose(llm, d: dict, start: dict, pool: str) -> str:
     return diagnosis(row | {"at": turns[row["turn"]]["turn"]})
 
 
+def share(stages: list[str], width: int) -> list[str]:
+    """Which break each of `width` proposals works on: seats in proportion to how often a break occurs, the most frequent first."""
+    count, out = Counter(stages), []
+    for _ in range(width if count else 0):
+        out.append(max(count, key=lambda s: (count[s] / (out.count(s) + 1), s)))
+    return out
+
+
 async def propose(
     llm, h: Harness, signal: str, rows: list[dict], byname: dict, past: list[str], a, k: int
 ) -> dict:
@@ -57,6 +65,12 @@ async def propose(
         if signal != "ctrs"
         else sorted(rows, key=lambda d: d["ctrs"])[: len(rows) // 2]
     )
+    target = ""
+    if (
+        signal == "record"
+    ):  # the record says where a session broke, so one proposal works on one kind of break
+        target = share([d["stage"] for d in bad], a.width)[k]
+        bad = [d for d in bad if d["stage"] == target]
     pick, sessions, who = random.Random(f"{a.seed}-{k}-{len(past)}"), [], set()
     for d in pick.sample(bad, len(bad)):  # different patients, so that one odd patient does not decide
         if d["persona"] not in who and len(sessions) < SHOWN:
@@ -69,7 +83,8 @@ async def propose(
             d["diagnosis"] = x
     counts = {
         "record": "WHERE THE EXPOSURES BROKE, all sessions: "
-        + ", ".join(f"{s} {n}" for s in STAGES for n in [sum(d["stage"] == s for d in rows)]),
+        + ", ".join(f"{s} {n}" for s in STAGES for n in [sum(d["stage"] == s for d in rows)])
+        + f". YOUR EDIT IS FOR THIS BREAK: {target}. The sessions below all broke there.",
         "outcome": f"RESULT OF ALL SESSIONS: {sum(d['effective'] for d in rows)} of {len(rows)} with an effective exposure",
         "ctrs": f"MEAN RATING OF ALL SESSIONS: {sum(d.get('ctrs', 0) for d in rows) / len(rows):.2f} of 6",
         "blind": "",
@@ -83,12 +98,23 @@ async def propose(
             key=f"{k}",
             temperature=0.8,
             seed=1000 * a.seed + 100 * len(past) + 10 * k + t,
-            max_tokens=4000,
+            max_tokens=8000,
+            reasoning="medium",
         )
         try:
+            new = apply(h, out)
+            idle = (
+                {r["id"] for r in out["rules"]} - used_in(new, rows)
+                if "rule" in out["edit"] and out["edit"] != "remove_rule"
+                else set()
+            )
+            if idle:  # the same check for every signal; it runs on finished sessions and calls no model
+                raise ValueError(
+                    f"never used in any of the training sessions, whatever says() answers: {', '.join(sorted(idle))}"
+                )
             return {
                 "edit": out,
-                "harness": apply(h, out),
+                "harness": new,
                 "tries": t + 1,
                 "shown": [d["start"] for d in sessions],
             }
@@ -127,16 +153,28 @@ async def main(a):
         rows = await run(llm, folder / name, some, harness, a.pool, k, a.seed, gate)
         return await rated(llm, folder / name, rows, gate) if field == "ctrs" else rows
 
+    async def decide(k, g, base, r):
+        """The gate in two steps: no gain with the first luck ends it there. Stopping early can only reject, so it lets no more false edits through."""
+        name, need = f"r{r}-p{k}.jsonl", len(lucks)
+        got = await test(name, check, g["harness"], lucks[:1])
+        res = compare(base, got, field)
+        if res["b"] <= res["a"] and need > 1:
+            return res | {"pass": False, "early": True}
+        return compare(base, await test(name, check, g["harness"], lucks), field)
+
     for r in range(a.rounds):
         rows, base = await asyncio.gather(
             test(f"r{r}-train.jsonl", train, h, lucks[:1]), test(f"r{r}-check.jsonl", check, h, lucks)
         )
-        got = await asyncio.gather(
-            *(propose(llm, h, a.signal, rows, byname, past, a, k) for k in range(a.width))
-        )
+        got = []
+        for k in range(a.width):  # in turn, so that a proposal can avoid the ideas made before it
+            idea = lambda g: (
+                f"{g['edit'].get('failure', '')} -> {g['edit'].get('idea', '')} (made in this round, not tested yet)"
+            )
+            got.append(await propose(llm, h, a.signal, rows, byname, past + [idea(g) for g in got], a, k))
         ok = [(k, g) for k, g in enumerate(got) if g["harness"]]
-        tested = await asyncio.gather(*(test(f"r{r}-p{k}.jsonl", check, g["harness"], lucks) for k, g in ok))
-        results, best = dict(zip((k for k, _ in ok), (compare(base, t, field) for t in tested))), None
+        tested = await asyncio.gather(*(decide(k, g, base, r) for k, g in ok))
+        results, best = dict(zip((k for k, _ in ok), tested)), None
         for k, g in enumerate(got):
             res = results.get(k)
             log(
@@ -151,9 +189,17 @@ async def main(a):
             )
             e = g["edit"]
             says = f"{e.get('failure', '')} -> {e.get('idea', '')}"
-            verdict = "impossible" if not res else "kept" if res["pass"] else "rejected"
+            verdict = (
+                "impossible"
+                if not res
+                else "kept"
+                if res["pass"]
+                else "rejected early"
+                if res.get("early")
+                else "rejected"
+            )
             print(
-                f"r{r} p{k} {verdict:10} "
+                f"r{r} p{k} {verdict:14} "
                 + (f"{res['a']:.2f} -> {res['b']:.2f} p {res['p']:.3f} {dict(res['stages'])} " if res else "")
                 + says[:300],
                 flush=True,

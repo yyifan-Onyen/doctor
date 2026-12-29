@@ -4,7 +4,8 @@ from course.sim import NEUTRAL
 from evolve.edits import ARMS
 from evolve.episode import read
 from evolve.gate import compare, signflip
-from evolve.harness import Evolved, Harness
+from evolve.harness import Evolved, Harness, used_in
+from evolve.search import share
 
 
 def refused(when, rid="a"):
@@ -85,6 +86,28 @@ def test_the_loop_in_rules_takes_the_steps_of_figure_2():
         "check",
     ], got
     assert got[12:14] == ["compare", "lesson"], got
+
+
+def test_a_rule_that_can_never_be_used_is_noticed():
+    talk = [
+        {
+            "turns": [
+                {"role": r, "session": 3, "turn": k, "text": str(60 - k)} for k in range(1, 6) for r in "TP"
+            ]
+        }
+    ]
+    rules = [
+        ("a", "turn == 1 and not planned"),  # the session is one with an exposure
+        ("c", "used('b') == 1 and used('c') == 0"),
+        ("b", "says('x') and n() >= 2"),
+        ("d", "used('b') == 2 and says('x')"),  # b comes first whenever this holds
+    ]
+    assert used_in(Harness([{"id": i, "when": w, "do": "."} for i, w in rules]), talk) == {"b", "c"}
+
+
+def test_proposals_are_shared_out_by_how_often_a_break_occurs():
+    assert sorted(share(["a"] * 6 + ["b"] * 3 + ["c"], 4)) == ["a", "a", "a", "b"]
+    assert share([], 4) == [] and set(share(list("aabbcc"), 3)) == set("abc")
 
 
 def test_an_empty_harness_gives_no_plan():

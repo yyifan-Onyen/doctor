@@ -17,7 +17,7 @@ import asyncio
 from dataclasses import dataclass, field
 
 from course.measure import numbers
-from course.table import EXPOSURE_SESSIONS
+from course.table import EXPOSURE_SESSIONS, TURNS
 from course.therapist import Clinician
 from mgate.therapist import WRITE, render
 
@@ -117,18 +117,36 @@ class Evolved(Clinician):
             "used": lambda k: sum(b == k for _, b in self.log),
         }  # fmt: skip
 
+    def _pick(self, state: dict, turn: int) -> dict | None:
+        """The first rule that holds; its use is remembered."""
+        for r in self.h.rules:
+            if eval(compile(self.h.trees[r["id"]], r["id"], "eval"), {"__builtins__": {}}, state):
+                self.log.append((turn, r["id"]))
+                return r
+        return None
+
     async def reply(self, dialogue: list[dict], session: int, turn: int, turns: int) -> tuple[str, dict]:
         clock, state = self.clock(session, turn, turns), self._state(dialogue, session, turn, turns)
         asked = list(dict.fromkeys(q for t in self.h.trees.values() for q in questions(t)))
         answers = await self._says(dialogue, asked)
         state["says"] = lambda c: answers[c]
-        rule = next(
-            (r for r in self.h.rules
-             if eval(compile(self.h.trees[r["id"]], r["id"], "eval"), {"__builtins__": {}}, state)), None,
-        )  # fmt: skip
+        rule = self._pick(state, turn)
         note = f"{clock}\n{WRITE}"
         if rule:
-            self.log.append((turn, rule["id"]))
             note = f"{clock}\nPLAN FOR THIS TURN (private)\n{rule['do']}\n{WRITE} Do not mention the plan or name the steps."
         seen = dialogue if self.h.window == "all" else [t for t in dialogue if t["session"] == session]
         return (await self._fresh(seen, self.text, note))[0], {"rule": rule["id"] if rule else None}
+
+
+def used_in(harness: Harness, sessions: list[dict]) -> set[str]:
+    """The rules that would be used at least once in sessions that have taken place, once with every says() true and once with every says() false."""
+    out = set()
+    for answer in (True, False):
+        for d in sessions:
+            doc = Evolved(None, harness, "", "", 0)
+            for i, t in enumerate(d["turns"]):
+                if t["role"] == "T":
+                    state = doc._state(d["turns"][:i], t["session"], t["turn"], TURNS[t["session"] - 1])
+                    rule = doc._pick(state | {"says": lambda c, answer=answer: answer}, t["turn"])
+                    out |= {rule["id"]} if rule else set()
+    return out

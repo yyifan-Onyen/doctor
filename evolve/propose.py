@@ -23,12 +23,12 @@ WHAT A HARNESS IS
 - notes: sentences that are added to the protocol and are read in every turn.
 - window: "all" (the therapist reads the whole transcript) or "session" (only the current session).
 Conditions are Python expressions with and, or, not, comparisons, + and -, and only these names:
-  session, turn, left: the number of the session, of the turn, and of the turns left in this session, this one included
-  planned: an exposure is planned for this session
+  session, turn, left: the number of the session (1 to 6), of the turn (1 to 16 in the sessions with an exposure), and of the turns left in this session, this one included
+  planned: true in sessions 3, 4 and 5, which the treatment plan sets aside for exposure, and false in all others; what is said in the session does not change it
   last, fall, peak: the patient's newest 0-100 rating in this session, how far it fell from the rating before, the highest one (-1, 0, -1 if there is none)
   n(): number of ratings in this session; n('rule'): ratings since that rule was first used in this session, 0 if it was not used
   since('rule'): turns since that rule was last used in this session, 99 if it was not; used('rule'): how often it was used in this session
-  says('...'): true if the patient's last message shows the statement in the quotes, e.g. says('the patient agrees to try the task')
+  says('...'): true if the patient's last message shows the statement in the quotes; write a full statement about the patient, e.g. says('the patient agrees to try the task'), not words to look for
 The therapist sees only the transcript, so a condition cannot use anything from a log.
 
 THE GOAL
@@ -170,7 +170,7 @@ def prompt(h: Harness, signal: str, sessions: list[dict], counts: str, past: lis
         parts += [f"SESSION {i}\n{show(d, signal)}" for i, d in enumerate(sessions, 1)]
     if past:
         parts.append(
-            "EARLIER PROPOSALS AND WHAT CAME OF THEM (do not repeat a rejected idea)\n"
+            "EARLIER PROPOSALS AND WHAT CAME OF THEM (yours must be another idea: another moment of the session or another step)\n"
             + "\n".join(f"- {p}" for p in past)
         )
     parts.append(FORM)
