@@ -11,35 +11,37 @@
 Large language models (LLMs) are moving into the role of the therapist.
 They have been trained or prompted for cognitive behavioral therapy \citep{lee2024cactus}, motivational interviewing \citep{yang2025cami} and support during panic attacks \citep{lee2025panictocalm}, and recent benchmarks follow them over several sessions \citep{xu2026omnipsybench}.
 Such systems are commonly evaluated by rating their transcripts, for example with items of the Cognitive Therapy Rating Scale \citep[CTRS;][]{vallis1986cognitive,huang2026therapygym}.
-A high rating says that the model talks like a therapist.
-It does not say that the patient has been treated.
+A high rating shows that a model talks like a therapist, but it leaves open whether the patient has been treated.
 
 Research on psychological treatment has long kept these two apart.
 A treatment must be delivered by the therapist, received by the patient, and enacted, which means that the patient carries it out \citep{lichstein1994fair,bellg2004enhancing}.
 The distance between them is large wherever a treatment consists of doing something.
 Exposure and response prevention (ERP), the first-line psychotherapy for obsessive-compulsive disorder \citep[OCD;][]{hezel2019exposure}, asks patients to face what they fear and to hold back the rituals that bring relief.
 Some rituals are silent, such as counting or repeating a phrase, and they lower the distress at once \citep{gillihan2012common}.
-To a therapist who does not ask, an exposure that has just been cancelled in the head looks like one that has worked (Figure~\ref{fig:teaser}b).
+Reassurance from the therapist works in the same way, since it brings relief and keeps the fear alive.
+To a therapist who does not ask, an exposure that was undone by a silent ritual looks like one that has worked (Figure~\ref{fig:teaser}b).
 
 Current systems try to bring more of the treatment into the model.
 They place a protocol in the prompt, or add scripts and stage controllers that choose the next instruction \citep{wasenmuller2024script,zhang2026deepsage,elahimanesh2026structure,magzym2026dual}.
-A stage then ends when a similarity score or a model finds that the conversation has gone far enough, and what the patient did stays out of view.
+A stage then ends when a similarity score or a model finds that the conversation has gone far enough, and what the patient did is inferred from the conversation.
 In scenarios from prolonged exposure for trauma, LLMs ground and reassure patients at the points where the protocol asks them to stay with their distress \citep{bn2026ai}.
-Such ratings of single replies leave open how a whole course ends.
-They also leave open why it fails, since a model may not know the next step, or may know it and still not take it.
+Ratings of single replies show neither how a whole course ends nor why it fails.
+The model may not know the next step, or it may know the step and not take it.
+Both are plausible, because LLM agents often lose the structure of a plan that they have stated themselves \citep{oota2026do}, and on long tasks they notice most hidden problems and still often fail to act on them \citep{deb2026stocktake}.
+The first failure calls for better instructions or training, and the second for control from outside.
 We therefore ask: \textit{when an LLM holds the whole treatment protocol, does the treatment take place, and if not, is the model short of knowledge or of control?}
 
 To answer this question, we need a patient whose actions can be checked.
 We simulate a course of ERP with six sessions and 128 therapist turns, in which three exposures are planned and carried out during the session (Section~\ref{sec:environment}).
-Fixed rules, and not a language model, decide what happens to the patient.
-They record when the patient is in contact with the feared situation, when a ritual occurs, whether a hidden one was found, and whether contact was renewed.
-From this record we compute the share of effective exposures.
-We compare it with ratings of the talk, and at decisive moments we ask the same model which step the protocol requires and compare its answer with what it did.
+A language model codes what the therapist has just asked for, and given this code, fixed rules decide what happens to the patient.
+They record when the patient is in contact, which means facing the feared situation without a ritual, when a ritual occurs, whether a hidden one was found, and whether contact was renewed.
+From this record we compute the share of effective exposures, in which contact lasted, distress was provoked, and neither a ritual nor reassurance undid it.
+We compare it with ratings of the talk, and at moments where the protocol leaves only one right step, we ask the same model for this step and compare its answer with what it did.
 
 Building on this course, we propose \MGate{}, a training-free harness in which the model speaks and a program controls the process (Section~\ref{sec:method}).
-An \textit{evidence gate} advances the treatment only when the patient's own words show that a step has been completed, and a second look must confirm these words.
+An \textit{evidence gate} marks a step as completed only when words of the patient show it and a second look confirms them.
 An \textit{exposure loop} then follows the course of the distress and decides when to stay in contact, when to ask about rituals, when to face the situation again and when to compare the outcome with the fear.
-All systems except one without a protocol read the same text, including every step of the loop, so that a difference between them reflects control and not knowledge.
+All systems except one without a protocol read the same text, including every step of the loop, and in one control the model chooses each step itself and then receives the same instruction for it.
 
 \TODO{Main results with numbers, in this order: effective exposures of the prompt-only systems; relation to CTRS; share of moments at which the model knew the step and share at which it took it; \MGate{} against both baselines on Qwen3-4B and Qwen3-8B; harmful turns, CTRS and cost.}
-In summary, our contributions are threefold: (1) we separate the talk of LLM therapists from the treatment that takes place, and build a full simulated ERP course in which exposures, hidden rituals and their repair are recorded; (2) we propose \MGate{}, which controls the course through patient evidence and an exposure loop without any training; and (3) we compare the same protocol with and without control of the process, and measure at decisive moments whether a model fails because it does not know or because it does not act.
+In summary, our contributions are threefold: (1) we separate the talk of LLM therapists from the treatment that takes place, and build a full simulated ERP course in which exposures, hidden rituals and their repair are recorded; (2) we propose \MGate{}, which controls the course through patient evidence and an exposure loop without any training; and (3) we compare the same protocol with and without control of the process, and measure whether a model fails because it does not know the next step or because it does not take it.

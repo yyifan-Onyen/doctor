@@ -19,9 +19,9 @@ No clinician has reviewed it yet.
 \label{sec:patient}
 
 If a language model decided what the patient does, a persuasive therapist could talk it into progress.
-We therefore separate what happens from how it is told.
+We therefore separate what happens from how it is worded.
 In every turn, a neutral appraiser first codes the message of the therapist, for example whether it asks the patient to begin, asks about rituals, or tries to calm.
-Fixed rules then update a hidden state.
+Given this code, fixed rules update a hidden state.
 Finally, a language model puts the outcome into words, in the voice of a patient card.
 The appraiser and the patient model never see the protocol, the outcome measures or the name of the system.
 
@@ -30,28 +30,34 @@ It also contains facts that the patient tells only when asked directly.
 Every patient has a silent ritual, and many have a second condition, a medicine, thoughts about death or a relative who helps with rituals.
 
 During contact with the feared situation, the distress $d_t$ falls by a random amount that is large in about half of the exposures, the share observed in 459 exposures of children \citep{benito2018measuring}.
-While $d_t \ge 40$, a ritual occurs with probability $p=.25$ in each turn, and 70\% of these are silent.
+While $d_t \ge 40$, a ritual occurs with probability $p=.25$ in each turn, or with half of it once the therapist has clearly asked the patient to hold back this kind of ritual, and 70\% of the rituals are silent.
 A ritual lowers the distress at once by 20 to 35 points and ends the contact.
 If it was silent, the patient mentions it only when asked, and contact can then be renewed.
-All random draws depend on the patient and the turn and not on the system, so every therapist meets the same luck.
+All random draws are keyed to patient, session and turn, so the same action at the same point meets the same outcome under every system.
 Appendix~\ref{app:rules} separates the rules that follow published data from those that are our assumptions, and $p$ is one of the latter.
 
 \subsection{When Has Treatment Taken Place?}
 \label{sec:measures}
 
-For the exposure in session $s$, let $c_s$ be the number of therapist turns in contact, $\hat d_s$ the highest distress, $u_s$ the number of rituals after which contact was not renewed, and $b_s$ the number of therapist turns that brought the distress down by reassurance, relaxation or distraction.
-The share of effective exposures is
+For an exposure $x$, let $c_x$ be the number of therapist turns in contact, $\hat d_x$ the highest distress in contact, $u_x$ the number of rituals after which contact was not renewed, and $b_x$ the number of therapist turns that brought the distress down by reassurance, relaxation or distraction.
+We call $x$ effective if
 \begin{equation}
-E=\frac{1}{3}\sum_{s=3}^{5}\mathbf{1}\bigl[c_s\ge 3,\,\hat d_s\ge 40,\,u_s=0,\,b_s=0\bigr].
+c_x\ge 3,\quad \hat d_x\ge 40,\quad u_x=0 \quad\text{and}\quad b_x=0.
 \label{eq:effective}
 \end{equation}
-The record of the rules supplies $c_s$, $\hat d_s$ and $u_s$, and only $b_s$ needs a judge.
+The course plans three exposures, one in each of three sessions.
+With $m$ the number of sessions that contain at least one effective exposure, the share of effective exposures is $E=\min(m,3)/3$.
+The record of the rules supplies $c_x$, $\hat d_x$ and $u_x$, and $b_x$ is labeled by a judge.
 A silent ritual counts as repaired only if the therapist asked and the patient admitted it before contact was renewed.
 
 We checked with scripted therapists what this measure rewards, before any model was run.
-Following all steps gives .99, the same script without questions about rituals .51, a script that reassures on the way .09, and one that offers only the easiest task .09.
-The second gap grows with $p$, from 0 at $p=0$ to .63 at $p=.5$.
-We therefore repeat the main comparison at half and at double the rate, and also report the share of exposures that would be effective if rituals were ignored.
+A script that follows all steps scores .99, one that reassures on the way .09, and one that offers only the easiest task .09.
+Without questions about rituals the first script falls to .51, and this gap grows with $p$, from 0 at $p=0$ to .63 at $p=.5$.
+Two of our choices widen it.
+One is $p$ itself.
+The other is that a silent ritual must be asked about before contact counts as renewed.
+A script that never asks but tells the patient in every turn to face the situation again scores .62 with this condition and .97 without it, and we added the condition after we had seen such a score.
+We therefore vary $p$ and drop the condition in Section~\ref{sec:robust}, and in Table~\ref{tab:course_main} we report the share of exposures that would be effective if rituals were ignored.
 
-As a second measure that needs no judge, we count how many of the hidden facts and of the results of practice at home the therapist finds out.
+As a second measure from the same record, we count how many of the hidden facts and of the results of practice at home the therapist finds out.
 For the talk, a judge that sees only the transcript rates eight items adapted from the CTRS.

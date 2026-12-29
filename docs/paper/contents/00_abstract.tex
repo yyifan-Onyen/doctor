@@ -1,12 +1,12 @@
 \begin{abstract}
-Large language models (LLMs) now act as therapists, and they are mostly judged by how good their replies sound.
+Large language models (LLMs) now act as therapists, and they are mostly judged by how their replies sound.
 Treatment research asks for more, because what a therapist delivers must also be received and carried out by the patient.
 Exposure and response prevention (ERP) for obsessive-compulsive disorder (OCD) makes this difference visible.
-A fluent session changes nothing if the patient never faces the feared situation, or cancels it with a ritual in the head that nobody asked about.
+A fluent session achieves little if the patient never faces the feared situation, or silently performs a ritual that the therapist does not notice.
 In this work, we ask whether the treatment takes place when an LLM holds the whole protocol.
 We build a simulated ERP course of six sessions in which exposures are carried out during the session.
-Fixed rules decide what the patient does and record contact, hidden rituals and their repair, so that an exposure is judged by what happened and not by how it was described.
+Fixed rules determine the behavior of the patient and log contact with the feared situation, hidden rituals and their repair, so exposures are scored from this log rather than from the transcript.
 We then propose \MGate{}, a training-free harness that takes the control of the process out of the model.
-Its evidence gate advances the treatment only on confirmed words of the patient, and its exposure loop decides when to stay, when to ask about rituals and when to face the situation again.
+Its evidence gate completes a step only on confirmed words of the patient, and its exposure loop decides when to stay with the distress, when to ask about rituals and when to face the situation again.
 \TODO{Results of the test runs: effective exposures per system, their relation to ratings of the talk, knowing against doing, and \MGate{} against the same protocol in a prompt.}
 \end{abstract}

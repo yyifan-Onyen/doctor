@@ -25,6 +25,7 @@ NAMES = {
     "vanilla": r"\sys{Vanilla}",
     "protocol": r"\sys{Protocol}",
     "cot": r"\sys{CoT}",
+    "selfdir": r"\sys{Self-Directed}",
     "checklist": r"\sys{Checklist}",
     "mgate": r"\MGate{} (Ours)",
 }

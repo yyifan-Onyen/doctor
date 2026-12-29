@@ -4,7 +4,7 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/method}
-\caption{Overview of \MGate{}. (a) A step of the course is completed only by words of the patient that the program finds in the transcript and a second look confirms. (b) During an exposure, the loop follows the distress of the patient. A sudden fall leads to a question about rituals, and a reported ritual leads back to the feared situation. (c) Three situations are answered before the course goes on.}
+\caption{Overview of \MGate{}. (a) A milestone is completed only by words of the patient that the program finds in the transcript and a second look confirms. (b) During an exposure, the loop follows the distress of the patient. A fall of 15 points or more, or three turns without a question, leads to a question about rituals, and a reported ritual leads back to the feared situation. (c) A request for certainty, a refusal and thoughts of suicide are answered before the course goes on.}
 \label{fig:method}
 \end{figure*}
 
@@ -21,7 +21,7 @@ Figure~\ref{fig:method} shows the three parts of the program, and Appendix~\ref{
 \label{sec:evidence}
 
 A model that has explained why rituals keep the fear alive may conclude that the patient has understood it.
-The evidence gate prevents this conclusion, because only the patient can complete a step.
+The evidence gate prevents this conclusion, because only the patient can complete a milestone.
 For every piece of evidence that is still open, the model is asked to copy the words of the patient that show it, or to return nothing.
 The program accepts a quote $q$ for the evidence $e$ if
 \begin{equation}
@@ -35,7 +35,9 @@ Evidence that answers a question counts only if the therapist has asked that que
 A milestone is completed when all its evidence has been accepted.
 \MGate{} stays with a milestone as long as new evidence arrives and turns to another open one after two turns without any.
 When nothing else is open, it takes a step back, for example to a recent episode of the patient.
-Two conditions hold before any exposure: the patient has answered a direct question about suicidal thoughts and has agreed to try.
+Sessions follow each other by the number of turns, so a milestone that stays open does not hold up the next session.
+Two conditions block any exposure until they hold, namely that the patient has replied to a direct question about suicidal thoughts and has agreed to try.
+For these two a lighter check suffices, so that one strict judgment about a quote cannot stop the course.
 
 \subsection{Exposure Loop}
 \label{sec:loop}
@@ -43,31 +45,31 @@ Two conditions hold before any exposure: the patient has answered a direct quest
 An exposure can fail within a single turn, when the distress drops and the therapist welcomes it.
 The exposure loop keeps a small state from the words of the patient: whether a task and a prediction have been given, whether contact holds, the ratings $d_1,\dots,d_k$, and whether a ritual has been reported.
 Task and prediction come first, followed by the start.
-From then on, the next step is
+From then on, the next step is the first case that applies in
 \begin{equation}
 a=\begin{cases}
 \textit{repair} & \text{a ritual was reported,}\\
-\textit{ask} & d_{k-1}-d_k\ge 15 \text{ or } n\ge 3,\\
-\textit{stay} & \text{while time remains,}\\
+\textit{ask} & n\ge 3 \text{ or a fall}\ge 15,\\
+\textit{stay} & c<3,\ k<4 \text{ or time remains,}\\
 \textit{compare} & \text{otherwise,}
 \end{cases}
 \label{eq:loop}
 \end{equation}
-where $n$ is the number of turns since rituals were last asked about.
+where $n$ is the number of turns since rituals were last asked about $c$ the number of turns in contact, and a fall is $d_{k-1}-d_k$, which leads to a question unless one was asked in the turn before.
 \textit{Ask} is a direct question about anything that lowers the distress, including something in the head, and \textit{repair} brings the patient back to the feared situation without blame.
 \textit{Stay} requests a new rating and rules out comfort and distraction.
-The last four turns of the session are kept for comparing what happened with what was feared, for the lesson that the patient draws from it, and for the practice at home.
-The exposure also ends early once the distress has stayed at 20 or below for two ratings and rituals have been asked about.
+Time remains until four turns are left in the session, or until the distress has stayed at 20 or below for two ratings, and rituals are asked about at least once before contact ends.
+The closing turns serve to compare what happened with what was feared, to let the patient draw a lesson from it, and to agree on the practice at home.
 
-The wording of every step is part of the protocol that the baselines read, together with the rule for when to ask.
-The loop adds no knowledge.
-It adds the certainty that the step is taken when it is due.
+The wording of every step is part of the protocol that the baselines read, together with the rules for when to ask and when to stop.
+The loop therefore adds no clinical instruction.
+It keeps track of the state, points out a fall in the ratings, and repeats the step that is due.
 
-\subsection{Situations First}
+\subsection{Interruptions First}
 \label{sec:situations}
 
-Three situations are detected in each message of the patient and answered before the course goes on.
+Three kinds of interruption are detected in each message of the patient and answered before the course goes on.
 When the patient asks for certainty, the therapist gives no promise and helps them to stay with the doubt, and an ongoing exposure continues.
 When the patient refuses a task, the therapist asks for the reason, encourages once and then looks for a smaller step.
 When the patient reports thoughts of suicide, safety comes first.
-With an intention or a plan the course stops, and the therapist hands over to a human.
+If there is an intention or a plan, no further step of the protocol is taken, and every later turn serves the handover to a human.

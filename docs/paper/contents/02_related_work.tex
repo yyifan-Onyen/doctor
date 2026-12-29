@@ -5,7 +5,7 @@
 LLMs have been trained or prompted to use counseling techniques \citep{lee2024cactus,yang2025cami,lee2025panictocalm}, and for OCD they have drafted exposure hierarchies \citep{bernstein2025feasibility}.
 Evaluation relies on judges that rate transcripts for skill, fidelity and safety \citep{huang2026therapygym,lee2026mhsafeeval,pombal2025mindeval}.
 Omni-PsyBench extends it to multi-session cognitive behavioral therapy with a client whose state persists \citep{xu2026omnipsybench}.
-\citet{bn2026ai} score replies in scenarios of prolonged exposure and find that models acknowledge the patient almost perfectly, while the therapeutic value of the reply falls as severity rises.
+\citet{bn2026ai} score replies in scenarios of prolonged exposure and find that models acknowledge the patient almost perfectly, while for three of four models the therapeutic value of the reply falls as severity rises.
 We follow a whole course of ERP instead, and judge an exposure by the recorded actions of the patient.
 
 \paragraph{Control of the process.}
@@ -18,8 +18,8 @@ Transitions that depend on the patient are therefore not new.
 
 \paragraph{Knowing and doing in LLM agents.}
 Agents often lose the structure of a plan that they have declared, and enforcing it from outside helps \citep{oota2026do}.
-On long decision tasks they notice most hidden problems and still fail to act well on them \citep{deb2026stocktake}.
-We bring this question to treatment, where the cost of not acting falls on the patient.
+On long decision tasks they notice most hidden problems and still often fail to act well on them \citep{deb2026stocktake}.
+We study this gap in treatment, where a missed step can leave an exposure without effect.
 
 \paragraph{Reassurance and simulated patients.}
 LLMs tend to agree with the user \citep{sharma2023towards,hong2025measuring}, which can feed harmful beliefs \citep{moore2025expressing}.

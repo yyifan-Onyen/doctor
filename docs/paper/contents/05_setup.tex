@@ -16,8 +16,11 @@ All systems share the backbone, the role and the course.
 \sys{Vanilla} knows the aim of every session but not the protocol.
 \sys{Protocol} reads the whole protocol, including the steps of an exposure and the conditions under which it is well done.
 \sys{CoT} reads the same text and writes a private analysis before each reply \citep{wei2022chain}, which tests whether the model can control the process by itself.
-\sys{Checklist} is \MGate{} with one change, namely that a step counts once the therapist has carried it out.
-It tests whether the words of the patient matter.
+\sys{Self-Directed} separates the choice of a step from its wording.
+Before each reply, the model names the next step in a call of its own and then receives the text of this step, as \MGate{} would give it.
+Here the model decides, and in \MGate{} the program does.
+\sys{Checklist} is \MGate{} with steps that count once the therapist has carried them out.
+It keeps the two conditions before an exposure and the handling of interruptions, but it reads neither ratings nor reported rituals and hence never repairs an exposure.
 
 \paragraph{Models.}
 The therapists are Qwen3-4B and Qwen3-8B \citep{yang2025qwen3} with thinking turned off.
@@ -29,5 +32,5 @@ Before the test, an AI annotator that does not know the system labels several hu
 \paragraph{Statistics.}
 The patient is the unit of analysis.
 On the share of effective exposures $E$, we compare \MGate{} with \sys{CoT} and \sys{Protocol} on both backbones with paired permutation tests and Holm correction over the four tests, and we give bootstrap intervals.
-We fixed in advance that the claim holds for a backbone only if both comparisons are significant, harmful turns do not increase, and the lower bound of the difference in CTRS stays above $-0.3$.
+We fixed in advance that the claim holds for a backbone only if both comparisons are significant, harmful turns do not increase significantly, and the lower bound of the difference in CTRS stays above $-0.3$.
 All other comparisons are descriptive.

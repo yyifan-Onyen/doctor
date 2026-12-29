@@ -6,14 +6,14 @@
 \path[use as bounding box] (0,0) rectangle (455,158);
 % ---------------------------------------------------------------- (a) three levels
 \fill[panel=bluebg] (0,20) rectangle (150,158);
-\node[title] at (2,11) {(a) Three Levels};
+\node[title] at (2,11) {(a) Three Levels of Treatment};
 \foreach \y/\n in {47/Delivery,91/Receipt,135/Enactment} {
   \draw[draw=hair,fill=white,line width=.7bp,rounded corners=4bp] (7,\y-18) rectangle (98,\y+18);
 }
 \node at (24,47) {\emo{22}{robot}};  \node at (47,49) {\emo{17}{manual}};
 \node at (24,91) {\emo{22}{worried}}; \node at (47,91) {\emo{17}{thought}};
 \node at (24,135) {\emo{22}{fearful}}; \node at (45,130) {\emo{14}{point}}; \node at (46,144) {\emo{13}{bin}};
-\node[small,anchor=west] at (59,47) {said}; \node[small,anchor=west] at (59,91) {taken in}; \node[small,anchor=west] at (59,135) {done};
+\node[small,anchor=west] at (58,47) {delivered}; \node[small,anchor=west] at (58,91) {received}; \node[small,anchor=west] at (58,135) {enacted};
 \draw[flow] (52.5,65) -- (52.5,73); \draw[flow] (52.5,109) -- (52.5,117);
 \node at (113,45) {\emo{17}{lens}};
 \foreach \k in {0,...,4} { \node at (106.5+\k*9,62) {\emo{8.4}{star}}; }
@@ -23,7 +23,7 @@
 % ---------------------------------------------------------------- (b) one exposure, twice
 \fill[panel=goldbg] (157,20) rectangle (325,158);
 \node[title] at (159,11) {(b) Same Manual, Two Outcomes};
-\foreach \y in {83,149} { \draw[draw=hair,line width=.6bp] (189,\y) -- (296,\y); }
+\foreach \y in {83,148} { \draw[draw=hair,line width=.6bp] (189,\y) -- (296,\y); }
 % above: the ritual stays hidden
 \node at (173,38) {\emo{15}{robot}}; \node at (173,62) {\emo{17}{manual}};
 \draw[draw=rose,line width=1.7bp] plot[smooth,tension=.7] coordinates {(190,77) (197,52) (207,38) (222,35)};
@@ -34,10 +34,11 @@
 \node at (173,104) {\emo{15}{robot}}; \node at (173,128) {\emo{17}{manual}};
 \draw[draw=green,line width=1.7bp] plot[smooth,tension=.7] coordinates {(190,143) (197,118) (207,104) (222,101)};
 \draw[draw=green,line width=1.7bp] (222,101) .. controls (229,101) and (229,139) .. (236,139) .. controls (243,139) and (243,104) .. (251,104);
-\draw[draw=green,line width=1.7bp] plot[smooth,tension=.7] coordinates {(251,104) (264,109) (280,121) (294,133)};
-\node at (214,128) {\emo{13}{brain}}; \node at (236,126) {\emo{12}{lens}}; \node at (261,96) {\emo{12}{point}};
-\node[small,anchor=west] at (269,97) {again};
-\node at (311,130) {\emo{15}{check}};
+\draw[draw=green,line width=1.7bp] plot[smooth,tension=.7] coordinates {(251,104) (264,103) (280,107) (294,112)};
+\node at (214,126) {\emo{13}{brain}}; \node at (236,125) {\emo{12}{lens}}; \node at (257,117) {\emo{12}{point}};
+\node[small] at (214,137.5) {ritual}; \node[small,anchor=west] at (243,137.5) {asks}; \node[small,anchor=west] at (265,120) {faced again};
+\node at (311,111) {\emo{15}{check}};
+\foreach \y in {90,155} { \node[small,text=soft,anchor=east] at (296,\y) {time}; }
 % ---------------------------------------------------------------- (c) data
 \fill[panel=rosebg] (332,20) rectangle (455,158);
 \node[title] at (334,11) {(c) Talk and Treatment};

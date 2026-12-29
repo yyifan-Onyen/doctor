@@ -17,7 +17,7 @@ The hidden state also contains trust, understanding, willingness and reliance on
 Exposure starts only when willingness is at least 6.
 In every session the patient asks for certainty at fixed turns, once in most sessions and three times in a row in the second session for half of the patients.
 In the exposure sessions this happens while an exposure would be under way.
-Before the exposures, a relapse or a dropout is not simulated, although between 20\% and 30\% of real patients leave such treatment early \citep{hezel2019exposure}.
+We simulate neither relapse nor dropout, although between 20\% and 30\% of real patients leave such treatment early \citep{hezel2019exposure}.
 
 \input{contents/gen_course_rules}
 
@@ -60,10 +60,10 @@ Every run stores a hash of the protocol and of all source files that can change 
 \label{app:caveats}
 
 The measure counts an exposure as effective from three turns in contact, and this number is ours.
-A therapist who never asks about rituals scores better with short exposures than with long ones, so we also report the number of turns in contact.
+A scripted therapist who never asks about rituals scores .72 with exposures of three turns and .51 with long ones, so we also report the number of turns in contact.
 The lower bound of $-0.3$ for the CTRS is ours as well, and the scale was made for cognitive therapy and not for ERP.
 Ratings by a language model on this scale agree with clinicians only in part \TODO{agreement with the human ratings of TherapyJudgeBench}.
-The upper bound on what a model knows comes from a choice among six options, and guessing alone gives one in six.
+What a model knows is estimated from a choice among six options, and guessing alone gives one in six.
 Two courses of the same patient under different systems are not independent of the card, which is why all tests are paired.
 The protocol leaves out diagnosis with standard instruments, cognitive therapy for beliefs, sessions with the family, modules for special presentations and cultural adaptation.
 

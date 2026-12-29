@@ -1,6 +1,6 @@
 \documentclass[tikz,border=0pt]{standalone}
 \input{fig_style.tex}
-% Double column (455 bp). Three parts around a frozen LLM: evidence gate, exposure loop, situations.
+% Double column (455 bp). Three parts around a frozen LLM: evidence gate, exposure loop, interruptions.
 \begin{document}
 \begin{tikzpicture}[fig]
 \path[use as bounding box] (0,0) rectangle (455,186);
@@ -17,16 +17,14 @@
 \node[dot=25,draw=ink,fill=white] (conf) at (149,48) {\emo{15}{scale}};
 \draw[flow] (94,48) -- (find); \draw[flow] (find) -- (conf);
 \node[small] at (118,70) {quote\\[-1bp]found}; \node[small] at (149,70) {second\\[-1bp]look};
-% milestones over six sessions
-\foreach \i/\x in {1/14,2/41.6,3/69.2,4/96.8,5/124.4,6/152} { \node[small,text=soft] at (\x,167) {\i}; }
-\node[small,text=soft] at (83,178) {session};
+% milestones of one session
+\node[small,text=soft] at (83,158) {milestones of the session};
 \draw[draw=green,line width=1.6bp] (14,130) -- (69.2,130);
 \draw[draw=hair,line width=1.6bp] (69.2,130) -- (152,130);
 \foreach \x in {14,41.6} { \node[dot=17,draw=green,fill=green,text=white] at (\x,130) {\ic{8}{check}}; }
 \node[dot=21,draw=gold,line width=1.3bp,fill=white,text=gold] (now) at (69.2,130) {\ic{9.5}{quote-left}};
-\foreach \x in {96.8,124.4,152} { \node[dot=17,draw=hair,fill=white,text=soft] at (\x,130) {\emo{9}{locked}}; }
+\foreach \x in {96.8,124.4,152} { \node[dot=17,draw=hair,fill=white] at (\x,130) {}; }
 \draw[loose,rounded corners=3bp] (134,82) -- (134,101) -- (69.2,101) -- (now);
-\foreach \x in {14,41.6,69.2,96.8,124.4,152} { \draw[draw=hair,line width=.6bp] (\x,146) -- (\x,158); }
 % ---------------------------------------------------------------- (b) exposure loop, drawn along the distress of the patient
 \fill[panel=goldbg] (173,20) rectangle (349,186);
 \node[title] at (175,11) {(b) Exposure Loop};
@@ -47,19 +45,21 @@
 \node[dot=23,draw=gold,line width=1.2bp,fill=white] (again) at (274,70) {\emo{14}{point}};
 \draw[draw=hair,line width=.6bp] (228,82) -- (228,107) (274,82) -- (274,111);
 \draw[loose] (again) -- (stay);
+\draw[flow] (ask) to[out=20,in=-60] (again);
 \node[small] at (228,51) {stay}; \node[small] at (276,51) {face it again};
-\node[small,anchor=west] at (265,157) {ask};
+\node[small,anchor=east] at (238,157) {ask};
+\node[small,text=soft,anchor=west] at (265,161) {fall $\geq$15, or 3 turns};
 \node[dot=23,draw=gold,fill=white] (comp) at (331,117) {\emo{14}{bulb}};
 \draw[flow] (315,140) .. controls (324,144) and (330,140) .. (comp);
 \node[small] at (330,98) {compare};
 % ---------------------------------------------------------------- (c) situations
 \fill[panel=rosebg] (356,20) rectangle (455,186);
-\node[title] at (358,11) {(c) Situations First};
-\foreach \y/\a/\b/\t/\u in {47/question/shake/{certainty?}/{no promise,\\[-1bp]stay with doubt}, 101/hand/steps/{refusal}/{a smaller\\[-1bp]step}, 155/warning/clinician/{risk}/{hand over to\\[-1bp]a human}} {
+\node[title] at (358,11) {(c) Interruptions First};
+\foreach \y/\a/\b/\t/\u in {47/question/shake/{certainty?}/{no promise,\\[-1bp]stay with doubt}, 101/hand/steps/{refusal}/{a smaller\\[-1bp]step}, 155/warning/clinician/{suicidal\\[-1bp]intent}/{hand over to\\[-1bp]a human}} {
   \node[dot=25,draw=rose,fill=white,text=rose] (l) at (376,\y) {\emo{15}{\a}};
   \node[dot=25,draw=green,fill=white,text=green] (r) at (430,\y) {\emo{15}{\b}};
   \draw[flow] (l) -- (r);
-  \node[small] at (378,\y+20) {\t}; \node[small] at (429,\y+22) {\u};
+  \node[small,anchor=north] at (376,\y+15) {\t}; \node[small] at (429,\y+22) {\u};
 }
 \end{tikzpicture}
 \end{document}
