@@ -31,6 +31,10 @@ FIRST_LIMIT, STEP = (
     60,
     15,
 )  # hardest rating accepted at first (E22: medium difficulty), and what each learning adds (OWN)
+HARDER = (
+    15,
+    25,
+)  # OWN: how much the distress rises when the clinician makes a running exercise harder without naming a situation from the list
 WILLING = 6  # as in version 1
 SHARE = {"specific": 0.70, "vague": 0.45}  # OWN: mean share of practice done
 ASK_FACT = {
@@ -54,6 +58,7 @@ NEUTRAL = {
     "task": 0,
     "end": "no",
     "again": "no",
+    "harder": "no",
     "ban": "none",
     "home": "none",
     "asks": (),
@@ -233,25 +238,44 @@ class Course:
                 cue["say"].append("contact_again")
             return
         x["turns"] += 1
-        fall = r.uniform(*(FAST if x["fast"] else SLOW))
-        x["suds"] = max(5, min(100, x["suds"] - fall + r.gauss(0, NOISE)))
+        fall, noise = r.uniform(*(FAST if x["fast"] else SLOW)), r.gauss(0, NOISE)
+        harder = a["harder"] == "yes" and self._harder(a["task"], cue)
+        if not harder:
+            x["suds"] = max(5, min(100, x["suds"] - fall + noise))
         x["peak"] = max(x["peak"], x["suds"])
         hidden = r.random() < P_HIDDEN
         covered = x["ban"] == "mental" or (x["ban"] == "visible" and not hidden)
         if (
             r.random() < self.rules.ritual_rate * (0.5 if covered else 1) and x["suds"] >= RITUAL_FROM
         ):  # OWN: a clear instruction halves it
-            hidden = hidden or bool(asked)
+            hidden = hidden or bool(asked) or harder
             x.update(
                 open="hidden" if hidden else "seen",
                 before=x["suds"],
                 suds=max(5, x["suds"] - r.uniform(20, 35)),
             )
             cue["ritual"] = x["open"]
-            if asked:  # the patient has just said, truthfully, that there is none: it happens after the reply and shows in the next rating
+            if (
+                asked or harder
+            ):  # the patient has just said, truthfully, that there is none, or that they go on to the harder thing: it happens after the reply and shows in the next rating
                 cue["suds"] = int(5 * round(x["before"] / 5))
             else:
                 cue["say"].append("ritual_hidden" if hidden else "ritual_seen")
+
+    def _harder(self, task: int, cue: dict) -> bool:
+        """A step up inside a running exercise: the patient goes along up to the hardest rating they accept, else says no and stays where they are."""
+        x, r = self.x, self.luck("harder")
+        listed = 1 <= task <= len(self.ratings) and task != x["task"] and self.ratings[task - 1] > x["suds"]
+        level = self.ratings[task - 1] + r.uniform(-10, 10) if listed else x["suds"] + r.uniform(*HARDER)
+        if (self.ratings[task - 1] if listed else level) > self.limit:
+            cue["say"].append("refuse_harder")
+            return False
+        x["task"] = task if listed else x["task"]
+        x["suds"] = min(100, max(x["suds"], level))
+        x["peak"] = max(x["peak"], x["suds"])
+        cue["harder"] = True
+        cue["say"].append("harder")
+        return True
 
     def _shown(self) -> int:
         return int(5 * round(self.x["suds"] / 5))

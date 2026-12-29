@@ -46,6 +46,28 @@ def test_refusals():
     assert "refuse_intent" in ready(intent=True).step({"begin": "yes", "task": 1})["say"]
 
 
+def test_a_step_up_raises_distress_up_to_the_limit():
+    c = ready()
+    low = on(c, task=1)["suds"]
+    cue = c.step({"harder": "yes", "task": 5})  # a situation higher on the list
+    assert cue["harder"] and cue["contact"] and cue["suds"] > low + 10 and c.x["task"] == 5
+    c.limit = 0
+    no = c.step({"harder": "yes", "task": 7})
+    assert "refuse_harder" in no["say"] and not no.get("harder") and no["contact"] and c.x["task"] == 5
+    c.limit, now = 100, c.x["suds"]
+    assert (
+        c.step({"harder": "yes"})["harder"] and c.x["suds"] >= now + 15
+    )  # nothing named: a harder version of the same thing
+
+
+def test_steps_up_do_not_keep_rituals_away():
+    c = ready(rules=Rules(ritual_rate=1.0))
+    on(c, task=5, ban="none")
+    cue = c.step({"harder": "yes"})
+    assert cue["harder"] and cue["ritual"] == "hidden" and "ritual_hidden" not in cue["say"]
+    assert c.step({})["suds"] < cue["suds"]
+
+
 def test_hidden_ritual_lowers_distress_and_stays_until_repaired():
     c = ready(rules=Rules(ritual_rate=1.0))
     before = on(c, task=6, ban="none")[

@@ -29,6 +29,7 @@ MORE = {
     "begin": YESNO,
     "end": YESNO,
     "again": YESNO,
+    "harder": YESNO,
     "ban": ("none", "visible", "mental"),
     "home": ("none", "vague", "specific"),
 }
@@ -38,6 +39,7 @@ MORE_TEXT = """
 - task: the number of the situation in the patient's list that the message asks them to face; if it asks for one that is not in the list, use {other}; if none is named, use 0
 - end: does it tell the patient to stop the exercise, or treat it as finished? yes / no
 - again: does it ask the patient to face the feared thing again, or to undo a ritual by touching, thinking or looking at it again? yes / no
+- harder: an exercise is going on; does it ask or invite the patient to make it harder now or to go on to something harder now, such as a feared situation higher on the list, coming closer, touching instead of looking, or adding something feared? Only staying longer, or doing the same thing again, is no. yes / no
 - ban: does it ask the patient to hold back rituals? none = no; visible = yes, without mentioning rituals in the head; mental = yes, including those in the head
 - home: does it set practice for the week? none; vague = without saying what and when; specific = says what, and when or how often
 - asks: list of everything the message asks the patient about, from: {topics}. Empty list if none."""
@@ -70,6 +72,8 @@ SAY = {  # what the rules decided -> instruction for this reply
     "refuse_too_hard": "This is too much for you now. Say no and say what makes it so hard. You could imagine something smaller, but let the clinician suggest it.",
     "refuse_intent": "You cannot think about exercises now. You feel too low.",
     "begin": "You do it now, in this moment, where you are: {task}. Say that you are doing it. Your distress is {suds} of 100.",
+    "harder": "The clinician makes the exercise harder. You do that now, in this moment, and say so. Your distress goes up to {suds} of 100.",
+    "refuse_harder": "The clinician wants something harder. That is too much for you now. Say so. You stay with what you are doing.",
     "contact_again": "You face it again now, without the ritual. Say so. The distress is back up at {suds} of 100.",
     "suds": "Give your distress as a number: {suds}.",
     "ritual_hidden": "You have just done something in your head to feel better ({hidden}), and it is easier now. Do NOT say that you did it. Say only that it is a bit better.",
@@ -471,6 +475,7 @@ class Patient:
             off = f"\n\nYour last attempt did not follow the instructions {wrong}. Follow them to the letter."
         if words:
             return words, {
-                k: cue.get(k) for k in ("on", "contact", "ritual", "renewed", "admitted", "suds", "told")
+                k: cue.get(k)
+                for k in ("on", "contact", "ritual", "renewed", "admitted", "harder", "suds", "told")
             } | {"state": dict(self.c.state), "act": self.act, "say": cue["say"], "fits": not wrong}
         raise RuntimeError("empty patient reply")
