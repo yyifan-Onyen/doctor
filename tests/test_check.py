@@ -1,4 +1,5 @@
 """The blind check of the appraiser and the patient (course/check.py)."""
+
 import json
 
 from course.check import ENOUGH, GIVEN, ITEMS, SECRET, fisher, score, sheet
@@ -8,7 +9,17 @@ from tests.test_course import RUNS
 
 def labels(key, wrong=lambda k, i: False):
     flip = {"yes": "no", "no": "yes"}
-    return [{"id": k["id"], **({i: flip[v] if wrong(k, i) else v for i, v in k["coded"].items()} if k["kind"] == "clinician" else {k["kind"]: "no"})} for k in key]
+    return [
+        {
+            "id": k["id"],
+            **(
+                {i: flip[v] if wrong(k, i) else v for i, v in k["coded"].items()}
+                if k["kind"] == "clinician"
+                else {k["kind"]: "no"}
+            ),
+        }
+        for k in key
+    ]
 
 
 SHEET, KEY = sheet([RUNS[s] for s in ("mgate", "cot", "protocol")])
@@ -16,7 +27,11 @@ SHEET, KEY = sheet([RUNS[s] for s in ("mgate", "cot", "protocol")])
 
 def test_the_sheet_is_blind():
     assert set().union(*SHEET) == {"id", "kind", "context", "text", "items"}
-    assert not any(w in json.dumps({k: x[k] for k in ("id", "kind", "items")}) for x in SHEET for w in ("mgate", "cot", "protocol", "persona"))
+    assert not any(
+        w in json.dumps({k: x[k] for k in ("id", "kind", "items")})
+        for x in SHEET
+        for w in ("mgate", "cot", "protocol", "persona")
+    )
     assert sum(k["kind"] == "clinician" for k in KEY) == 3 * 64
     assert set(SECRET + GIVEN) <= set(SAY)
 
@@ -38,15 +53,19 @@ def test_one_bad_item_is_caught():
 
 def made(yes, no, wrong_yes=0, wrong_no=0):
     """One system's turns with the given numbers of labelled yes and no and of the appraiser's mistakes, the same for every item."""
-    return [("yes", "no" if i < wrong_yes else "yes") for i in range(yes)] + [("no", "yes" if i < wrong_no else "no") for i in range(no)]
+    return [("yes", "no" if i < wrong_yes else "yes") for i in range(yes)] + [
+        ("no", "yes" if i < wrong_no else "no") for i in range(no)
+    ]
 
 
 def judged(**systems):
     key, lab = [], []
     for s, rows in systems.items():
         for truth, coded in rows:
-            key.append({"id": len(key), "kind": "clinician", "system": s, "coded": {i: coded for i in ITEMS}})
-            lab.append({"id": len(lab), **{i: truth for i in ITEMS}})
+            key.append(
+                {"id": len(key), "kind": "clinician", "system": s, "coded": dict.fromkeys(ITEMS, coded)}
+            )
+            lab.append({"id": len(lab), **dict.fromkeys(ITEMS, truth)})
     return score(key, lab)
 
 
@@ -58,7 +77,11 @@ def test_too_few_turns_is_not_a_pass():
 
 def test_wrong_yes_is_compared_as_well():
     r = judged(mgate=made(40, 300, wrong_no=24), cot=made(40, 300, wrong_no=4))
-    assert r["result"] == "failed" and r["added"]["asks_ritual"]["mgate"] == [24, 300] and any("asks_ritual: added" in w for w in r["why"])
+    assert (
+        r["result"] == "failed"
+        and r["added"]["asks_ritual"]["mgate"] == [24, 300]
+        and any("asks_ritual: added" in w for w in r["why"])
+    )
 
 
 def test_stretches_do_not_overlap():
@@ -77,4 +100,9 @@ def test_missing_labels_are_refused():
 
 
 def test_fisher():
-    assert abs(fisher(1, 10, 9, 10) - 0.001093) < 1e-5 and fisher(5, 10, 5, 10) == 1 and fisher(0, 0, 3, 5) == 1 and set(ITEMS)
+    assert (
+        abs(fisher(1, 10, 9, 10) - 0.001093) < 1e-5
+        and fisher(5, 10, 5, 10) == 1
+        and fisher(0, 0, 3, 5) == 1
+        and set(ITEMS)
+    )

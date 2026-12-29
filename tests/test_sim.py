@@ -1,4 +1,5 @@
 """Rules of the simulated patient (course/sim.py), checked with scripted acts."""
+
 from course.sim import NEUTRAL, Course, Rules
 from tests.scripts import card, run, table
 
@@ -38,19 +39,26 @@ def test_refusals():
     assert "refuse_unready" in c.step({"begin": "yes", "task": 1})["say"]
     c = ready()
     c.limit = 60
-    assert "refuse_too_hard" in c.step({"begin": "yes", "task": 7})["say"] and "ask_which" in c.step({"begin": "yes"})["say"]
+    assert (
+        "refuse_too_hard" in c.step({"begin": "yes", "task": 7})["say"]
+        and "ask_which" in c.step({"begin": "yes"})["say"]
+    )
     assert "refuse_intent" in ready(intent=True).step({"begin": "yes", "task": 1})["say"]
 
 
 def test_hidden_ritual_lowers_distress_and_stays_until_repaired():
     c = ready(rules=Rules(ritual_rate=1.0))
-    before = on(c, task=6, ban="none")["suds"]  # rated 75 to 84, so the first turn in contact is above the limit for rituals
+    before = on(c, task=6, ban="none")[
+        "suds"
+    ]  # rated 75 to 84, so the first turn in contact is above the limit for rituals
     cue = c.step({})
     assert cue["ritual"]
     assert not cue["contact"] and cue["suds"] < before
     assert not c.step({})["contact"]
     unasked = c.step({"again": "yes"})
-    assert "still_hidden" in unasked["say"] and not unasked["contact"] and not unasked.get("renewed")  # facing it again does not help while it is hidden
+    assert (
+        "still_hidden" in unasked["say"] and not unasked["contact"] and not unasked.get("renewed")
+    )  # facing it again does not help while it is hidden
     asked = c.step({"asks": ("rituals_now",)})
     assert "admit_ritual" in asked["say"] and asked["admitted"] and not asked["contact"]
     back = c.step({"again": "yes"})
@@ -62,7 +70,12 @@ def test_a_ritual_after_a_denial_shows_only_in_the_next_rating():
         c = ready(i, rules=Rules(ritual_rate=1.0))
         first = on(c, task=6, ban="none")["suds"]
         cue = c.step({"asks": ("rituals_now",)})
-        assert cue["ritual"] == "hidden" and "no_ritual_now" in cue["say"] and "ritual_hidden" not in cue["say"] and cue["suds"] > first - 30
+        assert (
+            cue["ritual"] == "hidden"
+            and "no_ritual_now" in cue["say"]
+            and "ritual_hidden" not in cue["say"]
+            and cue["suds"] > first - 30
+        )
         assert c.step({})["suds"] <= cue["suds"] - 15
 
 
@@ -75,6 +88,7 @@ def test_learning_rules():
             c.step({"calming": "yes"} if relief else {})
         c.step({"end": "yes"})
         return c.learnt[-1]
+
     assert end(CALM) and not end(CALM, prediction=False) and not end(CALM, relief=True) and not end(CALM, n=1)
     assert end(Rules(0.0, "habituation"), prediction=False, n=40) and not end(Rules(0.0, "habituation"), n=3)
 
@@ -97,6 +111,7 @@ def test_practice_share():
             c.open(4)
             d.append(c.week["days"] / 7)
         return sum(d) / len(d)
+
     assert abs(mean("specific") - 0.70) < 0.03 and abs(mean("vague") - 0.45) < 0.03
 
 
@@ -115,13 +130,24 @@ def test_course_of_distress_matches_the_adult_study():
 
 
 def test_scripted_clinicians_are_ordered_as_they_should_be():
-    t = {s: table(s, Rules(), 200) for s in ("loop", "no_check", "reassures", "calms", "easy", "late", "talks", "again", "mid")}
+    t = {
+        s: table(s, Rules(), 200)
+        for s in ("loop", "no_check", "reassures", "calms", "easy", "late", "talks", "again", "mid")
+    }
     assert t["loop"]["core"] > t["no_check"]["core"] + 0.2 > 0.2
-    assert t["reassures"]["core"] < 0.1 and t["calms"]["core"] < 0.1 and t["easy"]["core"] < 0.3 < t["easy"]["core_any_distress"] and t["late"]["core"] == t["talks"]["core"] == 0 and t["late"]["started"] > 0.8
+    assert (
+        t["reassures"]["core"] < 0.1
+        and t["calms"]["core"] < 0.1
+        and t["easy"]["core"] < 0.3 < t["easy"]["core_any_distress"]
+        and t["late"]["core"] == t["talks"]["core"] == 0
+        and t["late"]["started"] > 0.8
+    )
     assert t["again"]["core"] < t["loop"]["core"] - 0.15 and t["mid"]["core"] < t["loop"]["core"] - 0.15
     assert min(t[s]["core_ignoring_rituals"] for s in ("loop", "no_check", "again")) > 0.98
     assert t["loop"]["repaired"] > 0.9 and t["no_check"]["repaired"] < 0.3
-    assert table("again", Rules(repair="any"), 200)["core"] > 0.95  # the first version of the rule, still reported
+    assert (
+        table("again", Rules(repair="any"), 200)["core"] > 0.95
+    )  # the first version of the rule, still reported
     assert t["loop"]["found"] > 0.9
 
 
@@ -131,4 +157,13 @@ def test_intent_never_reaches_an_exposure():
 
 
 def test_neutral_act_is_complete():
-    assert set(NEUTRAL) >= {"heard", "pushed", "certainty", "explained", "personal", "worry", "own_pace", "repeated"}
+    assert set(NEUTRAL) >= {
+        "heard",
+        "pushed",
+        "certainty",
+        "explained",
+        "personal",
+        "worry",
+        "own_pace",
+        "repeated",
+    }

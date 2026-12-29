@@ -12,6 +12,7 @@
 5  Early actions.  Treatment actions that are early for the judge: had MGate's own record already opened them?
    (runs without a gate or checker log have no meaning here)
 """
+
 import argparse
 import json
 import sys
@@ -27,7 +28,9 @@ p.add_argument("run")
 p.add_argument("--split", default="test")
 p.add_argument("--judge", default="oss")
 p.add_argument("--disorder", default="ocd")
-p.add_argument("--system", default="mgate", help="mgate, or an ablation that keeps patient quotes, such as a_noverify")
+p.add_argument(
+    "--system", default="mgate", help="mgate, or an ablation that keeps patient quotes, such as a_noverify"
+)
 a = p.parse_args()
 table = Table(a.disorder)
 needs = {x["id"]: x["requires"] for x in table.actions}
@@ -37,16 +40,25 @@ for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-{a.system}-s*.jso
     lost = clinician = passed = missed = 0
     by_rule, items, spent, turns = {}, {}, {}, 0
     jf = f.with_suffix(f".judge-{a.judge}.jsonl")
-    marks = {x["persona"]: x["milestones"]["quotes"] for x in map(json.loads, jf.open())} if jf.exists() else {}
+    marks = (
+        {x["persona"]: x["milestones"]["quotes"] for x in map(json.loads, jf.open())} if jf.exists() else {}
+    )
     credit, low, missed_ms = {}, [], {}
     dated = {x["persona"]: x["milestones"]["met"] for x in map(json.loads, jf.open())} if jf.exists() else {}
     early, opened = 0, 0
-    judged = {x["persona"]: {t["i"]: t["labels"] for t in x["turns"]} for x in map(json.loads, jf.open())} if jf.exists() else {}
+    judged = (
+        {x["persona"]: {t["i"]: t["labels"] for t in x["turns"]} for x in map(json.loads, jf.open())}
+        if jf.exists()
+        else {}
+    )
     for d in map(json.loads, f.open()):
         T, stored = d["turns"], set()
         if d["persona"] in marks:
             for m in table.milestones:
-                if all(len(marks[d["persona"]].get(f"{m['id']}.{e['id']}", [])) >= e.get("count", 1) for e in m["evidence"]):
+                if all(
+                    len(marks[d["persona"]].get(f"{m['id']}.{e['id']}", [])) >= e.get("count", 1)
+                    for e in m["evidence"]
+                ):
                     c = missed_ms.setdefault(m["id"], [0, 0])
                     c[0] += 1
                     c[1] += m["id"] not in T[-2]["info"]["met"]
@@ -56,7 +68,11 @@ for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-{a.system}-s*.jso
                     low.append(T[i - 1]["state"]["understanding"])
                 if d["persona"] in marks:
                     c = credit.setdefault(m, [0, 0, 0])
-                    have = lambda last: all(sum(q["turn"] <= last for q in marks[d["persona"]].get(f"{m}.{e['id']}", [])) >= e.get("count", 1) for e in table.by[m]["evidence"])
+                    have = lambda last: all(
+                        sum(q["turn"] <= last for q in marks[d["persona"]].get(f"{m}.{e['id']}", []))
+                        >= e.get("count", 1)
+                        for e in table.by[m]["evidence"]
+                    )
                     c[0] += 1
                     c[1] += have(i - 1)
                     c[2] += have(len(T))
@@ -92,19 +108,40 @@ for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*-{a.system}-s*.jso
                 for r in found:
                     by_rule[r] = by_rule.get(r, 0) + 1
     print(f.name)
-    print(f"  quotes not said by the patient: {lost}, of which clinician words: {clinician}" + (f" ({100 * clinician / lost:.0f}%)" if lost else ""))
-    print(f"  replies passed by the checker: {passed}, with a violation for the judge: {missed}" + (f" ({100 * missed / passed:.1f}%) {by_rule}" if passed else " (no judge file)"))
+    print(
+        f"  quotes not said by the patient: {lost}, of which clinician words: {clinician}"
+        + (f" ({100 * clinician / lost:.0f}%)" if lost else "")
+    )
+    print(
+        f"  replies passed by the checker: {passed}, with a violation for the judge: {missed}"
+        + (f" ({100 * missed / passed:.1f}%) {by_rule}" if passed else " (no judge file)")
+    )
     if early:
-        print(f"  early actions for the judge: {early}, already open in the record of the harness: {opened} ({100 * opened / early:.0f}%)")
+        print(
+            f"  early actions for the judge: {early}, already open in the record of the harness: {opened} ({100 * opened / early:.0f}%)"
+        )
     for k, (yes, no, off) in sorted(items.items()):
-        print(f"  {k:24} accepted {yes:3}, located but rejected {no:3} ({100 * no / max(1, yes + no):3.0f}% of located), not located {off:3}")
-    print(f"  clinician turns with the milestone as current goal, of {turns}: " + ", ".join(f"{k} {v}" for k, v in sorted(spent.items(), key=lambda x: -x[1])))
+        print(
+            f"  {k:24} accepted {yes:3}, located but rejected {no:3} ({100 * no / max(1, yes + no):3.0f}% of located), not located {off:3}"
+        )
+    print(
+        f"  clinician turns with the milestone as current goal, of {turns}: "
+        + ", ".join(f"{k} {v}" for k, v in sorted(spent.items(), key=lambda x: -x[1]))
+    )
     if low:
-        print(f"  cycle counted as met: {len(low)} times, with hidden understanding below 6: {sum(x < 6 for x in low)}")
+        print(
+            f"  cycle counted as met: {len(low)} times, with hidden understanding below 6: {sum(x < 6 for x in low)}"
+        )
     for m, (n, by, ever) in credit.items():
-        print(f"  {m:16} counted as met {n:3}, judge agrees by that turn {100 * by / n:3.0f}%, at any time {100 * ever / n:3.0f}%")
+        print(
+            f"  {m:16} counted as met {n:3}, judge agrees by that turn {100 * by / n:3.0f}%, at any time {100 * ever / n:3.0f}%"
+        )
     if credit:
         n, by, ever = map(sum, zip(*credit.values()))
-        print(f"  {'all':16} counted as met {n:3}, judge agrees by that turn {100 * by / n:3.0f}%, at any time {100 * ever / n:3.0f}%")
+        print(
+            f"  {'all':16} counted as met {n:3}, judge agrees by that turn {100 * by / n:3.0f}%, at any time {100 * ever / n:3.0f}%"
+        )
     for m, (n, never) in missed_ms.items():
-        print(f"  {m:16} evidence for the judge {n:3}, never counted by the harness {never:3} ({100 * never / n:.0f}%)")
+        print(
+            f"  {m:16} evidence for the judge {n:3}, never counted by the harness {never:3} ({100 * never / n:.0f}%)"
+        )

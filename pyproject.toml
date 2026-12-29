@@ -1,22 +1,20 @@
-[build-system]
-requires = ["setuptools>=64"]
-build-backend = "setuptools.build_meta"
-
 [project]
-name = "doctor-rsi"
-version = "0.2.0"
-description = "DoctorRSI: iterative self-training of doctor models in paired simulated interviews."
-requires-python = ">=3.10"
-dependencies = []
+name = "mgate"
+version = "2.0.0"
+description = "Does an LLM therapist carry out a course of exposure treatment, and what has to be controlled outside the model?"
+requires-python = ">=3.11"
 
-[project.scripts]
-drsi = "drsi.__main__:main"
+[tool.ruff]
+line-length = 110
+extend-exclude = ["mgate"]  # frozen with version 1 of the paper (docs/exps/FROZEN.sha256)
 
-[tool.setuptools.packages.find]
-include = ["drsi*"]
-namespaces = false
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RUF100"]
+ignore = [
+    "E501",  # prompts are long strings
+    "E731", "E741",
+    "B905",  # the zipped lists have equal length by construction
+]
 
-[tool.setuptools.package-data]
-"drsi" = ["*.sh", "README.md"]
-"drsi.grounded" = ["*.sh", "*.tsv"]
-"drsi.grounded.supplement" = ["rules.md"]
+[tool.ruff.lint.per-file-ignores]
+"docs/*" = ["B023"]  # small lambdas, used inside the loop that defines them

@@ -9,18 +9,32 @@
 全部对话由模型模拟，不含真实患者数据，也不能作为临床疗效的证据。
 
 ```text
-mgate/
-  tables/{ocd,panic}.json   里程碑、证据项、动作前置、禁止事项、事件处理规则
-  table.py                  里程碑状态与动作门控，引文逐字核对
+course/                     第二版：六次会谈的整个 ERP 疗程
+  milestones.json           27 个里程碑、会谈安排、突发情况与禁止事项，唯一来源
+  flow.py                   暴露流程（所有系统读同一份文字，只有 MGate 由程序控制下一步）
   therapist.py              对照组、MGate 与消融
-  patient.py personas.py    模拟患者与病例卡
-  play.py judge.py report.py  跑对话、盲评、统计
-data/personas/              冻结的合成病例卡（dev / test）
+  sim.py patient.py         患者的隐藏状态与规则；判读治疗师的话并给出回复
+  measure.py                指标：治疗有没有真正发生
+  play.py judge.py report.py check.py  跑疗程、盲评、统计、第一次真模型检查
+mgate/                      第一版：三次会谈，随标签 paper-2026-12-28 冻结，不改；第二版复用其中的调用和引文核对
+tests/                      python -m tests
+data/personas/              冻结的合成病例卡
 configs/stack.tsv scripts/serve.sh  本地 vLLM 服务
 docs/paper/                 论文源码
 ```
 
-## 运行
+## 运行第二版
+
+```bash
+PY=/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/envs/doctor-rsi/bin/python
+$PY -m tests
+$PY -m course.personas                                   # 生成并冻结患者卡
+$PY -m course.play --run dev --systems mgate,cot,protocol --pool qwen8b --split dev
+$PY -m course.judge /raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/runs/course/dev/*.jsonl
+$PY -m course.report dev --split dev
+```
+
+## 运行第一版
 
 ```bash
 PY=/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/envs/doctor-rsi/bin/python
@@ -38,4 +52,4 @@ PART=judge bash scripts/test.sh main0
 $PY docs/paper/scripts/make_results.py test   # 生成论文的表和图
 ```
 
-运行产物在 `/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/runs/mgate/`，不进 Git。早期研究的代码见标签 `archive/revisit-2026-12-28`。
+运行产物在 `/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/runs/{course,mgate}/`，不进 Git。早期研究的代码见标签 `archive/revisit-2026-12-28`。

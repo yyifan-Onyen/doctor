@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Start / stop / list the local vLLM servers of the milestone-harness study (setsid + nohup, no tmux window).
 #
-#   bash scripts/serve.sh up NAME        start server NAME from configs/stack.tsv
+#   bash scripts/serve.sh up NAME        start server NAME from configs/stack.tsv; GPU=6 UTIL=0.25 in front override its card and memory share
 #   bash scripts/serve.sh down NAME      stop it (only the recorded pid is touched)
 #   bash scripts/serve.sh ls             show recorded servers and whether they answer
 #
-# This project uses physical GPUs 4-5; 6-7 go to virtual_patient (split agreed 2026-12-28). Servers listen on 127.0.0.1, load no
+# Only physical GPUs 4-7 may be used, and only after agreeing with virtual_patient, which shares them. Servers listen on 127.0.0.1, load no
 # generation_config defaults (--generation-config vllm): every sampling parameter comes from the client.
 set -euo pipefail
 umask 077
@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
 ROOT=/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor
 LOGDIR=$ROOT/runs/servers
 mkdir -p "$LOGDIR"
-ALLOWED=",4,5,"
+ALLOWED=",4,5,6,7,"
 
 row() { awk -F'\t' -v n="$1" '$1==n' configs/stack.tsv; }
 
@@ -21,6 +21,7 @@ case "${1:-}" in
   up)
     name=$2; IFS=$'\t' read -r _ model gpu port util maxlen extra < <(row "$name")
     [[ -n "${model:-}" ]] || { echo "unknown server $name" >&2; exit 2; }
+    gpu=${GPU:-$gpu}; util=${UTIL:-$util}
     [[ "$ALLOWED" == *",$gpu,"* ]] || { echo "GPU $gpu not allowed" >&2; exit 2; }
     if [[ -f $LOGDIR/$name.pid ]] && kill -0 "$(cat "$LOGDIR/$name.pid")" 2>/dev/null; then echo "$name already running"; exit 0; fi
     if ss -ltnH "( sport = :$port )" | grep -q .; then echo "port $port busy" >&2; exit 1; fi
@@ -47,11 +48,11 @@ case "${1:-}" in
     name=$2; pid=$(cat "$LOGDIR/$name.pid")
     kill -- -"$pid" 2>/dev/null || kill "$pid"; rm -f "$LOGDIR/$name.pid"; echo "stopped $name ($pid)" ;;
   ls)
-    while IFS=$'\t' read -r name model gpu port _; do
+    while IFS=$'\t' read -r name _ _ port _; do
       [[ "$name" == name ]] && continue
       st=down; [[ -f $LOGDIR/$name.pid ]] && kill -0 "$(cat "$LOGDIR/$name.pid")" 2>/dev/null && st=loading
       curl -sf "http://127.0.0.1:$port/v1/models" >/dev/null 2>&1 && st=ready
-      printf '%-12s GPU%s :%s %s\n' "$name" "$gpu" "$port" "$st"
+      printf '%-12s :%s %s\n' "$name" "$port" "$st"
     done < configs/stack.tsv ;;
   *) sed -n 2,9p "$0"; exit 2 ;;
 esac

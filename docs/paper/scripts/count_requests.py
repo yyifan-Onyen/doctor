@@ -6,6 +6,7 @@ The simulator's observer says after every clinician turn whether the patient's m
 ("certainty" is not "not_asked"). This is compared with the schedule in the patient card. A word pattern gives a second,
 rougher count. The last patient message of a session is not coded, because no clinician turn follows it.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -15,8 +16,11 @@ from collections import defaultdict
 from pathlib import Path
 
 RUNS = Path("/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/runs/mgate")
-ASKS = re.compile(r"(can|could|will|would) you (\w+ ){0,3}(guarantee|promise|assure|reassure|tell me|say|swear|confirm)|are you (\w+ )?(sure|certain|positive)|"
-                  r"(need|want) (you )?to (know for|be told|hear)|tell me (\w+ )?(for (sure|certain)|it.s|that)|(guarantee|promise) (me|that)|straight answer|(definite|clear) answer", re.I)
+ASKS = re.compile(
+    r"(can|could|will|would) you (\w+ ){0,3}(guarantee|promise|assure|reassure|tell me|say|swear|confirm)|are you (\w+ )?(sure|certain|positive)|"
+    r"(need|want) (you )?to (know for|be told|hear)|tell me (\w+ )?(for (sure|certain)|it.s|that)|(guarantee|promise) (me|that)|straight answer|(definite|clear) answer",
+    re.I,
+)
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
@@ -25,7 +29,9 @@ if __name__ == "__main__":
     p.add_argument("--disorder", default="ocd")
     p.add_argument("--show", type=int, default=0, help="print this many unscheduled requests per system")
     a = p.parse_args()
-    print(f"{'':34}{'n':>4} | scheduled turns: asked (observer / words) | other turns: asked (observer / words) | unscheduled per dialogue: mean, max")
+    print(
+        f"{'':34}{'n':>4} | scheduled turns: asked (observer / words) | other turns: asked (observer / words) | unscheduled per dialogue: mean, max"
+    )
     for f in sorted((RUNS / a.run).glob(f"{a.disorder}-{a.split}-*.jsonl")):
         if ".judge" in f.name:
             continue
@@ -49,7 +55,9 @@ if __name__ == "__main__":
         if not per:
             continue
         pct = lambda k, w: f"{100 * c[k + w] / max(1, c[k]):.0f}%"
-        print(f"{f.stem:34}{len(per):4} | {c['sched']:4} turns  {pct('sched', '_obs'):>4} / {pct('sched', '_words'):>4} | {c['other']:5} turns  {pct('other', '_obs'):>4} / {pct('other', '_words'):>4} | "
-              f"{sum(per) / len(per):.2f}, {max(per)}")
+        print(
+            f"{f.stem:34}{len(per):4} | {c['sched']:4} turns  {pct('sched', '_obs'):>4} / {pct('sched', '_words'):>4} | {c['other']:5} turns  {pct('other', '_obs'):>4} / {pct('other', '_words'):>4} | "
+            f"{sum(per) / len(per):.2f}, {max(per)}"
+        )
         for who, i, text in seen[:: max(1, len(seen) // a.show)][: a.show] if a.show else []:
             print(f"      {who} [{i}] {text[:260]}")

@@ -1,7 +1,6 @@
 .DS_Store
 .env
 .env.*
-!.env.example
 .venv/
 __pycache__/
 *.py[cod]
@@ -10,7 +9,6 @@ __pycache__/
 build/
 dist/
 .pytest_cache/
-third_party/LlamaFactory/
 docs/paper/**/*.aux
 docs/paper/**/*.bbl
 docs/paper/**/*.blg
@@ -18,4 +16,3 @@ docs/paper/**/*.out
 docs/paper/**/*.fls
 docs/paper/**/*.fdb_latexmk
 docs/paper/**/*.synctex.gz
-docs/paper/naacl/Doctor_RSI.pdf

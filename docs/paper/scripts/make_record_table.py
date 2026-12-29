@@ -6,6 +6,7 @@
 
 Only seed 0. "Judge" is the share of counted milestones for which the judge finds all evidence items anywhere in the dialogue.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -19,7 +20,11 @@ sys.dont_write_bytecode = True
 from mgate.play import RUNS  # noqa: E402
 from mgate.table import Table, fingerprint  # noqa: E402
 
-BLOCKS = [("qwen4b", "mgate", r"Qwen3-4B, \MGate{}"), ("qwen8b", "mgate", r"Qwen3-8B, \MGate{}"), ("qwen8b", "a_noverify", r"Qwen3-8B, \sys{No confirm.}")]
+BLOCKS = [
+    ("qwen4b", "mgate", r"Qwen3-4B, \MGate{}"),
+    ("qwen8b", "mgate", r"Qwen3-8B, \MGate{}"),
+    ("qwen8b", "a_noverify", r"Qwen3-8B, \sys{No confirm.}"),
+]
 N = {"ocd": 64, "panic": 36}
 
 
@@ -37,12 +42,17 @@ def collect(run, disorder, split, pool, system, judge):
         if {d["code"]["table"], marks[d["persona"]]["code"]["table"]} != {fingerprint(disorder)}:
             raise SystemExit(f"{f.name}: made with another milestone table")
         n += 1
-        quotes, turns = marks[d["persona"]]["milestones"]["quotes"], [x["info"] for x in d["turns"] if x["role"] == "T"]
+        quotes, turns = (
+            marks[d["persona"]]["milestones"]["quotes"],
+            [x["info"] for x in d["turns"] if x["role"] == "T"],
+        )
         for m in t.milestones:
             row = out[m["id"]]
             if m["id"] in turns[-1]["met"]:
                 row[0] += 1
-                row[1] += all(len(quotes.get(f"{m['id']}.{e['id']}", [])) >= e.get("count", 1) for e in m["evidence"])
+                row[1] += all(
+                    len(quotes.get(f"{m['id']}.{e['id']}", [])) >= e.get("count", 1) for e in m["evidence"]
+                )
             row[2] += sum(i["current"] == m["id"] for i in turns)
     return out, n
 
@@ -54,19 +64,37 @@ def table(blocks, disorder, sizes, pending=False):
         cells = []
         for b in blocks:
             c, ok, turns = b[m["id"]] if b else (0, 0, 0)
-            cells += [r"\textcolor{PendingRed}{--}"] * 3 if pending else [str(c), f"{100 * ok / c:.0f}" if c else "--", str(turns)]
+            cells += (
+                [r"\textcolor{PendingRed}{--}"] * 3
+                if pending
+                else [str(c), f"{100 * ok / c:.0f}" if c else "--", str(turns)]
+            )
         rows.append(m["title"] + " & " + " & ".join(cells) + r" \\")
     if not pending:
         tot = [[sum(b[m][k] for m in b) for k in range(3)] for b in blocks]
-        rows += [r"\midrule", "All & " + " & ".join(f"{c} & {100 * ok / max(c, 1):.0f} & {turns}" for c, ok, turns in tot) + r" \\"]
+        rows += [
+            r"\midrule",
+            "All & "
+            + " & ".join(f"{c} & {100 * ok / max(c, 1):.0f} & {turns}" for c, ok, turns in tot)
+            + r" \\",
+        ]
     names = [x[2] for x in BLOCKS][: len(blocks)]
     size = r"\TODO{number of patients}" if pending else f"{sizes} patients"
-    return ("\\begin{table*}[t]\n\\centering\\small\\setlength{\\tabcolsep}{4pt}\n" + f"\\begin{{tabular}}{{@{{}}l{'ccc' * len(blocks)}@{{}}}}\n\\toprule\n"
-            + " & " + " & ".join(rf"\multicolumn{{3}}{{c}}{{{n}}}" for n in names) + " \\\\\n"
-            + "".join(rf"\cmidrule(lr){{{2 + 3 * k}-{4 + 3 * k}}}" for k in range(len(blocks))) + "\n"
-            + "\\textbf{Milestone}" + " & Counted & Judge & Turns" * len(blocks) + " \\\\\n\\midrule\n" + "\n".join(rows)
-            + f"\n\\bottomrule\n\\end{{tabular}}\n\\caption{{The record of the harness against the judge ({size}). \\emph{{Counted}}: dialogues in which the harness counted the milestone as met. "
-            "\\emph{Judge}: share of these in which the judge also finds the evidence (\\%). \\emph{Turns}: clinician turns with the milestone as current goal.}\n\\label{tab:record}\n\\end{table*}\n")
+    return (
+        "\\begin{table*}[t]\n\\centering\\small\\setlength{\\tabcolsep}{4pt}\n"
+        + f"\\begin{{tabular}}{{@{{}}l{'ccc' * len(blocks)}@{{}}}}\n\\toprule\n"
+        + " & "
+        + " & ".join(rf"\multicolumn{{3}}{{c}}{{{n}}}" for n in names)
+        + " \\\\\n"
+        + "".join(rf"\cmidrule(lr){{{2 + 3 * k}-{4 + 3 * k}}}" for k in range(len(blocks)))
+        + "\n"
+        + "\\textbf{Milestone}"
+        + " & Counted & Judge & Turns" * len(blocks)
+        + " \\\\\n\\midrule\n"
+        + "\n".join(rows)
+        + f"\n\\bottomrule\n\\end{{tabular}}\n\\caption{{The record of the harness against the judge ({size}). \\emph{{Counted}}: dialogues in which the harness counted the milestone as met. "
+        "\\emph{Judge}: share of these in which the judge also finds the evidence (\\%). \\emph{Turns}: clinician turns with the milestone as current goal.}\n\\label{tab:record}\n\\end{table*}\n"
+    )
 
 
 if __name__ == "__main__":

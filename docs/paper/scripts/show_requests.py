@@ -5,6 +5,7 @@
 Prints every scheduled request of session 2 with its turn index, the reply in full, and nothing that is not in the run file.
 Opens development runs only unless --split test is given.
 """
+
 import argparse
 import json
 import sys

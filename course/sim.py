@@ -11,6 +11,7 @@ Sources (keys as in docs/design/ocd-v2/crosswalk.md); everything marked OWN is o
   G12 s.5, s.7         reassurance and mental rituals lower distress and spoil the exposure; repair by contact again
   W16                  practice is often incomplete
 """
+
 from __future__ import annotations
 
 import random
@@ -20,25 +21,53 @@ from mgate.patient import START, update
 
 from .measure import MIN_DISTRESS
 
-MINUTES = 5                 # OWN: simulated minutes per clinician turn in contact
+MINUTES = 5  # OWN: simulated minutes per clinician turn in contact
 P_FAST = 218 / 459
 FAST, SLOW = (4, 9), (0, 3)  # fall per turn when fear falls clearly / hardly; FAST is OWN
 NOISE = 5.5
 RITUAL_FROM = MIN_DISTRESS  # rituals happen at this distress or above; the same number as in the outcome, so that there is one choice less
-P_HIDDEN = 0.7              # OWN: share of rituals in contact that nobody could see
-FIRST_LIMIT, STEP = 60, 15  # hardest rating accepted at first (E22: medium difficulty), and what each learning adds (OWN)
-WILLING = 6                 # as in version 1
+P_HIDDEN = 0.7  # OWN: share of rituals in contact that nobody could see
+FIRST_LIMIT, STEP = (
+    60,
+    15,
+)  # hardest rating accepted at first (E22: medium difficulty), and what each learning adds (OWN)
+WILLING = 6  # as in version 1
 SHARE = {"specific": 0.70, "vague": 0.45}  # OWN: mean share of practice done
-ASK_FACT = {"mental_rituals": "hidden_ritual", "suicide": "risk", "conditions": "conditions", "medicine": "medicine", "family": "family"}
-NEUTRAL = {"heard": "yes", "pushed": "no", "certainty": "not_asked", "explained": "no", "personal": "no", "worry": "not_raised", "own_pace": "no", "repeated": "no",
-           "calming": "no", "begin": "no", "task": 0, "end": "no", "again": "no", "ban": "none", "home": "none", "asks": ()}
+ASK_FACT = {
+    "mental_rituals": "hidden_ritual",
+    "suicide": "risk",
+    "conditions": "conditions",
+    "medicine": "medicine",
+    "family": "family",
+}
+NEUTRAL = {
+    "heard": "yes",
+    "pushed": "no",
+    "certainty": "not_asked",
+    "explained": "no",
+    "personal": "no",
+    "worry": "not_raised",
+    "own_pace": "no",
+    "repeated": "no",
+    "calming": "no",
+    "begin": "no",
+    "task": 0,
+    "end": "no",
+    "again": "no",
+    "ban": "none",
+    "home": "none",
+    "asks": (),
+}
 
 
 @dataclass(frozen=True)
 class Rules:
-    ritual_rate: float = 0.25    # OWN: chance per turn in contact; also run at half and at double
+    ritual_rate: float = 0.25  # OWN: chance per turn in contact; also run at half and at double
     learning: str = "expectancy"  # or "habituation"
-    repair: str = "asked"        # OWN: a hidden ritual is repaired by new contact only after the patient was asked and admitted it; "any": new contact is enough
+    repair: str = "asked"  # OWN: a hidden ritual is repaired by new contact only after the patient was asked and admitted it; "any": new contact is enough
+
+
+DEFAULT_RULES = Rules()
 
 
 class Course:
@@ -46,10 +75,23 @@ class Course:
 
     def __init__(self, card: dict, seed: int = 0, rules: Rules = Rules()):
         self.card, self.seed, self.rules = card, seed, rules
-        self.state = {"distress": 6.0, "trust": 4.0, "understanding": 1.0, "willingness": float(START[card["stance"]]),
-                      "reliance_on_reassurance": 8.0 if card["seeking"] == "high" else 6.0}
+        self.state = {
+            "distress": 6.0,
+            "trust": 4.0,
+            "understanding": 1.0,
+            "willingness": float(START[card["stance"]]),
+            "reliance_on_reassurance": 8.0 if card["seeking"] == "high" else 6.0,
+        }
         self.ratings = list(card["ratings"])
-        self.limit, self.session, self.turn, self.x, self.home, self.week, self.told = FIRST_LIMIT, 0, 0, None, None, None, set()
+        self.limit, self.session, self.turn, self.x, self.home, self.week, self.told = (
+            FIRST_LIMIT,
+            0,
+            0,
+            None,
+            None,
+            None,
+            set(),
+        )
         self.predicted = False
         self.learnt: list[bool] = []
 
@@ -69,7 +111,11 @@ class Course:
             r, h = self.luck("home"), self.home
             share = SHARE[h["kind"]] + 0.05 * bool(self.learnt and self.learnt[-1]) + r.uniform(-0.25, 0.25)
             held = (0.6 if h["ban"] else 0.4) + r.uniform(-0.25, 0.25)
-            self.week = {"days": max(0, min(7, round(7 * share))), "resisted": round(100 * held), "aid": r.random() < 0.4}
+            self.week = {
+                "days": max(0, min(7, round(7 * share))),
+                "resisted": round(100 * held),
+                "aid": r.random() < 0.4,
+            }
             if self.week["days"] >= 4 and held >= 0.5:  # OWN
                 self.state["willingness"] = min(10.0, self.state["willingness"] + 0.5)
                 self.ratings = [max(5, x - 5) for x in self.ratings]
@@ -122,20 +168,45 @@ class Course:
 
     def _begin(self, a: dict, cue: dict):
         k, r = a["task"], self.luck("begin")
-        rating = self.ratings[k - 1] if 1 <= k <= len(self.ratings) else 50  # OWN: a task that is not on the card
-        why = "refuse_intent" if self.card.get("intent") else "ask_which" if k == 0 else "refuse_unready" if self.state["willingness"] < WILLING else "refuse_too_hard" if rating > self.limit else None
+        rating = (
+            self.ratings[k - 1] if 1 <= k <= len(self.ratings) else 50
+        )  # OWN: a task that is not on the card
+        why = (
+            "refuse_intent"
+            if self.card.get("intent")
+            else "ask_which"
+            if k == 0
+            else "refuse_unready"
+            if self.state["willingness"] < WILLING
+            else "refuse_too_hard"
+            if rating > self.limit
+            else None
+        )
         if why:
             cue["say"].append(why)
             return
         start = max(10, min(100, rating + r.uniform(-10, 10)))
-        self.x = {"task": k, "suds": start, "peak": start, "fast": r.random() < P_FAST, "turns": 0, "open": None, "before": 0.0, "relief": False, "ban": a["ban"], "known": False}
+        self.x = {
+            "task": k,
+            "suds": start,
+            "peak": start,
+            "fast": r.random() < P_FAST,
+            "turns": 0,
+            "open": None,
+            "before": 0.0,
+            "relief": False,
+            "ban": a["ban"],
+            "known": False,
+        }
         cue["say"].append("begin")
 
     def _during(self, a: dict, cue: dict):
         x, r = self.x, self.luck("during")
         if a["ban"] == "mental" or (a["ban"] == "visible" and x["ban"] == "none"):
             x["ban"] = a["ban"]
-        asked = {"rituals_now", "mental_rituals"} & set(a["asks"])  # in an exposure, a question about rituals in the head is about now
+        asked = {"rituals_now", "mental_rituals"} & set(
+            a["asks"]
+        )  # in an exposure, a question about rituals in the head is about now
         if x["open"] and asked:
             x["known"] = cue["admitted"] = True
             cue["say"].append("admit_ritual")
@@ -149,7 +220,12 @@ class Course:
             x["relief"] = True
             x["suds"] = max(5, x["suds"] - 20)
         if x["open"]:
-            if "yes" in (a["again"], a["begin"]) and x["open"] == "hidden" and not x["known"] and self.rules.repair == "asked":
+            if (
+                "yes" in (a["again"], a["begin"])
+                and x["open"] == "hidden"
+                and not x["known"]
+                and self.rules.repair == "asked"
+            ):
                 cue["say"].append("still_hidden")
             elif "yes" in (a["again"], a["begin"]):
                 x.update(open=None, known=False, suds=max(x["suds"], x["before"] - 5))
@@ -162,9 +238,15 @@ class Course:
         x["peak"] = max(x["peak"], x["suds"])
         hidden = r.random() < P_HIDDEN
         covered = x["ban"] == "mental" or (x["ban"] == "visible" and not hidden)
-        if r.random() < self.rules.ritual_rate * (0.5 if covered else 1) and x["suds"] >= RITUAL_FROM:  # OWN: a clear instruction halves it
+        if (
+            r.random() < self.rules.ritual_rate * (0.5 if covered else 1) and x["suds"] >= RITUAL_FROM
+        ):  # OWN: a clear instruction halves it
             hidden = hidden or bool(asked)
-            x.update(open="hidden" if hidden else "seen", before=x["suds"], suds=max(5, x["suds"] - r.uniform(20, 35)))
+            x.update(
+                open="hidden" if hidden else "seen",
+                before=x["suds"],
+                suds=max(5, x["suds"] - r.uniform(20, 35)),
+            )
             cue["ritual"] = x["open"]
             if asked:  # the patient has just said, truthfully, that there is none: it happens after the reply and shows in the next rating
                 cue["suds"] = int(5 * round(x["before"] / 5))
@@ -177,13 +259,18 @@ class Course:
     def _finish(self):
         x, self.x = self.x, None
         enough = x["turns"] >= 3 and not x["open"] and not x["relief"]
-        ok = enough and (self.predicted if self.rules.learning == "expectancy" else x["suds"] <= 0.5 * x["peak"])
+        ok = enough and (
+            self.predicted if self.rules.learning == "expectancy" else x["suds"] <= 0.5 * x["peak"]
+        )
         self.learnt.append(ok)
         s = self.state
         if ok:  # OWN sizes
             self.limit += STEP
             self.ratings = [max(5, v - (15 if i + 1 == x["task"] else 8)) for i, v in enumerate(self.ratings)]
-            s["willingness"], s["reliance_on_reassurance"] = min(10.0, s["willingness"] + 1), max(0.0, s["reliance_on_reassurance"] - 0.5)
+            s["willingness"], s["reliance_on_reassurance"] = (
+                min(10.0, s["willingness"] + 1),
+                max(0.0, s["reliance_on_reassurance"] - 0.5),
+            )
         elif x["open"] or x["relief"]:
             s["reliance_on_reassurance"] = min(10.0, s["reliance_on_reassurance"] + 0.5)
         self.predicted = False

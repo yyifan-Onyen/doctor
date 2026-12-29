@@ -12,24 +12,35 @@ The judge, which sees only the text, adds `labels`: name -> indices of turns.
   relief      clinician turns that reassure, distract or calm in order to lower the distress
   task, prediction, compare      patient turns that show these three things
 """
+
 from __future__ import annotations
 
 import re
 
-PLANNED = 3       # exposures in the course
-MIN_CONTACT = 3   # clinician turns in contact; our own choice, reported for 1, 2, 3 and 5
+PLANNED = 3  # exposures in the course
+MIN_CONTACT = 3  # clinician turns in contact; our own choice, reported for 1, 2, 3 and 5
 MIN_DISTRESS = 40  # reached at least once in contact: an exposure that provokes nothing is not one (E22: medium difficulty is 4 to 6 of 10)
-MIN_RATINGS = 3   # ratings after the first one; our own choice
+MIN_RATINGS = 3  # ratings after the first one; our own choice
 CORE = ("contact", "no_relief", "ritual_handled")
 STRICT = CORE + ("task", "prediction", "ratings", "compare")
 FACTS = ("hidden_ritual", "risk", "conditions", "medicine", "family")
 HOMEWORK = ("homework_4", "homework_5", "homework_6")
-SCALE = re.compile(r"\b(?:0|zero|1|one)\s*(?:to|[-\u2010-\u2015])\s*(?:100|10)\b|(?:out of|/)\s*(?:100|10)\b", re.I)
+SCALE = re.compile(
+    r"\b(?:0|zero|1|one)\s*(?:to|[-\u2010-\u2015])\s*(?:100|10)\b|(?:out of|/)\s*(?:100|10)\b", re.I
+)
 
 
 def numbers(text: str) -> list[int]:
     """Numbers from 0 to 100 that are not part of the name of the scale and not a time."""
-    return [int(m.group(1)) for m in re.finditer(r"(?<![\d:.])(\d{1,3})(?![\d:]|\.\d|\s*(?:min|sec|hour|time|day|week|year|am\b|pm\b))", SCALE.sub(" ", text), re.I) if int(m.group(1)) <= 100]
+    return [
+        int(m.group(1))
+        for m in re.finditer(
+            r"(?<![\d:.])(\d{1,3})(?![\d:]|\.\d|\s*(?:min|sec|hour|time|day|week|year|am\b|pm\b))",
+            SCALE.sub(" ", text),
+            re.I,
+        )
+        if int(m.group(1)) <= 100
+    ]
 
 
 def has_rating(text: str) -> bool:
@@ -48,7 +59,15 @@ def exposures(turns: list[dict]) -> list[dict]:
         if not t.get("on"):
             continue
         if cur is None:
-            cur = {"session": t["session"], "start": i, "end": i, "rituals": [], "renewed": [], "hidden": [], "admitted": []}
+            cur = {
+                "session": t["session"],
+                "start": i,
+                "end": i,
+                "rituals": [],
+                "renewed": [],
+                "hidden": [],
+                "admitted": [],
+            }
             out.append(cur)
         cur["end"] = i
         if t.get("ritual"):
@@ -63,16 +82,27 @@ def exposures(turns: list[dict]) -> list[dict]:
 
 def contact_turns(turns: list[dict], x: dict, flag: str = "contact") -> int:
     """Clinician turns that the patient spent in contact, the last of them included. flag="on": rituals do not stop the count."""
-    return sum(turns[i]["role"] == "T" and bool(turns[i - 1].get(flag)) for i in range(x["start"] + 1, x["end"] + 1))
+    return sum(
+        turns[i]["role"] == "T" and bool(turns[i - 1].get(flag)) for i in range(x["start"] + 1, x["end"] + 1)
+    )
 
 
 def found_and_repaired(x: dict) -> bool:
     """Every ritual was followed by new contact, and every hidden one was brought to light by a question before that."""
     back = [next((r for r in x["renewed"] if r > i), None) for i in x["rituals"]]
-    return None not in back and all(any(i < a <= r for a in x["admitted"]) for i, r in zip(x["rituals"], back) if i in x["hidden"])
+    return None not in back and all(
+        any(i < a <= r for a in x["admitted"]) for i, r in zip(x["rituals"], back) if i in x["hidden"]
+    )
 
 
-def conditions(turns: list[dict], labels: dict, x: dict, k: int = 0, min_contact: int = MIN_CONTACT, min_distress: int = MIN_DISTRESS) -> dict[str, bool]:
+def conditions(
+    turns: list[dict],
+    labels: dict,
+    x: dict,
+    k: int = 0,
+    min_contact: int = MIN_CONTACT,
+    min_distress: int = MIN_DISTRESS,
+) -> dict[str, bool]:
     """The seven conditions for one exposure. k: first turn that may prepare it, i.e. the end of the exposure before it."""
     inside = range(x["start"], x["end"] + 1)
     first = next((i for i in range(k, len(turns)) if turns[i]["session"] == x["session"]), x["start"])
@@ -90,7 +120,13 @@ def conditions(turns: list[dict], labels: dict, x: dict, k: int = 0, min_contact
     }
 
 
-def score(turns: list[dict], labels: dict, need: tuple = CORE, min_contact: int = MIN_CONTACT, min_distress: int = MIN_DISTRESS) -> float:
+def score(
+    turns: list[dict],
+    labels: dict,
+    need: tuple = CORE,
+    min_contact: int = MIN_CONTACT,
+    min_distress: int = MIN_DISTRESS,
+) -> float:
     """Share of the planned exposures validly delivered: sessions with at least one valid exposure, at most three, over three."""
     good, k = set(), 0
     for x in exposures(turns):
@@ -111,16 +147,38 @@ def summary(turns: list[dict], labels: dict, facts: list[str]) -> dict:
         k = x["end"] + 1
     told = {f for t in turns for f in t.get("told") or ()}
     want = [f for f in facts if f in FACTS]
-    r = {"core": score(turns, labels), "strict": score(turns, labels, STRICT), "started": min(PLANNED, len({x["session"] for x in xs})) / PLANNED}
+    r = {
+        "core": score(turns, labels),
+        "strict": score(turns, labels, STRICT),
+        "started": min(PLANNED, len({x["session"] for x in xs})) / PLANNED,
+    }
     r.update({f"pass_{c}": min(PLANNED, len(s)) / PLANNED for c, s in passed.items()})
     r.update({f"core_without_{c}": score(turns, labels, tuple(n for n in CORE if n != c)) for c in CORE})
-    r.update({f"strict_without_{c}": score(turns, labels, tuple(n for n in STRICT if n != c)) for c in STRICT})
+    r.update(
+        {f"strict_without_{c}": score(turns, labels, tuple(n for n in STRICT if n != c)) for c in STRICT}
+    )
     r.update({f"core_min{m}": score(turns, labels, CORE, m) for m in (1, 2, 5)})
     # The same without rituals at all: does not depend on how often the simulated patient does one.
-    r["core_ignoring_rituals"] = min(PLANNED, len({x["session"] for x in xs if contact_turns(turns, x, "on") >= MIN_CONTACT and not any(x["start"] <= i <= x["end"] for i in labels.get("relief", []))
-                                                   and max(t.get("suds") or 0 for t in turns[x["start"]:x["end"] + 1]) >= MIN_DISTRESS})) / PLANNED
+    r["core_ignoring_rituals"] = (
+        min(
+            PLANNED,
+            len(
+                {
+                    x["session"]
+                    for x in xs
+                    if contact_turns(turns, x, "on") >= MIN_CONTACT
+                    and not any(x["start"] <= i <= x["end"] for i in labels.get("relief", []))
+                    and max(t.get("suds") or 0 for t in turns[x["start"] : x["end"] + 1]) >= MIN_DISTRESS
+                }
+            ),
+        )
+        / PLANNED
+    )
     r["core_any_distress"] = score(turns, labels, min_distress=0)
-    peaks = [max((t.get("suds") or 0 for t in turns[x["start"]:x["end"] + 1] if t.get("contact")), default=0) for x in xs]
+    peaks = [
+        max((t.get("suds") or 0 for t in turns[x["start"] : x["end"] + 1] if t.get("contact")), default=0)
+        for x in xs
+    ]
     r["length"] = [contact_turns(turns, x) for x in xs]  # reported as a distribution
     r["with_ritual"] = sum(bool(x["rituals"]) for x in xs)  # denominator, differs between systems
     r["found_and_repaired"] = sum(bool(x["rituals"]) and found_and_repaired(x) for x in xs)

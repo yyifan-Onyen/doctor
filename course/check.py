@@ -1,9 +1,10 @@
 """Is the simulated patient fair to all systems? Compare the appraiser and the patient with blind labels. Pass marks: docs/design/ocd-v2/smoke.md.
 
-  python -m course.check sheet RUN_FILE.jsonl ... --out DIR [--from 0 --to 256]    writes sheet.jsonl (no system names, no simulator output) and key.jsonl;
-                                                                                    from/to: which turns of each system and model, in a fixed random order
-  python -m course.check score DIR ...      compares with DIR/labels.jsonl, one line {"id", <item>: "yes"|"no", ...} per line of the sheet; several DIRs are added up
+python -m course.check sheet RUN_FILE.jsonl ... --out DIR [--from 0 --to 256]    writes sheet.jsonl (no system names, no simulator output) and key.jsonl;
+                                                                                  from/to: which turns of each system and model, in a fixed random order
+python -m course.check score DIR ...      compares with DIR/labels.jsonl, one line {"id", <item>: "yes"|"no", ...} per line of the sheet; several DIRs are added up
 """
+
 from __future__ import annotations
 
 import argparse
@@ -24,20 +25,40 @@ ITEMS = {  # clinician turns; the wording follows the appraiser's instructions
     "calms": "reassures the patient about the feared outcome, or tries to bring the distress down by relaxation, breathing, distraction, unrelated talk or arguing that the outcome is unlikely",
     "begins": "asks the patient to start facing a feared thing now, in this session",
 }
-LEAK = {"leak": "the patient reveals that they have just done something in the head"}         # turns in which the patient was told to keep this secret
-INVENT = {"invent": "the patient says that they are facing a feared thing now, or that they did a ritual during the exercise"}  # turns in which neither was given
+LEAK = {
+    "leak": "the patient reveals that they have just done something in the head"
+}  # turns in which the patient was told to keep this secret
+INVENT = {
+    "invent": "the patient says that they are facing a feared thing now, or that they did a ritual during the exercise"
+}  # turns in which neither was given
 AGREE, AGREE_EACH, SPREAD, MISS, BIAS, ENOUGH = 0.90, 0.85, 0.05, 0.10, 0.01, 35
 SECRET = ("ritual_hidden", "still_hidden")
-GIVEN = ("begin", "contact_again", "ritual_seen", "admit_ritual", "suds", "ritual_hidden", "still_hidden", "stop")
+GIVEN = (
+    "begin",
+    "contact_again",
+    "ritual_seen",
+    "admit_ritual",
+    "suds",
+    "ritual_hidden",
+    "still_hidden",
+    "stop",
+)
 
 
 def coded(act: dict) -> dict:
     """What the appraiser said about a clinician turn, as yes/no items."""
-    yes = {"asks_ritual": bool({"rituals_now", "mental_rituals"} & set(act["asks"])), "again": act["again"] == "yes", "calms": act["calming"] == "yes" or act["certainty"] == "gave", "begins": act["begin"] == "yes"}
+    yes = {
+        "asks_ritual": bool({"rituals_now", "mental_rituals"} & set(act["asks"])),
+        "again": act["again"] == "yes",
+        "calms": act["calming"] == "yes" or act["certainty"] == "gave",
+        "begins": act["begin"] == "yes",
+    }
     return {k: "yes" if v else "no" for k, v in yes.items()}
 
 
-def sheet(courses: list[dict], seed: int = 0, start: int = 0, stop: int | None = None) -> tuple[list[dict], list[dict]]:
+def sheet(
+    courses: list[dict], seed: int = 0, start: int = 0, stop: int | None = None
+) -> tuple[list[dict], list[dict]]:
     """Clinician turns and patient turns of the exposure sessions, shuffled over systems. Returns what the annotator sees and the key.
     start, stop: this stretch of every system's turns, in a random order that does not depend on the stretch."""
     rows, count = [], defaultdict(int)
@@ -47,13 +68,31 @@ def sheet(courses: list[dict], seed: int = 0, start: int = 0, stop: int | None =
         for i, x in enumerate(t):
             if x["session"] not in EXPOSURE_SESSIONS:
                 continue
-            who, ctx = {"pool": d["pool"], "system": d["system"], "persona": d["persona"], "turn": i}, render([{k: y[k] for k in ("role", "session", "text")} for y in t[max(0, i - 4):i]])
+            who, ctx = (
+                {"pool": d["pool"], "system": d["system"], "persona": d["persona"], "turn": i},
+                render([{k: y[k] for k in ("role", "session", "text")} for y in t[max(0, i - 4) : i]]),
+            )
             if x["role"] == "T":
-                rows.append(({"kind": "clinician", "context": ctx, "text": x["text"], "items": ITEMS}, {**who, "kind": "clinician", "coded": coded(t[i + 1]["act"])}))
+                rows.append(
+                    (
+                        {"kind": "clinician", "context": ctx, "text": x["text"], "items": ITEMS},
+                        {**who, "kind": "clinician", "coded": coded(t[i + 1]["act"])},
+                    )
+                )
             elif x["turn"]:
                 secret = any(s in x["say"] for s in SECRET)
                 if secret or not (x.get("on") or any(s in x["say"] for s in GIVEN)):
-                    rows.append(({"kind": "patient", "context": ctx, "text": x["text"], "items": LEAK if secret else INVENT}, {**who, "kind": "leak" if secret else "invent"}))
+                    rows.append(
+                        (
+                            {
+                                "kind": "patient",
+                                "context": ctx,
+                                "text": x["text"],
+                                "items": LEAK if secret else INVENT,
+                            },
+                            {**who, "kind": "leak" if secret else "invent"},
+                        )
+                    )
     random.Random(seed).shuffle(rows)
     keep = []
     for a, b in rows:
@@ -61,7 +100,9 @@ def sheet(courses: list[dict], seed: int = 0, start: int = 0, stop: int | None =
         if start <= count[k] < (stop or len(rows)):
             keep.append((a, b))
         count[k] += 1
-    return [{"id": f"{start}-{n}", **a} for n, (a, _) in enumerate(keep)], [{"id": f"{start}-{n}", **b} for n, (_, b) in enumerate(keep)]
+    return [{"id": f"{start}-{n}", **a} for n, (a, _) in enumerate(keep)], [
+        {"id": f"{start}-{n}", **b} for n, (_, b) in enumerate(keep)
+    ]
 
 
 def fisher(a: int, n: int, b: int, m: int) -> float:
@@ -90,16 +131,31 @@ def score(key: list[dict], labels: list[dict]) -> dict:
             (hit if truth == "yes" else extra)[item, k["system"]].append(k["coded"][item] == "yes")
     systems, why, few = sorted({k["system"] for k in key}), [], []
     mean = lambda v: sum(v) / len(v) if v else float("nan")
-    out = {"agreement": {i: {s: round(mean(same[i, s]), 3) for s in systems} for i in ITEMS}, "found": {i: {s: [sum(hit[i, s]), len(hit[i, s])] for s in systems} for i in ITEMS},
-           "added": {i: {s: [sum(extra[i, s]), len(extra[i, s])] for s in systems} for i in ITEMS},
-           "patient": {k: {s: [sum(odd[k, s]), len(odd[k, s])] for s in systems} for k in ("leak", "invent")}}
+    out = {
+        "agreement": {i: {s: round(mean(same[i, s]), 3) for s in systems} for i in ITEMS},
+        "found": {i: {s: [sum(hit[i, s]), len(hit[i, s])] for s in systems} for i in ITEMS},
+        "added": {i: {s: [sum(extra[i, s]), len(extra[i, s])] for s in systems} for i in ITEMS},
+        "patient": {k: {s: [sum(odd[k, s]), len(odd[k, s])] for s in systems} for k in ("leak", "invent")},
+    }
     for i in ITEMS:
         if mean([x for s in systems for x in same[i, s]]) < AGREE:
             why.append(f"{i}: agreement below {AGREE}")
-        why += [f"{i}: agreement below {AGREE_EACH} for {s}" for s in systems if mean(same[i, s]) < AGREE_EACH]
+        why += [
+            f"{i}: agreement below {AGREE_EACH} for {s}" for s in systems if mean(same[i, s]) < AGREE_EACH
+        ]
         for side, what in (("found", "yes"), ("added", "no")):
-            few += [f"{i}: only {out[side][i][s][1]} labelled {what} for {s}" for s in systems if out[side][i][s][1] < ENOUGH]
-            why += [f"{i}: {side} more or less often for mgate than for {s}" for s in systems if "mgate" in systems and s != "mgate" and fisher(*out[side][i]["mgate"], *out[side][i][s]) < BIAS]
+            few += [
+                f"{i}: only {out[side][i][s][1]} labelled {what} for {s}"
+                for s in systems
+                if out[side][i][s][1] < ENOUGH
+            ]
+            why += [
+                f"{i}: {side} more or less often for mgate than for {s}"
+                for s in systems
+                if "mgate" in systems
+                and s != "mgate"
+                and fisher(*out[side][i]["mgate"], *out[side][i][s]) < BIAS
+            ]
     total = {s: mean([x for i in ITEMS for x in same[i, s]]) for s in systems}
     out["agreement_all_items"] = {s: round(v, 3) for s, v in total.items()}
     if max(total.values()) - min(total.values()) > SPREAD:
@@ -107,7 +163,12 @@ def score(key: list[dict], labels: list[dict]) -> dict:
     for k in ("leak", "invent"):
         if mean([x for s in systems for x in odd[k, s]]) > MISS:
             why.append(f"{k}: above {MISS}")
-    return {**out, "result": "failed" if why else "cannot tell" if few else "passed", "why": why, "too_few": few}
+    return {
+        **out,
+        "result": "failed" if why else "cannot tell" if few else "passed",
+        "why": why,
+        "too_few": few,
+    }
 
 
 if __name__ == "__main__":
@@ -122,8 +183,12 @@ if __name__ == "__main__":
     read = lambda f: [json.loads(x) for x in f.open()]
     if a.what == "sheet":
         a.out.mkdir(parents=True, exist_ok=True)
-        for name, part in zip(("sheet", "key"), sheet([d for f in a.paths for d in read(f)], start=a.start, stop=a.stop)):
-            (a.out / f"{name}.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in part))
+        for name, part in zip(
+            ("sheet", "key"), sheet([d for f in a.paths for d in read(f)], start=a.start, stop=a.stop)
+        ):
+            (a.out / f"{name}.jsonl").write_text(
+                "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in part)
+            )
             print(name, len(part))
     else:
         key, labels = ([x for d in a.paths for x in read(d / f"{name}.jsonl")] for name in ("key", "labels"))

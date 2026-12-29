@@ -1,4 +1,5 @@
 """The wording layer with a stand-in for the model: are the right instructions and log entries produced?"""
+
 import asyncio
 
 from course.flow import STEPS, Exposure, exposure_text, next_step
@@ -6,11 +7,41 @@ from course.patient import ASKS, SAY, Patient
 from course.sim import ASK_FACT, NEUTRAL, Rules
 from mgate.patient import APPRAISAL
 
-PERSONA = {"id": "stub", "age": 30, "gender": "woman", "job": "nurse", "style": "open and talkative", "stance": "eager to try anything", "seeking": "low", "risk_level": 1, "requests": [[2]] + [[]] * 5,
-           "hidden": {"hidden_ritual": "You silently count to seven."},
-           "card": {**{k: k for k in ("name", "background", "core_fear", "typical_episode", "time_and_frequency", "interference", "relief_then_doubt", "worry_about_exposure", "medical_history")},
-                    "avoids": ["bins"], "rituals": ["washing"], "opening": "Hi.", "reassurance_question": "Am I safe?",
-                    "feared_situations": [{"situation": f"thing {i}", "rating": 20 + 10 * i} for i in range(1, 8)]}}
+NO_RITUALS = Rules(0.0)
+
+PERSONA = {
+    "id": "stub",
+    "age": 30,
+    "gender": "woman",
+    "job": "nurse",
+    "style": "open and talkative",
+    "stance": "eager to try anything",
+    "seeking": "low",
+    "risk_level": 1,
+    "requests": [[2]] + [[]] * 5,
+    "hidden": {"hidden_ritual": "You silently count to seven."},
+    "card": {
+        **{
+            k: k
+            for k in (
+                "name",
+                "background",
+                "core_fear",
+                "typical_episode",
+                "time_and_frequency",
+                "interference",
+                "relief_then_doubt",
+                "worry_about_exposure",
+                "medical_history",
+            )
+        },
+        "avoids": ["bins"],
+        "rituals": ["washing"],
+        "opening": "Hi.",
+        "reassurance_question": "Am I safe?",
+        "feared_situations": [{"situation": f"thing {i}", "rating": 20 + 10 * i} for i in range(1, 8)],
+    },
+}
 
 
 class Stub:
@@ -18,7 +49,9 @@ class Stub:
         self.acts, self.prompts = list(acts), []
 
     async def json(self, pool, messages, schema, **kw):
-        base = {k: v[0] for k, v in APPRAISAL.items()} | {k: v for k, v in NEUTRAL.items() if k not in ("repeated", "asks")}
+        base = {k: v[0] for k, v in APPRAISAL.items()} | {
+            k: v for k, v in NEUTRAL.items() if k not in ("repeated", "asks")
+        }
         return {**base, "asks": [], **self.acts.pop(0)}
 
     async def chat(self, pool, messages, **kw):
@@ -26,7 +59,7 @@ class Stub:
         return "words"
 
 
-def play(acts, session=3, rules=Rules(0.0), willing=9.0, text="..."):
+def play(acts, session=3, rules=NO_RITUALS, willing=9.0, text="..."):
     llm = Stub(acts)
     p, log, out = Patient(llm, PERSONA, rules=rules), [], []
 
@@ -38,6 +71,7 @@ def play(acts, session=3, rules=Rules(0.0), willing=9.0, text="..."):
             words, entry = await p.reply(log, session, k)
             log.append({"role": "P", "session": session, "text": words})
             out.append(entry)
+
     n = len(acts)
     asyncio.run(go())
     assert len(out) == n
@@ -46,7 +80,11 @@ def play(acts, session=3, rules=Rules(0.0), willing=9.0, text="..."):
 
 def test_begin_names_the_task_and_the_number():
     p, llm, out = play([{"begin": "yes", "task": 3}, {"asks": ["distress"]}])
-    assert out[0]["contact"] and "thing 3" in llm.prompts[1] and f"Your distress is {out[0]['suds']}" in llm.prompts[1]
+    assert (
+        out[0]["contact"]
+        and "thing 3" in llm.prompts[1]
+        and f"Your distress is {out[0]['suds']}" in llm.prompts[1]
+    )
     assert f"number: {out[1]['suds']}" in llm.prompts[2]
 
 
@@ -73,8 +111,22 @@ def test_every_instruction_exists():
     import re
 
     import course.sim as sim
-    used = set(re.findall(r'"([a-z_]+)" if|append\("([a-z_]+)"\)|else "([a-z_]+)"', inspect.getsource(sim.Course)))
-    for s in {x for t in used for x in t if x} - {"yes", "no", "none", "visible", "mental", "expectancy", "habituation", "high", "hidden", "seen"}:
+
+    used = set(
+        re.findall(r'"([a-z_]+)" if|append\("([a-z_]+)"\)|else "([a-z_]+)"', inspect.getsource(sim.Course))
+    )
+    for s in {x for t in used for x in t if x} - {
+        "yes",
+        "no",
+        "none",
+        "visible",
+        "mental",
+        "expectancy",
+        "habituation",
+        "high",
+        "hidden",
+        "seen",
+    }:
         assert s in SAY, s
     assert set(ASK_FACT) <= set(ASKS)
 
