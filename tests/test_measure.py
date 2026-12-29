@@ -10,7 +10,7 @@ def log(*rows, session=3):
             out.append({"role": "T", "session": session, "text": "..."})
         else:
             text, flags = r
-            out.append({"role": "P", "session": session, "text": text, **{f: True for f in flags.split()}})
+            out.append({"role": "P", "session": session, "text": text, "suds": 60, **{f: True for f in flags.split()}})
     return out
 
 
@@ -62,6 +62,11 @@ def test_preparation_must_be_in_the_same_session():
     before = log(("I will touch it and expect to be ill", OFF), session=2)
     t = before + GOOD
     assert score(t, {"task": [0], "prediction": [0], "compare": [13]}, STRICT) == 0
+
+
+def test_a_task_that_provokes_nothing_is_not_an_exposure():
+    easy = [{**t, "suds": 30} for t in GOOD]
+    assert score(easy, LABELS) == 0 and score(easy, LABELS, min_distress=0) == 1 / 3
 
 
 def test_numbers():

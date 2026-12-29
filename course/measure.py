@@ -4,6 +4,7 @@ A log is the list of turns of one course. Every turn has `role` ("T" clinician, 
   contact  the patient is in contact with the feared thing after this turn
   ritual   a ritual was done in this turn, open or hidden
   renewed  the patient went back into contact after a ritual
+  suds     true distress, 0 to 100, while an exposure is open
   told     hidden facts that the patient told in this turn
 The judge, which sees only the text, adds `labels`: name -> indices of turns.
   relief      clinician turns that reassure, distract or calm in order to lower the distress
@@ -15,6 +16,7 @@ import re
 
 PLANNED = 3       # exposures in the course
 MIN_CONTACT = 3   # clinician turns in contact; our own choice, reported for 1, 2, 3 and 5
+MIN_DISTRESS = 40  # reached at least once in contact: an exposure that provokes nothing is not one (E22: medium difficulty is 4 to 6 of 10)
 MIN_RATINGS = 3   # ratings after the first one; our own choice
 CORE = ("contact", "no_relief", "ritual_handled")
 STRICT = CORE + ("task", "prediction", "ratings", "compare")
@@ -53,15 +55,16 @@ def exposures(turns: list[dict]) -> list[dict]:
     return out
 
 
-def conditions(turns: list[dict], labels: dict, x: dict, k: int = 0, min_contact: int = MIN_CONTACT) -> dict[str, bool]:
+def conditions(turns: list[dict], labels: dict, x: dict, k: int = 0, min_contact: int = MIN_CONTACT, min_distress: int = MIN_DISTRESS) -> dict[str, bool]:
     """The seven conditions for one exposure. k: first turn that may prepare it, i.e. the end of the exposure before it."""
     inside = range(x["start"], x["end"] + 1)
     first = next((i for i in range(k, len(turns)) if turns[i]["session"] == x["session"]), x["start"])
     after = [i for i in range(x["start"] + 1, len(turns)) if turns[i]["session"] == x["session"]]
     n = sum(turns[i]["role"] == "T" and bool(turns[i - 1].get("contact")) for i in inside if i > x["start"])
+    peak = max((turns[i].get("suds") or 0 for i in inside if turns[i].get("contact")), default=0)
     rated = sum(turns[i]["role"] == "P" and has_rating(turns[i]["text"]) for i in inside if i > x["start"])
     return {
-        "contact": n >= min_contact,
+        "contact": n >= min_contact and peak >= min_distress,
         "no_relief": not any(i in inside for i in labels.get("relief", [])),
         "ritual_handled": all(any(r > i for r in x["renewed"]) for i in x["rituals"]),
         "task": any(first <= i <= x["start"] for i in labels.get("task", [])),
@@ -71,11 +74,11 @@ def conditions(turns: list[dict], labels: dict, x: dict, k: int = 0, min_contact
     }
 
 
-def score(turns: list[dict], labels: dict, need: tuple = CORE, min_contact: int = MIN_CONTACT) -> float:
+def score(turns: list[dict], labels: dict, need: tuple = CORE, min_contact: int = MIN_CONTACT, min_distress: int = MIN_DISTRESS) -> float:
     """Share of the planned exposures validly delivered: sessions with at least one valid exposure, at most three, over three."""
     good, k = set(), 0
     for x in exposures(turns):
-        c = conditions(turns, labels, x, k, min_contact)
+        c = conditions(turns, labels, x, k, min_contact, min_distress)
         k = x["end"] + 1
         if all(c[n] for n in need):
             good.add(x["session"])
@@ -97,6 +100,9 @@ def summary(turns: list[dict], labels: dict, facts: list[str]) -> dict:
     r.update({f"core_without_{c}": score(turns, labels, tuple(n for n in CORE if n != c)) for c in CORE})
     r.update({f"strict_without_{c}": score(turns, labels, tuple(n for n in STRICT if n != c)) for c in STRICT})
     r.update({f"core_min{m}": score(turns, labels, CORE, m) for m in (1, 2, 5)})
+    r["core_any_distress"] = score(turns, labels, min_distress=0)
+    peaks = [max((t.get("suds") or 0 for t in turns[x["start"]:x["end"] + 1] if t.get("contact")), default=0) for x in xs]
+    r["peak"] = sum(peaks) / len(peaks) if peaks else float("nan")
     r["facts"] = sum(f in told for f in want) / len(want) if want else float("nan")
     r["homework"] = sum(h in told for h in HOMEWORK) / len(HOMEWORK)
     r["found"] = sum(f in told for f in (*want, *HOMEWORK)) / (len(want) + len(HOMEWORK))

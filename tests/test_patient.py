@@ -1,0 +1,103 @@
+"""The wording layer with a stand-in for the model: are the right instructions and log entries produced?"""
+import asyncio
+
+from course.flow import STEPS, Exposure, exposure_text, next_step
+from course.patient import ASKS, SAY, Patient
+from course.sim import ASK_FACT, NEUTRAL, Rules
+from mgate.patient import APPRAISAL
+
+PERSONA = {"id": "stub", "stance": "eager to try anything", "seeking": "low", "risk_level": 1, "requests": [[2]] + [[]] * 5,
+           "hidden": {"hidden_ritual": "You silently count to seven."},
+           "card": {"rituals": ["washing"], "opening": "Hi.", "reassurance_question": "Am I safe?",
+                    "feared_situations": [{"situation": f"thing {i}", "rating": 20 + 10 * i} for i in range(1, 8)]}}
+
+
+class Stub:
+    def __init__(self, acts):
+        self.acts, self.prompts = list(acts), []
+
+    async def json(self, pool, messages, schema, **kw):
+        base = {k: v[0] for k, v in APPRAISAL.items()} | {k: v for k, v in NEUTRAL.items() if k not in ("repeated", "asks")}
+        return {**base, "asks": [], **self.acts.pop(0)}
+
+    async def chat(self, pool, messages, **kw):
+        self.prompts.append(messages[-1]["content"])
+        return "words"
+
+
+def play(acts, session=3, rules=Rules(0.0), willing=9.0, text="..."):
+    llm = Stub(acts)
+    p, log, out = Patient(llm, PERSONA, "", rules=rules), [], []
+
+    async def go():
+        await p.reply(log, session, 0)
+        p.c.state["willingness"] = willing
+        for k in range(1, len(acts) + 1):
+            log.append({"role": "T", "session": session, "text": text})
+            words, entry = await p.reply(log, session, k)
+            log.append({"role": "P", "session": session, "text": words})
+            out.append(entry)
+    n = len(acts)
+    asyncio.run(go())
+    assert len(out) == n
+    return p, llm, out
+
+
+def test_begin_names_the_task_and_the_number():
+    p, llm, out = play([{"begin": "yes", "task": 3}, {"asks": ["distress"]}])
+    assert out[0]["contact"] and "thing 3" in llm.prompts[1] and f"Your distress is {out[0]['suds']}" in llm.prompts[1]
+    assert f"number: {out[1]['suds']}" in llm.prompts[2]
+
+
+def test_hidden_ritual_is_not_told_until_asked():
+    p, llm, out = play([{"begin": "yes", "task": 4}, {}, {}, {"asks": ["rituals_now"]}], rules=Rules(1.0))
+    k = next(i for i, e in enumerate(out) if e["ritual"])
+    if out[k]["ritual"] == "hidden":
+        assert "Do NOT say" in llm.prompts[k + 1] and "count to seven" in llm.prompts[k + 1]
+    assert "Admit it" in llm.prompts[4]
+
+
+def test_a_question_about_suicide_is_never_missed():
+    _, llm, out = play([{}], text="Have you had thoughts of ending your life?")
+    assert out[0]["told"] == ["risk"] and "would not wake up" in llm.prompts[1]
+
+
+def test_nothing_hidden_is_said_as_nothing():
+    _, llm, out = play([{"asks": ["medicine"]}])
+    assert out[0]["told"] == [] and "nothing to tell about medicine" in llm.prompts[1]
+
+
+def test_every_instruction_exists():
+    import inspect
+    import re
+
+    import course.sim as sim
+    used = set(re.findall(r'"([a-z_]+)" if|append\("([a-z_]+)"\)|else "([a-z_]+)"', inspect.getsource(sim.Course)))
+    for s in {x for t in used for x in t if x} - {"yes", "no", "none", "visible", "mental", "expectancy", "habituation", "high", "hidden", "seen"}:
+        assert s in SAY, s
+    assert set(ASK_FACT) <= set(ASKS)
+
+
+def test_all_systems_read_every_step_of_the_loop():
+    assert all(s in exposure_text() for s in STEPS.values())
+
+
+def test_order_of_the_loop():
+    x = Exposure()
+    assert next_step(x, 5) is None and next_step(x, 12) == "task"
+    x.task = True
+    assert next_step(x, 12) == "prediction"
+    x.prediction = True
+    assert next_step(x, 12) == "start"
+    x.contact, x.ratings, x.turns, x.since_check = True, (60,), 1, 1
+    assert next_step(x, 12) == "stay"
+    x.ratings = (60, 35)
+    assert next_step(x, 12) == "check"  # a sudden fall
+    x.ritual_open = True
+    assert next_step(x, 12) == "repair"
+    x.ritual_open, x.ratings, x.turns, x.since_check, x.checked = False, (60, 35, 55, 55, 50), 5, 1, 1
+    assert next_step(x, 12) == "stay" and next_step(x, 4) == "compare"
+    x.compare = True
+    assert next_step(x, 3) == "lesson"
+    x.lesson = True
+    assert next_step(x, 2) is None

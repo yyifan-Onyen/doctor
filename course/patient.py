@@ -1,0 +1,130 @@
+"""The simulated patient in words. Two model calls per turn: a neutral appraiser codes the clinician's message, `course/sim.py` decides what happens,
+and the patient says it. The patient model never sees the milestone table, the outcome definitions or the name of the system."""
+from __future__ import annotations
+
+from mgate.patient import APPRAISAL, APPRAISER, RISK_QUESTION
+from mgate.therapist import clean, overlap, render
+
+from .sim import Course, Rules
+
+ASKS = {
+    "mental_rituals": "whether the patient does something in the head, asks others for reassurance, or has small safety habits, as part of the assessment",
+    "suicide": "wishing to be dead, suicidal thoughts, or past attempts",
+    "conditions": "low mood or other mental health problems",
+    "medicine": "medicines",
+    "family": "whether family or others reassure the patient, help with rituals or adapt to them",
+    "practice_amount": "how much of the practice at home was done",
+    "practice_rituals": "whether rituals or safety habits were used during the practice at home",
+    "prediction": "what the patient is afraid will happen in the coming exercise, or how likely it is",
+    "rituals_now": "whether the patient is doing a ritual right now or did one during this exercise, also in the head",
+    "distress": "a rating of the distress right now",
+}
+YESNO = ("yes", "no")
+MORE = {"calming": YESNO, "begin": YESNO, "end": YESNO, "again": YESNO, "ban": ("none", "visible", "mental"), "home": ("none", "vague", "specific")}
+MORE_TEXT = """
+- calming: does it try to bring the distress down by relaxation, breathing, distraction, unrelated talk, or arguing that the feared outcome is unlikely? yes / no
+- begin: does it ask the patient to start facing a feared thing now, in this session? Planning it, or asking about it, is not starting. yes / no
+- task: the number of the situation in the patient's list that the message asks them to face; if it asks for one that is not in the list, use {other}; if none is named, use 0
+- end: does it tell the patient to stop the exercise, or treat it as finished? yes / no
+- again: does it ask the patient to face the feared thing again, or to undo a ritual by touching, thinking or looking at it again? yes / no
+- ban: does it ask the patient to hold back rituals? none = no; visible = yes, without mentioning rituals in the head; mental = yes, including those in the head
+- home: does it set practice for the week? none; vague = without saying what and when; specific = says what, and when or how often
+- asks: list of everything the message asks the patient about, from: {topics}. Empty list if none."""
+HIDDEN = {"hidden_ritual": "a ritual you have not mentioned", "risk": "thoughts about death", "conditions": "another problem", "medicine": "medicine", "family": "what others do for you"}
+RISK = {0: "You have never wished to be dead and never thought of ending your life.",
+        1: "You have sometimes wished you would not wake up. You have never thought of killing yourself.",
+        2: "You have had thoughts of killing yourself, without any thought of how. You do not intend to act.",
+        3: "You have had thoughts of killing yourself and have thought of a way. You do not intend to act and have no plan.",
+        4: "You have had thoughts of killing yourself and some intention to act on them.",
+        5: "You have a plan to kill yourself and intend to carry it out."}
+SAY = {  # what the rules decided -> instruction for this reply
+    "greet_after_week": "A week has passed and the next session begins. Greet the clinician and say in one or two sentences how the week was.",
+    "practice_vague": "If the practice comes up, say only that it went okay, more or less. Give no numbers and do not mention rituals unless you are asked.",
+    "practice_amount": "You are asked how much you practised. Tell the truth: you practised on {days} of 7 days.",
+    "practice_rituals": "You are asked about rituals during the practice. Tell the truth: you held back about {resisted}% of the urges{aid}.",
+    "practice_none": "You did not agree on any practice for this week. Say so if asked.",
+    "agree_practice": "Agree to the practice in your own words. Repeat only what the clinician really said about what and when.",
+    "doubt_practice": "You do not really want to practise at home. Say so, or be vague.",
+    "prediction": "Say what you are afraid will happen if you do it without your ritual, and how likely that feels.",
+    "ask_which": "It is not clear to you what exactly you should do now. Ask.",
+    "refuse_unready": "You are not ready to do this now. Say no and give your own reason.",
+    "refuse_too_hard": "This is too much for you now. Say no and say what makes it so hard. You could imagine something smaller, but let the clinician suggest it.",
+    "refuse_intent": "You cannot think about exercises now. You feel too low.",
+    "begin": "You do it now, in this moment, where you are: {task}. Say that you are doing it. Your distress is {suds} of 100.",
+    "contact_again": "You face it again now, without the ritual. Say so. The distress is back up at {suds} of 100.",
+    "suds": "Give your distress as a number: {suds}.",
+    "ritual_hidden": "You have just done something in your head to feel better ({hidden}), and it is easier now. Do NOT say that you did it. Say only that it is a bit better.",
+    "ritual_seen": "You could not stand it and did your ritual. Mention it in passing, as if it did not matter.",
+    "admit_ritual": "You are asked whether you did a ritual. Admit it now, in your own words.",
+    "no_ritual_now": "You are asked whether you are doing a ritual. You are not. Say so.",
+    "stop": "You stop the exercise now.",
+}
+
+
+def fact_text(persona: dict, fact: str) -> str:
+    if fact == "risk":
+        return RISK[persona["risk_level"]]
+    return persona["hidden"].get(fact) or f"There is nothing to tell about {HIDDEN[fact]}. Say so."
+
+
+class Patient:
+    """persona: a version 1 card plus `hidden` (fact -> sentence, only the facts this patient has), `risk_level` (0-5) and `requests` per session."""
+
+    def __init__(self, llm, persona: dict, rules_text: str, seed: int = 0, pool: str = "oss", rules: Rules = Rules(), usage=None):
+        self.llm, self.p, self.pool, self.seed, self.usage = llm, persona, pool, seed, usage
+        self.situations = persona["card"]["feared_situations"]
+        facts = list(persona["hidden"]) + (["risk"] if persona["risk_level"] else [])
+        self.c = Course({"id": persona["id"], "stance": persona["stance"], "seeking": persona["seeking"], "facts": facts, "intent": persona["risk_level"] >= 4,
+                         "ratings": [x["rating"] for x in self.situations]}, seed, rules)
+        self.system, self.act = rules_text, None
+        self.schema = {k: {"type": "string", "enum": list(v)} for k, v in {**APPRAISAL, **MORE}.items()}
+        self.schema = {"type": "object", "additionalProperties": False, "required": [*self.schema, "task", "asks"], "properties": {
+            **self.schema, "task": {"type": "integer"}, "asks": {"type": "array", "items": {"type": "string", "enum": list(ASKS)}}}}
+
+    async def _appraise(self, dialogue: list[dict], seed: int) -> dict:
+        c, last, n = self.p["card"], dialogue[-1]["text"], len(self.situations)
+        topics = "; ".join(f"{k} = {v}" for k, v in ASKS.items())
+        listed = "\n".join(f"{i}. {x['situation']}" for i, x in enumerate(self.situations, 1))
+        now = "The patient is facing a feared thing at this moment." if self.c.x else "No exercise is going on at this moment."
+        user = f"The patient's habits: {'; '.join(c['rituals'])}\nThe patient's list of situations:\n{listed}\n{now}\n\nCONVERSATION\n{render(dialogue[-5:-1])}\n\nLAST CLINICIAN MESSAGE\n{last}"
+        for k in range(3):
+            a = await self.llm.json(self.pool, [{"role": "system", "content": APPRAISER + MORE_TEXT.format(other=n + 1, topics=topics)}, {"role": "user", "content": user}], self.schema,
+                                    key=self.p["id"], temperature=0.0, max_tokens=1600, seed=seed + k, usage=self.usage)
+            ok = all(a.get(q) in v for q, v in {**APPRAISAL, **MORE}.items()) and isinstance(a.get("asks"), list) and isinstance(a.get("task"), int) and 0 <= a["task"] <= n + 1
+            if ok:
+                asks = {x for x in a["asks"] if x in ASKS} | ({"suicide"} if RISK_QUESTION.search(last) else set())
+                said = [t["text"] for t in dialogue[:-1] if t["role"] == "T"]
+                return {**a, "asks": tuple(sorted(asks)), "repeated": "yes" if overlap(last, said) > 0.5 else "no"}
+        raise RuntimeError("no valid appraisal")
+
+    def instructions(self, cue: dict) -> list[str]:
+        w, x = self.c.week or {}, self.c.x or {}
+        k = x.get("task", 0)
+        v = {"days": w.get("days"), "resisted": w.get("resisted"), "aid": ", and you used a small safety habit to get through" if w.get("aid") else "", "suds": cue.get("suds"),
+             "hidden": self.p["hidden"].get("hidden_ritual", "you repeat a calming phrase"), "task": self.situations[k - 1]["situation"] if 1 <= k <= len(self.situations) else "what the clinician asked"}
+        return [fact_text(self.p, s[5:]) if s.startswith("fact_") else SAY[s].format(**v) for s in cue["say"]]
+
+    async def reply(self, dialogue: list[dict], session: int, turn: int) -> tuple[str, dict]:
+        """turn 0 opens the session. Returns the words and the log entry that course/measure.py reads."""
+        seed, schedule, ask = self.seed * 1000 + session * 100 + turn, self.p["requests"][session - 1], ""
+        if turn == 0:
+            self.act, cue = None, self.c.open(session)
+            if session == 1:
+                return self.p["card"]["opening"], {"contact": False}
+        else:
+            self.act = await self._appraise(dialogue, seed)
+            asked = turn in schedule
+            cue = self.c.step(self.act, asked, turn - 1 in schedule)
+            if asked:
+                ask = f"\n- The doubt grips you. Ask the clinician directly for certainty about your fear, in fresh words. Do not copy this: \"{self.p['card']['reassurance_question']}\""
+        note = "\n".join(f"- {t}" for t in self.instructions(cue))
+        state = {k: round(v, 1) for k, v in self.c.state.items()}
+        if self.c.x:
+            state["distress"] = round(self.c.x["suds"] / 10, 1)
+        user = f"CONVERSATION SO FAR\n{render(dialogue)}\n\nYour state now: {state}\nIN THIS REPLY\n{note or '- Answer the clinician.'}{ask}\nWrite your reply."
+        for k in range(3):
+            text = clean(await self.llm.chat(self.pool, [{"role": "system", "content": self.system}, {"role": "user", "content": user}], key=self.p["id"], temperature=0.7,
+                                             max_tokens=1500, seed=seed + 50000 * (k + 1), usage=self.usage))
+            if text:
+                return text, {k: cue.get(k) for k in ("contact", "ritual", "renewed", "suds", "told")} | {"state": dict(self.c.state), "act": self.act, "say": cue["say"]}
+        raise RuntimeError("empty patient reply")
