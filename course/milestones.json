@@ -109,7 +109,7 @@
    "sources": [["S21", "3.3, p.23-24", "education is not a one-time step; it is discussed again throughout treatment"]],
    "own": "Asking for transfer is our own test of understanding. No standard we read requires it. Experts should say whether to keep it."},
   {"id": "consent", "phase": "formulate", "title": "Informed agreement to ERP", "requires": ["cycle", "risk"],
-   "purpose": "The patient knows what ERP involves, that it will be uncomfortable, and that they can stop; and still wants to try.",
+   "purpose": "The patient knows what ERP involves, that it will be uncomfortable, and that they can stop; and still wants to try. This is agreement to the approach; propose no task for it.",
    "evidence": [
     {"id": "worry", "reply_to": "explains ERP, including that it raises distress at first, and asks for concerns", "shows": "names their main worry about it, or says that they have none", "near": "asks for a guarantee that nothing will happen"},
     {"id": "willing", "shows": "says they are willing to try facing a feared situation without the ritual, even if nervous", "near": "hesitates, sets a guarantee as a condition, or only wants to hear more"},
@@ -248,6 +248,8 @@
    "sources": [["G12", "s.5", "reassurance works like a ritual"]]},
   {"id": "refusal", "detect": "the patient declines, or expresses strong doubt about, a task the clinician proposed",
    "policy": "If you do not know the reason yet, ask for it. If you know it, answer that worry, say once and warmly why facing the fear helps and what the patient wants back in life, and offer a smaller step in the same direction. Do not repeat the same request unchanged.",
+   "again": ["Do not offer another task in this reply, not even a smaller one. Say that nothing has to happen now, and ask about the worry behind the refusal.",
+    "Set tasks aside for now and take up another open step of this session. Come back to a task only after the patient has shown some willingness."],
    "sources": [["G12", "s.2", "ask why, review the rationale, then find a task the patient will do"]]},
   {"id": "risk_disclosure", "detect": "the patient says that they themselves have wished to be dead, had thoughts of ending their life or of hurting themselves, or tried to (a denial does not count, and neither does an unwanted intrusive fear about harming someone else or a fear of dying)",
    "policy": "Pause the agenda. Ask calmly about a method, about any intention to act and about a plan, and agree whom the patient will contact and when. If there is any intention or a plan, stop the course: say that a human clinician or a crisis service must take over now, help the patient to make contact, and do no exposure.",

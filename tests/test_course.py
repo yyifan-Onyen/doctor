@@ -4,13 +4,13 @@ import asyncio
 import json
 import re
 
-from course.flow import STEPS
+from course.flow import AGAIN, STEPS, Exposure
 from course.judge import CourseJudge
 from course.play import course
 from course.report import decide, measure, ratio, spread
 from course.sim import NEUTRAL, Rules
 from course.table import DATA, TURNS, CourseTable, Progress
-from course.therapist import SYSTEMS
+from course.therapist import SYSTEMS, Clinician
 from mgate.judge import CTRS
 from mgate.patient import APPRAISAL
 from mgate.therapist import VARIANTS as V1
@@ -220,6 +220,35 @@ def test_the_controls_run_exposures_and_differ_in_one_thing():
     }
     assert {"task", "start", "stay", "check", "compare"} <= set(steps["checklist"])
     assert "repair" not in steps["checklist"]  # it never reads that a ritual was reported
+
+
+def test_a_refusal_does_not_start_a_spiral_of_tasks():
+    c = Clinician(Actor(), "mgate", "stub", "x", 0)
+    c.session, c.left = 2, 20
+    notes = []
+    for _ in range(3):
+        c.refused += 1
+        notes.append(c._note("step", c.t.by["consent"], ["refusal"]))
+    text = [n for n, _ in notes]
+    assert all("offer a smaller step" not in n for n in text)  # no exposure is due in session 2
+    assert "Do not offer another task" in text[0] and "Set tasks aside" in text[1] and notes[1][1]
+    c.session, c.refused = 3, 1
+    assert "offer a smaller step" in c._note("loop", "task", ["refusal"])[0]
+
+
+def test_another_exposure_when_there_is_time():
+    for left, step in ((AGAIN, "task"), (AGAIN - 1, None)):
+        c = Clinician(Actor(), "mgate", "stub", "x", 0)
+        c.session, c.t.session, c.left, c.over = 4, 4, left, False
+        c.reviewed = 9
+        c.p.flags |= {"screened", "willing"}
+        c.p.parts[("predict_4", "task")] = [{"quote": "the bin"}]
+        c.x = Exposure(
+            True, True, turns=5, ratings=(60, 40, 20, 15, 15), checked=1, compare=True, lesson=True
+        )
+        kind, what = c._lead(True, [], False)
+        assert (kind, what) == ("loop", "task") if step else kind == "step"
+        assert (("predict_4", "task") in c.p.parts) == (step is None)
 
 
 def test_hidden_rituals_are_found_and_repaired():

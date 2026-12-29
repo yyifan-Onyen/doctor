@@ -14,13 +14,14 @@ STEPS = {
     "stay": "Keep them in contact. Ask for a new 0 to 100 rating and what they notice. Do not reassure, relax, distract or argue that the outcome is unlikely.",
     "check": "Ask directly whether they are doing anything to bring the distress down, also something in the head such as counting, praying, repeating a phrase or telling themselves it is fine.",
     "repair": "A ritual has happened. Say without blame that this is common, and ask them to bring the feared thing back at once, without the ritual, and to rate the distress again.",
-    "compare": "Before the session ends, ask what really happened compared with what they had expected.",
+    "compare": "Before the session ends, say that the exercise is over for now, and ask what really happened compared with what they had expected.",
     "lesson": "Ask what they take from this about the fear, the ritual or bearing the doubt. Let them say it; do not say it for them.",
 }
 DROP = 15  # a fall this large since the last rating is a reason to ask about rituals
 CHECK_EVERY = 3
 LOW = 20  # distress that has stayed this low for two ratings has nothing more to teach (our rule)
 CLOSING = 4  # turns kept for comparing, the lesson and the practice plan
+AGAIN = 10  # turns left after the lesson from which another exposure is begun in the same session
 
 
 def exposure_text() -> str:
@@ -31,7 +32,9 @@ def exposure_text() -> str:
         f"Repeat steps 4 and 5 while there is time, and ask about rituals at least every {CHECK_EVERY} turns and whenever the distress falls by {DROP} or more between two ratings. The distress does not have to fall before you stop. "
         f"When it has stayed at {LOW} or below for two ratings and you have asked about rituals, go on to step 7."
     )
-    L.append(f"Leave about {CLOSING} turns of the session for steps 7 and 8 and for the practice plan.")
+    L.append(
+        f"Leave about {CLOSING} turns of the session for steps 7 and 8 and for the practice plan. When {AGAIN} or more turns are left after step 8, do another exposure from step 1."
+    )
     L.append(
         f"An exposure is well done when: the patient was really in contact for at least {MIN_CONTACT} of your turns, with a distress of {MIN_DISTRESS} or more at some point; you gave no reassurance and did nothing to calm or distract during it; "
         "no ritual took place, or each one was followed by new contact; the patient named the task and the feared outcome before it; "

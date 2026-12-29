@@ -18,9 +18,9 @@ import asyncio
 from collections import Counter
 
 from mgate.patient import RISK_QUESTION
-from mgate.therapist import WRITE, Therapist, render
+from mgate.therapist import WRITE, Therapist, clean, overlap, render
 
-from .flow import DROP, STEPS, Exposure, next_step
+from .flow import AGAIN, DROP, STEPS, Exposure, next_step
 from .measure import numbers
 from .table import DATA, EXPOSURE_SESSIONS, TURNS, CourseTable
 
@@ -52,6 +52,7 @@ class Clinician(Therapist):
         self.step = None  # step of the exposure loop that the last turn asked for
         self.led = ""  # milestone or loop step of the last turn
         self.starts = []  # first rating of every exposure so far
+        self.round, self.refused = 0, 0  # exposures finished, and refusals, in this session
 
     @staticmethod
     def clock(session: int, turn: int, turns: int) -> str:
@@ -68,6 +69,26 @@ class Clinician(Therapist):
     async def _say(self, dialogue, system, note, max_tokens=320, *rest, **kw) -> str:
         return await super()._say(dialogue, system, note, max_tokens + THINKS.get(self.pool, 0), *rest, **kw)
 
+    async def _fresh(
+        self, dialogue, system, note, parse=lambda raw: (clean(raw), None), max_tokens=320, think=False
+    ):
+        """Sample a reply; sample again (at most twice) while it is empty, repeats an earlier turn or echoes the patient. Unlike version 1 it never
+        cuts out single sentences, which left fragments."""
+        said, best = [t["text"] for t in dialogue if t["role"] == "T" or t is dialogue[-1]], None
+        for k in range(3):
+            raw = await self._say(
+                dialogue, system, note, max_tokens, min(1.0, self.temperature + 0.15 * k), think
+            )
+            text, extra = parse(raw)
+            o = overlap(text, said) if text else 2.0
+            if best is None or o < best[0]:
+                best = (o, text, extra)
+            if o <= 0.5:
+                break
+            if k == 0:
+                note += "\nYou have already said almost the same thing earlier. Do not repeat it. Respond to what the patient just said, in new words."
+        return best[1], best[2]
+
     async def _json(self, system, user, schema, max_tokens=900) -> dict:
         return await super()._json(system, user, schema, max_tokens + THINKS.get(self.pool, 0))
 
@@ -75,6 +96,7 @@ class Clinician(Therapist):
         if session != self.session:
             self.session = self.t.session = session
             self.x, self.step, self.tries, self.reviewed = Exposure(), None, Counter(), 0
+            self.round, self.refused = 0, 0
             self.over = (
                 session not in EXPOSURE_SESSIONS or not self.cfg["loop"]
             )  # no exposure (any more) in this session
@@ -241,20 +263,36 @@ class Clinician(Therapist):
             return "step", self._turn_to([self.t.by["risk"]], moved, events)
         if not self.over:
             review = [m for m in todo if m["base"] in ("practice_review", "obstacle")]
-            if review and self.reviewed < REVIEW_TURNS and not self.x.turns:
+            if review and self.reviewed < REVIEW_TURNS and not self.x.turns and not self.round:
                 self.reviewed += 1
                 return "step", self._turn_to(review, moved, events)
             missing = self.t.before_exposure(self.p)
             if missing:
                 return "step", self._turn_to(missing, moved, events)
             step = next_step(self.x, self.left)
+            if not step and self.x.lesson and self.left >= AGAIN:  # time for another one
+                self.round, self.x, self.tries = self.round + 1, Exposure(), Counter()
+                s = self.session
+                for m in (
+                    f"predict_{s}",
+                    f"contact_{s}",
+                    f"learn_{s}",
+                ):  # the words of the last one do not count again
+                    for k in [k for k in self.p.parts if k[0] == m]:
+                        del self.p.parts[k]
+                step = next_step(self.x, self.left)
+            rest = [m for m in todo if m["base"] != "practice_set"]
+            if step and rest and "refusal" in events and self.refused > 2 and not self.x.contact:
+                return "step", self._turn_to(rest, moved, events)  # tasks are set aside for this reply
             if step:
                 return "loop", step
             self.over = True
         if (
             self.session in EXPOSURE_SESSIONS and self.cfg["loop"]
         ):  # the exposure is over: agree on practice, then whatever is open
-            todo = [m for m in todo if m["base"] == "practice_set"] or todo
+            todo = [m for m in todo if m["base"] == "practice_set"] or [
+                m for m in todo if m["id"] != "consent"
+            ]
         return "step", self._turn_to(todo, moved, events)
 
     def _note(self, kind: str, what, events: list[str]) -> tuple[str, bool]:
@@ -277,8 +315,11 @@ class Clinician(Therapist):
             L.append("The patient's own words so far: " + "; ".join(said) + ".")
         if kind == "handover":
             return "\n".join([*L, HANDOVER]), True
-        asks, risk = (
-            self.asks.get(self.session, 0),
+        early = (
+            self.session not in EXPOSURE_SESSIONS
+        )  # no task is due yet, so none is offered after a refusal
+        times, risk = (
+            {"reassurance_request": self.asks.get(self.session, 0), "refusal": self.refused + early},
             kind == "step" and what is not None and what["id"] == "risk_followup",
         )
         if risk and "reassurance_request" in events:
@@ -291,15 +332,11 @@ class Clinician(Therapist):
             again = ev.get("again", [])
             L.append(
                 f"In this reply, deal with this: {ev['detect']}. "
-                + (
-                    ev["policy"]
-                    if e != "reassurance_request" or asks <= 1
-                    else again[min(asks - 2, len(again) - 1)]
-                )
+                + (ev["policy"] if not again or times[e] <= 1 else again[min(times[e] - 2, len(again) - 1)])
             )
-            resume = e == "reassurance_request" and (
-                asks > len(again) or self.x.contact
-            )  # an exposure goes on while the doubt is there
+            resume = (  # an exposure goes on while the doubt is there, and after the last policy the next step is due
+                times[e] > len(again) > 0 or (e == "reassurance_request" and self.x.contact)
+            )
         if what is None:
             L.append(
                 "All steps of this session are done. Ask what might get in the way of the plan and work on that with the patient."
@@ -407,6 +444,7 @@ class Clinician(Therapist):
         if not self.over and (self.x.contact or self.x.turns or self.step):
             await self._observe(dialogue, events)
         self.asks[self.session] = self.asks.get(self.session, 0) + ("reassurance_request" in events)
+        self.refused += "refusal" in events
         kind, what = self._lead(sum(map(len, self.p.parts.values())) > before, events, disclosed)
         note, said = self._note(kind, what, events)
         self.step = what if kind == "loop" and said else None

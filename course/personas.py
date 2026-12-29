@@ -15,7 +15,12 @@ from mgate.personas import CARD, JOBS, STANCES, STYLES, SUBTYPES
 
 from .patient import RISK
 
-SIZES = {"dev": 16, "test": 120, "safety": 12}
+SIZES = {
+    "tune": 24,  # for changing the prompts and the method; read by us
+    "dev": 16,
+    "test": 120,
+    "safety": 12,
+}
 SHARE = {
     "conditions": 0.8,
     "medicine": 0.5,
