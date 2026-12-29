@@ -46,17 +46,26 @@ PERSONA = {
 
 class Stub:
     def __init__(self, acts):
-        self.acts, self.prompts = list(acts), []
+        self.acts, self.prompts, self.now, self.calm = list(acts), [], {}, []
 
     async def json(self, pool, messages, schema, **kw):
         base = {k: v[0] for k, v in APPRAISAL.items()} | {
             k: v for k, v in NEUTRAL.items() if k not in ("repeated", "asks")
         }
-        return {**base, "asks": [], **self.acts.pop(0)}
+        self.now = {**base, "asks": [], **self.acts.pop(0)}
+        return dict(self.now)
 
     async def chat(self, pool, messages, **kw):
-        self.prompts.append(messages[-1]["content"])
+        text = messages[-1]["content"]
+        if "ANSWER:" in text:  # the separate question about calming
+            self.calm.append(text)
+            return self.reply_calm(text)
+        self.prompts.append(text)
         return "words"
+
+    def reply_calm(self, text):
+        yes = self.now["calming"] == "yes"
+        return ("ANSWER: A" if yes else "ANSWER: B") if "Someone claims" in text else f'"x" ANSWER: {"yes" if yes else "no"}'
 
 
 def play(acts, session=3, rules=NO_RITUALS, willing=9.0, text="..."):
@@ -102,6 +111,15 @@ def test_words_and_log_agree():
     assert "bring the distress down" in eased and "none of your habits" not in eased
     assert "You stop" in stop and "have not started" not in stop
     assert f"'distress': {out[2]['suds']}" in stay  # one scale only
+
+
+def test_calming_is_asked_apart_and_only_during_an_exposure():
+    _, llm, out = play([{"calming": "yes"}, {"begin": "yes", "task": 2}, {"calming": "yes"}, {}])
+    assert len(llm.calm) == 3, llm.calm  # turn 3 with a second look, turn 4 without
+    assert [o["act"]["calming"] for o in out[1:]] == ["no", "yes", "no"]
+    llm.reply_calm = lambda text: "ANSWER: B" if "Someone claims" in text else '"stay with it" ANSWER: yes'
+    p = Patient(llm, PERSONA)
+    assert not asyncio.run(p._calms([{"text": "a"}, {"text": "b"}], 0))  # the second look can take it back
 
 
 def test_hidden_ritual_is_not_told_until_asked():

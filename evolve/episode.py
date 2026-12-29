@@ -56,7 +56,8 @@ def starts(folder: str, split: str, systems: tuple, before: int = 3) -> list[dic
         turns = [t for t in course if t["session"] < before]
         done = [t for t in turns if t["role"] == "P"]
         asked = any("fact_risk" in t.get("say", ()) for t in done)
-        if course[-1]["session"] < before or not asked or p["risk_level"] >= 4:
+        ended = (course[-1]["session"], course[-1]["turn"]) >= (before - 1, TURNS[before - 2])
+        if not ended or not asked or p["risk_level"] >= 4:
             continue
         if done[-1]["state"]["willingness"] >= WILLING:
             out.append({"start": f.stem, "persona": p, "turns": turns})

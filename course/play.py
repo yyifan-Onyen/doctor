@@ -108,7 +108,9 @@ async def main(a):
                     if live:
                         live.parent.mkdir(exist_ok=True)
                         live.unlink(missing_ok=True)
-                    row = await course(llm, p, system, a.pool, a.seed, a.rules, a.patient, live=live)
+                    row = await course(
+                        llm, p, system, a.pool, a.seed, a.rules, a.patient, TURNS[: a.until], live
+                    )
                 except Exception as e:  # reported below and run again on the next call
                     failed.append((p["id"], repr(e)[:200]))
                     return
@@ -139,6 +141,12 @@ if __name__ == "__main__":
     p.add_argument("--rate", type=float, default=Rules.ritual_rate)
     p.add_argument("--learning", default=Rules.learning, choices=("expectancy", "habituation"))
     p.add_argument("--repair", default=Rules.repair, choices=("asked", "any"))
+    p.add_argument(
+        "--until",
+        type=int,
+        default=len(TURNS),
+        help="stop after this session; for the starts of evolve.episode",
+    )
     p.add_argument("--live", action="store_true", help="also write every turn at once to RUN/live/")
     a = p.parse_args()
     assert set(a.systems) <= set(SYSTEMS), a.systems

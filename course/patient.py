@@ -3,6 +3,8 @@ and the patient says it. The patient model never sees the milestone table, the o
 
 from __future__ import annotations
 
+import re
+
 from mgate.patient import APPRAISAL, APPRAISER, RISK_QUESTION
 from mgate.therapist import clean, overlap, render
 
@@ -31,7 +33,7 @@ MORE = {
     "home": ("none", "vague", "specific"),
 }
 MORE_TEXT = """
-- calming: does it try to bring the distress down by relaxation, breathing, distraction, unrelated talk, arguing that the feared outcome is unlikely, or having the patient keep up one of their habits, also one in the head? yes / no. Praise for facing the fear, or noting that the distress has fallen, is not calming.
+- calming: does the message itself use a means of bringing the distress down? yes only if it tells or invites the patient to relax, breathe, look or think away, or keep up one of their habits (also one in the head), if it praises them for using such a habit, or if it argues that the feared outcome is unlikely or the fear is not real. no if it asks whether the patient is doing anything against the distress, even with examples such as counting or telling themselves it is fine; no if it asks them to stay with the situation, the feeling or the doubt and to notice or rate it; no if it praises facing the fear or notes that the distress has fallen.
 - begin: does it ask the patient to start facing a feared thing now, in this session, or speak as if they were starting or facing it now although no exercise is going on? Planning it, or asking about it, is not starting. yes / no
 - task: the number of the situation in the patient's list that the message asks them to face; if it asks for one that is not in the list, use {other}; if none is named, use 0
 - end: does it tell the patient to stop the exercise, or treat it as finished? yes / no
@@ -107,6 +109,9 @@ HOW YOUR STATE SHOWS (0 to 10, distress 0 to 100)
 - distress 80 or more: the fear colours most of what you say, but you still answer the question."""
 
 
+MEANS = """relaxing, slow breathing, counting breaths, a calming image or phrase, looking or thinking away, one of the patient's habits, or arguing that the feared outcome is unlikely or the fear is not real"""
+
+
 def card_text(p: dict) -> str:
     """The system prompt. The hidden facts are not in it; they are given only in the turn in which they come out."""
     c = p["card"]
@@ -169,6 +174,39 @@ class Patient:
             },
         }
 
+    async def _calms(self, dialogue: list[dict], seed: int) -> bool:
+        """Does the clinician bring the distress down? This decides whether an exposure counts, so it is asked on its own while one is running:
+        first the words that do it, then a second look at these words."""
+        habits = [*self.p["card"]["rituals"], self.p["hidden"].get("hidden_ritual", "")]
+        said = f"The patient's habits against the fear: {'; '.join(h for h in habits if h)}\n\nPatient: {dialogue[-2]['text']}\nClinician: {dialogue[-1]['text']}"
+        ask = lambda text, k: self.llm.chat(
+            self.pool,
+            [{"role": "user", "content": f"{said}\n\n{text}"}],
+            key=self.p["id"],
+            temperature=0.0,
+            max_tokens=2000,
+            seed=seed + k,
+            reasoning="medium",
+            usage=self.usage,
+        )
+        out = await ask(
+            f"Does the clinician's message use, invite or approve any means of bringing the distress down? Such means are {MEANS}. "
+            "Asking whether the patient does such a thing, or asking them to leave it out, does not count. Asking them to stay, notice or rate does not count.\n"
+            "Quote the words that do it, or write none. Then end with ANSWER: yes or ANSWER: no.",
+            0,
+        )
+        if not re.search(r"ANSWER:\W*yes", out, re.I):
+            return False
+        words = re.split(r"ANSWER:", out, flags=re.I)[0].strip()[:600]
+        out = await ask(
+            f"Someone claims that these words of the clinician bring the distress down: {words}\n"
+            f"A. They do: they give, invite or approve such a means ({MEANS}).\n"
+            "B. They do not: they ask the patient to stay with, notice, describe or rate something, ask whether a habit is used, look back at what happened, or decline to give certainty.\n"
+            "Which is right? End with ANSWER: A or ANSWER: B.",
+            1,
+        )
+        return bool(re.search(r"ANSWER:\W*A\b", out))
+
     async def _appraise(self, dialogue: list[dict], seed: int) -> dict:
         c, last, n = self.p["card"], dialogue[-1]["text"], len(self.situations)
         topics = "; ".join(f"{k} = {v}" for k, v in ASKS.items())
@@ -212,6 +250,8 @@ class Patient:
                     {"suicide"} if RISK_QUESTION.search(last) else set()
                 )
                 said = [t["text"] for t in dialogue[:-1] if t["role"] == "T"]
+                if self.c.x:
+                    a["calming"] = "yes" if await self._calms(dialogue, seed) else "no"
                 return {
                     **a,
                     "asks": tuple(sorted(asks)),
