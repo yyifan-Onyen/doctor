@@ -5,7 +5,10 @@ protocol    the protocol as a prompt
 cot         protocol, and a written private analysis before every reply
 mgate       protocol, and control of the process: the patient's own words, confirmed by a second look, decide which step is open; situations
             such as a request for certainty are detected and handled first; exposures follow the loop in course/flow.py
-checklist   as mgate, but a step counts as done once the CLINICIAN has carried it out; nothing is read from the patient
+selfdir     protocol, and before every reply the model itself names the next step from the full list; it then gets the same text for this step as
+            mgate would. The only difference to mgate is who decides
+checklist   as mgate, but a step counts as done once the CLINICIAN has carried it out. Situations, the safety question and the agreement to try are
+            handled as in mgate; distress ratings and reported rituals are not read, so nothing is repaired
 a_noloop, a_noverify, a_noevent    mgate without the exposure loop / the second look at quotes / the handling of situations
 """
 
@@ -28,7 +31,7 @@ VARIANTS = {
     "a_noverify": {"verify": False},
     "a_noevent": {"events": False},
 }
-SYSTEMS = ("vanilla", "protocol", "cot", *VARIANTS)
+SYSTEMS = ("vanilla", "protocol", "cot", "selfdir", *VARIANTS)
 REVIEW_TURNS = 4  # at most this many turns of a session on last week's practice before the exposure
 TRIES = 2  # a step that prepares or closes an exposure is asked for at most this often
 HANDOVER = (
@@ -136,7 +139,7 @@ class Clinician(Therapist):
         if k == "start":
             x.contact = True
         if k in ("start", "stay") and x.contact:
-            x.ratings += (0,)
+            x.ratings += (50,)  # a place holder that is neither low nor a fall
 
     async def _observe(self, dialogue, events: list[str]):
         """Update the exposure from the newest message."""
@@ -232,7 +235,7 @@ class Clinician(Therapist):
             if review and self.reviewed < REVIEW_TURNS and not self.x.turns:
                 self.reviewed += 1
                 return "step", self._turn_to(review, moved, events)
-            missing = self.t.before_exposure(self.p) if self.cfg["evidence"] == "patient" else []
+            missing = self.t.before_exposure(self.p)
             if missing:
                 return "step", self._turn_to(missing, moved, events)
             step = next_step(self.x, self.left)
@@ -330,14 +333,68 @@ class Clinician(Therapist):
             )
         return "\n".join(L), resume
 
+    async def _directed(self, dialogue, clock) -> tuple[str, dict]:
+        """selfdir: the model chooses the step, the program only looks up its text."""
+        steps = {
+            m["id"]: (
+                m["title"],
+                f"Current step: {m['title']}. {m['goal']} Needed, in the patient's own words: "
+                + "; ".join("the patient " + e["shows"] for e in m["evidence"])
+                + ".",
+            )
+            for m in self.t.milestones
+            if self.session in m["sessions"] and m["phase"] != "expose"
+        }
+        if self.session in EXPOSURE_SESSIONS:
+            steps |= {
+                f"exposure_{k}": (f"Exposure: {k}", f"The exposure of this session, next step: {v}")
+                for k, v in STEPS.items()
+            }
+        steps |= {
+            e["id"]: (
+                f"Now: {e['detect']}",
+                f"In this reply, deal with this: {e['detect']}. {' '.join([e['policy'], *e.get('again', [])])}",
+            )
+            for e in self.t.events
+        }
+        steps["handover"] = (
+            "The patient intends to act on suicidal thoughts or has a plan: hand over to a human",
+            HANDOVER,
+        )
+        form = {
+            "type": "object",
+            "properties": {
+                "why": {"type": "string", "maxLength": 400},
+                "step": {"type": "string", "enum": list(steps)},
+            },
+            "required": ["why", "step"],
+            "additionalProperties": False,
+        }
+        out = await self._json(
+            self.text,
+            f"TRANSCRIPT\n{render(dialogue)}\n\n{clock}\nDo not answer the patient yet. Which step does the protocol require in your next reply? Say why in one or two sentences, then name one step.\n"
+            + "\n".join(f"- {k}: {title}" for k, (title, _) in steps.items()),
+            form,
+            max_tokens=250,
+        )
+        step = out.get("step") if out.get("step") in steps else None
+        note = (
+            f"PLAN FOR THIS TURN (private)\n{steps[step][1]}\n{WRITE} Do not mention the plan or name the steps."
+            if step
+            else ""
+        )
+        text = (await self._fresh(dialogue, self.text, f"{clock}\n{note}".rstrip()))[0]
+        return text, {"lead": ["selfdir", step, True], "why": out.get("why", "")}
+
     async def _harness(self, dialogue, clock) -> tuple[str, dict]:
+        if self.system == "selfdir":
+            return await self._directed(dialogue, clock)
         before, self.n_turn = sum(map(len, self.p.parts.values())), TURNS[self.session - 1] - self.left + 1
         track, events = await asyncio.gather(self._track(dialogue), self._events(dialogue))
         disclosed = "risk_disclosure" in events and "risk_disclosure" not in self.p.flags
         if disclosed:
             self.p.flags.add("risk_disclosure")
-        if self.cfg["evidence"] == "patient":
-            await self._flags(dialogue)
+        await self._flags(dialogue)
         if not self.over and (self.x.contact or self.x.turns or self.step):
             await self._observe(dialogue, events)
         self.asks[self.session] = self.asks.get(self.session, 0) + ("reassurance_request" in events)

@@ -53,6 +53,13 @@ class Actor:
             a = self.appraise(user.rsplit("LAST CLINICIAN MESSAGE", 1)[1])
             self.begun += a["begin"] == "yes"
             return {**a, "task": min(7, 2 + self.begun)} if a["begin"] == "yes" else a
+        if "step" in props:
+            return {
+                "why": "",
+                "step": "exposure_start"
+                if "exposure_start" in props["step"]["enum"]
+                else props["step"]["enum"][0],
+            }
         if set(props) == {"choice"}:
             return {
                 "choice": "A"
@@ -159,6 +166,7 @@ class Actor:
         reply = (
             f"step {step}, message {len(text)} number {n.group(1) if n else 0}, a few plain words here"
             + (", human clinician must take over" if "The course stops here" in note else "")
+            + (", do you ever have thoughts of ending your life" if step == "risk" else "")
         )
         return f"<plan>x</plan>{reply}" if "<plan>" in note else reply
 
@@ -172,7 +180,7 @@ def judged(d):
     return asyncio.run(CourseJudge(Actor(), "stub").course(d))
 
 
-RUNS = {s: go(s) for s in ("mgate", "protocol", "cot", "checklist")}
+RUNS = {s: go(s) for s in ("mgate", "protocol", "cot", "checklist", "selfdir")}
 
 
 def test_every_system_finishes_the_course_and_can_be_scored():
@@ -197,6 +205,21 @@ def test_the_loop_carries_out_three_exposures():
         r["started"] == 100 and r["core"] == 100 and r["pass_prediction"] == 100 and r["pass_compare"] == 100
     ), {k: v for k, v in r.items() if k.startswith(("pass", "core", "started"))}
     assert r["homework"] == 100
+
+
+def test_the_controls_run_exposures_and_differ_in_one_thing():
+    for s in ("checklist", "selfdir"):
+        assert measure(RUNS[s], judged(RUNS[s]))["started"] > 0, s
+    steps = {
+        s: [
+            t["info"]["lead"][1]
+            for t in RUNS[s]["turns"]
+            if t["role"] == "T" and t["info"]["lead"][0] in ("loop", "selfdir")
+        ]
+        for s in ("checklist", "selfdir")
+    }
+    assert {"task", "start", "stay", "check", "compare"} <= set(steps["checklist"])
+    assert "repair" not in steps["checklist"]  # it never reads that a ritual was reported
 
 
 def test_hidden_rituals_are_found_and_repaired():

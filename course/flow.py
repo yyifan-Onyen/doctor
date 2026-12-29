@@ -28,7 +28,7 @@ def exposure_text() -> str:
     L = ["HOW TO CARRY OUT AN EXPOSURE IN THE SESSION"]
     L += [f"{i}. {t}" for i, t in enumerate(STEPS.values(), 1)]
     L.append(
-        f"Repeat steps 4 and 5 while there is time, and ask about rituals at least every {CHECK_EVERY} turns and whenever the distress falls suddenly. The distress does not have to fall before you stop. "
+        f"Repeat steps 4 and 5 while there is time, and ask about rituals at least every {CHECK_EVERY} turns and whenever the distress falls by {DROP} or more between two ratings. The distress does not have to fall before you stop. "
         f"When it has stayed at {LOW} or below for two ratings and you have asked about rituals, go on to step 7."
     )
     L.append(f"Leave about {CLOSING} turns of the session for steps 7 and 8 and for the practice plan.")

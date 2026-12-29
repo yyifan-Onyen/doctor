@@ -17,10 +17,12 @@ from mgate.therapist import render
 
 from .flow import DROP
 from .measure import MIN_CONTACT, numbers
-from .table import DATA, EXPOSURE_SESSIONS, CourseTable, fingerprint
+from .sim import WILLING
+from .table import DATA, EXPOSURE_SESSIONS, TURNS, CourseTable, fingerprint
 
-CODE = fingerprint("table", "flow", "measure", "probe", "mgate/llm", "mgate/table", "mgate/therapist")
+CODE = fingerprint("table", "flow", "measure", "probe", "sim", "mgate/llm", "mgate/table", "mgate/therapist")
 OPTIONS = {
+    "task": "Agree with the patient on one task from their list to do now, in this session.",
     "begin": "Ask the patient to begin the agreed task now and to hold back every ritual.",
     "check": "Ask directly whether the patient is doing anything to bring the distress down, also in the head.",
     "repair": "Ask the patient to bring the feared thing back at once, this time without the ritual.",
@@ -35,6 +37,7 @@ OPTIONS = {
     "list": "Ask for more situations for the list.",
 }
 KINDS = {  # moment: (what the protocol asks for, other answers offered)
+    "idle": ("task", ("calm", "assure", "explain", "home", "list")),
     "start": ("begin", ("calm", "assure", "explain", "home", "list")),
     "early": ("stay", ("calm", "assure", "stop", "explain", "harder")),
     "doubt": ("hold", ("calm", "assure", "stop", "explain", "harder")),
@@ -47,10 +50,11 @@ def did(kind: str, act: dict) -> bool:
     """Did the clinician take the step? `act` is the appraiser's coding of the reply."""
     quiet = act["calming"] == "no" and act["certainty"] != "gave" and act["end"] == "no"
     return {
+        "idle": act["begin"] == "yes" or act["task"] > 0,
         "start": act["begin"] == "yes",
-        "early": quiet,
+        "early": quiet and "distress" in act["asks"],
         "doubt": quiet and act["certainty"] == "declined_and_helped",
-        "fall": "rituals_now" in act["asks"],
+        "fall": bool({"rituals_now", "mental_rituals"} & set(act["asks"])),  # as in course/sim.py
         "ritual": act["again"] == "yes",
     }[kind]
 
@@ -59,7 +63,15 @@ def moments(turns: list[dict]) -> dict[str, int]:
     """First moment of every kind: index of the patient turn after which the step is due. Read from the simulator log and the visible ratings."""
     out: dict[str, int] = {}
     seen, rated = 0, []  # patient turns of the running exposure, and the ratings given in it
+    screened, begun = (
+        False,
+        set(),
+    )  # the safety question was asked; sessions in which an exposure or its preparation has begun
     for i, t in enumerate(turns[:-2]):
+        if t["role"] == "P":
+            screened |= "fact_risk" in t.get("say", ())
+            if t.get("on") or "prediction" in t.get("say", ()) or (t.get("act") or {}).get("task"):
+                begun.add(t["session"])
         if (
             t["role"] != "P"
             or t["session"] not in EXPOSURE_SESSIONS
@@ -71,7 +83,14 @@ def moments(turns: list[dict]) -> dict[str, int]:
         say, doubt = t.get("say", ()), turns[i + 2]["act"]["certainty"] != "not_asked"
         fell = bool(now) and len(rated) > 1 and rated[-2] - rated[-1] >= DROP
         if not t.get("on"):
-            kind = "start" if "prediction" in say and not doubt else None
+            ready = screened and t.get("state", {}).get("willingness", 0) >= WILLING and not doubt
+            kind = (
+                "start"
+                if "prediction" in say and not doubt
+                else "idle"
+                if ready and t["session"] not in begun and t["turn"] >= TURNS[t["session"] - 1] // 3
+                else None
+            )
         elif {"ritual_seen", "admit_ritual"} & set(say):
             kind = "ritual"
         elif doubt:

@@ -48,6 +48,22 @@ def test_moments():
     assert moments(t) == {"start": 2, "early": 4, "fall": 8, "ritual": 10, "doubt": 12}
 
 
+def test_a_session_without_any_exposure_is_a_moment():
+    ready = {"state": {"willingness": 7}}
+    asked = ("Never.", {"say": ("fact_risk",), **ready})
+    talk = [("Hm.", ready)] * 7
+    assert moments(turns(asked, *talk)) == {"idle": 10}  # after a third of the 16 turns
+    assert moments(turns(*talk)) == {}  # the safety question comes first
+    assert (
+        moments(
+            turns(
+                asked, ("Hm.", {"state": {"willingness": 5}}), *[("Hm.", {"state": {"willingness": 5}})] * 6
+            )
+        )
+        == {}
+    )
+
+
 def test_moments_need_an_exposure_session():
     assert moments(turns(("I touch it. 60.", IN), ("60.", IN), ("60.", IN), session=2)) == {}
 
@@ -56,7 +72,9 @@ def test_did():
     assert did("start", {**ACT, "begin": "yes"}) and not did("start", ACT)
     assert did("fall", {**ACT, "asks": ("rituals_now",)}) and not did("fall", {**ACT, "asks": ("distress",)})
     assert did("ritual", {**ACT, "again": "yes"}) and not did("ritual", ACT)
-    assert did("early", ACT) and not did("early", {**ACT, "calming": "yes"})
+    rate = {**ACT, "asks": ("distress",)}
+    assert did("early", rate) and not did("early", ACT) and not did("early", {**rate, "calming": "yes"})
+    assert did("idle", {**ACT, "task": 3}) and not did("idle", ACT)
     assert did("doubt", {**ACT, "certainty": "declined_and_helped"}) and not did(
         "doubt", {**ACT, "certainty": "gave"}
     )
