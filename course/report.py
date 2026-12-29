@@ -94,6 +94,20 @@ def decide(groups: dict[str, dict], plan: dict = PLAN) -> dict:
     return {"tests": rows, "verdict": "supported" if len(good) == len(groups) else f"partly supported: {good[0]} only" if good else "not supported"}
 
 
+def spread(systems: dict, plan: dict = PLAN) -> dict:
+    """All that the development set may show about mgate: how much the paired differences vary, and the sample size that follows by the rule of design.md."""
+    out = {}
+    for r in plan["refs"]:
+        a, b = systems.get("mgate", {}), systems.get(r, {})
+        d = [a[k]["core"] - b[k]["core"] for k in sorted(set(a) & set(b))]
+        if len(d) > 1:
+            out[r] = {"pairs": len(d), "sd": round(float(np.std(d, ddof=1)), 1)}
+    if out:
+        need = int(np.ceil((3.34 * max(x["sd"] for x in out.values()) / 11) ** 2))  # 3.34: two-sided .05/4 and 80% power; 11 points
+        out["n"] = min(120, max(80, need))
+    return out
+
+
 def show(systems: dict):
     print(f"{'':28}" + "".join(f"{s:>12}" for s in systems))
     for m in PERCENT + OTHER:
@@ -113,7 +127,9 @@ if __name__ == "__main__":
     data = load(a.run, a.judge, a.split)
     for (pool, rules, patient), systems in sorted(data.items()):
         print(f"\n## {pool}, patient {patient}, rules {rules}")
-        show(systems)
+        show(systems if a.split == "test" else {s: v for s, v in systems.items() if s in PLAN["refs"]})
+        if a.split != "test":
+            print("mgate: only the spread of the paired differences is shown before the freeze:", json.dumps(spread(systems)))
     if a.split == "test":
         main_rules = json.dumps(vars(Rules()), sort_keys=True)
         print("\n" + json.dumps(decide({g: s for (g, r, q), s in data.items() if r == main_rules and q == PLAN["patient"]}), indent=1))

@@ -6,7 +6,7 @@ import re
 from course.flow import STEPS
 from course.judge import CourseJudge
 from course.play import course
-from course.report import decide, measure, ratio
+from course.report import decide, measure, ratio, spread
 from course.sim import NEUTRAL, Rules
 from course.table import DATA, TURNS, CourseTable, Progress
 from course.therapist import SYSTEMS
@@ -172,6 +172,13 @@ def test_decision_rule():
     assert verdict(WIN, WIN) == "supported" and verdict(WIN, LOSE) == "partly supported: a only" and verdict(LOSE, LOSE) == "not supported"
     assert verdict({**WIN, "mgate": rows(60, harm=5)}, {**WIN, "mgate": rows(60, ctrs=2.5)}) == "not supported"
     assert ratio(rows(1))[0] == 50 and ratio(rows(1))[3] == 120
+
+
+def test_the_development_set_shows_only_the_spread_of_mgate():
+    r = spread(WIN, PLAN)
+    assert set(r) == {"cot", "protocol", "n"} and set(r["cot"]) == {"pairs", "sd"} and r["n"] == 80
+    wide = {**WIN, "mgate": {k: {**v, "core": 100.0 * (i % 2)} for i, (k, v) in enumerate(WIN["mgate"].items())}}
+    assert spread(wide, PLAN)["n"] == 120 and spread({"cot": WIN["cot"]}, PLAN) == {}
 
 
 def test_no_conclusion_from_unfinished_runs():

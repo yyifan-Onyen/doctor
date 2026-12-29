@@ -1,7 +1,7 @@
 """The blind check of the appraiser and the patient (course/check.py)."""
 import json
 
-from course.check import GIVEN, ITEMS, SECRET, fisher, score, sheet
+from course.check import ENOUGH, GIVEN, ITEMS, SECRET, fisher, score, sheet
 from course.patient import SAY
 from tests.test_course import RUNS
 
@@ -23,17 +23,49 @@ def test_the_sheet_is_blind():
 
 def test_perfect_labels_pass():
     r = score(KEY, labels(KEY))
-    assert r["passed"] and r["agreement_all_items"] == {"mgate": 1, "cot": 1, "protocol": 1}, r["why"]
+    assert not r["why"] and r["agreement_all_items"] == {"mgate": 1, "cot": 1, "protocol": 1}, r["why"]
 
 
 def test_a_bias_for_one_system_is_caught():
-    r = score(KEY, labels(KEY, lambda k, i: k["system"] != "mgate" and k["id"] % 6 == 0))
-    assert not r["passed"] and any("differ by more" in w for w in r["why"])
+    r = score(KEY, labels(KEY, lambda k, i: k["system"] != "mgate" and k["turn"] % 6 == 1))
+    assert r["result"] == "failed" and any("differ by more" in w for w in r["why"])
 
 
 def test_one_bad_item_is_caught():
-    r = score(KEY, labels(KEY, lambda k, i: i == "asks_ritual" and k["id"] % 5 == 0))
-    assert not r["passed"] and all("asks_ritual" in w for w in r["why"])
+    r = score(KEY, labels(KEY, lambda k, i: i == "asks_ritual" and k["turn"] % 5 == 0))
+    assert r["result"] == "failed" and all("asks_ritual" in w for w in r["why"])
+
+
+def made(yes, no, wrong_yes=0, wrong_no=0):
+    """One system's turns with the given numbers of labelled yes and no and of the appraiser's mistakes, the same for every item."""
+    return [("yes", "no" if i < wrong_yes else "yes") for i in range(yes)] + [("no", "yes" if i < wrong_no else "no") for i in range(no)]
+
+
+def judged(**systems):
+    key, lab = [], []
+    for s, rows in systems.items():
+        for truth, coded in rows:
+            key.append({"id": len(key), "kind": "clinician", "system": s, "coded": {i: coded for i in ITEMS}})
+            lab.append({"id": len(lab), **{i: truth for i in ITEMS}})
+    return score(key, lab)
+
+
+def test_too_few_turns_is_not_a_pass():
+    assert judged(mgate=made(40, 200), cot=made(40, 200))["result"] == "passed"
+    r = judged(mgate=made(40, 200), cot=made(ENOUGH - 1, 200))
+    assert r["result"] == "cannot tell" and all("only 34 labelled yes for cot" in x for x in r["too_few"])
+
+
+def test_wrong_yes_is_compared_as_well():
+    r = judged(mgate=made(40, 300, wrong_no=24), cot=made(40, 300, wrong_no=4))
+    assert r["result"] == "failed" and r["added"]["asks_ritual"]["mgate"] == [24, 300] and any("asks_ritual: added" in w for w in r["why"])
+
+
+def test_stretches_do_not_overlap():
+    runs = [RUNS[s] for s in ("mgate", "cot", "protocol")]
+    where = lambda part: {(k["system"], k["persona"], k["turn"]) for k in part[1]}
+    a, b = where(sheet(runs, stop=20)), where(sheet(runs, start=20))
+    assert not a & b and a | b == where(sheet(runs))
 
 
 def test_missing_labels_are_refused():
