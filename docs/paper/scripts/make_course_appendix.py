@@ -105,9 +105,19 @@ def steps() -> str:
         f"{cap(n['id'].replace('_', ' '))} & {tex(cap(n['rule']))}. Not meant: {tex(n['not_meant'])}. \\\\"
         for n in D["never"]
     ]
+    L += [r"\midrule \multicolumn{2}{@{}l}{\textit{What is handled first}} \\"]
+    L += [
+        f"{cap(e['id'].replace('_', ' '))} & "
+        + " ".join(
+            f"({k}) {tex(x)}" if e.get("again") else tex(x)
+            for k, x in enumerate([e["policy"], *e.get("again", [])], 1)
+        )
+        + r" \\"
+        for e in D["events"]
+    ]
     L += [
         r"\bottomrule\end{tabularx}",
-        rf"\caption{{Steps of an exposure and rules for the therapist, as every system except \sys{{Vanilla}} reads them. Rituals are asked about at least every {flow.CHECK_EVERY} turns and after a fall of {flow.DROP} points or more.}}",
+        rf"\caption{{Steps of an exposure and rules for the therapist, as every system except \sys{{Vanilla}} reads them. Rituals are asked about at least every {flow.CHECK_EVERY} turns and after a fall of {flow.DROP} points or more. Numbers in the last part stand for the first, second and later time in a session.}}",
         r"\label{tab:steps}\end{table*}",
     ]
     return "\n".join(L)

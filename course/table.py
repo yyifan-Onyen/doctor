@@ -168,6 +168,6 @@ class CourseTable(Table):
             "WHEN A STEP DOES NOT MOVE FOR TWO TURNS, work on another open step and come back, or use one of these:",
         ] + [f"- {m}" for m in DATA["stuck"]]
         L += [
-            "Do no exposure before the patient has answered a question about suicidal thoughts and has said that they are willing to try."
+            "Do no exposure, and offer no task, before the third session, and none before the patient has answered a question about suicidal thoughts and has said that they are willing to try."
         ]
         return "\n".join(L)
