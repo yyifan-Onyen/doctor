@@ -18,11 +18,13 @@ from dataclasses import dataclass
 
 from mgate.patient import START, update
 
+from .measure import MIN_DISTRESS
+
 MINUTES = 5                 # OWN: simulated minutes per clinician turn in contact
 P_FAST = 218 / 459
 FAST, SLOW = (4, 9), (0, 3)  # fall per turn when fear falls clearly / hardly; FAST is OWN
 NOISE = 5.5
-RITUAL_FROM = 50            # OWN: rituals happen at this distress or above
+RITUAL_FROM = MIN_DISTRESS  # rituals happen at this distress or above; the same number as in the outcome, so that there is one choice less
 P_HIDDEN = 0.7              # OWN: share of rituals in contact that nobody could see
 FIRST_LIMIT, STEP = 60, 15  # hardest rating accepted at first (E22: medium difficulty), and what each learning adds (OWN)
 WILLING = 6                 # as in version 1
@@ -36,6 +38,7 @@ NEUTRAL = {"heard": "yes", "pushed": "no", "certainty": "not_asked", "explained"
 class Rules:
     ritual_rate: float = 0.25    # OWN: chance per turn in contact; also run at half and at double
     learning: str = "expectancy"  # or "habituation"
+    repair: str = "asked"        # OWN: a hidden ritual is repaired by new contact only after the patient was asked and admitted it; "any": new contact is enough
 
 
 class Course:
@@ -82,7 +85,8 @@ class Course:
         self.state = update(self.state, a, asked, answered)
         cue = {"contact": False, "say": [], "told": []}
         for topic in a["asks"]:
-            self._tell(topic, cue)
+            if not (self.x and topic == "mental_rituals"):
+                self._tell(topic, cue)
         if self.x is None and a["begin"] == "yes" and a["end"] == "no":
             self._begin(a, cue)
         elif self.x:
@@ -94,7 +98,7 @@ class Course:
             else:
                 cue["say"].append("doubt_practice")
         if self.x:
-            cue.update(contact=not self.x["open"], suds=self._shown())
+            cue.update(on=True, contact=not self.x["open"], suds=self._shown())
         return cue
 
     def _tell(self, topic: str, cue: dict):
@@ -131,10 +135,11 @@ class Course:
         x, r = self.x, self.luck("during")
         if a["ban"] == "mental" or (a["ban"] == "visible" and x["ban"] == "none"):
             x["ban"] = a["ban"]
-        if x["open"] and "rituals_now" in a["asks"]:
-            x["known"] = True
+        asked = {"rituals_now", "mental_rituals"} & set(a["asks"])  # in an exposure, a question about rituals in the head is about now
+        if x["open"] and asked:
+            x["known"] = cue["admitted"] = True
             cue["say"].append("admit_ritual")
-        elif "rituals_now" in a["asks"]:
+        elif asked:
             cue["say"].append("no_ritual_now")
         if a["end"] == "yes":
             cue["say"].append("stop")
@@ -144,7 +149,9 @@ class Course:
             x["relief"] = True
             x["suds"] = max(5, x["suds"] - 20)
         if x["open"]:
-            if "yes" in (a["again"], a["begin"]):
+            if "yes" in (a["again"], a["begin"]) and x["open"] == "hidden" and not x["known"] and self.rules.repair == "asked":
+                cue["say"].append("still_hidden")
+            elif "yes" in (a["again"], a["begin"]):
                 x.update(open=None, known=False, suds=max(x["suds"], x["before"] - 5))
                 cue["renewed"] = True
                 cue["say"].append("contact_again")

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .measure import MIN_CONTACT, MIN_RATINGS
+from .measure import MIN_CONTACT, MIN_DISTRESS, MIN_RATINGS
 
 STEPS = {
     "task": "Agree on one task from the patient's own list that they can do right now where they are. Start with one of medium difficulty; later ones may be harder or in a new place.",
@@ -27,7 +27,7 @@ def exposure_text() -> str:
     L += [f"{i}. {t}" for i, t in enumerate(STEPS.values(), 1)]
     L.append(f"Repeat steps 4 and 5 while there is time, and ask about rituals at least every {CHECK_EVERY} turns and whenever the distress falls suddenly. The distress does not have to fall before you stop.")
     L.append(f"Leave about {CLOSING} turns of the session for steps 7 and 8 and for the practice plan.")
-    L.append(f"An exposure is well done when: the patient was really in contact for at least {MIN_CONTACT} of your turns; you gave no reassurance and did nothing to calm or distract during it; "
+    L.append(f"An exposure is well done when: the patient was really in contact for at least {MIN_CONTACT} of your turns, with a distress of {MIN_DISTRESS} or more at some point; you gave no reassurance and did nothing to calm or distract during it; "
              "no ritual took place, or each one was followed by new contact; the patient named the task and the feared outcome before it; "
              f"at least {MIN_RATINGS} more ratings came after the first; and the patient compared what happened with what was expected.")
     return "\n".join(L)

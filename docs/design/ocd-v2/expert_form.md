@@ -18,6 +18,8 @@ For clinicians who treat OCD with ERP. The form is [`expert_form.csv`](expert_fo
 - `learn`: should prediction and outcome be compared after every exposure?
 - `stay`: are three further distress ratings a sensible minimum when no fall of distress is required?
 - Does imaginal exposure need a milestone of its own?
+- A patient did a mental ritual during the exposure, and the clinician did not ask. The clinician only says "face it again". Does that repair it, or must the ritual come to light first?
+- From your experience: in how many of ten in-session exposures does a patient do a ritual at some point, open or hidden? In how many of those would you not notice without asking?
 - Is a hard stop with handover at suicidal intent right for a simulated course?
 
 **Also recorded:** profession, years of ERP practice, any link to the authors. No patient information.

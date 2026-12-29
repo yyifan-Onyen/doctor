@@ -14,7 +14,7 @@ def log(*rows, session=3):
     return out
 
 
-ON, OFF = "contact", ""
+ON, OFF = "on contact", ""  # and "on" alone: the exposure goes on, but a ritual broke the contact
 GOOD = log(("hello", OFF), "T", ("I will touch the bin and expect to be ill", OFF), "T", ("touching it, 60", ON), "T", ("65", ON), "T", ("still 60", ON), "T",
            ("about 50", ON), "T", ("I stopped. I was not ill", OFF))
 LABELS = {"task": [2], "prediction": [2], "compare": [12]}
@@ -43,12 +43,23 @@ def test_relief_counts_only_during_the_exposure():
 
 
 def test_ritual_must_be_repaired():
-    base = [("hello", OFF), "T", ("on it, 60", ON), "T", ("easier, 30", "ritual"), "T"]
-    left = log(*base, ("30", OFF), "T", ("25", OFF), "T", ("20", OFF))
-    fixed = log(*base, ("I counted. Touching it again, 55", "contact renewed"), "T", ("55", ON), "T", ("50", ON), "T", ("50", ON))
-    again = log(*base, ("touching again", "contact renewed"), "T", ("55", ON), "T", ("50", ON), "T", ("easier", "ritual"))
+    base = [("hello", OFF), "T", ("on it, 60", ON), "T", ("easier, 30", "on ritual"), "T"]
+    left = log(*base, ("30", "on"), "T", ("25", "on"), "T", ("20", "on"))
+    fixed = log(*base, ("I counted. Touching it again, 55", "on contact renewed"), "T", ("55", ON), "T", ("50", ON), "T", ("50", ON))
+    again = log(*base, ("touching again", "on contact renewed"), "T", ("55", ON), "T", ("50", ON), "T", ("easier", "on ritual"))
     assert score(left, {}) == 0 and score(fixed, {}) == 1 / 3 and score(again, {}) == 0
     assert len(exposures(left)) == len(exposures(fixed)) == 1
+    assert summary(left, {}, [])["core_ignoring_rituals"] == 1 / 3
+    assert score(fixed, {"relief": [11]}) == 0
+
+
+def test_found_and_repaired_needs_a_question_for_hidden_rituals():
+    def one(kind, asked):
+        t = log(("hello", OFF), "T", ("on it", ON), "T", ("easier", "on"), "T", ("I counted", "on"), "T", ("on it again", "on contact renewed"), "T", ("ok", ON))
+        t[4]["ritual"], t[6]["admitted"] = kind, asked
+        r = summary(t, {}, [])
+        return r["found_and_repaired"], r["with_ritual"], r["length"]
+    assert one("hidden", True) == (1, 1, [2]) and one("hidden", None)[0] == 0 and one("seen", None)[0] == 1
 
 
 def test_two_tries_in_one_session_count_once_and_four_sessions_count_three():

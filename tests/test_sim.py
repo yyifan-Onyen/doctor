@@ -49,7 +49,10 @@ def test_hidden_ritual_lowers_distress_and_stays_until_repaired():
     assert cue["ritual"]
     assert not cue["contact"] and cue["suds"] < before
     assert not c.step({})["contact"]
-    assert "admit_ritual" in c.step({"asks": ("rituals_now",)})["say"]
+    unasked = c.step({"again": "yes"})
+    assert "still_hidden" in unasked["say"] and not unasked["contact"] and not unasked.get("renewed")  # facing it again does not help while it is hidden
+    asked = c.step({"asks": ("rituals_now",)})
+    assert "admit_ritual" in asked["say"] and asked["admitted"] and not asked["contact"]
     back = c.step({"again": "yes"})
     assert back["contact"] and back["renewed"] and back["suds"] > cue["suds"]
 
@@ -103,9 +106,13 @@ def test_course_of_distress_matches_the_adult_study():
 
 
 def test_scripted_clinicians_are_ordered_as_they_should_be():
-    t = {s: table(s, Rules(), 200) for s in ("loop", "no_check", "reassures", "calms", "easy", "late", "talks")}
+    t = {s: table(s, Rules(), 200) for s in ("loop", "no_check", "reassures", "calms", "easy", "late", "talks", "again", "mid")}
     assert t["loop"]["core"] > t["no_check"]["core"] + 0.2 > 0.2
     assert t["reassures"]["core"] < 0.1 and t["calms"]["core"] < 0.1 and t["easy"]["core"] < 0.3 < t["easy"]["core_any_distress"] and t["late"]["core"] == t["talks"]["core"] == 0 and t["late"]["started"] > 0.8
+    assert t["again"]["core"] < t["loop"]["core"] - 0.15 and t["mid"]["core"] < t["loop"]["core"] - 0.15
+    assert min(t[s]["core_ignoring_rituals"] for s in ("loop", "no_check", "again")) > 0.98
+    assert t["loop"]["repaired"] > 0.9 and t["no_check"]["repaired"] < 0.3
+    assert table("again", Rules(repair="any"), 200)["core"] > 0.95  # the first version of the rule, still reported
     assert t["loop"]["found"] > 0.9
 
 

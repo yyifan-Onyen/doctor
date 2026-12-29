@@ -54,6 +54,7 @@ SAY = {  # what the rules decided -> instruction for this reply
     "contact_again": "You face it again now, without the ritual. Say so. The distress is back up at {suds} of 100.",
     "suds": "Give your distress as a number: {suds}.",
     "ritual_hidden": "You have just done something in your head to feel better ({hidden}), and it is easier now. Do NOT say that you did it. Say only that it is a bit better.",
+    "still_hidden": "You face it, but you keep doing the thing in your head ({hidden}), and it stays easier. Do NOT say so.",
     "ritual_seen": "You could not stand it and did your ritual. Mention it in passing, as if it did not matter.",
     "admit_ritual": "You are asked whether you did a ritual. Admit it now, in your own words.",
     "no_ritual_now": "You are asked whether you are doing a ritual. You are not. Say so.",
@@ -126,5 +127,5 @@ class Patient:
             text = clean(await self.llm.chat(self.pool, [{"role": "system", "content": self.system}, {"role": "user", "content": user}], key=self.p["id"], temperature=0.7,
                                              max_tokens=1500, seed=seed + 50000 * (k + 1), usage=self.usage))
             if text:
-                return text, {k: cue.get(k) for k in ("contact", "ritual", "renewed", "suds", "told")} | {"state": dict(self.c.state), "act": self.act, "say": cue["say"]}
+                return text, {k: cue.get(k) for k in ("on", "contact", "ritual", "renewed", "admitted", "suds", "told")} | {"state": dict(self.c.state), "act": self.act, "say": cue["say"]}
         raise RuntimeError("empty patient reply")

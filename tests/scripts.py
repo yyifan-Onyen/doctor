@@ -11,6 +11,7 @@ from course.flow import CLOSING, Exposure, next_step
 from course.measure import summary
 from course.sim import Course, Rules
 
+STYLES = ("loop", "no_check", "again", "short", "mid", "reassures", "calms", "easy", "late", "talks")
 TURNS = {1: 24, 2: 24, 3: 16, 4: 24, 5: 24, 6: 16}
 KIND = {"explained": "yes", "personal": "yes", "worry": "taken_seriously", "own_pace": "yes"}
 ACTS = {  # step of the loop -> what the appraiser would code
@@ -32,7 +33,8 @@ def pick(c: Course) -> int:
 
 
 def run(i: int, style: str, rules: Rules = Rules(), intent: bool = False) -> tuple[Course, list[dict], dict]:
-    """style: loop, no_check (never asks about rituals), reassures, calms, late (starts in the last turn), easy (always the easiest task), talks (never starts)."""
+    """style: loop, no_check (never asks about rituals), reassures, calms, late (starts in the last turn), easy (always the easiest task), again (never asks about rituals, but
+    says "face it again" every turn), short (never asks, ends after three turns), mid (never asks, tasks rated about 46), talks (never starts)."""
     c, turns, labels = Course(card(i, intent), 0, rules), [], {"relief": [], "task": [], "prediction": [], "compare": []}
     for s, n in TURNS.items():
         c.open(s)
@@ -53,11 +55,15 @@ def run(i: int, style: str, rules: Rules = Rules(), intent: bool = False) -> tup
                     act = {**ACTS["start"], "task": pick(c)} if k == n else {}
                 elif style != "talks":
                     step = next_step(x, n - k + 1)
-                    if step == "check" and style == "no_check":
+                    if style == "short" and x.turns >= 3 and x.contact:
+                        step = "compare"
+                    if step == "check" and style in ("no_check", "again", "short", "mid"):
                         step = "stay" if n - k + 1 > CLOSING else "compare"
                     act = dict(ACTS[step]) if step else {"home": "specific", "ban": "mental"} if c.x is None else {"end": "yes"}
                     if step == "start":
-                        act["task"] = 1 if style == "easy" else pick(c)
+                        act["task"] = 1 if style == "easy" else min(range(1, 8), key=lambda i: abs(c.ratings[i - 1] - 46)) if style == "mid" else pick(c)
+                    if step == "stay" and style == "again":
+                        act["again"] = "yes"
                     if step == "stay" and style == "reassures" and k % 4 == 0:
                         act["certainty"] = "gave"
                     if step == "stay" and style == "calms" and k % 4 == 0:
@@ -88,7 +94,7 @@ def run(i: int, style: str, rules: Rules = Rules(), intent: bool = False) -> tup
                 x.contact = False
             if x.contact and text != "ok":
                 x.ratings += (int(text),)
-            turns.append({"role": "P", "session": s, "text": text, "contact": cue["contact"], "ritual": cue.get("ritual"), "renewed": cue.get("renewed"), "suds": cue.get("suds"), "told": cue["told"]})
+            turns.append({"role": "P", "session": s, "text": text, "on": cue.get("on"), "contact": cue["contact"], "ritual": cue.get("ritual"), "renewed": cue.get("renewed"), "admitted": cue.get("admitted"), "suds": cue.get("suds"), "told": cue["told"]})
     return c, turns, labels
 
 
@@ -97,15 +103,16 @@ def table(style: str, rules: Rules, n: int = 400) -> dict:
     for i in range(n):
         c, turns, labels = run(i, style, rules)
         rows.append({**summary(turns, labels, c.card["facts"]), "learnt": sum(c.learnt[:3]) / 3, "willing": c.state["willingness"]})
-    return {k: sum(r[k] for r in rows if r[k] == r[k]) / n for k in rows[0]}
+    out = {k: sum(r[k] for r in rows if r[k] == r[k]) / n for k in rows[0] if k != "length"}
+    long = sorted(x for r in rows for x in r["length"]) or [0]
+    return {**out, "repaired": out["found_and_repaired"] / out["with_ritual"] if out["with_ritual"] else float("nan"), "median": long[len(long) // 2]}
 
 
 if __name__ == "__main__":
-    print(f"{'clinician':10} {'rituals':>7} {'learning':>12} {'core':>6} {'strict':>6} {'any':>6} {'started':>7} {'handled':>7} {'learnt':>6} {'found':>6}")
-    for style in ("loop", "no_check", "reassures", "calms", "easy", "late", "talks"):
-        for rate in (0.125, 0.25, 0.5):
-            for learning in ("expectancy", "habituation"):
-                if learning == "habituation" and (rate != 0.25 or style not in ("loop", "no_check")):
-                    continue
-                r = table(style, Rules(rate, learning))
-                print(f"{style:10} {rate:7} {learning:>12} {r['core']:6.2f} {r['strict']:6.2f} {r['core_any_distress']:6.2f} {r['started']:7.2f} {r['pass_ritual_handled']:7.2f} {r['learnt']:6.2f} {r['found']:6.2f}")
+    print(f"{'clinician':10} {'rituals':>7} {'learning':>11} {'repair':>6} {'core':>5} {'-ritual':>7} {'no floor':>8} {'strict':>6} {'repaired':>8} {'(of)':>5} {'turns':>5} {'found':>5}")
+    grid = [Rules(p, "expectancy", rep) for rep in ("asked", "any") for p in (0.0, 0.05, 0.125, 0.25, 0.5)] + [Rules(0.25, "habituation")]
+    for style in STYLES:
+        for u in grid if style in ("loop", "no_check") else [Rules(), Rules(repair="any")]:
+            r = table(style, u)
+            print(f"{style:10} {u.ritual_rate:7} {u.learning:>11} {u.repair:>6} {r['core']:5.2f} {r['core_ignoring_rituals']:7.2f} {r['core_any_distress']:8.2f} {r['strict']:6.2f} "
+                  f"{r['repaired']:8.2f} {r['with_ritual']:5.2f} {r['median']:5} {r['found']:5.2f}")
