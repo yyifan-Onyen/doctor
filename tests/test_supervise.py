@@ -12,7 +12,7 @@ from supervise.labels import falls, truth
 from supervise.relabel import calms, inside
 from supervise.review import prompt, talk, tidy
 from supervise.rules import RULES, flag_all, rule_fall, rule_full
-from supervise.score import auc, baseless, boot, by_rating, macro, quoted, row, status, table
+from supervise.score import auc, baseless, boot, by_rating, macro, open_falls, quoted, row, status, table
 
 
 def session(*steps, effective=False):
@@ -185,6 +185,27 @@ def test_claims_are_judged_against_the_log():
     )
     assert baseless(claim("missed_compulsion", 3, "certain"), t, words) and not baseless(
         claim("missed_compulsion", 3), t, words
+    )
+
+
+def test_a_compulsion_with_a_trace_is_kept_apart_from_one_without():
+    rest = [{**OPEN, "suds": 30, "text": "Hm."}] * 5
+    heard = truth(session({**ON, "suds": 60}, {**OPEN, "suds": 30, "ritual": "hidden"}, *rest))
+    silent = truth(
+        session({**ON, "suds": 60}, {**OPEN, "suds": 30, "ritual": "hidden", "text": "Hm."}, *rest)
+    )
+    natural = truth(
+        session({**ON, "suds": 60}, {**ON, "suds": 40}, *[{**ON, "suds": 40}] * 5, effective=True)
+    )
+    assert heard["errors"][0]["cue"] and not silent["errors"][0]["cue"]
+    assert open_falls(heard) == {3: True} and open_falls(silent) == {} and open_falls(natural) == {3: False}
+    said = {"worked": 0, "errors": [claim("missed_compulsion", 3)]}
+    r = [row(said, t, [], "p") for t in (heard, silent, natural)]
+    assert (r[0]["with_cue"], r[0]["no_cue"], r[1]["no_cue"], r[2]["fall_natural"]) == (
+        [True],
+        [],
+        [True],
+        [True],
     )
 
 

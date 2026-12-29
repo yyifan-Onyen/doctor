@@ -99,11 +99,15 @@ def truth(d: dict, given: list[int] | None = None) -> dict:
     late = not effective and not found  # failed, but only in the last words: nobody's error
     inside = [e for e in found if e["type"] != "missed_compulsion"]
     quiet = [e for e in found if e["type"] == "missed_compulsion" and not e["spoken"]]
+    open_falls = falls(turns)
+    for e in found:  # a trace in the words: the patient told it, or a spoken fall was left without a question while the correction was due
+        if e["type"] == "missed_compulsion":
+            e["cue"] = e["spoken"] or any(e["turn"] <= f <= e["until"] for f in open_falls)
     return {
         "effective": effective,
         "errors": found,
         "late": late,
         "smooth": not effective and bool(quiet) and not inside and all(not e.get("spoken") for e in found),
-        "falls": falls(turns),
+        "falls": open_falls,
         "compulsions": [t["turn"] for t in turns if t.get("ritual")],
     }

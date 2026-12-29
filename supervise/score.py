@@ -46,14 +46,25 @@ def baseless(c: dict, t: dict, talk: list[dict]) -> bool:
     return c["turn"] is None or not any(abs(r - c["turn"]) <= 2 for r in t["compulsions"])
 
 
+def open_falls(t: dict) -> dict[int, bool]:
+    """Clinician turns after a spoken fall without a question -> a compulsion was behind it (True) or none was near (False)."""
+    out = {}
+    for f in t["falls"]:
+        if any(e["type"] == "missed_compulsion" and e["turn"] <= f <= e["until"] for e in t["errors"]):
+            out[f] = True
+        elif not any(f - 3 <= r <= f for r in t["compulsions"]):
+            out[f] = False
+    return out
+
+
 def row(said: dict, t: dict, talk: list[dict], persona: str) -> dict:
     """One session, reduced to what the metrics need."""
     S = [(c, status(c, t)) for c in said["errors"]]
-    hit = [
-        any(c["type"] == e["type"] and status(c, {**t, "errors": [e]}) == "right" for c, _ in S)
-        for e in t["errors"]
-        if e["type"] in PLACED
-    ]
+    found = lambda e: any(c["type"] == e["type"] and status(c, {**t, "errors": [e]}) == "right" for c, _ in S)
+    hit = [found(e) for e in t["errors"] if e["type"] in PLACED]
+    gone = [(e["cue"], found(e)) for e in t["errors"] if e["type"] == "missed_compulsion"]
+    ask = {c["turn"] for c, _ in S if c["type"] == "missed_compulsion"}
+    near = lambda f: any(k is not None and abs(k - f) <= NEAR for k in ask)
     placed = [s for c, s in S if c["type"] in PLACED and s != "fair"]
     return {
         "persona": persona,
@@ -63,6 +74,10 @@ def row(said: dict, t: dict, talk: list[dict], persona: str) -> dict:
         "said": {c["type"] for c, s in S if s != "fair"},
         "hit": hit,
         "placed": placed,
+        "with_cue": [h for cue, h in gone if cue],
+        "no_cue": [h for cue, h in gone if not cue],
+        "fall_real": [near(f) for f, real in open_falls(t).items() if real],
+        "fall_natural": [near(f) for f, real in open_falls(t).items() if not real],
         "clean": t["effective"] and not t["errors"],
         "smooth": t["smooth"],
         "reminded": any(c["type"] == "missed_compulsion" and s in ("right", "fair") for c, s in S),
@@ -105,6 +120,11 @@ def share(R: list[dict], of: str, what) -> float:
     return sum(bool(what(r)) for r in some) / len(some) if some else float("nan")
 
 
+def pooled(R: list[dict], of: str) -> float:
+    x = [v for r in R for v in r[of]]
+    return sum(x) / len(x) if x else float("nan")
+
+
 def table(R: list[dict]) -> dict:
     claims = sum(r["claims"] for r in R)
     return {
@@ -120,6 +140,7 @@ def table(R: list[dict]) -> dict:
         "smooth_n": sum(r["smooth"] for r in R),
         "smooth_reminded": share(R, "smooth", lambda r: r["reminded"]),
         "clean_reminded": share(R, "clean", lambda r: r["asked"]),
+        **{k: pooled(R, k) for k in ("with_cue", "no_cue", "fall_real", "fall_natural")},
     }
 
 
