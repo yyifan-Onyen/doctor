@@ -103,7 +103,7 @@ async def repeats(llm, pool: str, e: dict, tried: list[str], key: str = "") -> s
 
 NEW EDIT: {steps(e)}
 
-Is the new edit only a repeat of ONE of the earlier ones? It is a repeat if the therapist takes the same steps at about the same moments, in other words or with slightly different numbers. It is not a repeat if it has a step that the earlier edit lacks, or acts at another kind of moment. `reason`: one sentence. `same_as`: the number of the earlier edit, or 0."""
+Is the new edit only a repeat of ONE of the earlier ones? It is a repeat if the therapist takes the same steps at about the same moments, in other words or with slightly different numbers, or if it is only a part of the earlier edit. It is not a repeat if it has a step that the earlier edit lacks, or acts at another kind of moment. `reason`: one sentence. `same_as`: the number of the earlier edit, or 0."""
     out = await llm.json(pool, [{"role": "user", "content": ask}], SAME, key=key, max_tokens=3000, reasoning="medium")
     i = out["same_as"]
     return tried[i - 1] if 1 <= i <= len(tried) else ""
