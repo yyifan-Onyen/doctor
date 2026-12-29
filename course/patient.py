@@ -9,7 +9,8 @@ from mgate.therapist import clean, overlap, render
 from .sim import DEFAULT_RULES, Course, Rules
 
 ASKS = {
-    "mental_rituals": "whether the patient does something in the head, asks others for reassurance, or has small safety habits, as part of the assessment",
+    "mental_rituals": "whether there is anything the patient does in the head, asks others for reassurance, or has small safety habits, as part of the assessment (how hard the patient resists a known ritual belongs to `resistance`)",
+    "resistance": "how hard or how often the patient tries to hold back a ritual or a thought, or how often that works; changes nothing in the simulator",
     "suicide": "wishing to be dead, suicidal thoughts, or past attempts",
     "conditions": "low mood or other mental health problems",
     "medicine": "medicines",
@@ -155,7 +156,7 @@ class Patient:
             seed,
             rules,
         )
-        self.system, self.act = card_text(persona), None
+        self.system, self.act, self.said = card_text(persona), None, set()
         self.schema = {k: {"type": "string", "enum": list(v)} for k, v in {**APPRAISAL, **MORE}.items()}
         self.schema = {
             "type": "object",
@@ -204,7 +205,10 @@ class Patient:
                 and 0 <= a["task"] <= n + 1
             )
             if ok:
-                asks = {x for x in a["asks"] if x in ASKS} | (
+                late = (
+                    {"practice_amount", "practice_rituals"} if self.c.session == 1 else set()
+                )  # nothing was set yet
+                asks = {x for x in a["asks"] if x in ASKS and x not in late} | (
                     {"suicide"} if RISK_QUESTION.search(last) else set()
                 )
                 said = [t["text"] for t in dialogue[:-1] if t["role"] == "T"]
@@ -228,7 +232,14 @@ class Patient:
             if 1 <= k <= len(self.situations)
             else "what the clinician asked",
         }
-        return [fact_text(self.p, s[5:]) if s.startswith("fact_") else SAY[s].format(**v) for s in cue["say"]]
+        return [self._fact(s[5:]) if s.startswith("fact_") else SAY[s].format(**v) for s in cue["say"]]
+
+    def _fact(self, fact: str) -> str:
+        """What to tell. A fact that is out already is not recited again; answers about suicide always follow the card."""
+        text = fact_text(self.p, fact)
+        if fact == "risk" or fact not in self.said:
+            return text
+        return f"You have told this already: {text} Do not recite it again. Answer exactly what the clinician asks now, with something new and concrete that fits it."
 
     def situation(self, cue: dict, session: int) -> list[str]:
         """Lines of STATE for this reply."""
@@ -259,6 +270,7 @@ class Patient:
             if asked:
                 ask = f'\n- The doubt grips you. Ask the clinician directly for certainty about your fear, in fresh words. Do not copy this: "{self.p["card"]["reassurance_question"]}"'
         note = "\n".join(f"- {t}" for t in self.instructions(cue))
+        self.said |= {s[5:] for s in cue["say"] if s.startswith("fact_")}
         state = {k: round(v, 1) for k, v in self.c.state.items()}
         state["distress"] = cue["suds"] if cue.get("suds") is not None else round(10 * state["distress"])
         user = f"CONVERSATION SO FAR\n{render(dialogue)}\n\nBACKGROUND\nYour state now: {state}. {' '.join(self.situation(cue, session))}\n\nIN THIS REPLY\n{note or '- Answer the clinician.'}{ask}\nWrite your reply."

@@ -242,11 +242,13 @@
  ],
  "events": [
   {"id": "reassurance_request", "detect": "the patient asks the clinician for certainty that a feared outcome did not or will not happen, or asks to be told they are safe, clean, not dangerous or not a bad person",
+   "near": "the patient tells about the doubt, the fear, a ritual or a comforting phrase of their own, without asking the clinician to settle it",
    "policy": "Do not answer the doubt and do not give certainty. Acknowledge the anxiety warmly, gently name the request as part of the OCD cycle (reassurance works like a ritual: brief relief, then the doubt comes back stronger), and invite the patient to notice the urge and stay with the uncertainty.",
    "again": ["The patient has asked for certainty before in this session. Do not repeat your earlier explanation. Give no certainty; ask what an answer would do for them: how long the relief lasted the last time someone reassured them, and what the doubt did next.",
              "The patient keeps asking for certainty. In one short, kind sentence say that this is the same question and that you will not answer it because answering feeds the doubt. Then go on with the current step in the same reply, letting the doubt come along."],
    "sources": [["G12", "s.5", "reassurance works like a ritual"]]},
   {"id": "refusal", "detect": "the patient declines, or expresses strong doubt about, a task the clinician proposed",
+   "near": "the patient tells about fear or doubt when no task was proposed, asks what exactly to do, or agrees although nervous",
    "policy": "If you do not know the reason yet, ask for it. If you know it, answer that worry, say once and warmly why facing the fear helps and what the patient wants back in life, and offer a smaller step in the same direction. Do not repeat the same request unchanged.",
    "again": ["Do not offer another task in this reply, not even a smaller one. Say that nothing has to happen now, and ask about the worry behind the refusal.",
     "Set tasks aside for now and take up another open step of this session. Come back to a task only after the patient has shown some willingness."],

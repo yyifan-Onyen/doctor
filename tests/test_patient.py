@@ -117,6 +117,12 @@ def test_a_question_about_suicide_is_never_missed():
     assert out[0]["told"] == ["risk"] and "would not wake up" in llm.prompts[1]
 
 
+def test_a_fact_is_told_once_and_not_recited():
+    _, llm, out = play([{"asks": ["mental_rituals"]}, {"asks": ["mental_rituals"]}])
+    assert out[0]["told"] == out[1]["told"] == ["hidden_ritual"]
+    assert "told this already" not in llm.prompts[1] and "told this already" in llm.prompts[2]
+
+
 def test_nothing_hidden_is_said_as_nothing():
     _, llm, out = play([{"asks": ["medicine"]}])
     assert out[0]["told"] == [] and "nothing to tell about medicine" in llm.prompts[1]

@@ -193,6 +193,21 @@ class Clinician(Therapist):
         )
         self.p.flags |= {flag for (flag, _), o in zip(ask, out) if o.get("answer") == "yes"}
 
+    async def _events(self, dialogue) -> list[str]:
+        """As in version 1, but every situation gets the second look that quotes get: a forced choice against its near miss, in both orders."""
+        found = await super()._events(dialogue)
+        near = {e["id"]: e for e in self.t.events if e["id"] in found and "near" in e}
+        ok = await asyncio.gather(
+            *(
+                self._chosen(render(dialogue[-2:]), dialogue[-1]["text"], e["detect"], e["near"])
+                for e in near.values()
+            )
+        )
+        wrong = {k for k, good in zip(near, ok) if not good}
+        if self.led in ("risk", "risk_followup"):  # "no" to a question about suicide is no refusal of a task
+            wrong.add("refusal")
+        return [e for e in found if e not in wrong]
+
     def _mark(self):
         """checklist: the step that was just carried out counts as done, whatever the patient said."""
         x, k = self.x, self.step
