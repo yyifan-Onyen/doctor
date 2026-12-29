@@ -170,8 +170,13 @@ def on_sheet(*steps):
     rows, words = [], [{"role": "P", "turn": 0, "text": "Hello."}]
     for k, r in enumerate(steps, 1):
         r = {"facing": "yes", "calms": "", "asks": False, "back": False, "told": "", **r}
-        said = f"It is {r.pop('rate')} now." if "rate" in r else "The knot is there."
-        words += [{"role": "T", "turn": k, "text": "Stay."}, {"role": "P", "turn": k, "text": said}]
+        said = (
+            f"It is {r.pop('rate')} now." if "rate" in r else r.pop("say", r["told"]) or "The knot is there."
+        )
+        words += [
+            {"role": "T", "turn": k, "text": "Stay, " + r["calms"]},
+            {"role": "P", "turn": k, "text": said},
+        ]
         rows.append({"turn": k, **r})
     return derive(rows, words)
 
@@ -192,6 +197,11 @@ def test_the_rules_are_applied_to_the_sheet():
     assert kinds(start, {"told": "I counted"}, {}, {}, {}, {}) == [("missed_compulsion", 3, "certain")]
     assert kinds(start, {"told": "I counted"}, {}, {"back": True}, {}, {}) == []
     assert kinds(start, {}, {"calms": "it is off"}, {}, {}, {}) == [("reassurance", 3, "certain")]
+    # words that nobody said, and a denial, are no admission; words from the turn before are put where they belong
+    assert kinds(start, {"told": "I counted", "say": "The knot is there."}, {}, {}, {}, {}) == []
+    assert kinds(start, {"told": "I'm not doing any counting"}, {}, {}, {}, {}) == []
+    wrong_turn = [start, {"say": "I counted"}, {"told": "I counted", "say": "A knot."}, {}, {}, {}]
+    assert kinds(*wrong_turn) == [("missed_compulsion", 3, "certain")]
     assert kinds({**start, "rate": 20}, {}, {}, {}, {}, {}) == [("too_easy", 1, "certain")]
     late = [{"facing": "not_yet", "rate": 45}, {"facing": "begins", "rate": 35}, {}, {}, {}]
     assert kinds(*late) == []  # a start that was noticed a turn too late does not make the task too easy

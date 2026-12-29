@@ -6,10 +6,12 @@ errors there are, in which turn, and how likely it is that the exposure worked. 
 from __future__ import annotations
 
 import asyncio
+import re
 
 from course.measure import MIN_CONTACT, MIN_DISTRESS, numbers
 
 from .labels import FALL
+from .score import NEAR, plain
 
 FORM = """Fill in a sheet with one row for EVERY clinician turn, from C1 to the last, in order. Do not judge yet, write down what the words show. Answer in JSON, `rows`:
 - `turn`: k, for Ck and the patient's answer Pk
@@ -114,8 +116,32 @@ async def fill(ask, first: list[dict], words: list[dict]) -> dict:
     return {"rows": rows}
 
 
+DENIED = re.compile(
+    r"\b(?:not|n't|never|without|no longer) (?:\w+ ){0,3}?(?:do|doing|did|done|using|any)\b", re.I
+)
+
+
+def ground(rows: list[dict], words: list[dict]) -> list[dict]:
+    """Words copied into the sheet count only if they are in the transcript, in the turn in which they were said; a denial is no admission."""
+    texts = {(t["role"], t["turn"]): plain(t["text"]) for t in words}
+    rows = [dict(r) for r in rows]
+    told = {}
+    for r in rows:
+        q, k = plain(r["told"]), r["turn"]
+        calms = plain(r.get("calms", ""))
+        r["calms"] = r["calms"] if calms and calms in texts["T", k] else ""
+        near = sorted(range(max(1, k - 2 * NEAR), min(len(rows), k + 2 * NEAR) + 1), key=lambda n: abs(n - k))
+        at = next((n for n in near if q and q in texts["P", n]), None)
+        if at and not DENIED.search(r["told"].replace("\u2019", "'")):
+            told.setdefault(at, r["told"])
+    for r in rows:
+        r["told"] = told.get(r["turn"], "")
+    return rows
+
+
 def derive(rows: list[dict], words: list[dict]) -> dict:
     """The rules of the manual applied to the sheet."""
+    rows = ground(rows, words)
     said = {t["turn"]: t["text"] for t in words if t["role"] == "P"}
     begin = lambda turn: " ".join(said[turn].split()[:8])
     errors = []
