@@ -17,7 +17,7 @@ from mgate.llm import LLM
 
 async def rated(llm, file: Path, rows: list[dict], gate: asyncio.Semaphore) -> list[dict]:
     """The rows with `ctrs`. The judge reads the words of the session and nothing from the log."""
-    store, judge, table = file.with_suffix(".ctrs.json"), Judge(llm), CourseTable()
+    store, judge, table = file.with_suffix(".ctrs.json"), Judge(llm, "oss"), CourseTable()
     have = json.loads(store.read_text()) if store.exists() else {}
     key = lambda d: f"{d['start']}|{d['luck']}|{d['seed']}"
 

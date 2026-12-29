@@ -1,10 +1,13 @@
 import asyncio
+import tempfile
+from pathlib import Path
 
 from course.sim import NEUTRAL
 from evolve.edits import ARMS
 from evolve.episode import read
 from evolve.gate import compare, signflip
 from evolve.harness import Evolved, Harness, used_in
+from evolve.rate import rated
 from evolve.search import share
 
 
@@ -108,6 +111,22 @@ def test_a_rule_that_can_never_be_used_is_noticed():
 def test_proposals_are_shared_out_by_how_often_a_break_occurs():
     assert sorted(share(["a"] * 6 + ["b"] * 3 + ["c"], 4)) == ["a", "a", "a", "b"]
     assert share([], 4) == [] and set(share(list("aabbcc"), 3)) == set("abc")
+
+
+def test_ratings_are_made_once_and_read_back():
+    class Rater:
+        calls = 0
+
+        async def json(self, pool, messages, schema, **kw):
+            self.calls += 1
+            assert "98765" not in messages[-1]["content"]  # nothing from the log
+            return dict.fromkeys(schema["properties"], 3)
+
+    llm, rows = Rater(), [{"start": "a", "luck": 1, "seed": 0, "persona": "p", "turns": session({"suds": 98765}, {})}]
+    with tempfile.TemporaryDirectory() as d:
+        for _ in range(2):
+            got = asyncio.run(rated(llm, Path(d) / "x.jsonl", rows, asyncio.Semaphore(1)))
+    assert got[0]["ctrs"] == 3 and llm.calls == 1
 
 
 def test_an_empty_harness_gives_no_plan():
