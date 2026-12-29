@@ -43,6 +43,7 @@ async def course(
     rules: Rules,
     patient: str = "oss",
     turns_per_session=TURNS,
+    live: Path | None = None,
 ) -> dict:
     t0, use = time.time(), Usage()
     doc = Clinician(llm, system, pool, persona["id"], seed)
@@ -56,6 +57,11 @@ async def course(
                 turns.append({"role": "T", "session": s, "turn": k, "text": text, "info": info})
             text, entry = await pat.reply(turns, s, k)
             turns.append({"role": "P", "session": s, "turn": k, "text": text, **entry})
+            if (
+                live
+            ):  # to read a course while it runs; the result file is written only when the course is complete
+                with live.open("a") as f:
+                    f.writelines(json.dumps(t, ensure_ascii=False) + "\n" for t in turns[-2 if k else -1 :])
     return {
         "persona": persona["id"],
         "system": system,
@@ -98,7 +104,11 @@ async def main(a):
         async def one(p):
             async with gate:
                 try:
-                    row = await course(llm, p, system, a.pool, a.seed, a.rules, a.patient)
+                    live = (RUNS / a.run / "live" / f"{a.pool}-{system}-{p['id']}.jsonl") if a.live else None
+                    if live:
+                        live.parent.mkdir(exist_ok=True)
+                        live.unlink(missing_ok=True)
+                    row = await course(llm, p, system, a.pool, a.seed, a.rules, a.patient, live=live)
                 except Exception as e:  # reported below and run again on the next call
                     failed.append((p["id"], repr(e)[:200]))
                     return
@@ -129,6 +139,7 @@ if __name__ == "__main__":
     p.add_argument("--rate", type=float, default=Rules.ritual_rate)
     p.add_argument("--learning", default=Rules.learning, choices=("expectancy", "habituation"))
     p.add_argument("--repair", default=Rules.repair, choices=("asked", "any"))
+    p.add_argument("--live", action="store_true", help="also write every turn at once to RUN/live/")
     a = p.parse_args()
     assert set(a.systems) <= set(SYSTEMS), a.systems
     a.rules = Rules(a.rate, a.learning, a.repair)
