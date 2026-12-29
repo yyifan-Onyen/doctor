@@ -5,7 +5,7 @@
 | [GOAL.md](../.agent/GOAL.md) | 研究目标、方法、冻结的评测方案、偏离记录 |
 | [progress.md](progress.md) | 当前状态与下一步 |
 | [exps/](exps/2026-12-28_mgate.md) | 决策与运行日志、全部结果、冻结校验值 |
-| [design/ocd-v2/](design/ocd-v2/design.md) | 第二版草案：里程碑表、与专业标准的对照、实验设计、专家审核表 |
+| [design/ocd-v2/](design/ocd-v2/design.md) | 第二版草案：实验设计、指标定义、里程碑表、与专业标准的对照、检索记录、专家审核表 |
 | [environment.md](environment.md) | 机器、conda 环境、论文编译 |
 | `paper/` | 论文源码 |
 

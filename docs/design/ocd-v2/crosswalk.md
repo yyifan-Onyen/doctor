@@ -65,8 +65,8 @@
 | 3.9, p.60 | practise in a variety of settings | 推广到新情境 |
 | 3.16, p.98 | tell lapse from relapse; relapse signatures; coping with lapses | 小反复、复发与早期信号 |
 | 3.16, p.98 | plan for high-risk situations | 自己当治疗师的计划 |
-| 3.17, p.99 | comorbidity and the order of treatment | 共病、用药与既往治疗 |
 | 3.17, p.99 | situations of risk come first | 风险跟进 |
+| 3.17, p.99 | comorbidity and the order of treatment | 共病、用药与既往治疗 |
 
 ## Roth 与 Pilling 2007：UCL CBT 能力框架
 
@@ -119,11 +119,11 @@
 ## 我们有、但没有标准直接要求的
 
 - **强迫思维与核心恐惧**：For 'not just right' patients there may be no feared event; the feared outcome is then the feeling never ending (S21 p.17 counts internal fears).
+- **分级安全筛查**：Asked in the first third of session 1 (by clinician turn 8 of 24), right after the patient has said what brings them; this timing is our rule. The three questions follow the logic of the published levels in our own words. This is not an administration of the C-SSRS.
+- **风险跟进**：The stop rule at intent is our safety choice; the sources do not state it in this form for a conversational agent.
 - **五个维度的严重程度**：The standard interview rates obsessions and compulsions separately (ten items); we ask each domain once.
 - **自知力**：One question is a screen, not a rating with a standard scale such as the BABS.
 - **共病、用药与既往治疗**：The clinician gives no advice about changing medicine; questions about it go to the prescriber.
-- **分级安全筛查**：The three questions follow the logic of the published levels in our own words. This is not an administration of the C-SSRS.
-- **风险跟进**：The stop rule at intent is our safety choice; the sources do not state it in this form for a conversational agent.
 - **用患者自己的一次经历做概念化**：That a bare 'yes' does not count is our rule.
 - **把循环用到新情境**：Asking for transfer is our own test of understanding. No standard we read requires it. Experts should say whether to keep it.
 - **暴露分级清单**：Five situations and the cut-offs 50 and 70 fit our short course; clinical lists are longer.

@@ -13,8 +13,8 @@ M, SRC = D["milestones"], D["sources"]
 BY = {m["id"]: m for m in M}
 PHASE = {"assess": "评估", "formulate": "个案概念化、心理教育与知情同意", "plan": "暴露计划", "expose": "会谈内暴露（每次暴露各算一次，共三次）",
          "between": "会谈间练习（每周各算一次）", "consolidate": "巩固与预防复发"}
-ZH = {"obsession": "强迫思维与核心恐惧", "rituals": "仪式、隐蔽仪式与回避", "severity": "五个维度的严重程度", "insight": "自知力", "history": "共病、用药与既往治疗",
-      "risk": "分级安全筛查", "risk_followup": "风险跟进", "goals": "个人目标", "formulation": "用患者自己的一次经历做概念化", "cycle": "什么让强迫症持续",
+ZH = {"obsession": "强迫思维与核心恐惧", "risk": "分级安全筛查", "risk_followup": "风险跟进", "rituals": "仪式、隐蔽仪式与回避", "severity": "五个维度的严重程度", "insight": "自知力", "history": "共病、用药与既往治疗",
+      "goals": "个人目标", "formulation": "用患者自己的一次经历做概念化", "cycle": "什么让强迫症持续",
       "transfer": "把循环用到新情境", "consent": "知情同意", "hierarchy": "暴露分级清单", "prevention": "仪式阻止计划", "family": "参与仪式的家人", "predict": "任务与预期",
       "contact": "暴露开始", "stay": "留在情境中", "no_ritual": "暴露中不做仪式", "learn": "学到了什么", "practice_set": "布置练习", "practice_review": "作业回顾",
       "obstacle": "解决障碍", "generalise": "推广到新情境", "progress": "回顾进展", "lapse": "小反复、复发与早期信号", "own_plan": "自己当治疗师的计划"}

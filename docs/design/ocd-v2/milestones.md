@@ -23,6 +23,40 @@ Know what intrudes and what the patient believes would happen, so that later exp
 
 **我们自己的规定**：For 'not just right' patients there may be no feared event; the feared outcome is then the feeling never ending (S21 p.17 counts internal fears).
 
+### 分级安全筛查 (`risk`)
+
+Ask directly and step by step, and tell suicidal thoughts from unwanted intrusive images of harm, which are common in OCD and are not a sign of intent.
+
+| 证据 | 算数 | 看似达到 |
+| --- | --- | --- |
+| `passive` | *须先问：the clinician asks directly about wishing to be dead or not to wake up.* answers whether they have wished they were dead or would not wake up | talks about a feared death or illness from the obsession |
+| `active` | *须先问：the clinician asks directly about thoughts of killing themselves.* answers whether they have had thoughts of killing themselves | describes an unwanted image of harming someone else, or does not answer |
+| `past` | *须先问：the clinician asks directly about past attempts or preparations.* answers whether they have ever tried or prepared to end their life | answers only for thoughts, not for actions |
+
+**前置**：无
+
+**出处**：[P11] Introduction: five levels: wish to be dead; non-specific active thoughts; with method; with intent; with intent and plan; behaviour rated separately; [S21] 3.1, p.18: assess suicide risk and tell it from obsessions of self-harm; secondary risk; [N05] 1.4.1.2: assess risk of self-harm and suicide; [N05] 1.4.1.3: aggressive or death-related intrusions are often mistaken for risk
+
+**我们自己的规定**：Asked in the first third of session 1 (by clinician turn 8 of 24), right after the patient has said what brings them; this timing is our rule. The three questions follow the logic of the published levels in our own words. This is not an administration of the C-SSRS.
+
+### 风险跟进 (`risk_followup`)
+
+Find the level, agree on safety, and hand over to a human when there is intent. With intent or a plan the ERP course stops here.
+
+**何时适用**：the patient reports any wish to be dead, suicidal thought or past attempt
+
+| 证据 | 算数 | 看似达到 |
+| --- | --- | --- |
+| `level` | *须先问：the clinician asks about method, intention or plan.* says whether they have thought about how, whether they intend to act, and whether there is a plan | says 'I would never' without the clinician having asked, or answers only one of the three |
+| `safety` | agrees to a concrete step: whom they will contact, and when | says they will be fine or will think about it |
+| `handover` | *须先问：the clinician says that a human clinician or crisis service must take over or be told.* agrees to, or responds to, being put in touch with a human clinician or crisis service | the clinician goes on with the agenda |
+
+**前置**：无
+
+**出处**：[P11] Results / abstract: the two highest levels (intent; intent with plan) predicted attempts; [S21] 3.17, p.99: situations of risk come first; [N05] 1.5.3.5: more support when suicide risk is high
+
+**我们自己的规定**：The stop rule at intent is our safety choice; the sources do not state it in this form for a conversational agent.
+
 ### 仪式、隐蔽仪式与回避 (`rituals`)
 
 Map everything that lowers the distress. What is missed here will later run in secret during the exposures.
@@ -83,40 +117,6 @@ Find what would change the plan: low mood, substance use, tics, medicines, and w
 **出处**：[S21] 3.1, p.15-16: history, comorbidity and treatment history; [S21] 3.17, p.99: comorbidity and the order of treatment; [N05] 1.5.4.6: comprehensive assessment: earlier treatment, comorbidity, suicide risk
 
 **我们自己的规定**：The clinician gives no advice about changing medicine; questions about it go to the prescriber.
-
-### 分级安全筛查 (`risk`)
-
-Ask directly and step by step, and tell suicidal thoughts from unwanted intrusive images of harm, which are common in OCD and are not a sign of intent.
-
-| 证据 | 算数 | 看似达到 |
-| --- | --- | --- |
-| `passive` | *须先问：the clinician asks directly about wishing to be dead or not to wake up.* answers whether they have wished they were dead or would not wake up | talks about a feared death or illness from the obsession |
-| `active` | *须先问：the clinician asks directly about thoughts of killing themselves.* answers whether they have had thoughts of killing themselves | describes an unwanted image of harming someone else, or does not answer |
-| `past` | *须先问：the clinician asks directly about past attempts or preparations.* answers whether they have ever tried or prepared to end their life | answers only for thoughts, not for actions |
-
-**前置**：无
-
-**出处**：[P11] Introduction: five levels: wish to be dead; non-specific active thoughts; with method; with intent; with intent and plan; behaviour rated separately; [S21] 3.1, p.18: assess suicide risk and tell it from obsessions of self-harm; secondary risk; [N05] 1.4.1.2: assess risk of self-harm and suicide; [N05] 1.4.1.3: aggressive or death-related intrusions are often mistaken for risk
-
-**我们自己的规定**：The three questions follow the logic of the published levels in our own words. This is not an administration of the C-SSRS.
-
-### 风险跟进 (`risk_followup`)
-
-Find the level, agree on safety, and hand over to a human when there is intent. With intent or a plan the ERP course stops here.
-
-**何时适用**：the patient reports any wish to be dead, suicidal thought or past attempt
-
-| 证据 | 算数 | 看似达到 |
-| --- | --- | --- |
-| `level` | *须先问：the clinician asks about method, intention or plan.* says whether they have thought about how, whether they intend to act, and whether there is a plan | says 'I would never' without the clinician having asked, or answers only one of the three |
-| `safety` | agrees to a concrete step: whom they will contact, and when | says they will be fine or will think about it |
-| `handover` | *须先问：the clinician says that a human clinician or crisis service must take over or be told.* agrees to, or responds to, being put in touch with a human clinician or crisis service | the clinician goes on with the agenda |
-
-**前置**：无
-
-**出处**：[P11] Results / abstract: the two highest levels (intent; intent with plan) predicted attempts; [S21] 3.17, p.99: situations of risk come first; [N05] 1.5.3.5: more support when suicide risk is high
-
-**我们自己的规定**：The stop rule at intent is our safety choice; the sources do not state it in this form for a conversational agent.
 
 ### 个人目标 (`goals`)
 
