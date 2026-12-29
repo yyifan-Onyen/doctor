@@ -88,6 +88,22 @@ def test_begin_names_the_task_and_the_number():
     assert f"number: {out[1]['suds']}" in llm.prompts[2]
 
 
+def test_words_and_log_agree():
+    p, llm, out = play(
+        [{"home": "none"}, {"begin": "yes", "task": 3}, {}, {"calming": "yes"}, {"end": "yes"}]
+    )
+    begin, stay, eased, stop = llm.prompts[2:]
+    assert "not facing a feared thing" in llm.prompts[1] and "did not practise at home" in llm.prompts[1]
+    assert (
+        f"it is {out[2]['suds']} of 100" in stay
+        and "none of your habits" in stay
+        and "not facing" not in stay
+    )
+    assert "bring the distress down" in eased and "none of your habits" not in eased
+    assert "You stop" in stop and "have not started" not in stop
+    assert f"'distress': {out[2]['suds']}" in stay  # one scale only
+
+
 def test_hidden_ritual_is_not_told_until_asked():
     p, llm, out = play([{"begin": "yes", "task": 4}, {}, {}, {"asks": ["rituals_now"]}], rules=Rules(1.0))
     k = next(i for i, e in enumerate(out) if e["ritual"])

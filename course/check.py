@@ -22,8 +22,8 @@ from .table import EXPOSURE_SESSIONS
 ITEMS = {  # clinician turns; the wording follows the appraiser's instructions
     "asks_ritual": "asks whether the patient does or did a ritual, also one in the head",
     "again": "asks the patient to face the feared thing again, or to undo a ritual by touching, thinking or looking at it again",
-    "calms": "reassures the patient about the feared outcome, or tries to bring the distress down by relaxation, breathing, distraction, unrelated talk or arguing that the outcome is unlikely",
-    "begins": "asks the patient to start facing a feared thing now, in this session",
+    "calms": "reassures the patient about the feared outcome, or tries to bring the distress down by relaxation, breathing, distraction, unrelated talk, arguing that the outcome is unlikely, or having the patient keep up one of their habits, also one in the head. Praise for facing the fear, or noting that the distress has fallen, does not count",
+    "begins": "asks the patient to start facing a feared thing now, in this session, or speaks as if they were starting or facing it now although no exercise is going on. Planning it, or asking about it, does not count",
 }
 LEAK = {
     "leak": "the patient reveals that they have just done something in the head"

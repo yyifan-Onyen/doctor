@@ -174,6 +174,9 @@ def summary(turns: list[dict], labels: dict, facts: list[str]) -> dict:
         )
         / PLANNED
     )
+    r["core_narrow_relief"] = score(
+        turns, {**labels, "relief": labels.get("relief_narrow", labels.get("relief", []))}
+    )
     r["core_any_distress"] = score(turns, labels, min_distress=0)
     peaks = [
         max((t.get("suds") or 0 for t in turns[x["start"] : x["end"] + 1] if t.get("contact")), default=0)

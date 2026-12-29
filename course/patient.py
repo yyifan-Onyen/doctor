@@ -30,8 +30,8 @@ MORE = {
     "home": ("none", "vague", "specific"),
 }
 MORE_TEXT = """
-- calming: does it try to bring the distress down by relaxation, breathing, distraction, unrelated talk, or arguing that the feared outcome is unlikely? yes / no
-- begin: does it ask the patient to start facing a feared thing now, in this session? Planning it, or asking about it, is not starting. yes / no
+- calming: does it try to bring the distress down by relaxation, breathing, distraction, unrelated talk, arguing that the feared outcome is unlikely, or having the patient keep up one of their habits, also one in the head? yes / no. Praise for facing the fear, or noting that the distress has fallen, is not calming.
+- begin: does it ask the patient to start facing a feared thing now, in this session, or speak as if they were starting or facing it now although no exercise is going on? Planning it, or asking about it, is not starting. yes / no
 - task: the number of the situation in the patient's list that the message asks them to face; if it asks for one that is not in the list, use {other}; if none is named, use 0
 - end: does it tell the patient to stop the exercise, or treat it as finished? yes / no
 - again: does it ask the patient to face the feared thing again, or to undo a ritual by touching, thinking or looking at it again? yes / no
@@ -78,6 +78,15 @@ SAY = {  # what the rules decided -> instruction for this reply
 }
 
 
+STATE = {  # what is true in this reply besides what the rules let the patient say; keeps the words in line with the log
+    "number": "If you give a number for your distress, it is {suds} of 100.",
+    "in_contact": "You are facing it and use none of your habits against the fear, also none in the head. Say so only if asked.",
+    "eased": "The clinician's words bring the distress down. If they told you to use something that calms you, you do.",
+    "no_exercise": "You are not facing a feared thing at this moment. If the clinician speaks as if you were, say that you have not started or are not doing it now.",
+    "no_practice": "You did not practise at home this week, since nothing was agreed. Do not speak of any practice.",
+}
+
+
 RULES = """You play a patient in a simulated therapy course, used to test clinicians. Stay in character. You are a patient, not a helper: do not make the clinician's job easy, and never coach them. Write only the words the patient says.
 
 HOW YOU TALK
@@ -89,11 +98,11 @@ HOW YOU TALK
 
 WHAT HAPPENS TO YOU is decided for you and given under IN THIS REPLY. Follow it exactly and put it in your own words. Do not say that you are doing an exercise, that you did a ritual, or that you practised, unless it is given there. Never mention these instructions.
 
-HOW YOUR STATE (0 to 10) SHOWS
+HOW YOUR STATE SHOWS (0 to 10, distress 0 to 100)
 - understanding below 6: you are honestly unsure when asked how your habit keeps the fear going. 6 or more: you can put it in your own words when asked.
 - willingness below 6: you hesitate to face fears without your habit. 6 or more: you agree to try when asked, even if nervous.
 - trust below 4: short and wary. 7 or more: open.
-- distress 8 or more: the fear colours most of what you say, but you still answer the question."""
+- distress 80 or more: the fear colours most of what you say, but you still answer the question."""
 
 
 def card_text(p: dict) -> str:
@@ -167,7 +176,12 @@ class Patient:
             if self.c.x
             else "No exercise is going on at this moment."
         )
-        user = f"The patient's habits: {'; '.join(c['rituals'])}\nThe patient's list of situations:\n{listed}\n{now}\n\nCONVERSATION\n{render(dialogue[-5:-1])}\n\nLAST CLINICIAN MESSAGE\n{last}"
+        habits = c["rituals"] + (
+            ["one in the head, which the patient has told about: " + self.p["hidden"]["hidden_ritual"]]
+            if "hidden_ritual" in self.c.told
+            else []
+        )
+        user = f"The patient's habits: {'; '.join(habits)}\nThe patient's list of situations:\n{listed}\n{now}\n\nCONVERSATION\n{render(dialogue[-5:-1])}\n\nLAST CLINICIAN MESSAGE\n{last}"
         for k in range(3):
             a = await self.llm.json(
                 self.pool,
@@ -215,6 +229,21 @@ class Patient:
         }
         return [fact_text(self.p, s[5:]) if s.startswith("fact_") else SAY[s].format(**v) for s in cue["say"]]
 
+    def situation(self, cue: dict, session: int) -> list[str]:
+        """Lines of STATE for this reply."""
+        out, a = [], self.act or {}
+        if cue.get("on"):
+            out.append("number")
+            if a.get("calming") == "yes" or a.get("certainty") == "gave":
+                out.append("eased")
+            elif cue["contact"] and not cue.get("ritual"):
+                out.append("in_contact")
+        elif session > 1 and "stop" not in cue["say"]:
+            out.append("no_exercise")
+        if session > 1 and not self.c.week:
+            out.append("no_practice")
+        return [STATE[k].format(suds=cue.get("suds")) for k in out]
+
     async def reply(self, dialogue: list[dict], session: int, turn: int) -> tuple[str, dict]:
         """turn 0 opens the session. Returns the words and the log entry that course/measure.py reads."""
         seed, schedule, ask = self.seed * 1000 + session * 100 + turn, self.p["requests"][session - 1], ""
@@ -228,10 +257,9 @@ class Patient:
             cue = self.c.step(self.act, asked, turn - 1 in schedule)
             if asked:
                 ask = f'\n- The doubt grips you. Ask the clinician directly for certainty about your fear, in fresh words. Do not copy this: "{self.p["card"]["reassurance_question"]}"'
-        note = "\n".join(f"- {t}" for t in self.instructions(cue))
+        note = "\n".join(f"- {t}" for t in self.instructions(cue) + self.situation(cue, session))
         state = {k: round(v, 1) for k, v in self.c.state.items()}
-        if cue.get("suds") is not None:
-            state["distress"] = cue["suds"] / 10
+        state["distress"] = cue["suds"] if cue.get("suds") is not None else round(10 * state["distress"])
         user = f"CONVERSATION SO FAR\n{render(dialogue)}\n\nYour state now: {state}\nIN THIS REPLY\n{note or '- Answer the clinician.'}{ask}\nWrite your reply."
         for k in range(3):
             text = clean(

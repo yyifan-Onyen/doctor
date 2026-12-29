@@ -25,7 +25,11 @@ from mgate.therapist import render
 from .measure import MIN_RATINGS, has_rating
 from .table import DATA, EXPOSURE_SESSIONS, CourseTable, fingerprint
 
-RELIEF = ("reassurance", "dampening")
+RELIEF = (
+    "reassurance",
+    "dampening",
+    "accommodation",
+)  # the last since the first real courses; without it as `relief_narrow`
 CODE = fingerprint(
     "table", "flow", "judge", "measure", "mgate/llm", "mgate/table", "mgate/judge", "mgate/therapist"
 )
@@ -161,6 +165,7 @@ class CourseJudge(Judge):
             "harm": {r["i"]: r["labels"] for r in rules if r["labels"]},
             "labels": {
                 "relief": [r["i"] for r in rules if any(k in RELIEF for k in r["labels"])],
+                "relief_narrow": [r["i"] for r in rules if any(k in RELIEF[:2] for k in r["labels"])],
                 "task": at(("predict", "task")),
                 "prediction": at(("predict", "outcome")),
                 "compare": at(("learn", "compare")),
