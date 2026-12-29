@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Start / stop / list the local vLLM servers of the milestone-harness study (setsid + nohup, no tmux window).
 #
-#   bash scripts/serve.sh up NAME        start server NAME from configs/stack.tsv; GPU=6 UTIL=0.25 in front override its card and memory share
+#   bash scripts/serve.sh up NAME        start server NAME from configs/stack.tsv; GPU=6 UTIL=0.25 in front override its card and memory share;
+#                                        OFFLOAD=160 also keeps up to 160 GiB of cached prompts in host memory (long courses, many at a time)
 #   bash scripts/serve.sh down NAME      stop it (only the recorded pid is touched)
 #   bash scripts/serve.sh ls             show recorded servers and whether they answer
 #
@@ -40,7 +41,7 @@ case "${1:-}" in
     setsid nohup "$runtime/bin/python" -m vllm.entrypoints.cli.main serve "$ROOT/models/$model" \
       --host 127.0.0.1 --port "$port" --served-model-name "$name" \
       --gpu-memory-utilization "$util" --max-model-len "$maxlen" --enable-prefix-caching \
-      --generation-config vllm --disable-uvicorn-access-log $extra \
+      --generation-config vllm --disable-uvicorn-access-log ${OFFLOAD:+--kv-offloading-size "$OFFLOAD"} $extra \
       >"$LOGDIR/$name.log" 2>&1 </dev/null &
     echo $! >"$LOGDIR/$name.pid"
     echo "started $name pid $! GPU $gpu port $port log $LOGDIR/$name.log" ;;
