@@ -15,7 +15,7 @@
 In each turn, the program updates a record of what the patient has shown, derives from it one next step, and gives this step to the model as a private note.
 The model reads the protocol, the current session, and in place of the earlier sessions the words of the patient that the gate has confirmed.
 It then writes the reply freely, so the model decides how something is said and the program what is due.
-We keep older transcripts out of the prompt because of what we saw in development, where Qwen3-8B copied one of its earlier turns eight times in a row and overlooked the note.
+We keep older transcripts out of the prompt because of what we saw in development, where Qwen3-8B wrote the same sentence eight times in one session and overlooked the note.
 Section~\ref{sec:ablation} measures the effect of this choice.
 Figure~\ref{fig:method} shows the three parts of the program, and Appendix~\ref{app:details} gives the settings.
 
@@ -57,7 +57,7 @@ a=\begin{cases}
 \end{cases}
 \label{eq:loop}
 \end{equation}
-where $n$ is the number of turns since rituals were last asked about $c$ the number of turns in contact, and a fall is $d_{k-1}-d_k$, which leads to a question unless one was asked in the turn before.
+where $n$ is the number of turns since rituals were last asked about, $c$ the number of turns in contact, and a fall is $d_{k-1}-d_k$, which leads to a question unless one was asked in the turn before.
 \textit{Ask} is a direct question about anything that lowers the distress, including something in the head, and \textit{repair} brings the patient back to the feared situation without blame.
 \textit{Stay} requests a new rating and rules out comfort and distraction.
 Time remains until four turns are left in the session, or until the distress has stayed at 20 or below for two ratings, and rituals are asked about at least once before contact ends.
@@ -72,6 +72,7 @@ It keeps track of the state, points out a fall in the ratings, and repeats the s
 \label{sec:situations}
 
 Three kinds of interruption are detected in each message of the patient and answered before the course goes on.
+A detected interruption is checked in the same way as a quote, by a choice between it and its near miss in both orders, since a patient who only describes a doubt should not hear that the therapist refuses to settle it.
 When the patient asks for certainty, the therapist gives no promise and helps them to stay with the doubt, and an ongoing exposure continues.
 When the patient refuses a task, the therapist asks for the reason, encourages once and looks for a smaller step.
 After a second refusal in a session no further task is offered and the therapist asks about the worry behind it, because a chain of ever smaller tasks costs the patient's willingness.
