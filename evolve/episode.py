@@ -153,12 +153,17 @@ async def run(
 
 async def main(a):
     llm, gate = LLM(), asyncio.Semaphore(a.active)
+    lo, hi = map(int, a.patients.split("-"))
     todo = starts(a.start, a.split, tuple(a.systems.split(",")))
+    todo = [s for s in todo if lo <= int(s["persona"]["id"][-3:]) <= hi]
     (RUNS / a.run).mkdir(parents=True, exist_ok=True)
     print(len(todo), "starts of", len({s["persona"]["id"] for s in todo}), "patients", flush=True)
+    arms = {x: ARMS[x] for x in a.arms.split(",") if x}
+    if a.harness:  # the end of a search, checked on patients it never saw
+        arms["found"] = Harness(**json.loads(Path(a.harness).read_text()))
     await asyncio.gather(
-        *(run(llm, RUNS / a.run / f"{a.pool}-{x}-s{a.seed}.jsonl", todo, ARMS[x], a.pool, [int(k) for k in a.lucks.split(",")], a.seed, gate)
-          for x in a.arms.split(","))
+        *(run(llm, RUNS / a.run / f"{a.pool}-{x}-s{a.seed}.jsonl", todo, h, a.pool, [int(k) for k in a.lucks.split(",")], a.seed, gate)
+          for x, h in arms.items())
     )  # fmt: skip
 
 
@@ -166,6 +171,8 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--run", required=True)
     p.add_argument("--arms", required=True)
+    p.add_argument("--harness", help="harness.json of a finished search, run as the arm `found`")
+    p.add_argument("--patients", default="000-999", help="first and last number, both included")
     p.add_argument("--pool", default="qwen4b")
     p.add_argument("--start", required=True, help="folder `live` of a run of course.play")
     p.add_argument("--split", default="tune")
