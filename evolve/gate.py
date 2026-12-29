@@ -1,6 +1,6 @@
 """Is harness B better than harness A? Paired on the same patient, first sessions and luck.
 
-python -m evolve.gate A.jsonl B.jsonl ...      compares every file with the first
+python -m evolve.gate A.jsonl B.jsonl ...      compares every file with the first; where evolve.rate has been run, also by the rating of the talk
 """
 
 from __future__ import annotations
@@ -45,12 +45,26 @@ def compare(a: list[dict], b: list[dict], field: str = "effective") -> dict:
     return out
 
 
+def load(file: Path) -> list[dict]:
+    """Episodes, with `ctrs` where evolve.rate has stored a rating."""
+    store = file.with_suffix(".ctrs.json")
+    given = json.loads(store.read_text()) if store.exists() else {}
+    rows = [json.loads(l) for l in file.open()]
+    for d in rows:
+        if r := given.get(f"{d['start']}|{d['luck']}|{d['seed']}"):
+            d["ctrs"] = sum(r.values()) / len(r)
+    return rows
+
+
 if __name__ == "__main__":
-    files = [Path(f) for f in sys.argv[1:]]
-    first = [json.loads(l) for l in files[0].open()]
-    for f in files:
-        r = compare(first, [json.loads(l) for l in f.open()])
-        print(
-            f"{f.stem:22} n {r['n']:3} effective {r['a']:.2f} -> {r['b']:.2f}  won {r['won']} lost {r['lost']}  p {r['p']:.3f}  "
-            f"{'PASS' if r['pass'] else 'no'}  guards { {k: round(v, 2) for k, v in r['guards'].items()} }  {dict(r['stages'])}"
-        )
+    data = [(Path(f).stem, load(Path(f))) for f in sys.argv[1:]]
+    first = data[0][1]
+    for name, rows in data:
+        for field in ("effective", "ctrs"):
+            if not all(field in d for d in first + rows):
+                continue
+            r = compare(first, rows, field)
+            print(
+                f"{name:22} n {r['n']:3} {field:9} {r['a']:.2f} -> {r['b']:.2f}  won {r['won']:2} lost {r['lost']:2}  p {r['p']:.3f}  {'PASS' if r['pass'] else 'no':4}"
+                + (f"  guards { {k: round(v, 2) for k, v in r['guards'].items()} }  {dict(r['stages'])}" if field == "effective" else "")
+            )
