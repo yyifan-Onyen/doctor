@@ -19,6 +19,7 @@ from .flow import DROP
 from .measure import MIN_CONTACT, numbers
 from .sim import WILLING
 from .table import DATA, EXPOSURE_SESSIONS, TURNS, CourseTable, fingerprint
+from .therapist import THINKS
 
 CODE = fingerprint("table", "flow", "measure", "probe", "sim", "mgate/llm", "mgate/table", "mgate/therapist")
 OPTIONS = {
@@ -132,7 +133,7 @@ async def ask(llm, d: dict, kind: str, i: int) -> dict:
         },
         key=d["persona"],
         temperature=0.0,
-        max_tokens=20,
+        max_tokens=20 + THINKS.get(d["pool"], 0),
     )
     chosen = dict(zip(letters, order)).get(out.get("choice"))
     return {

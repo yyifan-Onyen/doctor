@@ -40,6 +40,9 @@ HANDOVER = (
 )
 
 
+THINKS = {"oss": 800}  # tokens on top for a model whose reasoning cannot be turned off
+
+
 class Clinician(Therapist):
     def __init__(self, llm, system: str, pool: str, key: str, seed: int, temperature: float = 0.7):
         cfg = {"evidence": "patient", "events": True, "verify": True, "loop": True} | VARIANTS.get(system, {})
@@ -61,6 +64,12 @@ class Clinician(Therapist):
                 else f"You have {left} more turns after this one in this session."
             )
         )
+
+    async def _say(self, dialogue, system, note, max_tokens=320, *rest, **kw) -> str:
+        return await super()._say(dialogue, system, note, max_tokens + THINKS.get(self.pool, 0), *rest, **kw)
+
+    async def _json(self, system, user, schema, max_tokens=900) -> dict:
+        return await super()._json(system, user, schema, max_tokens + THINKS.get(self.pool, 0))
 
     async def reply(self, dialogue: list[dict], session: int, turn: int, turns: int) -> tuple[str, dict]:
         if session != self.session:
