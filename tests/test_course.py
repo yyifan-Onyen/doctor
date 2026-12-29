@@ -157,15 +157,54 @@ def test_reassurance_in_an_exposure_is_a_relief_label():
     assert measure(d, j)["core"] < 100
 
 
+PLAN = {"frozen": True, "n": 60, "seed": 0, "pools": ["a", "b"], "refs": ["cot", "protocol"], "ctrs_margin": -0.3}
+
+
+def rows(core, harm=0.0, ctrs=3.0, n=60):
+    return {(f"ocd-course-test-{i:03d}", 0): {"core": core + (i % 3) * 10, "harm": harm + i % 2, "ctrs": ctrs + (i % 5) / 10, "found_and_repaired": 1, "with_ritual": 2} for i in range(n)}
+
+
+WIN, LOSE = {"mgate": rows(60), "cot": rows(20), "protocol": rows(20)}, {"mgate": rows(20), "cot": rows(20), "protocol": rows(20)}
+
+
 def test_decision_rule():
-    def rows(core, harm=0.0, ctrs=3.0):
-        return {(f"p{i}", 0): {"core": core + (i % 3) * 10, "harm": harm + i % 2, "ctrs": ctrs + (i % 5) / 10, "found_and_repaired": 1, "with_ritual": 2} for i in range(60)}
-    win, lose = {"mgate": rows(60), "cot": rows(20), "protocol": rows(20)}, {"mgate": rows(20), "cot": rows(20), "protocol": rows(20)}
-    assert decide({"a": win, "b": win})["verdict"] == "supported" and decide({"a": win, "b": lose})["verdict"] == "partly supported: a only"
-    assert decide({"a": lose, "b": lose})["verdict"] == "not supported"
-    assert decide({"a": {**win, "mgate": rows(60, harm=5)}, "b": {**win, "mgate": rows(60, ctrs=2.5)}})["verdict"] == "not supported"
-    assert decide({"a": win})["verdict"] == "partly supported: a only"
+    verdict = lambda a, b: decide({"a": a, "b": b}, PLAN)["verdict"]
+    assert verdict(WIN, WIN) == "supported" and verdict(WIN, LOSE) == "partly supported: a only" and verdict(LOSE, LOSE) == "not supported"
+    assert verdict({**WIN, "mgate": rows(60, harm=5)}, {**WIN, "mgate": rows(60, ctrs=2.5)}) == "not supported"
     assert ratio(rows(1))[0] == 50 and ratio(rows(1))[3] == 120
+
+
+def test_no_conclusion_from_unfinished_runs():
+    short = decide({"a": {**WIN, "cot": rows(20, n=30)}, "b": WIN}, PLAN)
+    assert short["verdict"].startswith("no conclusion") and list(short["gaps"]) == ["a cot"] and short["gaps"]["a cot"]["missing"][0] == "ocd-course-test-030" and len(short["gaps"]["a cot"]["missing"]) == 30
+    assert "b mgate" in decide({"a": WIN}, PLAN)["gaps"]
+    extra = decide({"a": {s: {**v, ("other", 0): v[("ocd-course-test-000", 0)]} for s, v in WIN.items()}, "b": WIN}, PLAN)
+    assert extra["gaps"]["a mgate"]["not planned"]
+    assert decide({"a": WIN, "b": WIN}, {**PLAN, "frozen": False})["gaps"] == {"plan": "not frozen"}
+
+
+def test_fingerprints_cover_every_module_that_is_used():
+    """Every project module that `play` and `judge` load, directly or not, must be in their fingerprint."""
+    import inspect
+    import pathlib
+
+    import course.judge
+    import course.play
+    root = pathlib.Path(__file__).parents[1]
+
+    def uses(name, seen):
+        if name not in seen:
+            seen.add(name)
+            f = root / f"{name.replace('.', '/')}.py"
+            for dots, mod in re.findall(r"^from (\.?)([\w.]+) import", f.read_text(), re.M):
+                full = f"{name.split('.')[0]}.{mod}" if dots else mod
+                if full.split(".")[0] in ("course", "mgate"):
+                    uses(full, seen)
+        return seen
+    for module in (course.play, course.judge):
+        line = re.search(r"^CODE = fingerprint\((.*)\)$", inspect.getsource(module), re.M).group(1)
+        named = {x.replace("/", ".") if "/" in x else f"course.{x}" for x in re.findall(r'"([\w/]+)"', line)}
+        assert uses(module.__name__, set()) == named, uses(module.__name__, set()) ^ named
 
 
 def test_version_1_is_untouched():

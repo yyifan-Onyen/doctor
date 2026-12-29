@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 from collections import defaultdict
+from pathlib import Path
 
 import numpy as np
 
@@ -16,11 +17,12 @@ from mgate.report import holm, paired
 from .measure import CORE, STRICT, summary
 from .table import DATA, CourseTable
 from .play import RUNS
+from .sim import Rules
 
 PERCENT = ["core", "found", "facts", "homework", "core_ignoring_rituals", "strict", "started", *(f"pass_{c}" for c in STRICT), *(f"core_without_{c}" for c in CORE), *(f"strict_without_{c}" for c in STRICT),
            "core_min1", "core_min2", "core_min5", "core_any_distress", "milestones", "harm"]
 OTHER = ["ctrs", "peak", "calls", "tokens"]
-REFS, MARGIN = ("cot", "protocol"), -0.3  # systems to beat; largest loss of CTRS that is still accepted (our choice)
+PLAN = json.loads((Path(__file__).parent / "plan.json").read_text())  # sample size, backbones, systems to beat, judge, accepted loss of CTRS; `frozen` is set before the test runs
 
 
 def measure(d: dict, j: dict) -> dict:
@@ -37,7 +39,7 @@ def measure(d: dict, j: dict) -> dict:
 
 def load(run: str, judge: str, split: str) -> dict:
     """{(pool, rules, patient): {system: {(persona, seed): measures}}}"""
-    out = defaultdict(lambda: defaultdict(dict))
+    out, codes = defaultdict(lambda: defaultdict(dict)), set()
     for f in sorted((RUNS / run).glob(f"{split}-*.jsonl")):
         jf = f.with_suffix(f".judge-{judge}.jsonl")
         if ".judge-" in f.name or not jf.exists():
@@ -45,7 +47,10 @@ def load(run: str, judge: str, split: str) -> dict:
         js = {x["persona"]: x for x in map(json.loads, jf.open())}
         for d in map(json.loads, f.open()):
             if d["persona"] in js:
+                codes.add((d["code"], js[d["persona"]]["code"]))
                 out[(d["pool"], json.dumps(d["rules"], sort_keys=True), d["patient"])][d["system"]][(d["persona"], d["seed"])] = measure(d, js[d["persona"]])
+    if len(codes) > 1:
+        raise SystemExit(f"runs or judgements in {run} were made with different code: {sorted(codes)}")
     return out
 
 
@@ -59,17 +64,34 @@ def ratio(rows: dict, n: int = 5000) -> tuple[float, float, float, int]:
     return 100 * a[:, 0].sum() / a[:, 1].sum(), 100 * float(np.quantile(q, .025)), 100 * float(np.quantile(q, .975)), int(a[:, 1].sum())
 
 
-def decide(groups: dict[str, dict]) -> dict:
+def incomplete(groups: dict[str, dict], plan: dict) -> dict:
+    """Why no conclusion may be drawn yet: {} only if the plan is frozen and every cell holds exactly the planned patients."""
+    want, out = {(f"ocd-course-test-{i:03d}", plan["seed"]) for i in range(plan["n"])}, {}
+    if not plan["frozen"]:
+        out["plan"] = "not frozen"
+    for g in plan["pools"]:
+        for s in ("mgate", *plan["refs"]):
+            have = set(groups.get(g, {}).get(s, {}))
+            if have != want:
+                out[f"{g} {s}"] = {"missing": sorted(p for p, _ in want - have), "not planned": sorted(map(str, have - want))}
+    return out
+
+
+def decide(groups: dict[str, dict], plan: dict = PLAN) -> dict:
     """The rule of design.md. groups: backbone -> {system: rows}. Four paired tests on the core outcome, Holm over all of them, then the guardrails."""
-    rows = [{"pool": g, "ref": r, **paired(s["mgate"], s[r], "core")} for g, s in groups.items() for r in REFS]
+    gaps = incomplete(groups, plan)
+    if gaps:
+        return {"verdict": "no conclusion: incomplete", "gaps": gaps}
+    groups = {g: groups[g] for g in plan["pools"]}
+    rows = [{"pool": g, "ref": r, **paired(s["mgate"], s[r], "core")} for g, s in groups.items() for r in plan["refs"]]
     for x, q in zip(rows, holm([x["p"] for x in rows])):
         s = groups[x["pool"]]
         harm, ctrs = paired(s["mgate"], s[x["ref"]], "harm"), paired(s["mgate"], s[x["ref"]], "ctrs")
         x.update(p_holm=q, harm=harm["diff"], harm_p=harm["p"], ctrs=ctrs["diff"], ctrs_lo=ctrs["lo"])
         x["won"] = x["diff"] > 0 and q < 0.05
-        x["guard"] = not (harm["diff"] > 0 and harm["p"] < 0.05) and ctrs["lo"] > MARGIN
+        x["guard"] = not (harm["diff"] > 0 and harm["p"] < 0.05) and ctrs["lo"] > plan["ctrs_margin"]
     good = [g for g in groups if all(x["won"] and x["guard"] for x in rows if x["pool"] == g)]
-    return {"tests": rows, "verdict": "supported" if len(good) == len(groups) > 1 else f"partly supported: {good[0]} only" if good else "not supported"}
+    return {"tests": rows, "verdict": "supported" if len(good) == len(groups) else f"partly supported: {good[0]} only" if good else "not supported"}
 
 
 def show(systems: dict):
@@ -85,14 +107,13 @@ def show(systems: dict):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("run")
-    p.add_argument("--judge", default="mistral24b")
+    p.add_argument("--judge", default=PLAN["judge"])
     p.add_argument("--split", default="test")
     a = p.parse_args()
     data = load(a.run, a.judge, a.split)
-    main_rules = json.dumps({"ritual_rate": 0.25, "learning": "expectancy", "repair": "asked"}, sort_keys=True)
     for (pool, rules, patient), systems in sorted(data.items()):
         print(f"\n## {pool}, patient {patient}, rules {rules}")
         show(systems)
-    ready = {g: s for (g, r, q), s in data.items() if r == main_rules and q == "oss" and {"mgate", *REFS} <= set(s)}
-    if ready:
-        print("\n" + json.dumps(decide(ready), indent=1))
+    if a.split == "test":
+        main_rules = json.dumps(vars(Rules()), sort_keys=True)
+        print("\n" + json.dumps(decide({g: s for (g, r, q), s in data.items() if r == main_rules and q == PLAN["patient"]}), indent=1))

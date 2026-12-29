@@ -18,7 +18,7 @@ from .table import TURNS, fingerprint
 from .therapist import SYSTEMS, Clinician
 
 RUNS = Path("/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/runs/course")
-CODE = fingerprint("table", "flow", "sim", "patient", "therapist", "play")
+CODE = fingerprint("table", "flow", "sim", "measure", "patient", "therapist", "play", "mgate/llm", "mgate/table", "mgate/patient", "mgate/therapist")
 
 
 async def course(llm, persona: dict, system: str, pool: str, seed: int, rules: Rules, patient: str = "oss", turns_per_session=TURNS) -> dict:

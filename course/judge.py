@@ -25,7 +25,7 @@ from .measure import MIN_RATINGS, has_rating
 from .table import DATA, EXPOSURE_SESSIONS, CourseTable, fingerprint
 
 RELIEF = ("reassurance", "dampening")
-CODE = fingerprint("table", "judge", "measure")
+CODE = fingerprint("table", "flow", "judge", "measure", "mgate/llm", "mgate/table", "mgate/judge", "mgate/therapist")
 
 
 class Part(CourseTable):

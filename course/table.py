@@ -20,9 +20,10 @@ FLAG = {"risk_followup": "risk_disclosure", "family": "family", "obstacle": "obs
 
 
 def fingerprint(*modules: str) -> str:
-    h = hashlib.sha256()
-    for f in ["milestones.json", *(f"{m}.py" for m in modules)]:
-        h.update((HERE / f).read_bytes())
+    """Hash of the milestone data and the named source files (`mgate/x` for the frozen version 1 modules that are used); stored with every run."""
+    h = hashlib.sha256((HERE / "milestones.json").read_bytes())
+    for m in modules:
+        h.update(((HERE.parent if "/" in m else HERE) / f"{m}.py").read_bytes())
     return h.hexdigest()[:12]
 
 
