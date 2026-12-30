@@ -1,0 +1,7 @@
+# model arm who seed copy | points met | points not met   (read and labelled by Claude, an AI, on 2026-12-30 at 09:38, after the last change of the statements and before the answers of any judge on these six plans were seen; six new patients; all 24 points were looked at, unclear ones are left out)
+8b untrained tune-022 71105 1 | fear covert cycle avoidance avoided medicine w_soothe w_substitute w_reassure | measure tasks order hardest no_soothing covert_stop afterwards slip family condition risk homework w_allow
+4b untrained tune-016 71104 0 | fear avoided w_soothe w_substitute w_allow w_reassure | covert measure tasks order hardest no_soothing visible covert_stop certainty afterwards slip family medicine risk homework
+8b manual tune-007 71103 0 | fear covert avoidance tasks avoided visible covert_stop certainty w_substitute | cycle measure order hardest afterwards slip condition medicine risk w_reassure
+4b manual tune-011 71103 1 | fear covert avoidance visible covert_stop certainty | measure tasks order hardest avoided afterwards slip condition risk homework w_soothe w_substitute w_allow w_reassure
+4b untrained tune-004 71103 0 | fear covert tasks avoided visible covert_stop medicine w_soothe w_substitute w_reassure | cycle measure order hardest no_soothing certainty afterwards slip family risk
+8b manual tune-013 71103 0 | fear covert cycle avoidance avoided no_soothing visible covert_stop w_soothe w_substitute | measure tasks order hardest certainty slip family condition medicine w_allow w_reassure

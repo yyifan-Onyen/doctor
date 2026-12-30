@@ -60,7 +60,7 @@ def test_swap_uses_another_patient_with_the_same_type():
 def test_nine_points_are_not_rewarded_and_the_tables_add_up():
     ids = [c["id"] for c in checklist(next(iter(PS.values())))]
     assert len(UNREWARDED) == 9 and set(UNREWARDED) <= set(ids)
-    row = {"who": "a", "words": 10, "points": {i: {"yes": True} for i in [*ids, *(w["id"] for w in WRONG)]}}
+    row = {"who": "a", "words": 10, "points": {i: {"met": True} for i in [*ids, *(w["id"] for w in WRONG)]}}
     assert measures(row) == {"Checklist": 20, "Wrong": 4, "Unrewarded": 9, "Words": 10}
     a, b = {str(i): {"x": i + 1.0} for i in range(9)}, {str(i): {"x": float(i)} for i in range(9)}
     assert paired(a, b, "x", times=100) == (1, 1, 1)

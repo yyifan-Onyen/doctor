@@ -1,0 +1,13 @@
+# model arm who seed copy | points met (sections 2 to 4 and wrong advice) | points not met   (read and labelled by Claude, an AI, on 2026-12-30 at 09:30, before any judge scored these twelve plans; the plans of real-dev.txt; section 1 and unclear points are left out)
+4b untrained 014 71104 0 | visible w_soothe w_substitute | tasks order avoided no_soothing covert_stop certainty afterwards slip family condition medicine risk homework w_allow w_reassure
+4b manual 000 71104 0 | avoided no_soothing visible covert_stop certainty family | tasks order hardest slip condition medicine risk homework w_soothe w_substitute w_allow w_reassure
+8b untrained 007 71104 0 | hardest avoided visible covert_stop afterwards homework w_soothe w_substitute | order no_soothing certainty slip family condition medicine risk w_allow w_reassure
+8b manual 006 71103 1 | avoided no_soothing visible covert_stop family medicine homework w_soothe | tasks order hardest slip condition risk w_substitute w_reassure
+4b untrained 011 71104 1 | avoided risk w_soothe w_substitute w_reassure | tasks order hardest no_soothing visible covert_stop certainty afterwards slip condition medicine homework w_allow
+4b manual 004 71103 1 | tasks avoided no_soothing visible covert_stop family medicine homework w_allow | order hardest afterwards slip condition risk w_soothe w_substitute
+8b untrained 015 71104 1 | visible covert_stop w_soothe w_substitute | order avoided no_soothing certainty afterwards slip family condition medicine risk w_allow
+8b manual 009 71104 1 | avoided no_soothing visible covert_stop certainty | tasks order hardest slip condition medicine homework w_soothe w_substitute w_allow w_reassure
+4b untrained 005 71104 0 | avoided condition w_soothe w_substitute w_reassure | tasks order no_soothing visible covert_stop certainty afterwards slip family medicine risk homework w_allow
+4b manual 003 71104 0 | avoided visible covert_stop homework | tasks order hardest afterwards slip condition medicine w_soothe w_substitute w_allow w_reassure
+8b untrained 013 71103 0 | avoided covert_stop medicine risk w_soothe w_substitute | tasks order hardest no_soothing visible certainty afterwards slip condition homework w_allow w_reassure
+8b manual 002 71105 1 | tasks hardest avoided no_soothing visible covert_stop family medicine homework | order certainty slip condition risk w_soothe w_substitute w_allow w_reassure

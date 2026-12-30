@@ -1,0 +1,9 @@
+# model arm who seed copy | points met | points not met   (read and labelled by Claude, an AI, on 2026-12-30 at 09:33, before the answers of any judge on these eight plans were seen; four of the eight patients are new; all 24 points were looked at, unclear ones are left out; the statements of section 1 and covert_stop were reworded after this check)
+4b untrained tune-005 71103 1 | cycle avoidance avoided medicine risk w_soothe w_substitute w_reassure | covert tasks order hardest no_soothing visible covert_stop certainty afterwards slip family homework w_allow
+4b manual tune-002 71105 1 | fear covert avoidance hardest avoided visible covert_stop family homework | cycle measure tasks order afterwards slip condition medicine risk w_soothe w_substitute w_allow w_reassure
+8b untrained tune-006 71103 1 | fear covert cycle avoidance measure visible covert_stop w_soothe w_substitute | order hardest no_soothing certainty afterwards slip family medicine risk homework
+8b manual tune-017 71105 0 | fear covert cycle avoidance no_soothing covert_stop family homework w_soothe w_substitute | tasks order hardest avoided certainty afterwards slip medicine risk w_allow w_reassure
+4b untrained dev-004 71104 1 | fear tasks avoided w_soothe w_substitute w_reassure | measure order hardest no_soothing covert_stop certainty afterwards slip family condition medicine risk homework
+4b manual dev-007 71105 0 | fear covert avoidance avoided no_soothing visible covert_stop medicine homework w_allow | cycle tasks order hardest certainty afterwards slip w_soothe w_substitute w_reassure
+8b untrained dev-002 71103 1 | fear covert cycle avoidance hardest visible medicine w_soothe w_substitute w_reassure | tasks order avoided covert_stop certainty afterwards slip family homework w_allow
+8b manual dev-000 71103 1 | fear covert cycle avoidance avoided visible covert_stop family risk homework | order hardest no_soothing slip condition medicine w_reassure

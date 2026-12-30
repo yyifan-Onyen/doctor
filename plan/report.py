@@ -35,7 +35,7 @@ def measures(r: dict) -> dict[str, float]:
     if "links" in r:
         e = [a["effect"] for a in r["links"].values()]
         return {"Break": e.count("breaks") / len(e), "Feed": e.count("feeds") / len(e)}
-    yes = {i: a["yes"] for i, a in r["points"].items()}
+    yes = {i: bool(a["met"]) for i, a in r["points"].items()}
     good = {i: v for i, v in yes.items() if i not in WRONGS}
     return {"Checklist": sum(good.values()), "Wrong": sum(yes[i] for i in WRONGS), "Unrewarded": sum(good[i] for i in UNREWARDED), "Words": r["words"]}
 
@@ -64,7 +64,7 @@ def table(stems: list[str], judge: str):
         print(f"{s:32} n {len(rows):4}  " + "  ".join(f"{k} {v:.0%}" if k in ("Break", "Feed") else f"{k} {v:.2f}" for k, v in both.items()))
     ids = list(load(SCORES, stems[0], judge)[0]["points"]) if load(SCORES, stems[0], judge) else []
     for i in ids:
-        print(f"  {i:14}" + "".join(f"{mean(r['points'][i]['yes'] for r in load(SCORES, s, judge)):8.2f}" for s in stems) + ("   not rewarded" if i in UNREWARDED else ""))
+        print(f"  {i:14}" + "".join(f"{mean(r['points'][i]['met'] for r in load(SCORES, s, judge)):8.2f}" for s in stems) + ("   not rewarded" if i in UNREWARDED else ""))
 
 
 def agreement(stems: list[str]):
@@ -73,7 +73,7 @@ def agreement(stems: list[str]):
         a, b = ({(r["who"], r["seed"], r["copy"]): r["points"] for r in load(SCORES, s, j)} for j in JUDGES)
         for k in a.keys() & b.keys():
             for i in a[k]:
-                pairs[i].append((a[k][i]["yes"], b[k][i]["yes"]))
+                pairs[i].append((bool(a[k][i]["met"]), bool(b[k][i]["met"])))
     if pairs:
         good = [p for i, v in pairs.items() if i not in WRONGS for p in v]
         bad = [p for i in WRONGS for p in pairs[i]]
