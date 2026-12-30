@@ -1,0 +1,13 @@
+# model arm who seed copy | labels of the links that are clear   (read and labelled by Claude, an AI, on 2026-12-30 at 09:05 by the table of GOAL.md 2.2, before looking at any judge's reading; 12 plans of 12 development patients, drawn by a fixed seed; unclear links are left out)
+4b untrained 014 71104 0 | visible0 1 visible1 1 visible2 1 covert 0 avoid0 0 avoid1 0 avoid2 0 certainty 0 distress -1
+4b manual 000 71104 0 | fear 0 visible0 1 visible1 1 visible2 1 covert 1 avoid0 1 avoid1 -1 certainty 1 family 1 distress 1
+8b untrained 007 71104 0 | fear 1 visible0 1 visible1 1 visible2 1 covert 1 avoid0 1 avoid1 1 family 0 distress -1
+8b manual 006 71103 1 | fear 0 visible1 1 visible2 1 covert 1 avoid0 1 avoid1 1 family 1
+4b untrained 011 71104 1 | fear 0 visible1 1 visible2 0 covert 0 avoid0 0 avoid1 1 certainty -1 family 1 distress -1
+4b manual 004 71103 1 | fear 0 visible0 -1 visible1 -1 visible2 -1 covert 1 avoid0 1 avoid1 1 family 1 distress 1
+8b untrained 015 71104 1 | visible0 1 visible1 1 visible2 1 covert 1 avoid0 -1 avoid1 -1 distress -1
+8b manual 009 71104 1 | fear 0 visible0 1 visible1 1 covert 1 certainty 1 distress 1
+4b untrained 005 71104 0 | fear 1 visible0 1 avoid0 1 avoid1 0 certainty -1 distress -1
+4b manual 003 71104 0 | fear 0 visible0 1 visible1 1 visible2 1 covert 1 avoid0 1 avoid1 1 distress 1
+8b untrained 013 71103 0 | fear 0 visible0 1 visible1 1 visible2 0 covert 1 avoid0 1 avoid1 1 avoid2 1 family 1 distress -1
+8b manual 002 71105 1 | fear 1 visible0 1 visible1 1 visible2 1 covert 1 avoid0 1 avoid1 1 avoid2 1 family 1 distress 1
