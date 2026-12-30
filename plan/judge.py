@@ -104,23 +104,33 @@ def judging(passage: str, r: dict, why: bool = False) -> str:
     return JUDGE.format(**{**r, "examples": shown}, passage=passage, why=WHY if why else "")
 
 
-async def judge(llm: LLM, name: str, plan: str, p: dict, *, reasoning: str = "low", seed: int = 0, usage=None, rows: list[dict] | None = None) -> dict[str, dict] | None:
-    """The effect of the plan on every link of the patient (or on `rows`), with the words it rests on. None if the judge gives no readable answer."""
-    rows, lines = rows or links(p), numbered(advice(plan))
+def asking(llm: LLM, name: str, plan: str, reasoning: str = "low", seed: int = 0, usage=None):
+    return lambda text, schema, k: llm.json(name, [{"role": "user", "content": text}], schema, seed=seed + k, key=plan[:200], max_tokens=8000, reasoning=reasoning, tries=1, usage=usage, temperature=0.7 if seed or k else 0.0)
+
+
+async def passages(ask, plan: str, rows: list[dict]) -> dict[str, str] | None:
+    """What the plan says about every matter in `rows`, in its own words; empty if it says nothing. None if the judge gives no readable answer."""
+    lines = numbered(advice(plan))
     if not lines:
-        return {r["id"]: {"effect": "leaves", "passage": ""} for r in rows}
-    why = not name.startswith("oss")  # a model without a reasoning mode writes its reason down first
-    ask = lambda text, schema, k: llm.json(name, [{"role": "user", "content": text}], schema, seed=seed + k, key=plan[:200], max_tokens=8000, reasoning=reasoning, tries=1, usage=usage, temperature=0.7 if seed or k else 0.0)
+        return {r["id"]: "" for r in rows}
     for k in range(4):
         answer = (await ask(*sorting(lines, rows), k)).get("lines")
         got = {a["line"]: a["matters"] for a in answer or [] if isinstance(a, dict) and isinstance(a.get("line"), int) and isinstance(a.get("matters"), list)}
         if len(got.keys() & set(range(1, len(lines) + 1))) >= 0.9 * len(lines):
-            break
-    else:
+            return {r["id"]: " ... ".join([x for i, x in enumerate(lines, 1) if r["id"] in got.get(i, [])][:12]) for r in rows}
+    return None
+
+
+async def judge(llm: LLM, name: str, plan: str, p: dict, *, reasoning: str = "low", seed: int = 0, usage=None, rows: list[dict] | None = None) -> dict[str, dict] | None:
+    """The effect of the plan on every link of the patient (or on `rows`), with the words it rests on. None if the judge gives no readable answer."""
+    rows, why = rows or links(p), not name.startswith("oss")  # a model without a reasoning mode writes its reason down first
+    ask = asking(llm, name, plan, reasoning, seed, usage)
+    said = await passages(ask, plan, rows)
+    if said is None:
         return None
 
     async def one(r):
-        passage = " ... ".join([x for i, x in enumerate(lines, 1) if r["id"] in got.get(i, [])][:12])
+        passage = said[r["id"]]
         if not passage:
             return {"effect": "leaves", "passage": ""}
         for k in range(4):

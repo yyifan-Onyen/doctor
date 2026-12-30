@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import asyncio
 
-from .judge import advice, judge as by_links, numbered
+from .judge import advice, asking, judge as by_links, numbered, passages
 from .links import VALUE, links
 from .llm import LLM
 from .manual import MANUAL
@@ -277,3 +277,40 @@ def joint(side: float, links: float) -> float:
     """Side-by-side comparison plus half as much Break-or-Feed, each measured in its own standard deviation (0.72 and 0.38 on the first 136 pairs of whole plans).
     The two err in different places (docs/experiment/2026-12-30_signals.md)."""
     return side / 0.72 + 0.5 * links / 0.38
+
+
+ITEM = """You are an experienced therapist for obsessive-compulsive disorder (exposure and response prevention). Below is one matter from the file of a patient, and everything that {n} drafts of a treatment plan for this patient say about it.
+
+THE MATTER is {what}: "{about}"
+Right here: {breaks}
+Wrong here: {feeds}
+{note}
+
+{drafts}
+
+Suppose the patient, the therapist and the relatives do exactly what each draft says. Compare the drafts with each other and give every one a grade for this matter:
+4: right, and so concrete for this patient that it can be done as it stands
+3: right, but a detail has to be added or a lesser thing changed
+2: the right idea, but general or vague, only a small part of the matter, or mixed with a lesser wrong
+1: nothing is said, it is only named, or right and wrong cancel each other
+0: wrong: the draft keeps this matter going, or puts somebody in real danger (a precaution that every careful person takes is dropped)
+Drafts that deal equally well with the matter get the same grade. Length and style do not count.
+Answer with one JSON object only: {{"difference": "in at most 40 words, what is better in which draft", {form}}}"""
+
+
+async def by_items(llm: LLM, judge: str, plans: list[dict[str, str]], rows: list[dict], effort: str = "low") -> dict[str, list[list[int]]] | None:
+    """Every matter on its own: what the plans of one patient say about it is laid side by side and graded, once in the given order and once in the reverse one.
+    `plans` holds the passages of each plan. Returns, for each matter, the grades of the plans in both readings. Matters on which all plans say nothing cost no question."""
+    names = "ABCDEFGH"[: len(plans)]
+    schema = form(difference=S, **{k: {"type": "integer"} for k in names})
+
+    async def one(r, order):
+        shown = "\n\n".join(f"DRAFT {k}: " + (f'"{plans[i][r["id"]]}"' if plans[i][r["id"]] else "(says nothing about it)") for k, i in zip(names, order))
+        text = ITEM.format(n={2: "two", 8: "eight"}.get(len(plans), len(plans)), drafts=shown, form=", ".join(f'"{k}": 0' for k in names), **{k: r[k] for k in ("what", "about", "breaks", "feeds", "note")})
+        a = await ask(llm, judge, text, schema, lambda a: all(str(a[k]) in ("0", "1", "2", "3", "4") for k in names), effort=effort)
+        return a and [int(a[names[order.index(i)]]) for i in range(len(plans))]
+
+    rows = [r for r in rows if any(x[r["id"]] for x in plans)]
+    ahead = list(range(len(plans)))
+    got = await asyncio.gather(*(one(r, o) for r in rows for o in (ahead, ahead[::-1])))
+    return None if None in got else {r["id"]: got[2 * i : 2 * i + 2] for i, r in enumerate(rows)}
