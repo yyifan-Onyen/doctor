@@ -2,7 +2,7 @@
 # One training run on one card, detached:  bash scripts/train.sh GPU NAME --reward REWARD [--size 4b|8b] [--steps N] [--bypass]
 #   the SFT baseline:  bash scripts/train.sh GPU NAME --sft [--size 4b|8b] [--steps N]
 #   stop it with  bash scripts/train.sh stop NAME   (only the recorded pid and its group are touched)
-# REWARD is one of train/reward.py: break-or-feed, rubric, or an ablation. Its judge (scripts/serve.sh up oss20b; qwen4b for small-judge) has to run already. Logs, plans and checkpoints go to the RAID.
+# REWARD is one of train/reward.py: break-or-feed, rubric, corrected, or an ablation. Its judge (scripts/serve.sh up oss20b; qwen4b for small-judge) has to run already. Logs, plans and checkpoints go to the RAID.
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
