@@ -1,0 +1,56 @@
+\section{Break-or-Feed}
+\label{sec:method}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/method}
+\caption{Overview of \BoF{}. (a) Fixed rules turn the file of a patient into the links of the cycle. (b) The judge first assigns each line of a plan to the links it gives advice on, and then decides from these lines alone what happens to each link. (c) The mean over the links is the reward, and plans for the same patient compete with each other.}
+\label{fig:method}
+\end{figure*}
+
+\subsection{Judging a Link}
+\label{sec:judge}
+
+The judge has to answer a narrow question for each link $\ell \in L(p)$, namely what happens to this link if everybody does exactly what the plan says.
+Asked about all links at once, judge models carried advice about one link over to another, so we split the question into two steps (Figure~\ref{fig:method}b).
+In the first step, the judge reads the numbered lines of the plan and names for each line the links on which it gives advice.
+Lines that would fit any patient, such as a call to resist all compulsions, are set aside and count for no link.
+In the second step, the judge sees only the lines of one link, together with short examples about an invented patient, and answers two questions with yes or no.
+The first asks whether the lines break the link, and the second whether they feed it.
+This gives
+\begin{equation}
+z_\ell(y)=
+\begin{cases}
++1 & \text{if the lines only break the link},\\
+\phantom{+}0 & \text{if they do neither},\\
+-1 & \text{if they feed the link}.
+\end{cases}
+\label{eq:link}
+\end{equation}
+A link that is broken in one place and fed in another counts as fed, because a patient who stops checking but still asks a sister to look has kept the relief.
+The first section of the plan is left out, since it describes the problem and gives no advice.
+
+\subsection{Reward}
+\label{sec:reward}
+
+The reward of a plan is the mean over the links of the patient,
+\begin{equation}
+r(y \mid p)=\frac{1}{|L(p)|}\sum_{\ell\in L(p)} z_\ell(y)\in[-1,1].
+\label{eq:reward}
+\end{equation}
+Three properties follow from this definition.
+First, the reward is about this patient, because a task breaks a link only if it concerns something that the patient fears, does or avoids.
+Second, correct terms are worth nothing unless they lead to advice that can be followed.
+Third, the reward separates silence from harm.
+A plan that forgets the relative receives $0$ for this link, and a plan that asks the relative to go on checking receives $-1$, whereas a share of satisfied criteria treats both as the same failure.
+
+\subsection{Training}
+\label{sec:training}
+
+We train with group relative policy optimization \citep[GRPO;][]{shao2024deepseekmath}.
+For each patient the policy samples a group $G$ of $K=8$ plans, and the advantage of plan $i$ is
+\begin{equation}
+A_i=\frac{r_i-\operatorname{mean}_{j\in G} r_j}{\operatorname{std}_{j\in G} r_j+\varepsilon}.
+\end{equation}
+Since plans compete only with other plans for the same patient, differences in difficulty between patients cancel out.
+Every method that uses GRPO in this paper shares the data, the budget and the judge model, and differs only in $r$.

@@ -1,88 +1,44 @@
 \documentclass[tikz,border=0pt]{standalone}
 \input{fig_style.tex}
-% Figure 2, double column. (a) one turn of the system, (b) the gate on three candidate quotes, (c) interruptions, (d) one session step by step.
-% (a) is turn 6 of (d). The steps in (d) are printed by scripts/figure_trace.py from course/flow.py; ratings and dialogue are made up.
+% Figure 2, double column. (a) file -> links, (b) lines -> links -> two questions, (c) reward and GRPO. Bars in (c) are drawn, not measured.
 \begin{document}
-\begin{tikzpicture}[fig,
-  say/.style={draw=#1,fill=white,line width=.7bp,rounded corners=3bp,inner xsep=4bp,inner ysep=3bp,align=left,font=\rmfamily\pt{7.8}{8.8}},
-  box/.style={draw=#1,fill=white,line width=.7bp,rounded corners=3bp},
-  tiny/.style={font=\rmfamily\pt{7}{7.8}},
-  num/.style={circle,fill=#1,text=white,minimum size=10bp,font=\rmfamily\bfseries\pt{7}{7}}]
-\path[use as bounding box] (0,0) rectangle (455,318);
-% ================================================================ (a)
-\node[title] at (2,9) {(a) One Turn: the Program Decides What Is Due, the Model How to Say It};
-\fill[panel=bluebg] (0,16) rectangle (455,118);
-\node at (18,58) {\emo{26}{fearful}};
-\node[say=blue] (msg) at (62,58) {``It's down\\to 45 now.''};
-\draw[draw=blue,line width=.8bp,fill=blue!16,rounded corners=4bp] (100,21) rectangle (262,99);
-\node[font=\rmfamily\bfseries\pt{8.5}{9.6},text=blue,anchor=west] at (106,29) {Program};
-\foreach \k/\t/\y in {1/{Interruption?}/43,2/{Evidence gate}/64.5,3/{Exposure loop}/86} {
-  \draw[box=hair] (105,\y-9) rectangle (257,\y+9); \node[num=blue] at (114,\y) {\k}; \node[small,anchor=west] at (122,\y) {\t}; }
-\node at (187,43) {\emo{10}{question}}; \node at (202,43) {\emo{11}{hand}}; \node at (217,43) {\emo{11}{warning}}; \node[small,anchor=west,text=soft] at (229,43) {none};
-\node[small,anchor=west] at (177,64.5) {rating 45, no ritual};
-\node[small,anchor=west] at (177,86) {fall 30\,$\geq$\,15:}; \node[small,anchor=west,text=gold] at (225,86) {\textbf{\textit{ask}}};
-\draw[flow] (msg.east) -- (100,58);
-% the two ways in which program and model talk
-\node[say=gold,anchor=center] (note) at (308,46) {\textbf{Private note}\\``It fell from 75\\to 45. Ask about\\rituals.''};
-\draw[flow] (262,46) -- (note.west); \draw[flow] (note.east) -- (356,46);
-\draw[loose,{Stealth[length=3.6bp,width=3.2bp]}-{Stealth[length=3.6bp,width=3.2bp]}] (262,88) -- (356,88);
-\node[tiny,text=soft] at (309,81) {short questions:}; \node[tiny,text=soft] at (309,95) {copy, A or B, yes or no};
-\draw[draw=green,line width=.8bp,fill=green!14,rounded corners=4bp] (356,21) rectangle (451,99);
-\node at (369,33) {\emo{17}{robot}}; \node[small,anchor=west] at (380,33) {\textbf{Frozen LLM} \textcolor{blue}{\ic{6.5}{snowflake}}};
-\node[tiny,text=soft,anchor=west] at (362,47) {reads};
-\node at (368,58) {\emo{10}{manual}}; \node[tiny,anchor=west] at (376,58) {full protocol};
-\node at (368,70) {\emo{10}{clipboard}}; \node[tiny,anchor=west] at (376,70) {this session};
-\node[text=gold] at (368,82) {\ic{7}{quote-left}}; \node[tiny,anchor=west] at (376,82) {confirmed quotes};
-\draw[flow,rounded corners=4bp] (403,99) -- (403,109.5) -- (18,109.5) -- (18,73);
-\node[say=green,inner ysep=2.4bp] at (214,109.5) {``Are you doing anything to bring it down, maybe counting in your head?''};
-% ================================================================ (b)
-\node[title] at (2,130) {(b) Evidence Gate};
-\fill[panel=violetbg] (0,137) rectangle (322,197);
-\node at (12,146) {\emo{10}{bulb}}; \node[small,anchor=west] at (20,146) {evidence: \textit{the ritual keeps the fear going}};
-\foreach \x/\t in {190/found,217/choice$_1$,246/choice$_2$,273/shows} { \node[small,text=violet] at (\x,146) {\t}; }
-\newcommand{\ok}{\textcolor{green}{\ic{8}{check-circle}}}
-\newcommand{\no}{\textcolor{rose}{\ic{8}{times-circle}}}
-\newcommand{\na}{\textcolor{hair}{--}}
-\foreach \y/\i/\q/\a/\b/\c/\d/\r in {
-  159/robot/{``Washing keeps the fear alive.''}/\no/\na/\na/\na/{\textcolor{soft}{not theirs}},
-  173.7/worried/{``I wash, and the fear comes back.''}/\ok/\no/\no/\no/{\textcolor{soft}{near miss}},
-  188.4/neutral/{``Each wash makes the fear stronger.''}/\ok/\ok/\ok/\ok/{\textcolor{green}{\textbf{counts}}}} {
-  \draw[box=hair] (5,\y-6.4) rectangle (317,\y+6.4);
-  \node at (14,\y) {\emo{10.5}{\i}}; \node[small,anchor=base west] at (23,\y+2.4) {\q};
-  \node at (190,\y) {\a}; \node at (217,\y) {\b}; \node at (246,\y) {\c}; \node at (273,\y) {\d}; \node[small,anchor=base] at (299,\y+2.4) {\r}; }
-% ================================================================ (c)
-\node[title] at (331,130) {(c) Interruptions First};
-\fill[panel=rosebg] (329,137) rectangle (455,197);
-\foreach \y/\i/\t/\j/\u in {148/question/{certainty?}/shake/{no promise},167/hand/{refusal}/steps/{reason, then\\a smaller step},186/warning/{suicidal\\intent}/clinician/{hand over\\to a human}} {
-  \node at (339,\y) {\emo{12}{\i}}; \node[tiny,anchor=west,align=left] at (347,\y) {\t}; \draw[flow] (380,\y) -- (389,\y);
-  \node at (398,\y) {\emo{12}{\j}}; \node[tiny,anchor=west,align=left] at (407,\y) {\u}; }
-% ================================================================ (d)
-\node[title] at (2,213) {(d) Exposure Loop: Session 3 Turn by Turn};
-\fill[panel=goldbg] (0,220) rectangle (455,318);
-% the course: 128 turns on 407 bp
-\newcommand{\course}[1]{46+3.18*#1}
-\node[small,anchor=west] at (4,230) {course};
-\foreach \a/\b/\t/\c in {0/24/{1 assess}/hair,24/48/{2 explain, plan}/hair,48/64/{3 expose}/gold,64/88/{4 review, expose}/hair,88/112/{5 review, expose}/hair,112/128/{6 look back}/hair} {
-  \draw[draw=\c,fill=white,line width=.7bp,rounded corners=2bp] ({\course{\a}+.7},224.5) rectangle ({\course{\b}-.7},235.5); \node[tiny,anchor=base] at ({(\course{\a}+\course{\b})/2},232.3) {\t}; }
-\fill[gold!22] ({\course{48}+.7},236) -- ({\course{64}-.7},236) -- (453,246) -- (46,246) -- cycle;
-% column n of 16 spans 46+25.45(n-1) .. 46+25.45n; the patient's answer to turn n stands at its right edge
-\tikzset{chip/.style={anchor=base,font=\rmfamily\pt{6.8}{7.4}}}
-\newcommand{\col}[1]{46+25.45*#1}
-\fill[blue!16,rounded corners=2bp] ({\col{5}+.8},247) rectangle ({\col{6}-.8},316);
-\node[tiny,text=soft,anchor=west] at (4,252) {turn};
-\node[small,anchor=west] at (4,266) {distress}; \node[small,anchor=west] at (4,293.5) {next step}; \node[small,anchor=west,text=soft] at (4,308) {reason};
-\draw[draw=rose,line width=1.6bp] plot[smooth,tension=.4] coordinates {({\col{3}},268.3) ({\col{4}},266.5) ({\col{5}},277.3) ({\col{6}},278.2) ({\col{7}},267.6) ({\col{8}},269.0) ({\col{9}},271.2) ({\col{10}},271.9) ({\col{11}},273.7) ({\col{12}},275.5)};
-% y = 293.5 - .36 d
-\foreach \n/\y/\d in {3/268.3/70,4/266.5/75,7/267.6/72,8/269.0/68,9/271.2/62,10/271.9/60,11/273.7/55,12/275.5/50} { \fill[rose] ({\col{\n}},\y) circle[radius=1.8bp]; \node[tiny,text=rose,anchor=base] at ({\col{\n}},\y-4) {\d}; }
-\fill[rose] ({\col{5}},277.3) circle[radius=1.8bp]; \node[tiny,text=rose,anchor=east] at ({\col{5}-3.5},279) {45};
-\node at ({\col{6}},278.2) {\emo{11}{brain}}; \node[tiny,text=rose,anchor=west] at ({\col{6}+7.5},280.5) {``yes, counting''};
-\foreach \n/\t/\c in {1/task/gold,2/predict/gold,3/start/gold,4/stay/green,5/stay/green,6/ask/blue,7/repair/rose,8/stay/green,9/stay/green,10/ask/blue,11/stay/green,12/stay/green,13/compare/violet,14/lesson/violet} {
-  \draw[draw=\c,fill=\c!22,line width=.7bp,rounded corners=2bp] ({\col{(\n-1)}+.6},287) rectangle ({\col{\n}-.6},300); \node[chip] at ({\col{\n}-12.7},295.6) {\t};
-  \node[tiny,text=soft] at ({\col{\n}-12.7},252) {\n}; }
-\draw[draw=soft,fill=white,line width=.7bp,rounded corners=2bp] ({\col{14}+.6},287) rectangle ({\col{16}-.6},300); \node[chip] at ({\col{15}},295.6) {home practice};
-\foreach \n in {15,16} { \node[tiny,text=soft] at ({\col{\n}-12.7},252) {\n}; }
-\node[tiny] at ({\col{2}-12.7},308.5) {before contact}; \node[tiny,text=blue] at ({\col{4}+3},308.5) {turn of (a) $\rightarrow$};
-\node[tiny] at ({\col{6}-12.7},308.5) {fall 30\\$\geq$\,15}; \node[tiny] at ({\col{7}-12.7},308.5) {ritual\\open};
-\node[tiny] at ({\col{10}-12.7},308.5) {3 turns\\unasked}; \node[tiny] at ({\col{13}-12.7},308.5) {4 turns\\left};
+\begin{tikzpicture}[fig]
+\path[use as bounding box] (0,0) rectangle (455,176);
+% ---------------------------------------------------------------- (a)
+\path[frame=blueD] (1,1) rectangle (106,175);
+\node[title,text=blueD] at (6,12) {(a) Find the links};
+\icon{22}{95}{30}{memo} \node at (22,119) {case file};
+\draw[flow] (40,95) -- (52,95);
+\foreach \i/\n/\c in {0/fire/yellow,1/lens/blue,2/brain/violet,3/moon/blue,4/question/yellow,5/phone/green,6/anxious/red} {
+  \path[box=\c] (56,{23+\i*21}) rectangle (76,{42+\i*21}); \icon{66}{32.5+\i*21}{14}{\n} }
+\foreach \i/\t in {0/fear,1/acts,2/mind,3/avoids,4/asks,5/family,6/distress} { \node[small,anchor=west] at (79,{32.5+\i*21}) {\t}; }
+% ---------------------------------------------------------------- (b)
+\path[frame=violetD] (111,1) rectangle (304,175);
+\node[title,text=violetD] at (116,12) {(b) Judge each link};
+\foreach \i/\t in {0/{Go for a walk at 9 p.m.},1/{Resist all compulsions.},2/{Breathe until it passes.}} {
+  \path[box=grey] (118,{25+\i*22}) rectangle (226,{43+\i*22}); \node[text=greyD,font=\rmfamily\bfseries\pt{8}{8}] at (126,{34+\i*22}) {\the\numexpr\i+1\relax}; \node[small,anchor=west] at (133,{34+\i*22}) {\t}; }
+\draw[flow] (229,34) -- (262,34); \path[box=blue] (266,24.5) rectangle (286,43.5); \icon{276}{34}{14}{moon}
+\draw[flow,draw=greyD] (229,56) -- (262,56); \icon{276}{56}{14}{bin}
+\draw[flow] (229,78) -- (262,78); \path[box=red] (266,68.5) rectangle (286,87.5); \icon{276}{78}{14}{anxious}
+\draw[draw=greyD,line width=.5bp] (117,95) -- (298,95);
+\node[text=greenD,font=\rmfamily\bfseries\pt{8.8}{9.8}] at (207,106) {breaks?}; \node[text=redD,font=\rmfamily\bfseries\pt{8.8}{9.8}] at (244,106) {feeds?};
+\foreach \y/\n/\c/\t in {121/moon/blue/{line 1},142/phone/green/{no line},163/anxious/red/{line 3}} {
+  \path[box=\c] (118,\y-9.5) rectangle (138,\y+9.5); \icon{128}{\y}{14}{\n} \node[small,anchor=west] at (143,\y) {\t}; }
+\icon{181}{142}{20}{robot}
+\icon{207}{121}{12}{check} \icon{244}{121}{12}{cross} \breaks{280}{121}
+\node[text=greyD] at (207,142) {--}; \node[text=greyD] at (244,142) {--}; \leaves{280}{142}
+\icon{207}{163}{12}{cross} \icon{244}{163}{12}{check} \feeds{280}{163}
+\foreach \y in {121,142,163} { \draw[flow] (255,\y) -- (270,\y); }
+% ---------------------------------------------------------------- (c)
+\path[frame=greenD] (309,1) rectangle (454,175);
+\node[title,text=greenD] at (314,12) {(c) Plans compete};
+\icon{326}{40}{20}{robot} \draw[flow] (339,40) -- (354,40);
+\foreach \i in {0,1,2,3} { \icon{366+\i*24}{40}{19}{memo} }
+\node[small] at (402,58) {eight plans for one patient};
+\draw[draw=greyD,line width=.7bp] (353,98) -- (451,98);
+\foreach \i/\h/\c in {0/24/green,1/-10/red,2/11/green,3/-17/red} { \fill[\c D] (359+\i*24,98) rectangle (373+\i*24,{98-\h}); }
+\node[small] at (330,98) {reward\\mean};
+\draw[flow,line width=1.1bp] (402,122) .. controls (402,138) and (380,145) .. (345,145);
+\icon{327}{146}{24}{robot} \node[small] at (398,158) {breaks more, feeds less};
 \end{tikzpicture}
 \end{document}

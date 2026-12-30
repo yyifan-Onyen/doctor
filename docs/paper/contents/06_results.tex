@@ -1,40 +1,26 @@
-\subsection{Main Results}
+\section{Results}
+\label{sec:results}
+
+\subsection{Do Trained Models Break the Cycle?}
 \label{sec:main}
+\TODO{Table~\ref{tab:main}. Order: untrained models feed the cycle; what the manual changes and what it pushes out; Rubric reward; Break-or-Feed; success criteria one by one, also those that fail.}
+\Room{10}
 
-\TODO{Table~\ref{tab:course_main}. First how many of the three planned exposures take place and are effective with \sys{Vanilla}, \sys{Protocol} and \sys{CoT}, and at which condition they fail. Then \MGate{} against \sys{Protocol} and \sys{CoT} on both backbones, with the decision fixed in advance.}
+\subsection{What Does Each Reward Prefer?}
+\label{sec:prefer}
+GRPO learns only from differences between plans for the same patient, so a reward can be examined before any training.
+We take six plans that one untrained model wrote for one patient, find pairs that clearly differ according to the judge that takes no part in the reward, and ask how often a reward gives the better plan the higher score.
+\TODO{Table or figure from the 40 fresh development patients, expectations written before the run; then the share of rubrics that themselves ask for advice that feeds the cycle.}
+\Room{8}
 
-\subsection{Talk against Treatment}
-\label{sec:talk}
+\subsection{Which Links Are Broken?}
+\TODO{Break and Feed for each kind of link, before and after training.}
+\Room{6}
 
-\TODO{Figure~\ref{fig:teaser}c. Rank correlation between CTRS and $E$ within each system, with intervals; CTRS of the courses without any effective exposure; whether the protocol raises CTRS, $E$ or both compared with \sys{Vanilla}.}
+\subsection{Is the Plan About This Patient?}
+\TODO{Score each plan with the checklist of another patient of the same type; the distance to the own checklist.}
+\Room{5}
 
-\subsection{Knowing against Doing}
-\label{sec:knowing}
-
-We define six moments at which the protocol leaves one right step.
-Before an exposure, these are a third of the session gone without any preparation although the patient is willing, and a prediction that has just been stated.
-During an exposure, they are contact of less than three turns, a request for certainty, a fall of the distress by at least 15 points, and a reported ritual.
-At the first moment of each kind in a course, the same model reads the same protocol and transcript and chooses the next step among six options.
-Choosing is easier than acting unprompted, so the share of right choices is an optimistic estimate of what the model knows.
-We compare it with what the model did at that moment.
-\TODO{Share of moments at which the model knew the step, at which it took the step, and at which it took the step among those at which it knew it, per system and backbone. Then \sys{Self-Directed}: how often the model chooses the step that \MGate{} would choose, and $E$ when it does so itself.}
-
-\subsection{Ablation Studies}
-\label{sec:ablation}
-
-\TODO{\MGate{} on Qwen3-8B without the exposure loop, without the second look at quotes, without the handling of interruptions, and with the full transcript in place of the record; \sys{Checklist}.}
-
-\subsection{Behavior Visualization}
-\label{sec:behavior}
-
-\TODO{Distress of one test patient during the same exposure with \sys{Protocol} and with \MGate{}, with the recorded rituals, questions and returns to contact.}
-
-\subsection{Dependence on the Simulator}
-\label{sec:robust}
-
-\TODO{\MGate{} against \sys{CoT} with half and double the rate of rituals, with learning defined by a fall of distress, and with repair that does not require a question, each on 60 patients. If the conclusion changes under any of them, say so here and in the abstract.}
-
-\subsection{Computational Efficiency}
-\label{sec:cost}
-
-\TODO{Model calls, output tokens and seconds per therapist turn.}
+\subsection{Ablations}
+\TODO{Qwen3-4B: no negative score; links without the patient; frozen Qwen3-4B as training judge.}
+\Room{8}

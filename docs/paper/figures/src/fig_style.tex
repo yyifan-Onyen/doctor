@@ -1,36 +1,30 @@
-% Style of the version 2 figures: serif type as in the text, muted colours, pictures before words. 1 bp here is 1 bp in print.
+% Shared by both figures: serif type as in the text, soft fills (L) with darker outlines (D), pictures before words. 1 bp here is 1 bp in print.
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{times,amsmath,amssymb}
+\usepackage{times,amsmath}
 \usepackage{graphicx}
-\usepackage{fontawesome5} % icons: Font Awesome 5 Free, CC BY 4.0 / SIL OFL 1.1
-\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing}
-\definecolor{ink}{HTML}{243342}
-\definecolor{soft}{HTML}{6B7785}
-\definecolor{hair}{HTML}{C3CAD1}
-\definecolor{blue}{HTML}{4F7CA8}
-\definecolor{violet}{HTML}{856FAB}
-\definecolor{rose}{HTML}{BC6672}
-\definecolor{gold}{HTML}{B8923A}
-\definecolor{green}{HTML}{4F8266}
-\colorlet{bluebg}{blue!9}
-\colorlet{violetbg}{violet!9}
-\colorlet{rosebg}{rose!9}
-\colorlet{goldbg}{gold!11}
-\colorlet{greenbg}{green!9}
-\newcommand{\sys}[1]{\textsc{#1}}
-\newcommand{\MGate}{MGate}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{202020}
+\definecolor{blueL}{HTML}{DAE8FC}\definecolor{blueD}{HTML}{4F7CAC}
+\definecolor{violetL}{HTML}{E6DCEE}\definecolor{violetD}{HTML}{86669B}
+\definecolor{redL}{HTML}{F9D5D2}\definecolor{redD}{HTML}{C0504D}
+\definecolor{greenL}{HTML}{D8EBD2}\definecolor{greenD}{HTML}{5F9150}
+\definecolor{yellowL}{HTML}{FFF1CC}\definecolor{yellowD}{HTML}{B98A1E}
+\definecolor{greyL}{HTML}{EEF0F2}\definecolor{greyD}{HTML}{7C8591}
 \newcommand{\pt}[2]{\fontsize{#1bp}{#2bp}\selectfont}
-% Coloured icons: Fluent UI Emoji (icons/LICENSE). #1 width, #2 name.
-\newcommand{\emo}[2]{\includegraphics[width=#1bp]{icons/#2.pdf}}
-\newcommand{\ic}[2]{{\fontsize{#1bp}{#1bp}\selectfont\faIcon{#2}}}
+% Fluent UI Emoji (icons/LICENSE): x, y, width, name.
+\newcommand{\icon}[4]{\node at (#1,#2) {\includegraphics[width=#3bp]{icons/#4.pdf}};}
+% x, y, colour, sign: the score of one link.
+\newcommand{\scoremark}[4]{\fill[#3] (#1,#2) circle[radius=6.2bp]; \node[text=white,font=\rmfamily\bfseries\pt{7.6}{8}] at (#1,#2) {#4};}
+\newcommand{\breaks}[2]{\scoremark{#1}{#2}{greenD}{$\mathbf{+}$1}}
+\newcommand{\feeds}[2]{\scoremark{#1}{#2}{redD}{$\mathbf{-}$1}}
+\newcommand{\leaves}[2]{\scoremark{#1}{#2}{greyD!80}{0}}
 \tikzset{
   fig/.style={x=1bp,y=-1bp,text=ink,draw=ink,line cap=round,line join=round,
-    every node/.style={inner sep=0pt,outer sep=0pt,align=center,font=\rmfamily\pt{8.5}{9.6}}},
-  title/.style={anchor=base west,font=\rmfamily\bfseries\pt{10}{11}},
-  small/.style={font=\rmfamily\pt{7.8}{8.8}},
-  panel/.style={fill=#1,rounded corners=4bp},
-  flow/.style={draw=ink,line width=.7bp,-{Stealth[length=3.6bp,width=3.2bp]}},
-  loose/.style={flow,dash pattern=on 2bp off 1.8bp},
-  dot/.style={circle,minimum size=#1bp,line width=.7bp},
+    every node/.style={inner sep=0pt,outer sep=0pt,align=center,font=\rmfamily\pt{8.8}{9.8}}},
+  title/.style={anchor=west,font=\rmfamily\bfseries\pt{10.4}{11}},
+  small/.style={font=\rmfamily\pt{8}{8.8}},
+  frame/.style={draw=#1,dashed,line width=.8bp,rounded corners=4bp},
+  box/.style={draw=#1D,fill=#1L,line width=.7bp,rounded corners=3bp},
+  flow/.style={draw=ink,line width=.9bp,-{Stealth[length=4bp,width=3.6bp]}},
 }

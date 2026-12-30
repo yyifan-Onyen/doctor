@@ -4,44 +4,41 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/teaser}
-\caption{The two questions of this paper. (a) Two therapists read the same protocol and hear the same message, and only the log knows that a silent ritual brought the distress down (illustrative dialogue). Above, the therapist praises the patient, and the exposure misses three of the four conditions of Section~\ref{sec:measures}. Below, the therapist asks, finds the ritual, and the patient faces the situation again. (b) We ask the same model, apart from the session, which step is due. A wrong answer points to missing knowledge, and a right answer to a step that was not taken points to missing control. (c) \TODO{Rating of the talk against effective exposures in the test runs, one point per course.}}
+\caption{One patient, two plans. (a) The cycle that keeps the disorder of Alex going. (b) Advice from two plans that the same untrained Qwen3-4B wrote for Alex. The left plan breaks most links of the cycle, and the right plan feeds several of them. A rubric that a language model wrote for Alex prefers the right plan, while \BoF{} prefers the left one. Alex is a simulated patient of the development set and the pair was selected as an example. Section~\ref{sec:prefer} reports how often this happens.}
 \label{fig:teaser}
 \end{figure*}
 
-Large language models (LLMs) are moving into the role of the therapist.
-They have been trained or prompted for cognitive behavioral therapy \citep{lee2024cactus}, motivational interviewing \citep{yang2025cami} and support during panic attacks \citep{lee2025panictocalm}, and recent benchmarks follow them over several sessions \citep{xu2026omnipsybench}.
-Such systems are commonly evaluated by rating their transcripts, for example with items of the Cognitive Therapy Rating Scale \citep[CTRS;][]{vallis1986cognitive,huang2026therapygym}.
-A high rating shows that a model talks like a therapist, but it leaves open whether the patient has been treated.
+Alex fears that an appliance left on will start a fire, and therefore checks the stove knobs three times, calls a relative to confirm that the oven is off, and no longer leaves the house after eight in the evening.
+Each check brings relief for a moment, and each moment of relief makes the next doubt harder to bear.
+This cycle is what keeps obsessive-compulsive disorder (OCD) alive, and exposure and response prevention (ERP), its first-line psychotherapy, works by breaking it \citep{foa2012exposure,hezel2019exposure}.
+Patients face what they fear and hold back the compulsion, so that the fear loses its hold without the relief.
+A treatment plan for Alex is therefore good to the extent that it breaks this cycle in the places where Alex keeps it going.
 
-Research on psychological treatment has long kept these two apart.
-A treatment must be delivered by the therapist, received by the patient, and enacted, which means that the patient carries it out \citep{lichstein1994fair,bellg2004enhancing}.
-The distance between them is large wherever a treatment consists of doing something.
-Exposure and response prevention (ERP), the first-line psychotherapy for obsessive-compulsive disorder \citep[OCD;][]{hezel2019exposure}, asks patients to face what they fear and to hold back the rituals that bring relief.
-Some rituals are silent, such as counting or repeating a phrase, and they lower the distress at once \citep{gillihan2012common}.
-Reassurance from the therapist works in the same way, since it brings relief and keeps the fear alive.
-To a therapist who does not ask, an exposure that was undone by a silent ritual looks like one that has worked (Figure~\ref{fig:teaser}a).
+Large language models (LLMs) are natural candidates for drafting such plans, and clinicians have begun to test them on lists of exposure exercises \citep{bernstein2025feasibility}.
+The models know the principle.
+In its first section, a plan by Qwen3-4B typically explains that compulsions bring short relief and keep the fear going.
+Two sections later, the same plan tells the patient to breathe deeply when an urge comes up, to call the relative only when necessary, or to use the oven less often (Figure~\ref{fig:teaser}).
+Such advice sounds caring and would suit a person under stress, but for Alex it is another way to obtain relief, and clinical guides list it among the common mistakes in ERP \citep{gillihan2012common}.
+\TODO{Test set, both judges: share of plans by untrained Qwen3-4B and Qwen3-8B that explain the cycle correctly and still give advice of this kind (point \texttt{cycle} together with \texttt{w\_soothe} or \texttt{w\_substitute}).}
 
-Current systems try to bring more of the treatment into the model.
-They place a protocol in the prompt, or add scripts and stage controllers that choose the next instruction \citep{wasenmuller2024script,zhang2026deepsage,elahimanesh2026structure,magzym2026dual}.
-A stage then ends when a similarity score or a model finds that the conversation has gone far enough, and what the patient did is inferred from the conversation.
-In scenarios from prolonged exposure for trauma, LLMs ground and reassure patients at the points where the protocol asks them to stay with their distress \citep{bn2026ai}.
-Ratings of single replies show neither how a whole course ends nor why it fails.
-The model may not know the next step, or it may know the step and not take it.
-Both are plausible, because LLM agents often lose the structure of a plan that they have stated themselves \citep{oota2026do}, and on long tasks they notice most hidden problems and still often fail to act on them \citep{deb2026stocktake}.
-The first failure calls for better instructions or training, and the second for control from outside.
-We therefore ask: \textit{when an LLM holds the whole treatment protocol, does the treatment take place, and if not, is the model short of knowledge or of control?}
+Reinforcement learning could correct this behavior if the reward recognized it.
+For open-ended tasks, a common recipe lets an LLM write a rubric for each prompt and rewards the share of criteria that a response meets \citep{gunjal2025rubrics,wang2025orbit}, and related rewards have been used for clinical reasoning \citep{nagar2026clrvoyance,geng2026promedical} and for therapy dialogues \citep{huang2026therapygym,tang2026trace}.
+A rubric of this kind describes how a good answer looks.
+It asks whether the plan has graded exposures, a rule for each compulsion and instructions for the family, and a plan that feeds the cycle can have all of these.
+The rubric may even repeat the mistake.
+For Alex, the rubric requires that one check of the stove remains allowed, and it treats a plan without this check as deficient.
+What decides between good and bad advice here is its function, that is, what it does to the cycle of this patient when it is followed.
+This leads to our research question: \textit{can a reward that asks what each piece of advice does to the cycle of the patient teach a small model to write plans that break it?}
 
-To answer this question, we need a patient whose actions can be checked.
-We simulate a course of ERP with six sessions and 128 therapist turns, in which three exposures are planned and carried out during the session (Section~\ref{sec:environment}).
-A language model codes what the therapist has just asked for, and given this code, fixed rules decide what happens to the patient.
-They record when the patient is in contact, which means facing the feared situation without a ritual, when a ritual occurs, whether a hidden one was found, and whether contact was renewed.
-From this record we compute the share of effective exposures, in which contact lasted, distress was provoked, and neither a ritual nor reassurance undid it.
-We compare it with ratings of the talk, and at moments where the protocol leaves only one right step, we ask the same model for this step and compare its answer with what it did (Figure~\ref{fig:teaser}b).
+We propose \BoF{}, a reward that is built from the cycle and not from the appearance of the answer (Section~\ref{sec:method}).
+From the file of each patient, fixed rules take the nine to eleven links that keep the disorder going, namely the feared outcome, each visible compulsion, the compulsion carried out in the head, each avoided situation, the request for certainty, the relative who helps, and the moment of rising distress.
+A judge model then decides for every link whether the plan breaks it, leaves it, or feeds it, and the reward is the mean of $+1$, $0$ and $-1$ over the links.
+Naming the right technique earns nothing, a template that fits everyone breaks few links of the patient at hand, and kind advice that restores the relief is counted against the plan.
 
-Building on this course, we propose \MGate{}, a training-free harness in which the model speaks and a program controls the process (Section~\ref{sec:method}).
-An \textit{evidence gate} marks a step as completed only when words of the patient show it and a second look confirms them.
-An \textit{exposure loop} then follows the course of the distress and decides when to stay in contact, when to ask about rituals, when to face the situation again and when to compare the outcome with the fear.
-All systems except one without a protocol read the same text, including every step of the loop, and in one control the model chooses each step itself and then receives the same instruction for it.
+We train Qwen3-4B and Qwen3-8B with this reward on 2,000 simulated patients and test them on 240 others, half of whom have a type of OCD that never occurs in training.
+The evaluation does not rely on the reward.
+It counts 20 points of professional practice, four kinds of advice that work against ERP, and separately the nine points that our reward says nothing about, such as suicide risk and medication, since a narrow reward could push them out of the plan.
+Two judges score every plan, and one of them takes no part in training.
+\TODO{Main results: wrong advice and checklist against Rubric reward and the manual at both sizes and with both judges; unrewarded points; known and new types of OCD; ablation of the negative score.}
 
-\TODO{Main results with numbers, in this order: effective exposures of the prompt-only systems; relation to CTRS; share of moments at which the model knew the step and share at which it took it; \MGate{} against both baselines on Qwen3-4B and Qwen3-8B; harmful turns, CTRS and cost.}
-In summary, our contributions are threefold: (1) we separate the talk of LLM therapists from the treatment that takes place, and build a full simulated ERP course in which exposures, hidden rituals and their repair are recorded; (2) we propose \MGate{}, which controls the course through patient evidence and an exposure loop without any training; and (3) we compare the same protocol with and without control of the process, and measure whether a model fails because it does not know the next step or because it does not take it.
+In summary, we show that LLMs which can explain the cycle of OCD still write plans that feed it and that rubrics written by an LLM tend to overlook this, we propose a reward that scores what a plan does to each link of the cycle of the patient, and we test under equal training budgets whether this reward improves plans beyond what it measures.

@@ -1,28 +1,22 @@
 \section{Related Work}
 \label{sec:related}
 
-\paragraph{LLM therapists and their evaluation.}
-LLMs have been trained or prompted to use counseling techniques \citep{lee2024cactus,yang2025cami,lee2025panictocalm}, and for OCD they have drafted exposure hierarchies \citep{bernstein2025feasibility}.
-Evaluation relies on judges that rate transcripts for skill, fidelity and safety \citep{huang2026therapygym,lee2026mhsafeeval,pombal2025mindeval}.
-Omni-PsyBench extends it to multi-session cognitive behavioral therapy with a client whose state persists \citep{xu2026omnipsybench}.
-\citet{bn2026ai} score replies in scenarios of prolonged exposure and find that models acknowledge the patient almost perfectly, while for three of four models the therapeutic value of the reply falls as severity rises.
-We follow a whole course of ERP instead, and judge an exposure by the recorded actions of the patient.
+\paragraph{Reinforcement learning for therapy and medicine.}
+TherapyGym trains dialogue therapists with a scale of general skills in cognitive behavioral therapy and penalties for unsafe replies \citep{huang2026therapygym}.
+TRACE is closest to our work, since it also starts from what maintains the problem of a client and gives each client a causal graph \citep{tang2026trace}.
+Its policy is rewarded for uncovering the nodes of the graph, and its replies during intervention are rewarded when they were generated with guidance from the graph and penalized when they were not.
+The reward thus depends on how a reply was produced, whereas ours depends on what the advice does to the cycle, and advice about the right node can still receive a negative score.
+In medicine, CLR-voyance scores answers about inpatients with criteria between $-10$ and $+10$ that an LLM derives from the later course of the patient \citep{nagar2026clrvoyance}, ProMedical combines fine-grained criteria with a veto for violations of safety \citep{geng2026promedical}, and \citet{lin2026evidence} improve psychiatric reasoning in small models with a reward model based on published evidence.
+Negative scores are therefore not new, and our contribution lies in where they come from.
 
-\paragraph{Control of the process.}
-Workflow agents move an LLM through states by rules or by the decision of the model \citep{wu2024stateflow,shi2025flowagent,li2025chatsop}, and benchmarks test how well they follow a procedure \citep{xiao2024flowbench,li2026sopbench}.
-In mental health, scripts and stage controllers keep a session on course \citep{wasenmuller2024script,chen2024structured,kim2026phasemi}.
-DeepSAGE compares the reply of the client with the goal of the stage and forces the transition at a turn limit \citep{zhang2026deepsage}, \citet{elahimanesh2026structure} let a judge decide whether the user satisfies the current state, the dual controller of \citet{magzym2026dual} classifies transitions, and LEKIA combines rules with user gates \citep{zhao2026from}.
-PsyProbe fills a psychological profile with spans from the utterances of the user \citep{park2026psyprobe}.
-Transitions that depend on the patient are therefore not new.
-\MGate{} adds a quote that the program must find and a second look must confirm, and it controls an exposure while it is under way.
+\paragraph{Rubrics as rewards.}
+Rubrics as Rewards lets an LLM write weighted criteria for each prompt, including pitfalls, and trains with the share that a response meets \citep{gunjal2025rubrics}.
+ORBIT applies a similar idea to medical dialogue \citep{wang2025orbit}.
+\citet{gunjal2025rubrics} find that the pitfall criteria make almost no difference and suspect that effective negative criteria are hard for a model to write.
+We use this approach as our main baseline and test whether negative scores that follow from the principle of a treatment behave differently.
 
-\paragraph{Knowing and doing in LLM agents.}
-Agents often lose the structure of a plan that they have declared, and enforcing it from outside helps \citep{oota2026do}.
-On long decision tasks they notice most hidden problems and still often fail to act well on them \citep{deb2026stocktake}.
-We study this gap in treatment, where a missed step can leave an exposure without effect.
-
-\paragraph{Reassurance and simulated patients.}
-LLMs tend to agree with the user \citep{sharma2023towards,hong2025measuring}, which can feed harmful beliefs \citep{moore2025expressing}.
-In OCD the comforting answer is itself the risk \citep{friars2025generative,barkhuff2026reassurance}.
-Simulated patients serve to train clinicians \citep{wang2024patient} and to test LLM therapists \citep{kim2025can}, but they are often too cooperative \citep{sabour2026patientact,jeong2026investigating} and drift over long sessions unless their state is explicit \citep{chen2026empirically}.
-For this reason we let rules decide what our patient does and use the LLM only for the wording.
+\paragraph{Language models and OCD.}
+Exposure hierarchies written by ChatGPT have been rated by clinicians, without training a model \citep{bernstein2025feasibility}.
+Because LLMs tend to please their users \citep{sharma2023towards}, they give the reassurance that OCD asks for, which users with OCD report as harmful \citep{barkhuff2026reassurance}, and recent work measures the opposite error of excessive caution toward users with OCD or health anxiety \citep{guo2026overcautious}.
+These studies evaluate existing models.
+We ask how to train a model so that its advice does not serve the disorder.

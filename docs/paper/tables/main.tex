@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+& \multicolumn{5}{c}{\textbf{Qwen3-4B}} & \multicolumn{5}{c}{\textbf{Qwen3-8B}} \\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+\textbf{Method} & Check. $\uparrow$ & Wrong $\downarrow$ & Unrew. $\uparrow$ & Break $\uparrow$ & Feed $\downarrow$ & Check. $\uparrow$ & Wrong $\downarrow$ & Unrew. $\uparrow$ & Break $\uparrow$ & Feed $\downarrow$ \\
+\midrule
+\textsc{Untrained} & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
+\textsc{Untrained + Manual} & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
+\textsc{SFT} & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
+\textsc{\RR{}} & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
+\textsc{\BoF{}} (ours) & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
+\bottomrule
+\end{tabular}
+\caption{\TODO{Main results on the test set, scored by Mistral-Small-3.2-24B, which takes no part in training; the scores of gpt-oss-20b and the split by known and new types of OCD go to the appendix.} Checklist out of 20, wrong advice out of 4, unrewarded points out of 9, links in percent.}
+\label{tab:main}
+\end{table*}

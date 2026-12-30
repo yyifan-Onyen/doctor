@@ -39,30 +39,17 @@
 }{\par\endgroup\addvspace{7pt}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-% One name per system, for text, tables and figures.
-\newcommand{\MGate}{\mbox{MGate}}
-\newcommand{\sys}[1]{\textsc{#1}}
+% One name per method, for text, tables and figures.
+\newcommand{\BoF}{Break-or-Feed}
+\newcommand{\RR}{Rubric reward}
 \setlist{nosep,leftmargin=*}
-
-% ---- example dialogues (contents/gen_examples.tex) ----
-\definecolor{MarkGreen}{HTML}{2E7D4F}
-\newcommand{\MarkLine}[2]{\par\noindent\hangindent=1.1em{\color{#1}\sffamily\fontsize{6.6}{7.9}\selectfont #2\par}}
-\newcommand{\MarkYes}[1]{\MarkLine{MarkGreen}{$\checkmark$~#1}}
-\newcommand{\MarkJudge}[1]{\MarkLine{PromptInk}{$\bullet$~#1}}
-\newcommand{\MarkNo}[1]{\MarkLine{PendingRed}{$\times$~#1}}
-\newcommand{\MarkGoal}[1]{\MarkLine{black!65}{$\triangleright$~#1}}
-\newcommand{\MarkAsk}{{\color{black!65}\sffamily\fontsize{6.6}{7.9}\selectfont(scheduled request)}}
-\newcommand{\Say}[3]{\textbf{#1}#2: #3}
-\newcommand{\Pair}[2]{\par\noindent\begin{minipage}[t]{.488\linewidth}\raggedright #1\end{minipage}\hfill\begin{minipage}[t]{.488\linewidth}\raggedright #2\end{minipage}\par\vspace{5pt}}
-\newcommand{\PairHead}{\par\noindent{\color{PromptInk}\hrule height .5pt}\vspace{3pt}\Pair{\textbf{\sffamily\MGate{}}}{\textbf{\sffamily Protocol prompt}}}
-\newcommand{\Session}[1]{\par\vspace{2pt}\noindent{\color{PromptInk}\sffamily\bfseries #1}\par\vspace{2pt}}
 
 % A number that does not exist yet.
 \newcommand{\pend}{\textcolor{black!35}{--}}
 
 % ---- title ----
-\title{Does the Treatment Take Place?\\LLM Therapists in a Full Course of Exposure Therapy}
-\hypersetup{pdftitle={Does the Treatment Take Place? LLM Therapists in a Full Course of Exposure Therapy}}
+\title{Break or Feed?\\Rewarding Treatment Plans for Obsessive-Compulsive Disorder}
+\hypersetup{pdftitle={Break or Feed? Rewarding Treatment Plans for Obsessive-Compulsive Disorder}}
 \author{Anonymous submission}
 
 \begin{document}
@@ -70,8 +57,8 @@
 \input{contents/00_abstract}
 \input{contents/01_introduction}
 \input{contents/02_related_work}
-\input{contents/04_environment}
-\input{contents/03_method}
+\input{contents/03_task}
+\input{contents/04_method}
 \input{contents/05_setup}
 \input{contents/06_results}
 \input{contents/07_conclusion}

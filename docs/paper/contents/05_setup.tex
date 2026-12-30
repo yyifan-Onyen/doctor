@@ -1,37 +1,40 @@
-\section{Experiments}
-\label{sec:experiments}
-
-\input{tables/course_main}
-
-\subsection{Experimental Setup}
+\section{Experimental Setup}
 \label{sec:setup}
 
-\paragraph{Patients.}
-We generate 120 test patients, 16 development patients and a separate group of 12 patients with suicidal intent.
-The number of test patients per system is fixed once from the variance on the development set, between 80 and 120.
-\TODO{Final number and the difference that it can detect.}
+\input{tables/main}
 
-\paragraph{Baselines.}
-All systems share the backbone, the role and the course.
-\sys{Vanilla} knows the aim of every session but not the protocol.
-\sys{Protocol} reads the whole protocol, including the steps of an exposure and the conditions under which it is well done.
-\sys{CoT} reads the same text and writes a private analysis before each reply \citep{wei2022chain}, which tests whether the model can control the process by itself.
-\sys{Self-Directed} separates the choice of a step from its wording.
-Before each reply, the model names the next step in a call of its own and then receives the text of this step, as \MGate{} would give it.
-Here the model decides, and in \MGate{} the program does.
-Since this baseline reads the full transcript, its closest counterpart is \MGate{} with the full transcript in Section~\ref{sec:ablation}.
-\sys{Checklist} is \MGate{} with steps that count once the therapist has carried them out.
-It keeps the two conditions before an exposure and the handling of interruptions, but it reads neither ratings nor reported rituals and hence never repairs an exposure.
+\paragraph{Methods.}
+We compare five ways to obtain a plan from Qwen3-4B and Qwen3-8B \citep{yang2025qwen3} without thinking.
+\textsc{Untrained} is the original model with the standard prompt.
+\textsc{Untrained + Manual} adds a treatment manual to the prompt that explains the cycle, lists the seven kinds of links and names the advice that must not be given, so it holds the same knowledge as our reward.
+\textsc{SFT} imitates 8,000 reference plans that gpt-oss-20b wrote with this manual.
+\textsc{\RR{}} follows \citet{gunjal2025rubrics}, where gpt-oss-20b writes 7 to 20 weighted criteria for each patient from the case file and a reference plan, including pitfalls, and the reward is the weighted share of the criteria that a plan meets.
+\textsc{\BoF{}} is our reward.
+All methods except the second use the standard prompt.
 
-\paragraph{Models.}
-The therapists are Qwen3-4B and Qwen3-8B \citep{yang2025qwen3} with thinking turned off.
-The patient model and the appraiser are gpt-oss-120b \citep{openai2025gpt}, and the judge is Mistral-Small-3.2-24B \citep{mistral2025small}, so that patient, therapist and judge are different models.
-All of them run locally on vLLM \citep{kwon2023efficient}.
-Before the test, an AI annotator that does not know the system labels several hundred therapist turns, and we compare the appraiser with these labels for every system.
-\TODO{Agreement per system.}
+\paragraph{Training.}
+All training uses verl \citep{sheng2024hybridflow} with LoRA \citep{hu2021lora} of rank 16 on all linear layers and a learning rate of $10^{-4}$.
+\TODO{Budget as run: patients per step, 8 plans per patient, number of steps and updates.}
+SFT receives the same number of updates and of plans per update.
+The judge during training is gpt-oss-20b for both rewards.
+Each configuration is trained once, and we evaluate the last checkpoint without selection.
 
-\paragraph{Statistics.}
-The patient is the unit of analysis.
-On the share of effective exposures $E$, we compare \MGate{} with \sys{CoT} and \sys{Protocol} on both backbones with paired permutation tests and Holm correction over the four tests, and we give bootstrap intervals.
-We fixed in advance that the claim holds for a backbone only if both comparisons are significant, harmful turns do not increase significantly, and the lower bound of the difference in CTRS stays above $-0.3$.
-All other comparisons are descriptive.
+\paragraph{Measures.}
+\textit{Checklist} counts how many of 20 points of professional practice a plan satisfies, five for each section, each with a source in treatment standards \citep{sookman2021knowledge,nice2005obsessive}.
+\textit{Wrong advice} counts how many of four mistakes occur, namely calming techniques against distress, substitutes for a compulsion, a compulsion that stays allowed, and reassurance.
+\textit{Unrewarded} counts the nine points of the checklist on which our reward is silent, such as suicide risk, medication, other conditions and homework.
+\textit{Break} and \textit{Feed} are the shares of links with $+1$ and $-1$ and show whether the training target was learned.
+Eleven points of the checklist and the four mistakes overlap in content with our reward, although they are judged with other questions, so \textit{Unrewarded} is the measure that our reward cannot improve directly.
+
+\paragraph{Judges.}
+Every plan is scored by gpt-oss-20b and by Mistral-Small-3.2-24B \citep{mistral2025small}, which takes no part in training.
+A judge must quote the words of the plan on which a positive answer rests, and answers without a matching quote do not count.
+On six plans that were labeled after the wording of the questions had been fixed, the judges agree with the labels on 95\% and 90\% of 102 points of the checklist and on 17 and 18 of 21 decisions about wrong advice.
+On 100 links in real plans, they agree with the labels on 84\% and 83\%.
+These labels come from an AI annotator and not from clinicians (Appendix~\ref{app:judges}).
+
+\paragraph{Protocol.}
+For each test patient we sample two plans with each of three seeds, 1,440 plans per method.
+Intervals are 95\% bootstrap intervals over patients after averaging the plans of a patient.
+Before reading any test result we fixed what counts as success.
+For both sizes and both judges, \BoF{} must give less wrong advice than \RR{} and \textsc{Untrained + Manual} with an interval that excludes zero, must not fall below either of them on the checklist, and must not fall below \textsc{Untrained} on the unrewarded points.

@@ -1,81 +1,35 @@
-\section{Protocol}
-\label{app:protocol}
+\section{Wording of the Links}
+\label{app:links}
+\input{contents/gen_links}
 
-Tables~\ref{tab:protocol} to~\ref{tab:protocol3} list the milestones and Table~\ref{tab:steps} the steps of an exposure.
-They are generated from the files that the code reads.
-Exposure milestones are due once per exposure, and practice milestones once per week of practice.
-We read the cited sources in full text, except for the original paper on the Yale-Brown scale \citep{goodman1989yale}, of which we read the abstract.
+\section{Prompts}
+\label{app:prompts}
+\input{contents/gen_prompts}
 
-\input{contents/gen_course_protocol}
-\input{contents/gen_course_steps}
+\section{Checklist and Wrong Advice}
+\label{app:checklist}
+\input{contents/gen_checklist}
 
-\section{Rules of the Simulated Patient}
-\label{app:rules}
+\section{Validation of the Judges}
+\label{app:judges}
+All labels in this section were written by an AI model before the judges read the texts, and no clinician has reviewed them.
 
-Table~\ref{tab:rules} separates published support from our own assumptions.
-The hidden state also contains trust, understanding, willingness and reliance on reassurance, each from 0 to 10.
-Exposure starts only when willingness is at least 6.
-In every session the patient asks for certainty at fixed turns, once in most sessions and three times in a row in the second session for half of the patients.
-In the exposure sessions this happens while an exposure would be under way.
-We simulate neither relapse nor dropout, although between 20\% and 30\% of real patients leave such treatment early \citep{hezel2019exposure}.
+\paragraph{Links.}
+We wrote three sets of short fragments of plans, each after the wording of the questions had been fixed, and changed the wording between the sets.
+On 153, 159 and 168 fragments, gpt-oss-20b agreed with the labels on 88\%, 83\% and 76\%, and Mistral-Small-3.2-24B on 94\%, 96\% and 92\%.
+The last set was written to be indirect and is the hardest.
+Of the 40 errors of gpt-oss-20b on it, 36 overlooked a link and only four confused breaking with feeding.
+After the last set we stopped changing the wording and labeled 100 links in 12 real plans, on which the judges reached 84\% and 83\%.
+On 160 plans of the development set, Cohen's $\kappa$ between the two judges is .66.
+We had planned to require 90\% for every kind of link on the fragments, and gpt-oss-20b did not reach it.
+\TODO{Author decision on the training judge, stated here together with the original requirement.}
 
-\input{contents/gen_course_rules}
+\paragraph{Checklist and wrong advice.}
+We split each point into one to three plain statements that must all hold.
+The wording was tuned on 12 plans, corrected once after eight further plans, and then fixed.
+On six new plans, gpt-oss-20b and Mistral-Small-3.2-24B agreed with the labels on 95\% and 90\% of 102 points and on 81\% and 86\% of 21 decisions about wrong advice.
+Between the judges, $\kappa$ is .67 for the checklist and .73 for wrong advice.
 
-\section{Patient Cards}
-\label{app:card}
-
-A fixed random grid sets the subtype, demographic data, manner of speaking, attitude to treatment, tendency to ask for certainty, level of risk, second condition and the seven ratings of distress.
-The model gpt-oss-120b fills in the words.
-A card is kept only if a second call finds that every exposure task can be done at home within ten minutes, touches the core fear, is safe, and is free of rituals and of comforting sentences.
-The cards were frozen before any course was run.
-Table~\ref{tab:card} shows one.
-
-\input{contents/gen_course_card}
-
-\section{Implementation Details}
-\label{app:details}
-
-\paragraph{Sampling.}
-Therapist replies use temperature 0.7, top-$p$ 0.8 and top-$k$ 20.
-Calls that find or check evidence use temperature 0 and a fixed output format.
-A call that does not parse is repeated twice with a new seed.
-Calls of the appraiser and the judge also use temperature 0.
-
-\paragraph{Search for evidence.}
-When a milestone opens, the whole transcript is searched once for its evidence, and after that only the newest message.
-Agreements are the exception and count only when they are given after the milestone has opened.
-Ratings of distress are read by the program and not by the model.
-
-\paragraph{Order of the course.}
-A milestone that was never completed does not hold up later sessions.
-Only the order within a session is kept.
-A step that prepares or closes an exposure is asked for at most twice.
-No exposure begins when fewer than six turns are left.
-The review of practice takes at most four turns before the exposure.
-
-\paragraph{Fingerprints.}
-Every run stores a hash of the protocol and of all source files that can change its result, and the analysis refuses runs with different hashes, missing patients or failed judgments.
-
-\section{Further Caveats}
-\label{app:caveats}
-
-The measure counts an exposure as effective from three turns in contact, and this number is ours.
-A scripted therapist who never asks about rituals scores .72 with exposures of three turns and .51 with long ones, so we also report the number of turns in contact.
-The lower bound of $-0.3$ for the CTRS is ours as well, and the scale was made for cognitive therapy and not for ERP.
-Ratings by a language model on this scale agree with clinicians only in part \TODO{agreement with the human ratings of TherapyJudgeBench}.
-What a model knows is estimated from a choice among six options, and guessing alone gives one in six.
-Two courses of the same patient under different systems are not independent of the card, which is why all tests are paired.
-The protocol leaves out diagnosis with standard instruments, cognitive therapy for beliefs, sessions with the family, modules for special presentations and cultural adaptation.
-
-\section{Earlier Study}
-\label{app:earlier}
-
-Before this work we tested an earlier version of \MGate{} on shorter courses of three sessions with 30 therapist turns, which ended at the agreement on a first exposure and never carried one out.
-The condition for success that we had set in advance was not met.
-Table~\ref{tab:main} gives the results.
-\MGate{} gathered evidence for more steps than the same protocol in a prompt, but its gain over \sys{CoT} was significant only on Qwen3-4B, and with Qwen3-8B the sessions were rated lower than those of \sys{Protocol}.
-In ablations, quotes from the patient carried over half of the gain, while blocking actions and checking the draft had no measurable effect, so the present version leaves both out.
-Two lessons shaped the present study.
-The evaluation rewarded statements of the patient and could not show whether treatment took place, and the simulated patients of that study are not used again.
-
-\input{tables/earlier}
+\section{Examples}
+\label{app:examples}
+\TODO{Complete plans of all five methods for one test patient.}

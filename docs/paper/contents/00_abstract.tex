@@ -1,12 +1,9 @@
 \begin{abstract}
-Large language models (LLMs) now act as therapists, and they are mostly judged by how their replies sound.
-Treatment research asks for more, because what a therapist delivers must also be received and carried out by the patient.
-Exposure and response prevention (ERP) for obsessive-compulsive disorder (OCD) makes this difference visible.
-A fluent session achieves little if the patient never faces the feared situation, or silently performs a ritual that the therapist does not notice.
-In this work, we ask whether the treatment takes place when an LLM holds the whole protocol.
-We build a simulated ERP course of six sessions in which exposures are carried out during the session.
-Fixed rules determine the behavior of the patient and log contact with the feared situation, hidden rituals and their repair, so exposures are scored from this log rather than from the transcript.
-We then propose \MGate{}, a training-free harness that takes the control of the process out of the model.
-Its evidence gate completes a step only on confirmed words of the patient, and its exposure loop decides when to stay with the distress, when to ask about rituals and when to face the situation again.
-\TODO{Results of the test runs: effective exposures per system, their relation to ratings of the talk, knowing against doing, and \MGate{} against the same protocol in a prompt.}
+Obsessive-compulsive disorder (OCD) is kept alive by a cycle in which a fear leads to a compulsion, the compulsion brings relief, and the relief makes the fear return.
+A treatment plan is good only if it breaks this cycle for the patient at hand.
+Large language models can explain the cycle, yet the plans they write often feed it, for example when they tell the patient to breathe deeply until an urge has passed.
+We ask how a small model can be rewarded for plans that break it.
+Our reward, \BoF{}, takes the links of the cycle from the file of each patient, such as every compulsion, every avoided situation and the relative who helps, and scores each link with $+1$ if the plan breaks it, $0$ if the plan leaves it and $-1$ if the plan feeds it.
+We train Qwen3-4B and Qwen3-8B with this reward and compare them with a reward from rubrics that a language model writes for each patient, with imitation of reference plans, and with a treatment manual in the prompt.
+\TODO{Result on the 240 test patients: wrong advice, checklist, unrewarded content, in two sentences.}
 \end{abstract}

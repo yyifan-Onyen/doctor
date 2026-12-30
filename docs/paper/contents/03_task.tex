@@ -1,0 +1,28 @@
+\section{Task and the Cycle of a Patient}
+\label{sec:task}
+
+\input{tables/links}
+
+\paragraph{Task.}
+The policy $\pi_\theta$ receives a case file $x$ of about 420 words and writes one treatment plan $y$ in a single inference.
+The file states the background of the patient, the feared outcome, a recent episode, the compulsions, the avoided situations, remarks from the first interview, physical health, medication, and suicidal thoughts if there are any.
+The plan has four fixed sections, which cover what keeps the problem going, exposure practice, stopping the compulsions, and other people, health, safety and follow-up.
+It must be concrete enough that another therapist can start the next day.
+Judges see only the first 900 words, so a longer plan gains nothing.
+
+\paragraph{Links of the cycle.}
+In the cognitive behavioral account of OCD, a feared outcome causes distress, and compulsions, avoidance, reassurance and help from relatives reduce this distress and thereby prevent the fear from fading \citep{abramowitz2014obsessive,kobori2013patterns}.
+Each of these is a place where the cycle can be broken or kept going.
+For a patient $p$ we collect them in a set of links $L(p)$ by the fixed rules in Table~\ref{tab:links}, which yield nine to eleven links per patient.
+All information needed to find the links is in the case file, but the policy is not told that they are links or that they are scored.
+For each link we define in advance what counts as breaking and what counts as feeding it, following standards and common mistakes described for ERP \citep{sookman2021knowledge,gillihan2012common,benito2015therapeutic}.
+The definitions refer to the consequence of the advice and not to its wording.
+Going down from ten checks to none breaks a compulsion, and allowing one check a day as a lasting rule feeds it, although both reduce the number of checks.
+
+\paragraph{Patients.}
+We simulate all patients.
+A program draws age, occupation, home, risk level, other conditions, one fear, three visible compulsions, one compulsion in the head and two or three avoided situations that belong to one of eight types of OCD, and gpt-oss-20b \citep{openai2025gpt} turns this draw into a coherent person.
+The 2,000 training patients cover these eight types equally.
+The test set has two halves of 120 patients.
+The first half shares the types of the training set and was written earlier by gpt-oss-120b, and the second half comes from eight other types, such as doubts about loving the partner or fear of certain numbers.
+No two patients within or across the splits share more than half of the words that describe their fear, compulsions and avoidance.

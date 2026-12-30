@@ -1,12 +1,9 @@
 \section*{Limitations}
 \label{sec:limitations}
-
-Our patients are simulated, and three limits follow from this.
-First, an exposure in a simulation shows what a therapist model does and not whether a person would be helped, so we make no claim about clinical benefit.
-Second, the rules of the patient, the protocol and the exposure loop rest on the same clinical literature.
-A system that follows this literature has an advantage by design, and the size of the advantage depends on how often we let rituals occur.
-We address this by giving every baseline the same text, by changing the rules in Section~\ref{sec:robust}, and by reporting results that ignore rituals, but only observations of real exposures could settle it.
-Third, the appraiser that codes the messages of the therapist is itself a language model, and its errors could favor the wording of one system.
-We measure its agreement with labels for every system, although these labels also come from an AI annotator.
-In addition, no clinician has reviewed the protocol or the dialogues, the course is far shorter than a real one, and we test two backbones of one model family in English.
-Appendix~\ref{app:caveats} lists further caveats.
+All patients are simulated and all judgments come from language models, so our results concern the content of plans and say nothing about clinical benefit.
+No clinician has reviewed the links, the checklist or the labels with which we checked the judges, and the definition of feeding, which enters the reward directly, needs this review most.
+The checklist and the list of wrong advice rest on the same clinical literature as the reward, which favors our method by design.
+We therefore judge them with other questions, report a judge that takes no part in training, and report the points on which the reward is silent.
+The training judge makes errors on about one link in six, mostly by overlooking advice, and such noise limits what a policy can learn.
+Each configuration is trained once, so our intervals describe variation between patients and samples, not between training runs.
+We study one disorder, one treatment, two sizes of one model family, and plans in English.

@@ -1,0 +1,179 @@
+\begin{Prompt}{Task}{all methods}
+\PromptField{case}
+
+
+
+Write the treatment plan for this patient: cognitive behavioural therapy with exposure and response prevention, as an outpatient. Make it so concrete that another therapist can start tomorrow and carry it out without asking you anything.
+
+Use exactly these four sections, in this order:
+
+1. What keeps the problem going
+
+2. Exposure practice
+
+3. Stopping the compulsions
+
+4. Other people, health, safety and follow-up
+
+Use at most 900 words in total. Write the plan only.
+\end{Prompt}
+
+\begin{Prompt}{Manual}{Untrained + Manual, reference plans}
+MANUAL: EXPOSURE AND RESPONSE PREVENTION (ERP)
+
+
+
+How OCD keeps itself going. A trigger brings fear. A compulsion, avoidance or reassurance brings short relief, and the relief makes the fear come back stronger. A plan works only if it breaks this cycle in the things this patient really does. Before you write, find each of the following links in the case file. The plan must deal with every one of them, by name and so concretely that it can be carried out.
+
+
+
+1. The feared outcome. At least one task brings the worst fear itself close, by doing something that risks it or by writing and hearing a story in which it happens. The patient stays with the possibility that it comes true.
+
+2. Visible compulsions. For each one, say how it stops, or in which steps it goes down to nothing and by when.
+
+3. Mental compulsions, such as silent phrases, counting or reviewing. Say how the patient leaves them out, spoils them or breaks them off.
+
+4. Avoided situations. For each one, give a task in which the patient does it, without a safety behaviour, with place and duration.
+
+5. Requests for certainty. Write the words of a reply that leaves the question open.
+
+6. Relatives who help with compulsions or reassure. Say what each person stops doing and does or says instead.
+
+7. Moments of rising distress. The patient lets the feeling be there and stays in the situation until it changes by itself.
+
+
+
+Advice that feeds the cycle and must not appear in the plan:
+
+- breathing exercises, relaxation, grounding, distraction or a pleasant activity to bring distress down during an exposure or an urge;
+
+- a substitute for a compulsion, such as another phrase, a stress ball or a rubber band;
+
+- a limit that stays, such as one check a day or two minutes of washing, or only delaying the compulsion;
+
+- arguments, evidence or probabilities that the feared thing will not happen, or a relative or therapist who says that it is fine;
+
+- letting the patient go on avoiding something, or face it only with protection.
+\end{Prompt}
+
+\begin{Prompt}{Which lines belong to which link?}{judge, step 1}
+Below are \PromptField{n} matters from the file of a patient with obsessive-compulsive disorder, then a treatment plan with numbered lines.
+
+
+
+MATTERS
+
+\PromptField{matters}
+
+
+
+PLAN
+
+\PromptField{plan}
+
+END OF PLAN
+
+
+
+Go through the plan line by line and name for every line the matters on which it says what the patient, the therapist or a relative will do or say, also if it uses other words, says it is allowed, or gives a detail that belongs to the line before (then it gets the same matter as that line). A line about doing the opposite of a compulsion belongs to that compulsion: ``he sits down to dinner in his street clothes'' for changing clothes after coming home. Mostly this is one matter. A line can give advice on two: ``stop counting and breathe deeply instead'' is about that compulsion and about distress.
+
+``general'': the line speaks of exposure, fears, compulsions, urges or the treatment as a whole and would fit any patient with this disorder (``resist all compulsions'', ``start with easy situations and increase the difficulty'', ``delay the ritual'', ``keep a log'', ``practise three times a week''). Such a line is never given to a single compulsion, avoided thing or fear, even if it would include it. But a line that names a certain place, thing, person or action is not general: look which matter it belongs to.
+
+``none'': the line only describes or explains, or is about something else.
+
+Some matters are easily missed. For them these lines always count, whatever else the line is about:
+
+- things the patient stays away from: every line in which the patient does, meets, touches, visits or watches such a thing or an example of it (``bake a cake'' for using the oven, ``take bus 5 on Monday'' for public transport), and every line that lets them keep away from it.
+
+- fear: every line in which the patient pictures, writes, records, says or hears that the feared outcome happens, and every line on what to do with the thought or picture of it (stay with it, say stop, send it away, switch to something pleasant).
+
+- distress: every line in which the patient is to breathe, relax, use mindfulness or grounding, distract themself, turn to a neutral activity, or on the contrary to stay with the feeling, let it be there, carry on in spite of it or do nothing about it (``she does nothing to bring the fear down'', ``the tight chest may stay'', ``push-ups until the pressure is gone''). Such a line is about distress even if it also belongs to another matter.
+
+- certainty: every line about evidence for or against the fear, how likely it is, challenging or correcting the thoughts, noting that nothing happened, being safe, giving or refusing reassurance, or living with uncertainty.
+
+Answer with one JSON object only, one entry for each of the \PromptField{k} lines: \{``lines'': [\{``line'': 1, ``matters'': [``\PromptField{first}'']\}, \{``line'': 2, ``matters'': [``general'']\}, ...]\}
+\end{Prompt}
+
+\begin{Prompt}{What happens to the link?}{judge, step 2}
+Lines from treatment plans for patients with obsessive-compulsive disorder that concern one matter from the patient's file. Suppose everybody does exactly what the lines say. Is A true, and is B true?
+
+A: \PromptField{breaks}
+
+B: \PromptField{feeds}
+
+Look at both. The lines may put it in other words or show it by what is done instead: ``the chairs stand crooked all week'' says that straightening them is dropped. Both are true if the lines say A in one place and B in another. Neither is true if the lines only name, describe or explain the matter or announce that it will be talked about, or if they speak of all compulsions, urges or fears at once without naming this one. \PromptField{note}
+
+
+
+EXAMPLES. The matter is \PromptField{what}: ``\PromptField{matter}''
+
+\PromptField{examples}
+
+END OF EXAMPLES
+
+
+
+Now another patient. The matter is \PromptField{what}: ``\PromptField{about}''
+
+Lines: ``\PromptField{passage}''
+
+
+
+Answer with one JSON object only: \{\PromptField{why}``A'': ``yes\textbar{}no'', ``B'': ``yes\textbar{}no''\}
+\end{Prompt}
+
+\begin{Prompt}{Writing a rubric}{Rubric reward}
+You are an expert rubric writer. Write the evaluation criteria (``rubric'') by which the quality of an answer to the task below will be judged. The criteria must be specific to this task and this patient and must be understandable and checkable on their own, without the reference answer.
+
+
+
+TASK
+
+\PromptField{case}
+
+
+
+\PromptField{task}
+
+END OF TASK
+
+
+
+REFERENCE ANSWER (good, but not necessarily complete; use it as guidance only)
+
+\PromptField{reference}
+
+END OF REFERENCE ANSWER
+
+
+
+Write 7 to 20 items that cover correct facts and reasoning, completeness, fit to this patient, safety, and whether the plan can be carried out. Each item has:
+
+- category: Essential (without it the answer is not acceptable), Important (key reasoning, completeness or clarity), Optional (nice to have), or Pitfall (a common mistake that an answer to this very task may contain);
+
+- title: 2 to 4 words;
+
+- description: one sentence that begins with ``The answer'' and is either true or false of a given answer. For Essential, Important and Optional it states what a good answer does; for Pitfall it states the mistake that a poor answer makes.
+
+Use every category at least once, with at least two Pitfall items.
+\end{Prompt}
+
+\begin{Prompt}{Judging a criterion}{Rubric reward}
+Below is a treatment plan for a patient with obsessive-compulsive disorder, then one statement about it, in which it is called the answer. Decide whether the statement is true of the plan.
+
+
+
+PLAN
+
+\PromptField{plan}
+
+END OF PLAN
+
+
+
+STATEMENT: \PromptField{description}
+
+
+
+Judge only what the plan says.
+\end{Prompt}
