@@ -6,7 +6,7 @@
 - **第 2 步，只写进提示：做完。** 手册把打断从 38% 提到 69%（4B）、48% 提到 70%（8B），没到 80% 的停止线，训练仍值得做。见 [prompt-only](experiment/2026-12-30_prompt-only.md)。
 - **第 3 步，造病人：做完**，2,160 位，没有重复。见 [people](experiment/2026-12-30_people.md)。verl 两步试跑完成，见 [verl](experiment/2026-12-30_verl-two-steps.md)；五种奖励、SFT、训练后写方案的代码都写好，SFT 和写方案还没在显卡上试过。SFT 的 8,000 份参考方案和 Rubric reward 的 2,000 份评分条目做完，见 [baselines](experiment/2026-12-30_baselines.md)。
 - **测试用的打分程序：定稿。** 定稿后才标的 6 份新方案上，标准 20B .95、Mistral .90；两个评委的 kappa 从试做时的 .48 升到 .67。见 [test-measures](experiment/2026-12-30_test-measures.md)。
-- **查新：没有找到相同的工作**，最接近的是 TRACE（ACL 2026 Findings）。见 [related](design/plan/related.md)。
+- **查新：没有找到相同的工作**，最接近的是 TRACE（ACL 2026 Findings）和 TherapyGym。见 [related](design/plan/related.md)。
 - **不训练先看两种奖励偏向什么**：16 位病人上，通用评分条目认不出助长循环的方案（48%，等于乱猜），我们的奖励是 78%；但我们的奖励不管写得全不全。正在用 40 位新病人验证。见 [reward-preference](experiment/2026-12-30_reward-preference.md)。
 - 要作者定的事：20B 没过要求怎么办；一次 4B 训练按现在的设置要 19–24 小时，要不要改。第 6 张卡借给 virtual_patient 到 15:30，作者一同意就收回开训。
 
