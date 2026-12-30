@@ -128,3 +128,11 @@ def test_a_reward_is_right_when_it_is_higher_for_the_plan_that_feeds_less():
     plans = [{"r": r, "found": {"Feed": n, "Checklist": c}} for r, n, c in ((0.9, 0, 5), (0.1, 3, 9), (0.1, 2, 5))]
     group, f = [{"who": "a", "plans": plans}], lambda p: p["r"]
     assert right(group, f, "Feed") == (2, 2) and right(group, f, "Checklist") == (0.5, 2)  # one link apart is no pair; a tie counts half
+
+
+def test_a_trained_model_uses_the_server_of_its_base():
+    from plan.llm import LLM
+
+    llm = LLM()
+    llm.trained("qwen4b:run")
+    assert llm.replica("qwen4b:run", "x") == "qwen4b:run" and llm.clients["qwen4b:run"] is llm.clients["qwen4b"]

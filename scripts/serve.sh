@@ -2,6 +2,7 @@
 # Start / stop / list the local vLLM servers of the milestone-harness study (setsid + nohup, no tmux window).
 #
 #   bash scripts/serve.sh up NAME        start server NAME from configs/stack.tsv (frozen) or configs/stack-supervise.tsv; GPU=6 UTIL=0.25 in front override its card and memory share;
+#                                        LORA="RUN1 RUN2" also serves these training runs (checkpoints/train/RUN/adapter) as NAME:RUN1 and NAME:RUN2;
 #                                        OFFLOAD=160 also keeps up to 160 GiB of cached prompts in host memory (long courses, many at a time)
 #   bash scripts/serve.sh down NAME      stop it (only the recorded pid is touched)
 #   bash scripts/serve.sh keep NAME      start it again whenever its recorded pid is gone (same settings in front as for up); ends after `down`
@@ -38,11 +39,13 @@ case "${1:-}" in
     export CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=$gpu VLLM_WORKER_MULTIPROC_METHOD=spawn
     export PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1
     export LD_PRELOAD=$runtime/lib/libstdc++.so.6 CUDA_HOME=$runtime PATH=$runtime/bin:$PATH
+    loras=(); for run in ${LORA:-}; do [[ -f $ROOT/checkpoints/train/$run/adapter/adapter_model.safetensors ]] || { echo "no adapter of $run" >&2; exit 2; }; loras+=("$name:$run=$ROOT/checkpoints/train/$run/adapter"); done
+    ((${#loras[@]} == 0)) || loras=(--enable-lora --max-lora-rank 16 --max-loras "${#loras[@]}" --lora-modules "${loras[@]}")
     # shellcheck disable=SC2086
     setsid nohup "$runtime/bin/python" -m vllm.entrypoints.cli.main serve "$ROOT/models/$model" \
       --host 127.0.0.1 --port "$port" --served-model-name "$name" \
       --gpu-memory-utilization "$util" --max-model-len "$maxlen" --enable-prefix-caching \
-      --generation-config vllm --disable-uvicorn-access-log ${OFFLOAD:+--kv-offloading-size "$OFFLOAD"} $extra \
+      --generation-config vllm --disable-uvicorn-access-log ${OFFLOAD:+--kv-offloading-size "$OFFLOAD"} $extra "${loras[@]}" \
       >"$LOGDIR/$name.log" 2>&1 </dev/null &
     echo $! >"$LOGDIR/$name.pid"
     echo "started $name pid $! GPU $gpu port $port log $LOGDIR/$name.log" ;;

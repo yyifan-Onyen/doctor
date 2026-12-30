@@ -26,13 +26,16 @@ Qwen3-4B，GOAL 4.1 的全部设置：每步 256 位病人 × 8 份 = 2,048 份�
 - 显存最高 51243 MiB（整张卡，含采样引擎）。存盘一次约 400 MB。
 - `stop` 能停掉整组进程并释放显存。
 
-## 之后补上的（10:15–10:25）
+## 之后补上的（10:14–10:30）
 
 试跑的代码只认开发病人和一种奖励。现在：
 
 - 训练病人改为 2,000 位（`plan/people.py`），每种奖励看到的病人和顺序完全相同。最长的提示放得进 1,500 token（有测试）。
 - `--reward` 可选 `break-or-feed`、`rubric`，以及三个消融：`no-minus`（助长记 0）、`same-links`（环节换成所有人相同的七类名称）、`small-judge`（评委换成冻结的 Qwen3-4B）。前四种用真实方案和真实评委各试了 12 份，都能读出；`small-judge` 还没试。
-- **还没有**：SFT 的训练代码，训练后模型的生成。
+- **SFT**（`--sft`）：用 verl 自己的 SFT 训练器，LoRA、学习率、每次更新的份数、更新次数和 GRPO 相同，优化器设置逐项比过。8,000 份参考方案里有 39 份超过 1,500 token，去掉。
+  - verl 自带的数据处理会漏掉 Qwen3 关闭思考时自动加的空 `<think></think>`，训练和测试的开头就不一样，SFT 会吃亏。所以自己写了数据类，有测试保证提示一字不差。
+- **训练后写方案**：`python -m train.adapter NAME` 把权重转成 LoRA adapter，`LORA=NAME bash scripts/serve.sh up qwen4b` 启动，`python -m plan.write qwen4b:NAME untrained` 写方案。转换在 CPU 上用试跑的权重核对过，504 个张量全部一致。
+- **还没在显卡上试过**：SFT 训练、带 LoRA 的服务、`small-judge`。等第 7 张卡空出来就试。
 
 ## 出过的问题
 

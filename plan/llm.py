@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import openai
 
+from mgate import llm
 from supervise.models import LLM as Base
 
 
@@ -15,3 +16,8 @@ class LLM(Base):
             name: openai.AsyncOpenAI(base_url=str(c.base_url), api_key="local", timeout=timeout, max_retries=4, http_client=limits(timeout=timeout), default_headers={"Connection": "close"})
             for name, c in self.clients.items()
         }
+
+    def trained(self, model: str):
+        """Make "qwen4b:RUN", a training run that the server of qwen4b holds as an adapter, available under this name."""
+        base = model.split(":")[0]
+        llm.POOLS[model], self.clients[model], self.sem[model] = [model], self.clients[base], self.sem[base]

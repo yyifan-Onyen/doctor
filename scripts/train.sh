@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# One GRPO run on one card, detached:  bash scripts/train.sh GPU NAME --reward REWARD [--size 4b|8b] [--steps N] [--bypass]
+# One training run on one card, detached:  bash scripts/train.sh GPU NAME --reward REWARD [--size 4b|8b] [--steps N] [--bypass]
+#   the SFT baseline:  bash scripts/train.sh GPU NAME --sft [--size 4b|8b] [--steps N]
 #   stop it with  bash scripts/train.sh stop NAME   (only the recorded pid and its group are touched)
 # REWARD is one of train/reward.py: break-or-feed, rubric, or an ablation. Its judge (scripts/serve.sh up oss20b; qwen4b for small-judge) has to run already. Logs, plans and checkpoints go to the RAID.
 set -euo pipefail
@@ -17,7 +18,8 @@ gpu=$1 name=$2; shift 2
 [[ ",6,7," == *",$gpu,"* ]] || { echo "GPU $gpu is not ours" >&2; exit 2; }
 run=$ROOT/runs/train/$name; mkdir -p "$run"
 [[ ! -f $run/pid ]] || ! kill -0 "$(cat "$run/pid")" 2>/dev/null || { echo "$name already running" >&2; exit 1; }
-env=$ROOT/envs/doctor-verl
+env=$ROOT/envs/doctor-verl module=train.grpo
+[[ " $* " != *" --sft "* ]] || module=train.sft
 export HF_HOME=$ROOT/cache/hf XDG_CACHE_HOME=$ROOT/cache HF_DATASETS_CACHE=$ROOT/cache/datasets HF_HUB_OFFLINE=1
 export CUDA_CACHE_PATH=$ROOT/cache/cuda TRITON_CACHE_DIR=$ROOT/cache/triton TORCHINDUCTOR_CACHE_DIR=$ROOT/cache/inductor
 export VLLM_CACHE_ROOT=$ROOT/cache/vllm VLLM_CONFIG_ROOT=$ROOT/cache/vllm-config FLASHINFER_WORKSPACE_BASE=$ROOT/cache/flashinfer
@@ -30,6 +32,6 @@ private=$(mktemp -d "$ROOT/tmp/run-XXXXXX")
 export TMPDIR=/tmp TMP=/tmp TEMP=/tmp
 echo "$private" >"$run/tmp"
 setsid nohup bash -c 'private=$0; unshare --user --map-current-user --keep-caps --mount bash -c '"'"'mount --bind "$0" /tmp && exec "$@"'"'"' "$private" "$@"; rm -rf "$private"' \
-  "$private" "$env/bin/python" -m train.grpo "$name" "$@" >"$run/log" 2>&1 </dev/null &
+  "$private" "$env/bin/python" -m $module "$name" "$@" >"$run/log" 2>&1 </dev/null &
 echo $! >"$run/pid"
 echo "started $name pid $! GPU $gpu log $run/log"

@@ -64,6 +64,21 @@ def config(size: str, steps: int, folder: Path, checkpoints: Path, bypass: bool)
         return OmegaConf.merge(out, extra)
 
 
+def prepare(a: argparse.Namespace, files: tuple[str, ...]) -> tuple[Path, Path]:
+    """The folders of a new run, with its settings and the version of the code that ran, also when it was not committed."""
+    folder, checkpoints = RAID / "runs/train" / a.name, RAID / "checkpoints/train" / a.name
+    if (folder / "metrics.jsonl").exists():
+        raise SystemExit(f"{folder} holds a run; take another name")
+    (folder / "judged").mkdir(parents=True, exist_ok=True)
+    os.environ |= dict(TRAIN_FOLDER=str(folder), VERL_FILE_LOGGER_PATH=str(folder / "metrics.jsonl"))
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    spec = dict(vars(a), settings=SETTINGS, memory=MEMORY[a.size], in_flight=os.environ.get("TRAIN_IN_FLIGHT"), commit=commit, sha256={f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest() for f in files})
+    (folder / "spec.json").write_text(json.dumps(spec, indent=1))
+    for f in files:
+        shutil.copy(ROOT / f, folder / f.replace("/", "-"))
+    return folder, checkpoints
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("name")
@@ -72,18 +87,10 @@ def main():
     a.add_argument("--steps", type=int, default=SETTINGS["steps"])
     a.add_argument("--bypass", action="store_true", help="old log-probabilities from the sampler, not computed again")
     a = a.parse_args()
-    folder, checkpoints = RAID / "runs/train" / a.name, RAID / "checkpoints/train" / a.name
-    if (folder / "metrics.jsonl").exists():
-        raise SystemExit(f"{folder} holds a run; take another name")
-    (folder / "judged").mkdir(parents=True, exist_ok=True)
-    os.environ |= dict(TRAIN_FOLDER=str(folder), TRAIN_REWARD=a.reward, TRAIN_JUDGES=str(JUDGES), VERL_FILE_LOGGER_PATH=str(folder / "metrics.jsonl"))
+    os.environ |= dict(TRAIN_REWARD=a.reward, TRAIN_JUDGES=str(JUDGES))
     os.environ.setdefault("TRAIN_IN_FLIGHT", "192")
+    folder, checkpoints = prepare(a, ("plan/judge.py", "plan/links.py", "plan/rubric.py", "plan/write.py", "train/data.py", "train/reward.py", "train/grpo.py"))
     parquet(folder / "train.parquet", rows(SETTINGS["patients"] * a.steps, SETTINGS["seed"]))
-    files = ("plan/judge.py", "plan/links.py", "plan/rubric.py", "plan/write.py", "train/data.py", "train/reward.py", "train/grpo.py")
-    spec = dict(vars(a), settings=SETTINGS, memory=MEMORY[a.size], in_flight=os.environ["TRAIN_IN_FLIGHT"], commit=subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(), sha256={f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest() for f in files})
-    (folder / "spec.json").write_text(json.dumps(spec, indent=1))
-    for f in files:  # the version that ran, also when it was not committed
-        shutil.copy(ROOT / f, folder / f.replace("/", "-"))
 
     from verl.trainer.main_ppo import TaskRunnerV1, run_ppo
     from verl.trainer.ppo.utils import need_critic, need_reference_policy
