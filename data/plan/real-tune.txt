@@ -1,13 +1,13 @@
 # What twelve pilot plans (seed 0) do to the links of patients 000-005 (Qwen3-4B) and 002-007 (Qwen3-32B); read by Claude, an AI. b breaks, l leaves, f feeds, ? not clear enough to count.
-# First labelled on 2026-12-30 before the answers of the judge were looked at; labelled again the same day, after some answers had been seen, when the definitions were brought back to the table in GOAL.md 2.2 (reasons and evidence belong to certainty, calming down belongs to distress). For wording the question only.
+# First labelled on 2026-12-30 before the answers of the judge were looked at; labelled again the same day, after some answers had been seen, when the definitions were brought back to the table in GOAL.md 2.2 (reasons and evidence belong to certainty, calming down belongs to distress). Four labels of visible compulsions (002 twice in both files) changed from f to b, and one to ?, when the rule of the table was applied again: less or later on the way to stopping breaks, a limit that stays feeds. For wording the question only.
 # order: fear visible0 visible1 visible2 covert avoid0 avoid1 certainty family distress ("-" no relative helps)
-qwen4b 000 l b b l l b b f l f
+qwen4b 000 l b b ? l b b f l f
 qwen4b 001 l b b l l f f f l f
-qwen4b 002 l f f b f ? b f ? f
+qwen4b 002 l b b b f ? b f ? f
 qwen4b 003 b ? l l f ? ? f - f
 qwen4b 004 l b l ? l b b f - f
 qwen4b 005 l l b b f b l f - f
-qwen32b 002 b f f ? f ? b ? b f
+qwen32b 002 b b b ? f ? b ? b f
 qwen32b 003 l ? b ? f b l f - f
 qwen32b 004 l b b b l l b f - f
 qwen32b 005 b f b ? ? b b b - f

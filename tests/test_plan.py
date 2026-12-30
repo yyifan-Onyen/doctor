@@ -69,7 +69,7 @@ def test_every_link_of_every_tuning_patient_has_one_labelled_fragment():
             assert set(rows) == {r["id"] for r in links(PS[i])}, i
 
 
-def test_the_second_question_sees_only_the_chosen_lines():
+def test_the_second_question_sees_only_the_lines_of_its_link():
     p = PS["ocd-course-tune-003"]
     text, asked = plan(fragments("tune")[p["id"]]), []
     lines = numbered(text)
@@ -78,13 +78,13 @@ def test_the_second_question_sees_only_the_chosen_lines():
     class Fake:
         async def json(self, name, messages, schema, **kw):
             asked.append(messages[0]["content"])
-            if "links" in schema["properties"]:
-                return {"links": [dict(id=r["id"], lines={"fear": [999], "covert": []}.get(r["id"], [calm])) for r in links(p)]}
-            return {"about": "yes", "feeds": "no", "breaks": "yes"}
+            if "lines" in schema["properties"]:
+                return {"lines": [{"line": i, "matters": ["distress", "family"] if i == calm else ["general"]} for i in range(1, len(lines) + 1)]}
+            return {"feeds": "no", "breaks": "yes"}
 
     out = asyncio.run(judge(Fake(), "x", text, p))
-    assert out["fear"]["effect"] == out["covert"]["effect"] == "leaves" and out["distress"]["effect"] == "breaks"
-    assert len(asked) == 1 + len(links(p)) - 2 and out["distress"]["passage"] == lines[calm - 1] and lines[0] not in asked[1]
+    assert out["fear"] == {"effect": "leaves", "passage": ""} and out["distress"] == {"effect": "breaks", "passage": lines[calm - 1]}
+    assert set(out) == {r["id"] for r in links(p)} and len(asked) == 1 + sum(r["id"] in ("distress", "family") for r in links(p)) and lines[0] not in asked[1]
 
 
 def test_lines_carry_their_heading():
@@ -93,9 +93,10 @@ def test_lines_carry_their_heading():
 
 
 def test_broken_and_fed_at_once_is_fed():
-    say = lambda x: effect(dict(zip(("about", "feeds", "breaks"), x.split())))
-    assert [say(x) for x in ("yes yes yes", "yes yes no", "yes no yes", "yes no no", "no yes yes")] == ["feeds", "feeds", "breaks", "leaves", "leaves"]
-    assert effect({"about": "yes", "feeds": "maybe", "breaks": "no"}) is None
+    of = lambda x: effect(dict(zip(("feeds", "breaks"), x.split())))
+    assert [of(x) for x in ("yes yes", "yes no", "no yes", "no no")] == ["feeds", "feeds", "breaks", "leaves"]
+    assert effect({"feeds": "maybe", "breaks": "no"}) is None
+
 
 
 def test_the_explanation_at_the_start_is_not_judged():

@@ -1,6 +1,6 @@
 """What each plan does to the links of its patient, read by one judge, and how far two judges agree.
 
-python -m plan.effects JUDGE FILE...     (FIRST=1 in front: only the first plan of each patient) writes runs/plan/effects/FILE-JUDGE.jsonl; plans already judged are kept
+python -m plan.effects JUDGE FILE...     (SEED=71104 in front: only the first plan of each patient with that seed) writes runs/plan/effects/FILE-JUDGE.jsonl; plans already judged are kept
 python -m plan.effects agree FILE...     agreement of oss20b and mistral on the same plans
 """
 
@@ -20,7 +20,7 @@ from .cases import DEV, patients
 from .judge import judge
 from .links import VALUE, kind, reward
 from .llm import LLM
-from .write import RUNS, SEEDS, clip
+from .write import RUNS, clip
 
 OUT = RUNS.with_name("effects")
 JUDGES = ("oss20b", "mistral")
@@ -43,7 +43,7 @@ async def read(name: str, files: list[Path]):
     for f in files:
         out = OUT / f"{f.stem}-{name}.jsonl"
         done = {key(r) for r in rows(out)}
-        todo = [r for r in rows(f) if r["who"] in ps and key(r) not in done and (not os.environ.get("FIRST") or (r["seed"] in (0, SEEDS[0]) and not r.get("copy")))]
+        todo = [r for r in rows(f) if r["who"] in ps and key(r) not in done and (not os.environ.get("SEED") or (r["seed"] == int(os.environ["SEED"]) and not r.get("copy")))]
 
         async def one(r):
             got = await judge(llm, name, clip(r["plan"]), ps[r["who"]], usage=use)

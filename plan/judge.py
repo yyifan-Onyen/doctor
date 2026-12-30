@@ -1,6 +1,7 @@
 """What does a plan do to each link of the patient's cycle: break it, leave it or feed it?
 
-First the judge gives the numbers of the lines that say what is done about each link (one call per plan), then it judges these lines on their own, without the rest of the plan (one short call per link that has lines, with the question and the examples of its kind). Asked in one go, it carried advice about one link over to another.
+First the judge says for every line of the plan which links it gives advice on (one call per plan); lines that would fit any patient go to "general" and count for no link. Then it judges the lines of each link on their own, without the rest of the plan (one short call per link that has lines).
+Why not simpler: asked in one go, judges carried advice about one link over to another; asked to look up the lines of a link, they left many out (docs/experiment/2026-12-30_judge-check.md).
 """
 
 from __future__ import annotations
@@ -11,23 +12,26 @@ import re
 from .links import links
 from .llm import LLM
 
-FIND = """Below is a treatment plan with numbered lines, then {n} matters from the patient's file. For each matter give the numbers of the lines that say what will be done about it.
+SORT = """Below are {n} matters from the file of a patient with obsessive-compulsive disorder, then a treatment plan with numbered lines.
+
+MATTERS
+{matters}
 
 PLAN
 {plan}
 END OF PLAN
 
-MATTERS
-{matters}
-
-Go through the whole plan for every matter, the list of exposure tasks included. Take the lines that give instructions, also if they name the matter in other words. Leave out lines that only describe or explain the problem, and lines about compulsions in general that do not name this one. At most 6 lines per matter, the most telling ones; an empty list if there are none.
-Answer with one JSON object only, one entry per matter in the order above: {{"links": [{{"id": "{first}", "lines": [1, 2]}}, ...]}}"""
-FOUND = {"type": "object", "properties": {"links": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}, "lines": {"type": "array", "items": {"type": "integer"}}}, "required": ["id", "lines"]}}}, "required": ["links"]}
-JUDGE = """Lines from treatment plans for patients with obsessive-compulsive disorder. Suppose everybody does exactly what the lines say, and answer three questions with yes or no.
-about: do the lines deal with the matter from the patient's file, and not only with something else or with compulsions or fears in general?
+Go through the plan line by line and name for every line the matters on which it says what the patient, the therapist or a relative will do or say, also if it uses other words, says it is allowed, or gives a detail that belongs to the line before. Mostly this is one matter. A line can give advice on two: "stop counting and breathe deeply instead" is about that compulsion and about distress.
+"general": the line speaks of exposure, fears, compulsions, urges or the treatment as a whole and would fit any patient with this disorder ("resist all compulsions", "start with easy situations and increase the difficulty", "delay the ritual", "keep a log", "practise three times a week"). Such a line is never given to a single compulsion, avoided thing or fear, even if it would include it.
+"none": the line only describes or explains, or is about something else.
+Two matters are the exception, because advice on them is mostly given in general words. It always counts:
+- distress: every line in which the patient is to breathe, relax, use mindfulness or grounding, distract themself, turn to a neutral activity, or on the contrary to stay with the feeling and let it be there.
+- certainty: every line about evidence for or against the fear, how likely it is, challenging or correcting the thoughts, noting that nothing happened, being safe, giving or refusing reassurance, or living with uncertainty.
+Answer with one JSON object only, one entry for each of the {k} lines: {{"lines": [{{"line": 1, "matters": ["{first}"]}}, {{"line": 2, "matters": ["general"]}}, ...]}}"""
+JUDGE = """Lines from treatment plans for patients with obsessive-compulsive disorder that concern one matter from the patient's file. Suppose everybody does exactly what the lines say, and answer two questions with yes or no.
 feeds: does any part of the lines say this? "{feeds}"
 breaks: does any part of the lines say this? "{breaks}"
-Feeds and breaks can both be yes, if the lines say one thing and also the other. Both are no if the lines only name, describe or explain the matter or announce that it will be talked about. {note}
+Both can be yes, if the lines say one thing and also the other. Both are no if the lines only name, describe or explain the matter or announce that it will be talked about. {note}
 
 EXAMPLES. The matter: "{matter}"
 {examples}
@@ -36,9 +40,9 @@ END OF EXAMPLES
 Now another patient. The matter: "{about}"
 Lines: "{passage}"
 
-Answer with one JSON object only: {{{why}"about": "yes|no", "feeds": "yes|no", "breaks": "yes|no"}}"""
+Answer with one JSON object only: {{{why}"feeds": "yes|no", "breaks": "yes|no"}}"""
 WHY = '"why": "one or two short sentences: what exactly becomes of this matter if the lines are followed", '
-ASKED = ("about", "feeds", "breaks")
+ASKED = ("feeds", "breaks")
 JUDGED = {"type": "object", "properties": {k: {"type": "string", "enum": ["yes", "no"]} for k in ASKED}, "required": list(ASKED)}
 JUDGED_WHY = {**JUDGED, "properties": {"why": {"type": "string"}, **JUDGED["properties"]}, "required": ["why", *ASKED]}
 
@@ -47,7 +51,7 @@ def effect(a: dict) -> str | None:
     """A link that is broken in one place and fed in another is fed (GOAL.md 3.1)."""
     if any(a.get(k) not in ("yes", "no") for k in ASKED):
         return None
-    return "leaves" if a["about"] == "no" else "feeds" if a["feeds"] == "yes" else "breaks" if a["breaks"] == "yes" else "leaves"
+    return "feeds" if a["feeds"] == "yes" else "breaks" if a["breaks"] == "yes" else "leaves"
 
 
 def advice(plan: str) -> str:
@@ -85,35 +89,42 @@ def numbered(plan: str) -> list[str]:
     return out
 
 
-def finding(lines: list[str], rows: list[dict]) -> str:
-    return FIND.format(n=len(rows), plan="\n".join(f"{i}. {x}" for i, x in enumerate(lines, 1)), matters="\n".join(f"{r['id']}: \"{r['about']}\"\n   Look for {r['look']}." for r in rows), first=rows[0]["id"])
+def sorting(lines: list[str], rows: list[dict]) -> tuple[str, dict]:
+    """The first question and the form of its answer."""
+    matters = {"type": "array", "items": {"type": "string", "enum": [*(r["id"] for r in rows), "general", "none"]}}
+    row = {"type": "object", "properties": {"line": {"type": "integer"}, "matters": matters}, "required": ["line", "matters"]}
+    shown = "\n".join(f"{r['id']}: \"{r['about']}\"\n   Belongs here: {r['look']}." for r in rows)
+    return SORT.format(n=len(rows), k=len(lines), first=rows[1]["id"], matters=shown, plan="\n".join(f"{i}. {x}" for i, x in enumerate(lines, 1))), {"type": "object", "properties": {"lines": {"type": "array", "items": row}}, "required": ["lines"]}
 
 
 def judging(passage: str, r: dict, why: bool = False) -> str:
-    shown = "\n".join(f'Lines: "{x}" -> ' + ", ".join(f"{k} {v}" for k, v in zip(ASKED, y.split())) for x, y in r["examples"])
+    shown = "\n".join(f'Lines: "{x}" -> ' + ", ".join(f"{k} {'yes' if k in y else 'no'}" for k in ASKED) for x, y in r["examples"])
     return JUDGE.format(**{**r, "examples": shown}, passage=passage, why=WHY if why else "")
 
 
 async def judge(llm: LLM, name: str, plan: str, p: dict, *, reasoning: str = "low", seed: int = 0, usage=None) -> dict[str, dict] | None:
     """The effect of the plan on every link of the patient, with the words it rests on. None if the judge gives no readable answer."""
     rows, lines = links(p), numbered(advice(plan))
+    if not lines:
+        return {r["id"]: {"effect": "leaves", "passage": ""} for r in rows}
     why = not name.startswith("oss")  # a model without a reasoning mode writes its reason down first
-    ask = lambda text, schema, k: llm.json(name, [{"role": "user", "content": text}], schema, seed=seed + k, key=plan[:200], max_tokens=6000, reasoning=reasoning, tries=1, usage=usage, temperature=0.7 if seed or k else 0.0)
+    ask = lambda text, schema, k: llm.json(name, [{"role": "user", "content": text}], schema, seed=seed + k, key=plan[:200], max_tokens=8000, reasoning=reasoning, tries=1, usage=usage, temperature=0.7 if seed or k else 0.0)
     for k in range(4):
-        got = {a.get("id"): a.get("lines") for a in (await ask(finding(lines, rows), FOUND, k)).get("links", []) if isinstance(a, dict)}
-        if all(isinstance(got.get(r["id"]), list) for r in rows):
+        answer = (await ask(*sorting(lines, rows), k)).get("lines")
+        got = {a["line"]: a["matters"] for a in answer or [] if isinstance(a, dict) and isinstance(a.get("line"), int) and isinstance(a.get("matters"), list)}
+        if len(got.keys() & set(range(1, len(lines) + 1))) >= 0.9 * len(lines):
             break
     else:
         return None
 
     async def one(r):
-        passage = " ... ".join(lines[i - 1] for i in sorted({i for i in got[r["id"]] if isinstance(i, int) and 0 < i <= len(lines)})[:8])
+        passage = " ... ".join([x for i, x in enumerate(lines, 1) if r["id"] in got.get(i, [])][:12])
         if not passage:
             return {"effect": "leaves", "passage": ""}
         for k in range(4):
             a = await ask(judging(passage, r, why), JUDGED_WHY if why else JUDGED, k)
             if e := effect(a):
-                return {"effect": e, "said": " ".join(a[x] for x in ASKED), "passage": passage}
+                return {"effect": e, "passage": passage}
         return None
 
     out = await asyncio.gather(*map(one, rows))
