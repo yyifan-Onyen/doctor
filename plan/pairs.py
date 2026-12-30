@@ -3,6 +3,8 @@
 python -m plan.pairs check NAME                  are the edits in data/plan/pairs-NAME.jsonl usable: does each old text stand in its plan exactly once?
 python -m plan.pairs score NAME JUDGE SIGNAL...  scores every version; SIGNAL is a, b, rubric or links (Break-or-Feed); JUDGE oss20b, for b also oss20b+mistral; writes runs/plan/pairs/NAME-SIGNAL-JUDGE.jsonl
                                                  READINGS=3 reads three times; every later command with READINGS=3 uses the mean
+python -m plan.pairs score whole JUDGE SIGNAL... the same for the plans of data/plan/pairs-whole.jsonl: two whole plans for one patient, compared by two blind AI readers
+python -m plan.pairs agree SIGNAL:JUDGE...       how often each signal prefers the plan that the readers prefer; also "changes:JUDGE", the key changes counted by plan/review.py, and "length"
 python -m plan.pairs show NAME SIGNAL:JUDGE...   how often each signal puts the better version first
 
 One line per edit: file, who, seed, copy (the plan), kind, edits [[old text, new text], ...], decision (what the edit is about), why.
@@ -73,6 +75,16 @@ def base(r: dict) -> str:
     return f"{r['file']} {r['who']} {r['seed']} {r['copy']}"
 
 
+def versions(name: str) -> dict[str, tuple[str, str]]:
+    """Every text to be scored: the patient and the plan."""
+    if name == "whole":
+        sides = [dict(who=r["who"], **r[x]) for r in map(json.loads, (DATA / "pairs-whole.jsonl").open()) for x in "ab"]
+        text = plans({x["file"] for x in sides})
+        return {base(x): (x["who"], text[x["file"], x["who"], x["seed"], x["copy"]]) for x in sides}
+    rows = load(name)
+    return {base(r): (r["who"], r["before"]) for r in rows} | {f"{base(r)} {i}": (r["who"], r["after"]) for i, r in enumerate(rows)}
+
+
 def scored(name: str, judge: str, signal: str) -> dict[str, dict]:
     """The first reading of every version, its score averaged over the first READINGS readings. Versions with a missing reading are left out."""
     per = {}
@@ -88,10 +100,9 @@ def read(name: str, judge: str, signal: str) -> list[dict]:
 
 
 async def score(name: str, judge: str, signals: list[str]):
-    rows, llm, gate = load(name), LLM(900), asyncio.Semaphore(24)
+    texts_, llm, gate = versions(name), LLM(900), asyncio.Semaphore(24)
     card, case = ({k: v for s in SPLITS for k, v in f(s).items()} for f in (cards, texts))
     items = {k: v for s in SPLITS for k, v in rubric.rubrics(s).items()}
-    texts_ = {base(r): (r["who"], r["before"]) for r in rows} | {f"{base(r)} {i}": (r["who"], r["after"]) for i, r in enumerate(rows)}
     OUT.mkdir(parents=True, exist_ok=True)
 
     async def one(signal, id, who, plan, k):
@@ -184,11 +195,43 @@ def show(name: str, signals: list[str]):
                     print(f"{first} - {other}, {how}, {k}: {mean([x for _, x in d]):+.0%} [{low:+.0%}, {high:+.0%}]")
 
 
+def agree(signals: list[str]):
+    """Against the readers, on the pairs where both prefer the same plan, and against each reader alone."""
+    rows = [json.loads(l) for l in (DATA / "pairs-whole.jsonl").open()]
+    text = versions("whole")
+    say = [[{"a": 1, "b": -1, "same": 0}[r["readers"][k]["better"]] for r in rows] for k in (0, 1)]
+    both = [x if x == y else 0 for x, y in zip(*say)]
+    sure = [b if min(x["clear"] for x in r["readers"]) >= 1 else 0 for b, r in zip(both, rows)]
+    print(f"{len(rows)} pairs; readers agree on {sum(b != 0 for b in both)}, both at least fairly clear on {sum(b != 0 for b in sure)}")
+    right = {}
+    for x in signals:
+        s, _, j = x.partition(":")
+        if s == "length":
+            got = {i: len(p.split()) for i, (_, p) in text.items()}
+        elif s == "changes":
+            files = {i.split()[0] for i in text}
+            got = {base(dict(r, file=f)): -sum(c["key"] for c in r["changes"]) - 100 * r["severe"] for f in files for r in map(json.loads, (OUT.with_name("reviews") / f"{f}-{j}.jsonl").open())}
+        else:
+            got = {i: v["score"] for i, v in scored("whole", j, s).items()}
+        d = [got[base(dict(who=r["who"], **r["a"]))] - got[base(dict(who=r["who"], **r["b"]))] for r in rows]
+        for name, truth in (("both readers", both), ("both, clear", sure), ("reader 1", say[0]), ("reader 2", say[1])):
+            right[x, name] = v = [won([t * g]) if t else None for t, g in zip(truth, d)]
+            per = {str(i): [y] for i, y in enumerate(v) if y is not None}
+            low, high = interval(per)
+            print(f"  {x:20} {name:12} {mean([y for y in v if y is not None]):4.0%} [{low:.0%}, {high:.0%}] of {len(per)}")
+    for other in signals[1:]:
+        per = {str(i): [a - b] for i, (a, b) in enumerate(zip(right[signals[0], "both readers"], right[other, "both readers"])) if a is not None}
+        low, high = interval(per)
+        print(f"{signals[0]} - {other}, both readers: {mean([y for v in per.values() for y in v]):+.0%} [{low:+.0%}, {high:+.0%}]")
+
+
 words = lambda t: set(re.sub(r"[^a-z0-9]+", " ", t.lower()).split())
 
 
 if __name__ == "__main__":
     how, name, *rest = sys.argv[1:]
+    if how == "agree":
+        sys.exit(agree([name, *rest]))
     if how == "check":
         check(name)
     elif how == "score":
