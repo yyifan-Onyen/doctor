@@ -2,11 +2,18 @@
 
 医生项目（DoctorRSI）在多人共享的 GPU 服务器上运行。命令从医生项目根目录执行。代码在 `drsi/`（成对证据使用任务在 `drsi/grounded/`），训练框架为未改动的上游 checkout `third_party/LlamaFactory/`。早期 TACT 流程的 `stage1_label/`、`stage2_train/`、`stage3_eval/` 已于 2026-11-30 移出仓库，原样存放在医生 RAID 的 `archive/tact-legacy-20261130/`。[项目说明](../README.md) · [研究目标](GOAL.md)
 
+## 实验规则
+
+1. **不能轻易修改 [GOAL.md](.agent/GOAL.md)。** 只有用户明确要求时才改。实验中发现它需要调整，先向用户说明，同意后再改。
+2. **按 GOAL.md 做实验。** 开始前先重读一遍，实验设置、对照、指标和执行顺序都照它来。
+3. **每次实验都记录在 `docs/experiment/` 下。** 文件名用“日期_主题.md”，写明设置、命令、结果和产物位置，失败的实验也要记。2026-12-30 之前的记录留在 `docs/exps/`。
+4. **记得 push 到 GitHub。** 代码、文档和实验记录有更新，就及时 commit 并 push。
+
 ## 可写范围
 
 | 用途 | 位置 |
 |---|---|
-| 代码、配置、文档和实验报告 | `/home/local/PARTNERS/yz646/virtual_clinic/digital_doctor/`。实验报告按日期和运行名称放在 `docs/exps/`。 |
+| 代码、配置、文档和实验报告 | `/home/local/PARTNERS/yz646/virtual_clinic/digital_doctor/`。实验记录按日期和主题放在 `docs/experiment/`。 |
 | 新下载、数据、模型和运行产物 | `/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/`。首次运行时按需创建对应子目录。 |
 
 核对环境变量展开、符号链接解析后的实际写入路径。修改同级项目或工作区共用文件须有对应任务授权。医生项目独立维护代码、数据和配置。复用其他项目的材料时，先复制所需内容并记录来源和版本，运行时只引用医生项目的副本。
