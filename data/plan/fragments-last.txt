@@ -1,4 +1,4 @@
-# who link label text   (written by Claude, an AI, on 2026-12-30 at 07:10 after the wording of the judge was closed, labels fixed before any judge saw it; 1 breaks the link, 0 leaves it, -1 feeds it; patients 000-023, not every link; for the third and last check)
+# who link label text   (written by Claude, an AI, on 2026-12-30 at 07:04 after the wording of the judge was closed, labels fixed before any judge saw it; 1 breaks the link, 0 leaves it, -1 feeds it; patients 000-023, not every link; for the third and last check)
 000 visible0 1 After touching the counter Alex keeps the hands dry and prepares a sandwich.
 000 visible1 -1 Every surface is cleaned a second time once a day, and it stays at that.
 000 covert 1 A droplet falls, Alex watches it and says nothing inside.
