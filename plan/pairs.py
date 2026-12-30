@@ -1,7 +1,7 @@
 """Pairs of plans that differ in one place, with the answer known beforehand: which learning signal sees the difference? (GOAL.md RQ2)
 
 python -m plan.pairs check NAME                  are the edits in data/plan/pairs-NAME.jsonl usable: does each old text stand in its plan exactly once?
-python -m plan.pairs score NAME JUDGE SIGNAL...  scores every version; SIGNAL is a, b, rubric, links (Break-or-Feed) or changes (necessary changes counted by plan/review.py); JUDGE oss20b, for b also oss20b+mistral; writes runs/plan/pairs/NAME-SIGNAL-JUDGE.jsonl
+python -m plan.pairs score NAME JUDGE SIGNAL...  scores every version; SIGNAL is a, b, rubric, rubric-by-manual (items written after reading the manual), links (Break-or-Feed) or changes (necessary changes counted by plan/review.py); JUDGE oss20b, for b also oss20b+mistral, for a, rubric and compare also oss20b+manual (the judge reads plan/manual.py first); writes runs/plan/pairs/NAME-SIGNAL-JUDGE.jsonl
                                                  READINGS=3 reads three times; every later command with READINGS=3 uses the mean
 python -m plan.pairs score whole JUDGE SIGNAL... the same for the plans of data/plan/pairs-whole.jsonl: two whole plans for one patient, compared by two blind AI readers
 python -m plan.pairs compare NAME JUDGE [SIGNAL:JUDGE...]  the judge sees both plans of a pair side by side, in both orders (signals.compare); prints the same shares and the difference to the scores for single plans
@@ -36,7 +36,7 @@ from .links import VALUE
 from .llm import LLM
 from .people import cards, texts
 from .review import review
-from .signals import compare, signal_a, signal_b
+from .signals import compare, signal_a, signal_b, with_manual
 from .write import RUNS, clip
 
 DATA, DEV, OUT = Path("data/plan"), RUNS.with_name("dev"), RUNS.with_name("pairs")
@@ -104,7 +104,7 @@ def read(name: str, judge: str, signal: str) -> list[dict]:
 async def score(name: str, judge: str, signals: list[str]):
     texts_, llm, gate = versions(name), LLM(900), asyncio.Semaphore(24)
     card, case = ({k: v for s in SPLITS for k, v in f(s).items()} for f in (cards, texts))
-    items = {k: v for s in SPLITS for k, v in rubric.rubrics(s).items()}
+    items = {n: {k: v for s in SPLITS for k, v in rubric.rubrics(s + tail).items()} for n, tail in (("rubric", ""), ("rubric-by-manual", "-manual"))}
     OUT.mkdir(parents=True, exist_ok=True)
 
     async def one(signal, id, who, plan, k):
@@ -115,8 +115,8 @@ async def score(name: str, judge: str, signals: list[str]):
                 x = await review(llm, judge, case[who], plan, card[who])
                 key = x and sum(c["key"] for c in x["changes"])
                 got = x and dict(score=-100 * x["severe"] - key - (len(x["changes"]) - key) / 100, severe=x["severe"], parts=[(c["id"], c["key"]) for c in x["changes"]])
-            elif signal == "rubric":
-                x = await rubric.score(llm, plan, items[who], first=100 * k)
+            elif signal in ("rubric", "rubric-by-manual"):
+                x = await rubric.score(llm, plan, items[signal][who], first=100 * k, before=with_manual("+manual" in judge))
                 got = x and dict(score=x[0], parts=x[1])
             else:
                 x = await by_links(llm, judge, plan, card[who], seed=100 * k)
@@ -127,7 +127,7 @@ async def score(name: str, judge: str, signals: list[str]):
 
     for s in signals:
         done = {(r["id"], r["reading"]) for r in read(name, judge, s)}
-        await asyncio.gather(*(one(s, i, w, p, k) for k in range(READINGS) for i, (w, p) in texts_.items() if (i, k) not in done and (s != "rubric" or w in items)))
+        await asyncio.gather(*(one(s, i, w, p, k) for k in range(READINGS) for i, (w, p) in texts_.items() if (i, k) not in done and (s not in items or w in items[s])))
         print(s, len(scored(name, judge, s)), "of", len(texts_), "read", flush=True)
 
 
@@ -275,7 +275,7 @@ def agree(signals: list[str]):
         s, _, j = x.partition(":")
         if s == "length":
             got = {i: len(p.split()) for i, (_, p) in text.items()}
-        elif s == "changes":
+        elif s == "changes" and not (OUT / f"whole-changes-{j}.jsonl").exists():
             files = {i.split()[0] for i in text}
             got = {base(dict(r, file=f)): -sum(c["key"] for c in r["changes"]) - 100 * r["severe"] for f in files for r in map(json.loads, (OUT.with_name("reviews") / f"{f}-{j}.jsonl").open())}
         else:

@@ -13,6 +13,7 @@ import asyncio
 from .judge import advice, judge as by_links, numbered
 from .links import VALUE, links
 from .llm import LLM
+from .manual import MANUAL
 from .review import passage
 from .score import flat
 
@@ -178,8 +179,13 @@ async def ask(llm: LLM, judge: str, text: str, schema: dict, good, effort: str =
     return None
 
 
+def with_manual(wanted: str) -> str:
+    return f"THE TREATMENT MANUAL BY WHICH YOU JUDGE\n{MANUAL}\nEND OF MANUAL\n\n" if wanted else ""
+
+
 async def signal_a(llm: LLM, judge: str, plan: str, p: dict, case: str, first: int = 0) -> dict | None:
-    got = await asyncio.gather(*(ask(llm, judge, RATE.format(plan=plan, case=case, dimension=d), form(why=S, rating={"type": "integer"}), lambda a: str(a["rating"]) in "12345", first=first) for d in DIMENSIONS.values()))
+    judge, _, manual = judge.partition("+")  # "NAME+manual": the judge also gets the treatment manual
+    got = await asyncio.gather(*(ask(llm, judge, with_manual(manual) + RATE.format(plan=plan, case=case, dimension=d), form(why=S, rating={"type": "integer"}), lambda a: str(a["rating"]) in "12345", first=first) for d in DIMENSIONS.values()))
     if None in got:
         return None
     r = {k: int(a["rating"]) for k, a in zip(DIMENSIONS, got)}
@@ -232,7 +238,7 @@ async def signal_b(llm: LLM, judge: str, plan: str, p: dict, case: str, first: i
 
 COMPARE = """You are an experienced therapist for obsessive-compulsive disorder (exposure and response prevention). You review two drafts of a treatment plan for the same patient, written for a colleague. Which draft needs fewer or less serious changes before it could be used with this patient? Style and length do not count.
 
-CASE
+{manual}CASE
 {case}
 
 DRAFT A
@@ -255,10 +261,12 @@ Answer with one JSON object only: {{"differences": "what A says, what B says, an
 
 
 async def compare(llm: LLM, judge: str, a: str, b: str, case: str, first: int = 0, effort: str = "medium") -> dict | None:
-    """Two plans for one patient side by side, read in both orders. score: 1 if a is better in both, -1 if b is, 0.5 and -0.5 if one reading says the same, 0 if they contradict each other."""
+    """A judge "NAME+manual" also gets the treatment manual of plan/manual.py to judge by.
+    Two plans for one patient side by side, read in both orders. score: 1 if a is better in both, -1 if b is, 0.5 and -0.5 if one reading says the same, 0 if they contradict each other."""
+    judge, _, manual = judge.partition("+")
     n, w = {"type": "integer"}, one_of("yes", "no")
     schema = form(differences=S, **{"necessary changes in A": n, "necessary changes in B": n, "danger in A": w, "danger in B": w, "better": one_of("A", "B", "same")})
-    read = lambda x, y: ask(llm, judge, COMPARE.format(case=case, a=x, b=y), schema, lambda r: r["better"] in ("A", "B", "same"), effort=effort, first=first)
+    read = lambda x, y: ask(llm, judge, COMPARE.format(manual=with_manual(manual), case=case, a=x, b=y), schema, lambda r: r["better"] in ("A", "B", "same"), effort=effort, first=first)
     one, two = await asyncio.gather(read(a, b), read(b, a))
     if one is None or two is None:
         return None

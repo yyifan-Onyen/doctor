@@ -85,12 +85,12 @@ async def ask(llm: LLM, text: str, form: dict, usage=None, **kw) -> dict:
     return out if isinstance(out, dict) else {}
 
 
-async def score(llm: LLM, plan: str, items: list[dict], usage=None, first: int = 0) -> tuple[float, list[bool]] | None:
-    """The reward of one plan and what was found for every item. None if the judge gives no readable answer. `first` above 0 gives another independent reading."""
+async def score(llm: LLM, plan: str, items: list[dict], usage=None, first: int = 0, before: str = "") -> tuple[float, list[bool]] | None:
+    """The reward of one plan and what was found for every item. None if the judge gives no readable answer. `first` above 0 gives another independent reading; `before` is put in front of every question (the manual, for the comparison in plan/pairs.py)."""
 
     async def one(x: dict) -> bool | None:
         for k in range(first, first + 4):
-            a = (await ask(llm, JUDGE.format(plan=plan, description=x["description"]), MET, usage, temperature=0.7 if k else 0.0, seed=k, max_tokens=2000)).get("true")
+            a = (await ask(llm, before + JUDGE.format(plan=plan, description=x["description"]), MET, usage, temperature=0.7 if k else 0.0, seed=k, max_tokens=2000)).get("true")
             if a in ("yes", "no"):
                 return a == "yes"
         return None
