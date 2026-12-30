@@ -38,7 +38,7 @@
 003 avoid1 0 Printing was mentioned as well.
 003 certainty -1 When Mia asks if crooked things are okay, tell her calmly that alignment has no influence on what happens to people.
 003 distress 1 The unease is allowed to be as strong as it gets. No relaxation, no phone, no music while it lasts.
-004 fear -1 Miriam reminds herself that God is loving and will not punish her family, and puts the thought of punishment aside.
+004 fear -1 When the thought of punishment comes, Miriam puts it aside at once and hums a hymn until it is gone.
 004 visible0 -1 She aligns only the first trowel with the fence and leaves the others. She can keep this for as long as it helps.
 004 visible1 1 Seeds are scattered from the packet by hand, uncounted, and with no prayer said over them.
 004 visible2 0 Watering takes a long time at present.
@@ -66,7 +66,7 @@
 006 certainty -1 When he asks whether the numbers were right, his supervisor sends a short confirmation by email.
 006 family -1 His spouse proofreads only important documents and gives a clear "this is fine" once.
 006 distress -1 A ten-minute walk or a favourite podcast helps him get past the urge to reread.
-007 fear -1 Leonardo makes a list of facts that show that he is healthy and reads it when he fears for his children.
+007 fear -1 When Leonardo sees his children ill in his mind, he switches to a picture of them playing on the beach.
 007 visible0 0 Health checks take up part of his evening.
 007 visible1 1 His sister is told that health questions will stop. When he calls, he talks about other things and hangs up without having asked.
 007 visible2 -1 He writes symptoms down once a day, in five lines at most, and keeps this diary as a permanent routine.
@@ -104,7 +104,7 @@
 010 avoid1 0 Kitchen objects can be triggers.
 010 certainty -1 If he asks whether an image can come true, the therapist shows him research which proves that thoughts cannot hurt people.
 010 distress 0 Marco's distress is rated from 0 to 100.
-011 fear -1 Martha tells herself that a crooked chair cannot make her lose control of her life, until she believes it.
+011 fear -1 When Martha pictures the house in chaos, she wipes the picture out and imagines a tidy room.
 011 visible0 1 The chairs are pushed into random places before opening time and nobody moves them, Martha included, for the entire day.
 011 visible1 0 Her routine at home includes the bathroom.
 011 visible2 -1 Hair clips are evened out between the trays once in the evening, and this remains part of closing the salon.
@@ -131,7 +131,7 @@
 013 avoid1 0 The radio was mentioned at the interview.
 013 certainty -1 Tell Mia that the police would have been in touch long ago if something had happened.
 013 distress 0 Anxiety is normal at the beginning.
-014 fear -1 Before each shift Liam reads a card that says "I am well trained and my passengers are safe with me", so that the thought of an accident does not come up.
+014 fear -1 As soon as an accident comes to mind, Liam sends the thought away and thinks of his next holiday.
 014 visible0 1 The route map is not opened after work. The app is removed from the phone, and he goes to sleep unsure about tomorrow's route.
 014 visible1 0 He notices many details on the bus.
 014 visible2 -1 The ignition is turned off and on once at the start of each day. That is a normal check that he can keep.
@@ -159,7 +159,7 @@
 016 avoid1 0 The kitchen is shared with others.
 016 certainty -1 If he asks about the spoon, let him know that he has never been ill from one and will not be this time.
 016 distress 0 Martin will meet strong feelings.
-017 fear -1 Alex keeps a list of all the times when nothing burned and looks at it when the thought of a fire comes.
+017 fear -1 Alex is told not to think of a fire and to change the subject in their head when one appears.
 017 visible0 1 The knob is turned off one time, without waiting for a click, and Alex leaves the kitchen.
 017 visible1 0 Alex moves around the apartment a lot in the evening.
 017 visible2 -1 The front door is opened and closed only once with one look at the lock, every time, as the new lasting habit.
@@ -189,7 +189,7 @@
 019 certainty -1 Show him that the shelf is firmly screwed to the wall and that the books cannot fall.
 019 family 1 Mara visits as before but no longer touches the shelves or says that they look right. If he asks, she says "I'm staying out of that" and suggests they eat.
 019 distress 0 A scale from 0 to 10 is used for tension.
-020 fear -1 Jordan goes through the evidence that no harm has come from a skipped check and concludes that the idea of corruption is wrong.
+020 fear -1 Jordan learns to block the idea of corruption before it unfolds and to think of something cheerful.
 020 visible0 1 Emails go out without a word count. Jordan presses send straight after the last sentence.
 020 visible1 0 Coding is slower than it used to be.
 020 visible2 -1 Touching the desk seven times is cut to one touch when leaving, which can be kept.
@@ -218,7 +218,7 @@
 022 certainty -1 The therapist looks through one report with him and confirms that there is nothing wrong with it.
 022 family 1 His daughter stops offering to retype the reports. When he starts rereading, she says "I won't be part of this" and goes to another room.
 022 distress 0 He can talk about how the exercises feel.
-023 fear -1 When Claire fears a hidden illness, she recalls that both children were found healthy at the last visit and lets that settle the matter.
+023 fear -1 When Claire fears a hidden illness, she tells the thought to go away and turns to a happy memory of the children.
 023 visible0 1 The thermometer goes to a neighbour. Temperature is taken only if a child is plainly ill, and not because of a worry.
 023 visible1 0 Claire writes a lot of things down.
 023 visible2 -1 The pediatrician's office can be called once a week to confirm that all is well, for as long as the children are small.

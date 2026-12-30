@@ -1,6 +1,6 @@
 """What each plan does to the links of its patient, read by one judge, and how far two judges agree.
 
-python -m plan.effects JUDGE FILE...     writes runs/plan/effects/FILE-JUDGE.jsonl; plans already judged are kept
+python -m plan.effects JUDGE FILE...     (FIRST=1 in front: only the first plan of each patient) writes runs/plan/effects/FILE-JUDGE.jsonl; plans already judged are kept
 python -m plan.effects agree FILE...     agreement of oss20b and mistral on the same plans
 """
 
@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import sys
 import time
 from collections import Counter
@@ -15,16 +16,15 @@ from pathlib import Path
 
 from mgate.llm import Usage
 
-from .cases import patients
-from .check_judge import kind
+from .cases import DEV, patients
 from .judge import judge
-from .links import VALUE, reward
+from .links import VALUE, kind, reward
 from .llm import LLM
-from .write import RUNS
+from .write import RUNS, SEEDS, clip
 
 OUT = RUNS.with_name("effects")
 JUDGES = ("oss20b", "mistral")
-key = lambda r: (r["who"], r["seed"])
+key = lambda r: (r["who"], r["seed"], r.get("copy", 0))
 
 
 def rows(path: Path) -> list[dict]:
@@ -38,18 +38,18 @@ def kappa(pairs: list[tuple[str, str]]) -> float:
 
 
 async def read(name: str, files: list[Path]):
-    llm, ps, use, t0 = LLM(), {p["id"]: p for p in patients()}, Usage(), time.time()
+    llm, ps, use, t0 = LLM(), {p["id"]: p for x in DEV for p in patients(x)}, Usage(), time.time()
     OUT.mkdir(parents=True, exist_ok=True)
     for f in files:
         out = OUT / f"{f.stem}-{name}.jsonl"
         done = {key(r) for r in rows(out)}
-        todo = [r for r in rows(f) if r["who"] in ps and key(r) not in done]
+        todo = [r for r in rows(f) if r["who"] in ps and key(r) not in done and (not os.environ.get("FIRST") or (r["seed"] in (0, SEEDS[0]) and not r.get("copy")))]
 
         async def one(r):
-            got = await judge(llm, name, r["plan"], ps[r["who"]], usage=use)
+            got = await judge(llm, name, clip(r["plan"]), ps[r["who"]], usage=use)
             if got:
                 with out.open("a") as h:
-                    h.write(json.dumps(dict(who=r["who"], seed=r["seed"], reward=reward([a["effect"] for a in got.values()]), links=got), ensure_ascii=False) + "\n")
+                    h.write(json.dumps(dict(who=r["who"], seed=r["seed"], copy=r.get("copy", 0), reward=reward([a["effect"] for a in got.values()]), links=got), ensure_ascii=False) + "\n")
 
         await asyncio.gather(*map(one, todo))
         s = time.time() - t0

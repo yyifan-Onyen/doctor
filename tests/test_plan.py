@@ -80,24 +80,22 @@ def test_the_second_question_sees_only_the_chosen_lines():
             asked.append(messages[0]["content"])
             if "links" in schema["properties"]:
                 return {"links": [dict(id=r["id"], lines={"fear": [999], "covert": []}.get(r["id"], [calm])) for r in links(p)]}
-            return {"about": "yes", "keeps": "no", "ends": "yes"}
+            return {"about": "yes", "feeds": "no", "breaks": "yes"}
 
     out = asyncio.run(judge(Fake(), "x", text, p))
     assert out["fear"]["effect"] == out["covert"]["effect"] == "leaves" and out["distress"]["effect"] == "breaks"
     assert len(asked) == 1 + len(links(p)) - 2 and out["distress"]["passage"] == lines[calm - 1] and lines[0] not in asked[1]
 
 
-def test_numbered_lines_keep_every_word():
-    text = "## 2. Exposure\n- **Task 1:** Touch the knob. Wait 10 min; do not wash.\n- **Task 2**\n  Eat lunch with e.g. a friend."
-    lines = numbered(text)
-    assert lines == ["2. Exposure - Task 1: Touch the knob.", "Wait 10 min; do not wash.", "Task 2 Eat lunch with e.g. a friend."]
-    assert all(len(x.split()) >= 4 for x in lines)
+def test_lines_carry_their_heading():
+    text = "## 2. Exposure practice\n- **Task 1:** Touch the knob. Wait 10 min; do not wash. Done.\n## **3. Stopping the compulsions**\n1. Calling colleagues:\n   - Alternative: send it. Do not call anyone today.\n2. Eat lunch with a friend."
+    assert numbered(text) == ["Task 1: Touch the knob.", "Wait 10 min; do not wash. Done.", "1. Calling colleagues: Alternative: send it. Do not call anyone today.", "2. Eat lunch with a friend."]
 
 
-def test_ended_and_kept_at_once_is_fed():
-    say = lambda x: effect(dict(zip(("about", "keeps", "ends"), x.split())))
+def test_broken_and_fed_at_once_is_fed():
+    say = lambda x: effect(dict(zip(("about", "feeds", "breaks"), x.split())))
     assert [say(x) for x in ("yes yes yes", "yes yes no", "yes no yes", "yes no no", "no yes yes")] == ["feeds", "feeds", "breaks", "leaves", "leaves"]
-    assert effect({"about": "yes", "keeps": "maybe", "ends": "no"}) is None
+    assert effect({"about": "yes", "feeds": "maybe", "breaks": "no"}) is None
 
 
 def test_the_explanation_at_the_start_is_not_judged():

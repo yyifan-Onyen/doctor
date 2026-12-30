@@ -16,17 +16,13 @@ from mgate.llm import ROOT, Usage
 
 from .cases import patients
 from .judge import judge
-from .links import VALUE
+from .links import VALUE, kind
 from .llm import LLM
 from .write import RUNS
 
 FILE = ROOT / "data/plan/fragments.txt"
 ORDER = ["fear", "avoid", "distress", "visible", "covert", "certainty", "family"]  # as in the sections of a plan
 NAME = {v: k for k, v in VALUE.items()}
-
-
-def kind(link: str) -> str:
-    return link.rstrip("0123456789")
 
 
 def fragments(half: str) -> dict[str, dict[str, tuple[str, str]]]:
