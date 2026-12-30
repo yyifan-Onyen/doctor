@@ -16,7 +16,6 @@ from plan.write import TASK
 from train import reward as R
 from train.data import rows, schedule
 from train.grpo import MODELS, PROMPT, RAID, SETTINGS
-from train.sft import BATCH, UPDATES, tokens
 from train.timing import steps
 
 
@@ -65,17 +64,14 @@ def scored(name: str, plans: tuple[str, ...]) -> tuple[list[dict], list[dict]]:
     async def score(llm, plan, items, usage=None):
         return None if "unread" in plan else (0.7, [True, False])
 
-    async def mistakes(llm, judge, plan, rows, usage=None):
-        return None if "lost" in plan else {r["id"]: {"bad": 0.5} for r in rows}
-
-    old, folder = (R.judge, R.client, R.rubric.score, R.mistakes, R.table), tempfile.mkdtemp()
+    old, folder = (R.judge, R.client, R.rubric.score), tempfile.mkdtemp()
     os.environ |= dict(TRAIN_FOLDER=folder, TRAIN_REWARD=name)
     (Path(folder) / "judged").mkdir()
-    R.judge, R.client, R.rubric.score, R.mistakes, R.table = judge, lambda _: None, score, mistakes, lambda card: [{"id": "a"}, {"id": "b"}]
+    R.judge, R.client, R.rubric.score = judge, lambda _: None, score
     try:
         got = [asyncio.run(R.compute_score("plan", t, '{"card": {"id": "x"}, "items": []}', {"index": i, "who": "x"})) for i, t in enumerate(plans)]
     finally:
-        R.judge, R.client, R.rubric.score, R.mistakes, R.table = old
+        R.judge, R.client, R.rubric.score = old
     return got, [json.loads(l) for f in (Path(folder) / "judged").glob("*") for l in f.open()]
 
 
@@ -86,7 +82,7 @@ def test_the_reward_is_the_mean_and_an_unreadable_answer_gives_zero_and_is_count
 
 
 def test_each_ablation_changes_one_thing():
-    assert set(R.REWARDS) == {"break-or-feed", "rubric", "no-minus", "same-links", "small-judge", "corrected"}
+    assert set(R.REWARDS) == {"break-or-feed", "rubric", "no-minus", "same-links", "small-judge"}
     assert scored("no-minus", ("plan",))[0][0]["score"] == 0.5  # two of four links broken, the fed one costs nothing
     assert scored("same-links", ("plan",))[0][0]["score"] == scored("small-judge", ("plan",))[0][0]["score"] == 0.25
     got, _ = scored("rubric", ("plan", "unread"))
@@ -106,22 +102,5 @@ def test_the_wait_for_the_judge_is_taken_out_of_the_sampling_time():
     assert s["sampling"] == 45.0 and s["wait_for_judge"] == 15.0 and s["judge_busy"] == 50.0 and s["plans"] == 2
 
 
-def test_sft_sees_the_prompt_that_plans_are_written_from():
-    from transformers import AutoTokenizer
-
-    tok = AutoTokenizer.from_pretrained(RAID / "models" / MODELS["4b"])
-    q, a = tokens(tok, "Case.", "The plan.")
-    assert tok.decode(q).endswith("<|im_start|>assistant\n<think>\n\n</think>\n\n") and tok.decode(a) == "The plan.<|im_end|>"
-    whole = tok.apply_chat_template([dict(role="user", content="Case."), dict(role="assistant", content="The plan.")], tokenize=False, enable_thinking=False)
-    assert tok.decode(q + a) == whole.rstrip("\n")
-    assert BATCH == 256 and BATCH * UPDATES * SETTINGS["steps"] == 102400  # as many plans and updates as GRPO
-
-
 def test_the_launcher_names_every_reward_it_accepts():
     assert "--reward REWARD" in (ROOT / "scripts/train.sh").read_text()
-
-
-def test_mistakes_are_taken_off_and_a_plan_read_only_by_half_counts_as_unread():
-    got, log = scored("corrected", ("plan", "lost", "unread", "broken"))
-    assert [g["score"] for g in got] == [0.25 - 0.5, R.UNREAD, R.UNREAD, R.UNREAD] and [g["read"] for g in got] == [1.0, 0.0, 0.0, 0.0]
-    assert len({tuple(sorted(g)) for g in got}) == 1 and log[0]["found"]["mistakes"]["a"]["bad"] == 0.5

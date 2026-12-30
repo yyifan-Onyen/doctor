@@ -89,7 +89,7 @@ def main():
     a = a.parse_args()
     os.environ |= dict(TRAIN_REWARD=a.reward, TRAIN_JUDGES=str(JUDGES))
     os.environ.setdefault("TRAIN_IN_FLIGHT", "192")
-    folder, checkpoints = prepare(a, ("plan/judge.py", "plan/links.py", "plan/rubric.py", "plan/signals.py", "plan/write.py", "train/data.py", "train/reward.py", "train/grpo.py"))
+    folder, checkpoints = prepare(a, ("plan/judge.py", "plan/links.py", "plan/rubric.py", "plan/write.py", "train/data.py", "train/reward.py", "train/grpo.py"))
     parquet(folder / "train.parquet", rows(SETTINGS["patients"] * a.steps, SETTINGS["seed"]))
 
     from verl.trainer.main_ppo import TaskRunnerV1, run_ppo
