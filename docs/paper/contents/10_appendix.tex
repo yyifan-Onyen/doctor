@@ -30,6 +30,26 @@ The wording was tuned on 12 plans, corrected once after eight further plans, and
 On six new plans, gpt-oss-20b and Mistral-Small-3.2-24B agreed with the labels on 95\% and 90\% of 102 points and on 81\% and 86\% of 21 decisions about wrong advice.
 Between the judges, $\kappa$ is .67 for the checklist and .73 for wrong advice.
 
+\section{Preferences of the Rewards}
+\label{app:prefer}
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\input{tables/prefer}
+\caption{Share of pairs in percent in which a reward gives the better plan the higher score, with 95\% intervals from drawing patients again. Development patients.}
+\label{tab:prefer}
+\end{table}
+
+Table~\ref{tab:prefer} gives the numbers behind Figure~\ref{fig:prefer}.
+Each reward reads a plan once with gpt-oss-20b, as in training, and Mistral-Small-3.2-24B decides which plan of a pair is better.
+A pair counts when its plans differ by at least two links, one kind of wrong advice or three points of the checklist, and equal rewards count as half.
+Of 960 plans, 15 were left out because one of the readings failed.
+
+We found the pattern on 16 other development patients and then wrote down four expectations for the 40 patients reported here.
+Three of them held.
+The fourth held only in part, since we had expected a rubric whose writer knows the manual to recognize plans with fewer fed links better than chance, although less well than \BoF{}.
+Feed and Break use the questions of our reward, which favors \BoF{}, whereas Wrong and Checklist use other questions.
+
 \section{Examples}
 \label{app:examples}
 \TODO{Complete plans of all five methods for one test patient.}

@@ -17,10 +17,11 @@
 
 GRPO learns only from differences between plans for the same patient, so a reward can be examined before any training.
 For 40 development patients we sampled six plans per patient from each untrained model with and without the manual, and took all pairs of plans from the same source that clearly differ according to the judge that takes no part in the rewards.
-We then asked how often a reward gives the better plan the higher score, and wrote down what we expected before the readings.
+We then asked how often a reward gives the better plan the higher score.
+Appendix~\ref{app:prefer} gives all numbers and what we had expected before the readings.
 
 \RR{} does not recognize plans that feed the cycle.
-It prefers the plan with fewer fed links in 45\% of the pairs and the plan with less wrong advice in 45\%, where chance is 50\% (Figure~\ref{fig:prefer}).
+It prefers the plan with fewer fed links in 45\% of the pairs and the plan with less wrong advice also in 45\%, which is no better than chance (Figure~\ref{fig:prefer}).
 \BoF{} prefers these plans in 71\% and 58\%.
 The second number is the more telling one, since wrong advice is judged with questions that differ from those of our reward.
 The order is reversed for the checklist, where \RR{} finds the better plan in 65\% of the pairs and \BoF{} in 52\%.
