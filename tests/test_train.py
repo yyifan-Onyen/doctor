@@ -83,7 +83,7 @@ def test_the_reward_is_the_mean_and_an_unreadable_answer_gives_zero_and_is_count
 
 
 def test_each_ablation_changes_one_thing():
-    assert set(R.REWARDS) == {"break-or-feed", "rubric", "no-minus", "same-links", "small-judge"}
+    assert set(R.REWARDS) == {"break-or-feed", "rubric", "no-minus", "same-links", "small-judge", "side-by-side"}
     assert scored("no-minus", ("plan",))[0][0]["score"] == 0.5  # two of four links broken, the fed one costs nothing
     assert scored("same-links", ("plan",))[0][0]["score"] == scored("small-judge", ("plan",))[0][0]["score"] == 0.25
     got, _ = scored("rubric", ("plan", "unread"))
@@ -116,3 +116,35 @@ def test_sft_sees_the_prompt_that_plans_are_written_from():
 
 def test_the_launcher_names_every_reward_it_accepts():
     assert "--reward REWARD" in (ROOT / "scripts/train.sh").read_text()
+
+
+def test_side_by_side_waits_for_the_eight_plans_of_a_row_and_every_plan_gets_its_own_grade():
+    card = next(iter(cards("train").values()))
+    asked = []
+
+    async def passages(ask, plan, rows):
+        await asyncio.sleep(0.01 * (int(plan[-1]) % 3))
+        if "broken" in plan:
+            raise openai.OpenAIError("no answer")
+        return {r["id"]: plan for r in rows}
+
+    async def by_items(llm, judge, plans, rows, effort, usage):
+        asked.append(plans)
+        return {r["id"]: [[int(p[r["id"]][-1]) % 5 if p[r["id"]] else 1 for p in plans]] * 2 for r in rows}
+
+    async def run():
+        truth = json.dumps(dict(card=card, items=[]))
+        words = [[f"row {i} {'broken' if (i, k) == (1, 3) else 'plan'} {k}" for k in range(8)] for i in range(2)]
+        return await asyncio.wait_for(asyncio.gather(*(R.compute_score("plan", w, truth, {"index": i, "who": card["id"]}) for i in range(2) for w in words[i])), 30)
+
+    old, folder = (R.passages, R.by_items, R.client), tempfile.mkdtemp()
+    os.environ |= dict(TRAIN_FOLDER=folder, TRAIN_REWARD="side-by-side")
+    (Path(folder) / "judged").mkdir()
+    R.passages, R.by_items, R.client = passages, by_items, lambda _: None
+    try:
+        got = asyncio.run(run())
+    finally:
+        R.passages, R.by_items, R.client = old
+    assert len(asked) == 2 and all(len({x[:5] for p in plans for x in p.values() if x}) == 1 for plans in asked)  # two rows, never mixed
+    assert [round(g["score"] * 4) for g in got[:8]] == [k % 5 for k in range(8)]
+    assert got[11]["score"] == 0.0 and got[11]["read"] == 0.0 and [round(g["score"] * 4) for g in got[8:11]] == [0, 1, 2]

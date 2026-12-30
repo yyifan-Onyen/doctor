@@ -298,7 +298,7 @@ Drafts that deal equally well with the matter get the same grade. Length and sty
 Answer with one JSON object only: {{"difference": "in at most 40 words, what is better in which draft", {form}}}"""
 
 
-async def by_items(llm: LLM, judge: str, plans: list[dict[str, str]], rows: list[dict], effort: str = "low") -> dict[str, list[list[int]]] | None:
+async def by_items(llm: LLM, judge: str, plans: list[dict[str, str]], rows: list[dict], effort: str = "low", usage=None) -> dict[str, list[list[int]]] | None:
     """Every matter on its own: what the plans of one patient say about it is laid side by side and graded, once in the given order and once in the reverse one.
     `plans` holds the passages of each plan. Returns, for each matter, the grades of the plans in both readings. Matters on which all plans say nothing cost no question."""
     names = "ABCDEFGH"[: len(plans)]
@@ -307,7 +307,7 @@ async def by_items(llm: LLM, judge: str, plans: list[dict[str, str]], rows: list
     async def one(r, order):
         shown = "\n\n".join(f"DRAFT {k}: " + (f'"{plans[i][r["id"]]}"' if plans[i][r["id"]] else "(says nothing about it)") for k, i in zip(names, order))
         text = ITEM.format(n={2: "two", 8: "eight"}.get(len(plans), len(plans)), drafts=shown, form=", ".join(f'"{k}": 0' for k in names), **{k: r[k] for k in ("what", "about", "breaks", "feeds", "note")})
-        a = await ask(llm, judge, text, schema, lambda a: all(str(a[k]) in ("0", "1", "2", "3", "4") for k in names), effort=effort)
+        a = await ask(llm, judge, text, schema, lambda a: all(str(a[k]) in ("0", "1", "2", "3", "4") for k in names), effort=effort, usage=usage)
         return a and [int(a[names[order.index(i)]]) for i in range(len(plans))]
 
     rows = [r for r in rows if any(x[r["id"]] for x in plans)]
