@@ -69,7 +69,8 @@ def value(items: list[dict], said: list[bool]) -> float:
 
 
 async def ask(llm: LLM, text: str, form: dict, usage=None, **kw) -> dict:
-    r = await llm.clients["oss20b"].chat.completions.create(model="oss20b", messages=[{"role": "user", "content": text + "\n\nAnswer with one JSON object only, in this form: " + example(form)}], reasoning_effort="low", **kw)
+    async with llm.sem["oss20b"]:
+        r = await llm.clients["oss20b"].chat.completions.create(model="oss20b", messages=[{"role": "user", "content": text + "\n\nAnswer with one JSON object only, in this form: " + example(form)}], reasoning_effort="low", **kw)
     if usage is not None:
         usage.add(r.usage, 0)
     out = parse_json(r.choices[0].message.content or "")

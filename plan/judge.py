@@ -104,9 +104,9 @@ def judging(passage: str, r: dict, why: bool = False) -> str:
     return JUDGE.format(**{**r, "examples": shown}, passage=passage, why=WHY if why else "")
 
 
-async def judge(llm: LLM, name: str, plan: str, p: dict, *, reasoning: str = "low", seed: int = 0, usage=None) -> dict[str, dict] | None:
-    """The effect of the plan on every link of the patient, with the words it rests on. None if the judge gives no readable answer."""
-    rows, lines = links(p), numbered(advice(plan))
+async def judge(llm: LLM, name: str, plan: str, p: dict, *, reasoning: str = "low", seed: int = 0, usage=None, rows: list[dict] | None = None) -> dict[str, dict] | None:
+    """The effect of the plan on every link of the patient (or on `rows`), with the words it rests on. None if the judge gives no readable answer."""
+    rows, lines = rows or links(p), numbered(advice(plan))
     if not lines:
         return {r["id"]: {"effect": "leaves", "passage": ""} for r in rows}
     why = not name.startswith("oss")  # a model without a reasoning mode writes its reason down first

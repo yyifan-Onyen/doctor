@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
-# One GRPO run on one card, detached:  bash scripts/train.sh GPU NAME [--size 4b|8b] [--steps N] [--bypass]
+# One GRPO run on one card, detached:  bash scripts/train.sh GPU NAME --reward REWARD [--size 4b|8b] [--steps N] [--bypass]
 #   stop it with  bash scripts/train.sh stop NAME   (only the recorded pid and its group are touched)
-# The judge (gpt-oss-20b, scripts/serve.sh up oss20b) has to run already. Logs, plans and checkpoints go to the RAID.
+# REWARD is one of train/reward.py: break-or-feed, rubric, or an ablation. Its judge (scripts/serve.sh up oss20b; qwen4b for small-judge) has to run already. Logs, plans and checkpoints go to the RAID.
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
 ROOT=/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor
-if [[ $1 == stop ]]; then pid=$(cat "$ROOT/runs/train/$2/pid"); kill -- -"$pid"; echo "stopped $2 ($pid)"; exit 0; fi
+if [[ $1 == stop ]]; then
+  run=$ROOT/runs/train/$2 pid=$(cat "$ROOT/runs/train/$2/pid")
+  grep -qz "$2" "/proc/$pid/cmdline" || { echo "pid $pid is not $2" >&2; exit 1; }
+  kill -- -"$pid"; sleep 10
+  private=$(cat "$run/tmp"); [[ $private != "$ROOT"/tmp/run-?????? ]] || rm -rf "$private"
+  echo "stopped $2 ($pid)"; exit 0
+fi
 gpu=$1 name=$2; shift 2
 [[ ",6,7," == *",$gpu,"* ]] || { echo "GPU $gpu is not ours" >&2; exit 2; }
 run=$ROOT/runs/train/$name; mkdir -p "$run"
@@ -22,7 +28,8 @@ export LD_PRELOAD=$env/lib/libstdc++.so.6 CUDA_HOME=$env PATH=$env/bin:/usr/loca
 # Ray and verl keep sockets under /tmp; each run gets a /tmp of its own (taken over from virtual_patient/scripts/patient.sh).
 private=$(mktemp -d "$ROOT/tmp/run-XXXXXX")
 export TMPDIR=/tmp TMP=/tmp TEMP=/tmp
-setsid nohup unshare --user --map-current-user --keep-caps --mount \
-  bash -c 'mount --bind "$0" /tmp && exec "$@"' "$private" "$env/bin/python" -m train.grpo "$name" "$@" >"$run/log" 2>&1 </dev/null &
+echo "$private" >"$run/tmp"
+setsid nohup bash -c 'private=$0; unshare --user --map-current-user --keep-caps --mount bash -c '"'"'mount --bind "$0" /tmp && exec "$@"'"'"' "$private" "$@"; rm -rf "$private"' \
+  "$private" "$env/bin/python" -m train.grpo "$name" "$@" >"$run/log" 2>&1 </dev/null &
 echo $! >"$run/pid"
 echo "started $name pid $! GPU $gpu log $run/log"

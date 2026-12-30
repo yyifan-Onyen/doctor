@@ -1,12 +1,13 @@
 # 当前进度
 
-**2026-12-30 09:44**　现在的方向是 [GOAL.md](../.agent/GOAL.md)“Break or Feed?”：一位病人，一次 inference，一份强迫症治疗方案，用“打断还是维持病人的循环”当奖励。督导研究不再继续。
+**2026-12-30 10:25**　现在的方向是 [GOAL.md](../.agent/GOAL.md)“Break or Feed?”：一位病人，一次 inference，一份强迫症治疗方案，用“打断还是维持病人的循环”当奖励。督导研究不再继续。
 
 - **第 1 步，检查评委：没有全过，训练还没开始。** gpt-oss-20b 三次用新片段检查是 .88、.83、.76，要求每类 .90；Mistral 是 .94、.96（通过）、.92。两个评委在真实方案上的 kappa 是 .66，通过。另取 100 个真实环节对照 AI 标签，20B .84，Mistral .83，一样准。见 [judge-check](experiment/2026-12-30_judge-check.md)。
 - **第 2 步，只写进提示：做完。** 手册把打断从 38% 提到 69%（4B）、48% 提到 70%（8B），没到 80% 的停止线，训练仍值得做。见 [prompt-only](experiment/2026-12-30_prompt-only.md)。
-- **第 3 步，造病人：做完**，2,160 位，没有重复。见 [people](experiment/2026-12-30_people.md)。verl 两步试跑已完成，记录在写。SFT 的 8,000 份参考方案和 Rubric reward 的 2,000 份评分条目做完，见 [baselines](experiment/2026-12-30_baselines.md)。
+- **第 3 步，造病人：做完**，2,160 位，没有重复。见 [people](experiment/2026-12-30_people.md)。verl 两步试跑完成，见 [verl](experiment/2026-12-30_verl-two-steps.md)；五种奖励的训练代码写好，SFT 还没写。SFT 的 8,000 份参考方案和 Rubric reward 的 2,000 份评分条目做完，见 [baselines](experiment/2026-12-30_baselines.md)。
 - **测试用的打分程序：定稿。** 定稿后才标的 6 份新方案上，标准 20B .95、Mistral .90；两个评委的 kappa 从试做时的 .48 升到 .67。见 [test-measures](experiment/2026-12-30_test-measures.md)。
 - **查新：没有找到相同的工作**，最接近的是 TRACE（ACL 2026 Findings）。见 [related](design/plan/related.md)。
+- **不训练先看两种奖励偏向什么**：16 位病人上，通用评分条目认不出助长循环的方案（48%，等于乱猜），我们的奖励是 78%；但我们的奖励不管写得全不全。正在用 40 位新病人验证。见 [reward-preference](experiment/2026-12-30_reward-preference.md)。
 - 要作者定的事：20B 没过要求怎么办；一次 4B 训练按现在的设置要 19–24 小时，要不要改。第 6 张卡借给 virtual_patient 到 15:30，作者一同意就收回开训。
 
 **2026-12-29 04:00**　作者换了方向（经另一个会话转达，目标写在 [GOAL.md](../.agent/GOAL.md)）：AI 督导能不能看出新手治疗师的暴露治疗错在哪，尤其是话里看着顺利、其实没做成的那些，并教会他改？自我改进的搜索不再继续，代码和数据留着。

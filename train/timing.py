@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 def lines(path: Path) -> list[dict]:
-    return [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
+    return [json.loads(l) for l in path.open() if l.strip()]
 
 
 def steps(metrics: list[dict], judged: list[dict], per_step: int) -> list[dict]:
@@ -37,8 +37,8 @@ def steps(metrics: list[dict], judged: list[dict], per_step: int) -> list[dict]:
                 weights=t("update_weights"),
                 save=t("save_checkpoint"),
                 reward=sum(j["score"] for j in mine) / n,
-                breaks=sum(j["breaks"] for j in mine) / n,
-                feeds=sum(j["feeds"] for j in mine) / n,
+                breaks=sum(j.get("breaks", 0) for j in mine) / n,  # not known in a run with the Rubric reward
+                feeds=sum(j.get("feeds", 0) for j in mine) / n,
                 unread=sum(not j["read"] for j in mine),
                 words=sum(j["words"] for j in mine) / n,
                 judge_tokens=sum(j["tokens_out"] for j in mine) / n,

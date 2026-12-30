@@ -1,4 +1,4 @@
-"""Training rows for verl: one prompt per row, with the patient card the reward needs."""
+"""Training rows for verl: one prompt per row, with what the reward has to know about the patient."""
 
 from __future__ import annotations
 
@@ -6,7 +6,8 @@ import json
 import random
 from pathlib import Path
 
-from plan.cases import DEV, cases, patients
+from plan.people import cards, texts
+from plan.rubric import rubrics
 from plan.write import prompt
 
 
@@ -18,16 +19,18 @@ def schedule(ids: list[str], n: int, seed: int) -> list[str]:
     return out[:n]
 
 
-def rows(n: int, seed: int, splits: tuple[str, ...] = DEV) -> list[dict]:
-    texts, cards = cases(*splits), {p["id"]: p for s in splits for p in patients(s)}
+def rows(n: int, seed: int, split: str = "train") -> list[dict]:
+    """The same patients in the same order for every reward. The reward finds the card and the generic items; the model sees the case file only."""
+    case, card, items = texts(split), cards(split), rubrics(split)
+    assert case.keys() == card.keys() == items.keys(), f"case files, cards and rubrics of {split} do not belong together"
     return [
         dict(
-            prompt=[dict(role="user", content=prompt(texts[i]))],
+            prompt=[dict(role="user", content=prompt(case[i]))],
             data_source="plan",
-            reward_model=dict(ground_truth=json.dumps(cards[i])),
+            reward_model=dict(ground_truth=json.dumps(dict(card=card[i], items=items[i]))),
             extra_info=dict(index=k, who=i),
         )
-        for k, i in enumerate(schedule(sorted(texts), n, seed))
+        for k, i in enumerate(schedule(sorted(case), n, seed))
     ]
 
 

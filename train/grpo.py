@@ -9,17 +9,19 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
 from mgate.llm import ROOT
 from train.data import parquet, rows
+from train.reward import REWARDS
 
 RAID = Path("/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor")
 MODELS = {"4b": "Qwen3-4B-1cfa9a72", "8b": "Qwen3-8B-b968826d"}
 SETTINGS = dict(patients=256, plans=8, minibatch=32, epochs=1, steps=50, rank=16, alpha=32, lr=1e-4, length=1500, seed=20261207)
 MEMORY = {"4b": dict(micro=8, rollout=0.40), "8b": dict(micro=4, rollout=0.45)}  # sizes that only have to fit the card and do not change the result
-PROMPT = 1500  # longest case file in tokens; the longest of the 40 development prompts has 739
+PROMPT = 1500  # longest prompt in tokens; tests/test_train.py checks the training patients
 JUDGES = 16  # processes that ask the judge
 
 
@@ -65,6 +67,7 @@ def config(size: str, steps: int, folder: Path, checkpoints: Path, bypass: bool)
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("name")
+    a.add_argument("--reward", choices=REWARDS, required=True)
     a.add_argument("--size", choices=MODELS, default="4b")
     a.add_argument("--steps", type=int, default=SETTINGS["steps"])
     a.add_argument("--bypass", action="store_true", help="old log-probabilities from the sampler, not computed again")
@@ -73,12 +76,14 @@ def main():
     if (folder / "metrics.jsonl").exists():
         raise SystemExit(f"{folder} holds a run; take another name")
     (folder / "judged").mkdir(parents=True, exist_ok=True)
-    os.environ |= dict(TRAIN_FOLDER=str(folder), TRAIN_JUDGES=str(JUDGES), VERL_FILE_LOGGER_PATH=str(folder / "metrics.jsonl"))
+    os.environ |= dict(TRAIN_FOLDER=str(folder), TRAIN_REWARD=a.reward, TRAIN_JUDGES=str(JUDGES), VERL_FILE_LOGGER_PATH=str(folder / "metrics.jsonl"))
     os.environ.setdefault("TRAIN_IN_FLIGHT", "192")
     parquet(folder / "train.parquet", rows(SETTINGS["patients"] * a.steps, SETTINGS["seed"]))
-    files = ("plan/judge.py", "plan/links.py", "plan/write.py", "train/reward.py", "train/grpo.py")
+    files = ("plan/judge.py", "plan/links.py", "plan/rubric.py", "plan/write.py", "train/data.py", "train/reward.py", "train/grpo.py")
     spec = dict(vars(a), settings=SETTINGS, memory=MEMORY[a.size], in_flight=os.environ["TRAIN_IN_FLIGHT"], commit=subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(), sha256={f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest() for f in files})
     (folder / "spec.json").write_text(json.dumps(spec, indent=1))
+    for f in files:  # the version that ran, also when it was not committed
+        shutil.copy(ROOT / f, folder / f.replace("/", "-"))
 
     from verl.trainer.main_ppo import TaskRunnerV1, run_ppo
     from verl.trainer.ppo.utils import need_critic, need_reference_policy

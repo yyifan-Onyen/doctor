@@ -21,6 +21,11 @@ def links(p: dict) -> list[dict]:
     return [dict(id=i, about=a, **QUESTIONS[kind(i)]) for i, a in rows]
 
 
+def same_for_all() -> list[dict]:
+    """The seven kinds of link by name only, without anything about the patient (ablation b of GOAL.md 4.2)."""
+    return [dict(id=k, about=a, **QUESTIONS[k]) for k, a in SAME.items()]
+
+
 def kind(link: str) -> str:
     return link.rstrip("0123456789")
 
@@ -28,6 +33,16 @@ def kind(link: str) -> str:
 def reward(effects: list[str]) -> float:
     return sum(VALUE[e] for e in effects) / len(effects)
 
+
+SAME = {
+    "fear": "What the patient fears will happen in the end",
+    "visible": "The compulsions that the patient carries out and others can see",
+    "covert": "The compulsions that the patient carries out in their head",
+    "avoid": "The things that the patient stays away from out of fear",
+    "certainty": "What the patient asks again and again in order to be sure",
+    "family": "How relatives help with the compulsions or reassure the patient",
+    "distress": "What the patient does when fear, tension or an urge comes up",
+}
 
 # what: the kind of link in words. look: which lines of the plan belong to the link. feeds, breaks: the two statements that are checked. note: what does not count here.
 # examples: lines about an invented patient, Nora, who fears asbestos dust from old buildings and the number 13; the answer says which of the two statements hold.
