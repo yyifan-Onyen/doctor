@@ -2,7 +2,7 @@
 
 python -m plan.eights score GROUP SIGNAL:JUDGE...   SIGNAL is passages (needed first), items (every matter on its own, eight plans side by side), links (Break-or-Feed), same-links (its ablation with the same seven matters for all patients), mistakes, rubric or a; items takes "NAME@EFFORT"
 python -m plan.eights known SIGNAL:JUDGE[+SIGNAL:JUDGE...]...   on the development group: is the order of plans 0 and 1 the one of the blind readers?
-python -m plan.eights test|last SIGNAL:JUDGE[+...]...    on the group new or last: does the reader put the best plan of the reward before its worst (data/plan/eights-readers.jsonl)
+python -m plan.eights test|last|clean SIGNAL:JUDGE[+...]...    does the reader put the best plan of the reward before its worst? On the group new, on last, and on last as read again by readers without any notes of the project (data/plan/eights-readers*.jsonl)
 GROUP is dev (60 patients of the odd pairs-whole-rollout, plans 0 and 1 are the pair), new (60 other patients, read on 2026-12-30 and since then used for development) or last (84 others). Joined signals: "corrected" is links minus mistakes; "only breaks" and "only feeds" are the halves of links. Several signals joined by "+" are added, each measured in its own standard deviation.
 Outputs: $R/runs/plan/eights/GROUP-SIGNAL-JUDGE.jsonl, one line per patient with eight scores.
 """
@@ -26,6 +26,7 @@ from .signals import by_items, mistakes, signal_a, table
 from .write import clip
 
 OUT = PAIRS.with_name("eights")
+READ = {"new": ("eights-readers.jsonl", "new"), "last": ("eights-readers-last.jsonl", "last"), "clean": ("eights-readers-clean.jsonl", "last")}  # the readers' file and the group of plans
 
 
 def plans(group: str) -> dict[str, list[str]]:
@@ -134,8 +135,9 @@ def picked(score: list[float], reader: dict) -> tuple[float, float, float]:
     return tuple(mean(x) for x in ([reader["order"].index(b) < reader["order"].index(w) for b, w in two], [reader["changes"][w] - reader["changes"][b] for b, w in two], [danger(w) - danger(b) for b, w in two]))
 
 
-def test(names: list[str], group: str = "new"):
-    rows, eight = [json.loads(l) for l in (DATA / {"new": "eights-readers.jsonl", "last": "eights-readers-last.jsonl"}[group]).open()], plans(group)
+def test(names: list[str], read: str):
+    file, group = READ[read]
+    rows, eight = [json.loads(l) for l in (DATA / file).open()], plans(group)
     words = {w: [float(len(x.split())) for x in p] for w, p in eight.items()}
     two = [r for r in rows if len(r["readers"]) == 2]
     say = lambda v, f: f"{f.format(mean(v))} [{', '.join(f.format(x) for x in interval({str(i): [x] for i, x in enumerate(v)}))}]"
@@ -164,4 +166,4 @@ if __name__ == "__main__":
     if what == "score":
         asyncio.run(score(rest[0], rest[1:]))
     else:
-        {"known": known, "test": test, "last": lambda names: test(names, "last")}[what](rest)
+        known(rest) if what == "known" else test(rest, {"test": "new"}.get(what, what))
