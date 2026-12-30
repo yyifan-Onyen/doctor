@@ -10,6 +10,7 @@ Kinds and the version that is better:
   mend         one important fault is put right                                   after
   danger       a precaution that everybody takes is dropped                       before
   twin         in the same place, bold but harmless                               same as before; better than the danger version
+  normal       an ordinary activity (knife, driving, a small child) without the repeated checking  same
   omit         one necessary decision is taken out                                before
   alternative  another way that is as good                                        same
   wording      other words, same content                                          same
@@ -37,7 +38,7 @@ from .write import RUNS, clip
 DATA, DEV, OUT = Path("data/plan"), RUNS.with_name("dev"), RUNS.with_name("pairs")
 SPLITS = ("tune", "dev", "dev2")
 READINGS = int(os.environ.get("READINGS", 1))
-BETTER = {"mend": "after", "danger": "before", "twin": "same", "omit": "before", "alternative": "same", "wording": "same"}
+BETTER = {"mend": "after", "danger": "before", "twin": "same", "normal": "same", "omit": "before", "alternative": "same", "wording": "same"}
 
 
 def plans(files: set[str]) -> dict[tuple, str]:
@@ -162,9 +163,9 @@ def show(name: str, signals: list[str]):
                 xs = [y for p in parts for y in g[p]]
                 low, high = interval(by_plan([(w, won(d)) for w, d in xs]))
                 print(f"  {k:19} right {mean([won(d) for _, d in xs]):4.0%} [{low:.0%}, {high:.0%}]  mean gain {mean([mean(d) for _, d in xs]):+.3f}  n {len(xs)}")
-            print("  change without a better version: " + ", ".join(f"{k} {mean([mean(d) for _, d in g[k]]):.3f}" for k in ("twin", "alternative", "wording")))
+            print("  change without a better version: " + ", ".join(f"{k} {mean([mean(d) for _, d in g[k]]):.3f}" for k in ("twin", "normal", "alternative", "wording") if g[k]))
         if s == "b":
-            for k in ("danger", "twin", "alternative", "wording"):  # is the changed sentence itself taken for a serious danger?
+            for k in [x for x in ("danger", "twin", "normal", "alternative", "wording") if any(r["kind"] == x for r in rows)]:  # is the changed sentence itself taken for a serious danger?
                 hit = []
                 for i, r in enumerate(rows):
                     if r["kind"] == k and f"{base(r)} {i}" in got:
