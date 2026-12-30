@@ -165,21 +165,22 @@ Checklist 有 11 条与奖励内容重叠，Wrong 也与倒扣的内容重叠，
 除 Untrained + Manual 外，所有方法都用标准提示。Rubric reward 和 Break-or-Feed 都用 GRPO 训练，只差奖励。
 
 **训练设置.** 全部用 [verl](https://github.com/verl-project/verl) 的官方训练器，SFT 也用 verl。作者 2026-12-30 决定，取代
-[项目约定](AGENTS.md)里“不使用 verl”的旧规定。两个规模、所有方法相同：
+[项目约定](AGENTS.md)里“不使用 verl”的旧规定。**以下各项两个规模、所有方法必须一致：**
 
 | 项目 | verl 参数 | 取值 |
 |---|---|---|
-| 每轮抽多少病人 | `data.train_batch_size` | 256 |
-| 每人采样几份方案 | `actor_rollout_ref.rollout.n` | $K=8$，每轮共 2,048 份 |
+| 每步抽多少病人 | `data.train_batch_size` | 256 |
+| 每人采样几份方案 | `actor_rollout_ref.rollout.n` | $K=8$，每步共 2,048 份 |
+| 采样引擎 | `actor_rollout_ref.rollout.name` | `vllm`，必须开 |
 | 每次更新用多少病人 | `actor_rollout_ref.actor.ppo_mini_batch_size` | 32，即 256 份方案 |
-| 每轮更新几次 | `actor_rollout_ref.actor.ppo_epochs` = 1 | 256 ÷ 32 = 8 |
-| 总轮数 | `trainer.total_training_steps` | 16，共 128 次更新、32,768 份方案 |
+| 每步更新几次 | `actor_rollout_ref.actor.ppo_epochs` = 1 | 256 ÷ 32 = 8 |
+| 训练步数 | `trainer.total_training_steps` | 50，共 400 次更新、102,400 份方案。4B 试跑到 50 步开发集还在涨，就所有方法一起改成 100 |
 | LoRA | `lora_rank`、`lora_alpha` | 16、32，所有线性层 |
 | 学习率 | `actor_rollout_ref.actor.optim.lr` | 1e-4 |
 | 方案长度上限 | `data.max_response_length` | 1,500 token |
 | 种子 | – | 3 个 |
 
-2,000 位训练病人每人约用两次。SFT 每次更新用 256 份参考方案，同样更新 128 次。显存不够时只调
+2,000 位训练病人每人约用 6 次，每次重新采样方案。SFT 每次更新用 256 份参考方案，同样更新 400 次。显存不够时只调
 `ppo_micro_batch_size_per_gpu`，它不改变算法。
 
 **主表.** 测试集，每人两份方案，三个种子的均值与标准差。每格写两个评委的结果。
@@ -225,7 +226,7 @@ Checklist 有 11 条与奖励内容重叠，Wrong 也与倒扣的内容重叠，
    Alex 去公共厕所那一条，两个评委都漏判了。达不到就先改问法，不开始训练。
 2. **看写进提示够不够。[未开始]** 4B 和 8B 各写一遍 Untrained 和 Untrained + Manual，用开发病人。如果加手册后 Break
    到 80%、Feed 降到 10% 以下，就没有必要训练，停下来重新讨论。
-3. **造病人，建 verl 环境，细查新意。[未开始]** verl 装进项目自己的新环境，先跑两轮，量出耗时和显存。3.3 目前核对了三篇 arXiv 论文的摘要和部分正文，Bernstein 等只看过检索摘要和
+3. **造病人，建 verl 环境，细查新意。[未开始]** verl 装进项目自己的新环境，先跑两步，量出耗时和显存。3.3 目前核对了三篇 arXiv 论文的摘要和部分正文，Bernstein 等只看过检索摘要和
    试做时的记录，投稿前要系统检索。
 4. **4B 试跑一个种子。[未开始]** 只跑 Rubric reward 和 Break-or-Feed，看开发集。没有优势就先找原因，不铺开。
 5. **全部训练，冻结，测试集读一次。[未开始]** 结果好坏都报告。
