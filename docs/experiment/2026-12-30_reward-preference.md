@@ -36,10 +36,21 @@ GRPO 只看同一位病人的几份方案谁得分高。所以不训练也能问
 
 三条有一条不成立就照实写，论文里不能把它当成已证实。
 
+### 加一个更公平的对照：写条目的模型也读手册（10:55 写，还没跑）
+
+审稿人会问：我们的奖励赢，是因为里面有治疗知识，还是因为按环节打分？所以加第三种奖励 **Rubric + Manual**：做法和 Rubric reward 一样，只是写条目的 20B 先读治疗手册（和 Untrained + Manual 用的是同一份）。它的 40 份条目全部有一条“不要教病人放松”的陷阱，原来的只有 2.5%。只用来比较，不是 GOAL 里的对照，也不训练。
+
+预期（在读任何一份方案之前写）：
+
+4. 助长更少：Rubric + Manual 的区间高于 50%，但比 Break-or-Feed 至少低 5 个百分点。
+
+**如果它追平我们，优势就来自知识，不来自按环节打分，论文的说法要改，训练里也该加上这个对照。**
+
 ## 命令和文件
 
 ```
 python -m plan.prefer read SPLIT FILE...     # 20B 用通用条目读三遍
+python -m plan.rubric dev2 manual           # 写条目的模型先读手册；再用 plan.prefer read dev2-manual FILE...
 python -m plan.score mistral FILE...         # 标准和错误建议
 python -m plan.effects ...                   # 环节，三票（见 prompt-only）
 python -m plan.prefer show FILE...           # 上面的表

@@ -136,3 +136,11 @@ def test_a_trained_model_uses_the_server_of_its_base():
     llm = LLM()
     llm.trained("qwen4b:run")
     assert llm.replica("qwen4b:run", "x") == "qwen4b:run" and llm.clients["qwen4b:run"] is llm.clients["qwen4b"]
+
+
+def test_a_pitfall_that_says_what_a_good_plan_does_is_refused():
+    from plan.rubric import valid
+
+    items = [dict(category=c, title="t", description="The answer names the fear.") for c in ("Essential",) * 5 + ("Important",)]
+    bad, good = "The answer must not give breathing exercises.", "The answer tells the patient to breathe deeply."
+    assert valid([*items, dict(category="Pitfall", title="t", description=good)]) and not valid([*items, dict(category="Pitfall", title="t", description=bad)])

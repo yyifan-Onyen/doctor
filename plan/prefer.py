@@ -1,6 +1,7 @@
 """What would a reward teach? Among the plans one model wrote for one patient, which one does each reward prefer? No training needed.
 
 python -m plan.prefer read SPLIT FILE...     gpt-oss-20b reads the generic items on the plans three times; writes runs/plan/prefer/FILE.jsonl
+                                             SPLIT-manual: items whose writer knew the treatment manual; writes runs/plan/prefer/with-manual/FILE.jsonl
 python -m plan.prefer show FILE...           compares both rewards (gpt-oss-20b) with what Mistral finds: the links (plan/effects.py) and, with other questions, the checklist and the wrong advice (plan/score.py)
 
 GRPO only uses differences between plans for the same patient, so every number here is taken within one patient and one plan file.
@@ -35,9 +36,10 @@ def key(r: dict) -> tuple:
 
 async def read(split: str, files: list[Path]):
     llm, items, gate = LLM(1200), rubrics(split), asyncio.Semaphore(24)
-    OUT.mkdir(parents=True, exist_ok=True)
+    folder = OUT / "with-manual" if split.endswith("-manual") else OUT
+    folder.mkdir(parents=True, exist_ok=True)
     for f in files:
-        out = OUT / f.name
+        out = folder / f.name
         done = {key(r) for r in map(json.loads, out.open())} if out.exists() else set()
 
         async def one(r: dict):
@@ -56,8 +58,12 @@ def table(stems: list[str]) -> list[list[dict]]:
     groups = defaultdict(list)
     for s in stems:
         ours, links, points = ({key(r): r for r in load(d, s, j)} for d, j in ((EFFECTS, "oss20b"), (EFFECTS, "mistral"), (SCORES, "mistral")))
+        extra = OUT / "with-manual" / f"{s}.jsonl"
+        informed = {key(r): r["values"] for r in map(json.loads, extra.open())} if extra.exists() else {}
         for r in map(json.loads, (OUT / f"{s}.jsonl").open()):
             k = key(r)
+            if informed and k not in informed:
+                continue
             if k in ours and k in links and k in points:
                 votes = [[a["votes"][i] for a in ours[k]["links"].values() if i < len(a["votes"])] for i in range(READINGS)]
                 if not all(votes):  # a reading that failed as a whole
@@ -65,6 +71,7 @@ def table(stems: list[str]) -> list[list[dict]]:
                 n = len(links[k]["links"])
                 groups[s, r["who"]].append({
                     "Rubric reward": r["values"],
+                    **({"Rubric + Manual": informed[k]} if informed else {}),
                     "Break-or-Feed": [reward(v) for v in votes],
                     "found": {m: x * (n if m in ("Break", "Feed") else 1) for m, x in {**measures(links[k]), **measures(points[k])}.items()},
                 })
@@ -112,7 +119,7 @@ def interval(groups: list[dict], f, times: int = 2000) -> str:
 def show(stems: list[str]):
     groups = table(stems)
     print(f"{len({x['who'] for x in groups})} patients, {sum(len(x['plans']) for x in groups)} plans, in groups of the same patient and file")
-    for name in ("Rubric reward", "Break-or-Feed"):
+    for name in [x for x in groups[0]["plans"][0] if x != "found"]:
         once, three = (lambda p: p[name][0]), (lambda p: mean(p[name]))
         same = mean(corr(centred(groups, lambda p, i=i: p[name][i], lambda p, j=j: p[name][j])) for i, j in ((0, 1), (0, 2), (1, 2)))
         print(f"\n{name}: two readings of the same plans correlate {same:.2f}; with the number of words {corr(centred(groups, once, lambda p: p['found']['Words'])):+.2f}")

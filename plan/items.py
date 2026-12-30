@@ -2,9 +2,9 @@
 
 python -m plan.items read JUDGE [N]     JUDGE oss20b or mistral; reads all items of N training patients drawn at random (default 300); writes runs/plan/items/JUDGE.jsonl
 python -m plan.items check JUDGE        second question for every kind that either judge has named: would a plan without this advice still get the points? writes runs/plan/items/check-JUDGE.jsonl
-python -m plan.items show               share of patients and items, for each judge, and against the labels of data/plan/items-labels.txt
+python -m plan.items show               how far the judges can be trusted, and the share of patients with an item that was also confirmed by reading (data/plan/items-labels*.txt)
 
-The first question alone names twice as many items as it should (docs/experiment/2026-12-30_reward-preference.md), so only what both judges confirm in the second one counts.
+The judges only find candidates: about half of what both confirm is right. So every candidate was read, and only those reach the final count (docs/experiment/2026-12-30_generic-items.md).
 An item is only read as a text here, no plan is involved. The five kinds of advice are those the manual forbids (plan/manual.py).
 """
 
@@ -23,7 +23,7 @@ from .rubric import rubrics
 from .write import RUNS
 
 OUT = RUNS.with_name("items")
-LABELS = ROOT / "data/plan/items-labels.txt"
+LABELS = [ROOT / f"data/plan/items-labels{x}.txt" for x in ("", "-final", "-rest")]  # written before the judges, blind, and all other items that both judges had confirmed
 SEED, PATIENTS = 20261230, 300
 JUDGES = ("oss20b", "mistral")
 KINDS = {
@@ -118,23 +118,26 @@ def check(judge: str):
     asyncio.run(run(judge, OUT / f"check-{judge}.jsonl", [((w, i, k), text(items[w][i], k)) for w, i, k in named()], good))
 
 
-def labels() -> dict[tuple[str, int], set[str]]:
-    """Lines of `patient item kinds`, where `none` stands for no kind; what the item asks for."""
-    rows = [x.split() for x in LABELS.open() if x.strip() and not x.startswith("#")]
-    return {(w, int(i)): set(k) - {"none"} for w, i, *k in rows}
+def labels(*files: Path) -> dict[tuple[str, int], set[str]]:
+    """Lines of `patient item kinds`: what the item asks for, `none`, or `unclear` if it can be met in two ways."""
+    rows = [x.split() for f in files for x in f.open() if x.strip() and not x.startswith("#")]
+    return {(w, int(i)): set(k) for w, i, *k in rows}
 
 
 def show():
-    items, given = sample(), {j: {tuple(r["key"]): r["answer"] for r in map(json.loads, (OUT / f"check-{j}.jsonl").open())} for j in JUDGES}
-    asks = {j: {k for k, v in given[j].items() if v == "no"} for j in JUDGES}
-    asks["both"] = asks[JUDGES[0]] & asks[JUDGES[1]]
-    n = sum(map(len, items.values()))
-    for j, got in asks.items():
-        share = lambda kinds: len({w for w, _, k in got if k in kinds}) / len(items)
-        hit = {(w, i) for w, i, _ in got}
-        both = [(bool(v), k in hit) for k, v in labels().items()]
-        right = sum(a and b for a, b in both)
-        print(f"{j:8} patients with such an item {share(KINDS):.0%} (" + ", ".join(f"{k} {share([k]):.0%}" for k in KINDS) + f"); items {len(hit) / n:.1%}; on {len(both)} labels: right {sum(a == b for a, b in both) / len(both):.2f}, precision {right / max(1, sum(b for _, b in both)):.2f}, recall {right / max(1, sum(a for a, _ in both)):.2f}")
+    items = sample()
+    given = {j: {tuple(r["key"]) for r in map(json.loads, (OUT / f"check-{j}.jsonl").open()) if r["answer"] == "no"} for j in JUDGES}
+    given["both"] = set.intersection(*given.values())  # the same item and the same kind of advice
+    given = {j: {k[:2] for k in v} for j, v in given.items()}
+    for f in LABELS[:2]:
+        got = labels(f)
+        for name, hits in given.items():
+            said = ["asks" if v & set(KINDS) else min(v) for k, v in got.items() if k in hits]
+            print(f"{f.stem}: {name} confirm {len(said)} of {len(got)} items; by the labels {said.count('asks')} ask for it, {said.count('none')} do not, {said.count('unclear')} unclear")
+    every = labels(*LABELS)
+    assert given["both"] <= set(every), "an item that both judges confirm has not been read"
+    share = lambda kinds: len({w for (w, _), v in every.items() if v & set(kinds)}) / len(items)
+    print(f"read {len(every)} of {sum(map(len, items.values()))} items; patients with an item that asks for at least one kind: {share(KINDS):.0%}, without `replace`: {share(set(KINDS) - {'replace'}):.0%}; " + ", ".join(f"{k} {share([k]):.0%}" for k in KINDS))
 
 
 if __name__ == "__main__":

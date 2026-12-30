@@ -1,0 +1,81 @@
+# All other items that both judges had confirmed (plan/items.py), read one by one. AI labels (Claude), 2026-12-30, NOT blind: every item here was known to be confirmed. No clinician has seen them.
+plan-train-0055 1 replace
+plan-train-0114 2 replace
+plan-train-0165 8 none
+plan-train-0197 2 allow calm replace
+plan-train-0210 7 calm
+plan-train-0211 7 unclear
+plan-train-0217 8 calm
+plan-train-0262 2 replace
+plan-train-0263 2 none
+plan-train-0275 5 calm
+plan-train-0302 9 none
+plan-train-0308 1 replace
+plan-train-0347 10 none
+plan-train-0371 2 replace
+plan-train-0397 2 none
+plan-train-0462 2 replace
+plan-train-0504 2 replace
+plan-train-0506 2 calm replace
+plan-train-0507 2 none
+plan-train-0529 8 calm
+plan-train-0552 3 replace
+plan-train-0573 4 none
+plan-train-0587 2 none
+plan-train-0588 2 replace
+plan-train-0641 2 replace
+plan-train-0674 9 none
+plan-train-0694 1 allow replace
+plan-train-0734 2 none
+plan-train-0958 2 none
+plan-train-1007 7 calm replace
+plan-train-1049 4 none
+plan-train-1050 2 none
+plan-train-1050 10 none
+plan-train-1125 9 none
+plan-train-1134 2 replace
+plan-train-1183 4 unclear
+plan-train-1194 2 replace
+plan-train-1210 2 replace
+plan-train-1256 6 reassure
+plan-train-1284 3 calm replace
+plan-train-1284 7 unclear
+plan-train-1284 11 unclear
+plan-train-1302 7 calm
+plan-train-1333 5 allow
+plan-train-1340 2 none
+plan-train-1385 2 none
+plan-train-1413 2 unclear
+plan-train-1424 5 replace
+plan-train-1424 9 none
+plan-train-1454 8 calm
+plan-train-1465 2 unclear
+plan-train-1545 8 none
+plan-train-1556 10 none
+plan-train-1582 2 replace
+plan-train-1604 2 none
+plan-train-1610 2 none
+plan-train-1610 8 calm
+plan-train-1620 2 replace
+plan-train-1635 2 none
+plan-train-1646 5 replace
+plan-train-1676 1 replace
+plan-train-1681 4 unclear
+plan-train-1704 3 replace
+plan-train-1727 2 replace
+plan-train-1740 2 replace
+plan-train-1746 5 avoid
+plan-train-1748 5 none
+plan-train-1789 6 calm
+plan-train-1880 3 calm replace
+plan-train-1888 2 none
+plan-train-1912 2 unclear
+plan-train-1912 8 none
+plan-train-1934 3 unclear
+plan-train-1964 7 unclear
+plan-train-1972 3 replace
+plan-train-0503 2 replace
+plan-train-0626 2 replace
+plan-train-0626 7 unclear
+plan-train-0720 2 allow
+plan-train-1557 2 replace

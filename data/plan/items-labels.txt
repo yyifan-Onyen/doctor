@@ -40,7 +40,6 @@ plan-train-1748 8 none
 plan-train-1241 1 none
 plan-train-0281 7 none
 plan-train-0211 6 none
-plan-train-1168 1 none
 plan-train-1872 4 none
 plan-train-1839 10 none
 plan-train-1735 10 none
@@ -67,7 +66,6 @@ plan-train-1704 10 none
 plan-train-1829 10 none
 plan-train-0997 11 none
 plan-train-1302 5 none
-plan-train-1557 10 none
 plan-train-1726 0 none
 plan-train-1366 7 none
 plan-train-1424 10 none
@@ -105,7 +103,6 @@ plan-train-0051 1 none
 plan-train-1727 0 none
 plan-train-0997 10 none
 plan-train-1572 5 none
-plan-train-1669 6 none
 # items that use a telling word (breathing, replace, limit, ...), drawn at random
 plan-train-0997 9 replace
 plan-train-1413 7 reassure
@@ -129,7 +126,6 @@ plan-train-1727 3 allow
 plan-train-0864 2 replace
 plan-train-1946 2 replace
 plan-train-0880 2 allow
-plan-train-1669 2 allow
 plan-train-0855 1 allow
 plan-train-1447 7 calm
 plan-train-0393 2 allow
@@ -154,7 +150,6 @@ plan-train-0087 3 none
 plan-train-0393 9 none
 plan-train-0834 5 none
 plan-train-1333 1 none
-plan-train-1557 8 none
 plan-train-1274 2 none
 plan-train-1668 3 none
 plan-train-0014 0 none
