@@ -1,9 +1,9 @@
 """Does a reward pick the better plan out of eight? Training compares the eight plans of one patient, so a reward is of use if its best plan needs fewer changes than its worst.
 
-python -m plan.eights score GROUP SIGNAL:JUDGE...   SIGNAL is passages (needed first), items (every matter on its own, eight plans side by side), links (Break-or-Feed), mistakes, rubric or a; items takes "NAME@EFFORT"
+python -m plan.eights score GROUP SIGNAL:JUDGE...   SIGNAL is passages (needed first), items (every matter on its own, eight plans side by side), links (Break-or-Feed), same-links (its ablation with the same seven matters for all patients), mistakes, rubric or a; items takes "NAME@EFFORT"
 python -m plan.eights known SIGNAL:JUDGE[+SIGNAL:JUDGE...]...   on the development group: is the order of plans 0 and 1 the one of the blind readers?
 python -m plan.eights test|last SIGNAL:JUDGE[+...]...    on the group new or last: does the reader put the best plan of the reward before its worst (data/plan/eights-readers.jsonl)
-GROUP is dev (60 patients of the odd pairs-whole-rollout, plans 0 and 1 are the pair), new (60 other patients, read on 2026-12-30 and since then used for development) or last (84 others). The signal "corrected" is links minus mistakes. Several signals joined by "+" are added, each measured in its own standard deviation.
+GROUP is dev (60 patients of the odd pairs-whole-rollout, plans 0 and 1 are the pair), new (60 other patients, read on 2026-12-30 and since then used for development) or last (84 others). Joined signals: "corrected" is links minus mistakes; "only breaks" and "only feeds" are the halves of links. Several signals joined by "+" are added, each measured in its own standard deviation.
 Outputs: $R/runs/plan/eights/GROUP-SIGNAL-JUDGE.jsonl, one line per patient with eight scores.
 """
 
@@ -18,7 +18,7 @@ from statistics import correlation, mean, pstdev
 
 from . import rubric
 from .judge import asking, judge as by_links, passages
-from .links import VALUE
+from .links import VALUE, same_for_all
 from .llm import LLM
 from .pairs import DATA, DEV, OUT as PAIRS, against, interval
 from .people import cards, texts
@@ -70,13 +70,17 @@ async def score(group: str, names: list[str]):
             else:
                 ask = {
                     "links": lambda p: by_links(llm, judge, p, card[who]),
+                    "same-links": lambda p: by_links(llm, judge, p, card[who], rows=same_for_all()),
                     "mistakes": lambda p: mistakes(llm, judge, p, table(card[who])),
                     "a": lambda p: signal_a(llm, judge, p, card[who], case[who]),
                     "rubric": lambda p: rubric.score(llm, p, rubrics[who]),
                 }[signal]
                 xs = await asyncio.gather(*map(ask, eight[who]))
-                value = {"links": lambda x: mean([VALUE[a["effect"]] for a in x.values()]), "mistakes": lambda x: -mean([a["bad"] for a in x.values()]), "a": lambda x: x["score"], "rubric": lambda x: x[0]}[signal]
+                links = lambda x: mean([VALUE[a["effect"]] for a in x.values()])
+                value = {"links": links, "same-links": links, "mistakes": lambda x: -mean([a["bad"] for a in x.values()]), "a": lambda x: x["score"], "rubric": lambda x: x[0]}[signal]
                 got = None if None in xs else dict(scores=[value(x) for x in xs])
+                if got and signal.endswith("links"):
+                    got["effects"] = [{k: a["effect"] for k, a in x.items()} for x in xs]
         if got:
             with (OUT / f"{group}-{signal}-{judge}.jsonl").open("a") as h:
                 h.write(json.dumps(dict(who=who, **got), ensure_ascii=False) + "\n")
@@ -91,6 +95,9 @@ def joined(group: str, name: str) -> dict[str, list[float]]:
     if name == "corrected":  # Break-or-Feed minus the mistakes, on their own scales
         a, b = (stored(f"{group}-{n}-oss20b") for n in ("links", "mistakes"))
         return {w: [x + y for x, y in zip(a[w]["scores"], b[w]["scores"])] for w in a if w in b}
+    if name in ("only breaks", "only feeds"):  # the two halves of Break-or-Feed, from a run of links that kept the effects
+        half = {"only breaks": {"breaks": 1}, "only feeds": {"feeds": -1}}[name]
+        return {w: [mean([half.get(e, 0) for e in x.values()]) for x in r["effects"]] for w, r in stored(f"{group}-links-oss20b-again").items()}
     parts = [{w: r["scores"] for w, r in stored(f"{group}-{n.replace(':', '-')}").items()} for n in name.split("+")]
     sd = [mean([pstdev(v) for v in p.values()]) for p in parts]  # within a patient: only the order of the eight matters
     return {w: [sum(p[w][i] / s for p, s in zip(parts, sd)) for i in range(8)] for w in parts[0] if all(w in p for p in parts)}
