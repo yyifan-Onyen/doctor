@@ -9,6 +9,7 @@ from plan.check_judge import fragments, plan
 from plan.checklist import SECTIONS, UNREWARDED, WRONG, checklist
 from plan.judge import SAID, advice, effect, judge, judging, majority, numbered
 from plan.links import links, reward
+from plan.prefer import right
 from plan.report import measures, paired
 from plan.score import found, points
 
@@ -121,3 +122,9 @@ def test_the_explanation_at_the_start_is_not_judged():
 
 def test_without_a_majority_a_link_is_left():
     assert majority(["feeds", "breaks", "feeds"]) == "feeds" and majority(["feeds", "breaks", "leaves"]) == majority(["feeds", "breaks"]) == "leaves"
+
+
+def test_a_reward_is_right_when_it_is_higher_for_the_plan_that_feeds_less():
+    plans = [{"r": r, "found": {"Feed": n, "Checklist": c}} for r, n, c in ((0.9, 0, 5), (0.1, 3, 9), (0.1, 2, 5))]
+    group, f = [{"who": "a", "plans": plans}], lambda p: p["r"]
+    assert right(group, f, "Feed") == (2, 2) and right(group, f, "Checklist") == (0.5, 2)  # one link apart is no pair; a tie counts half
