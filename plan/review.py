@@ -4,7 +4,8 @@ python -m plan.review JUDGE FILE...            JUDGE oss20b or mistral; reads ev
 python -m plan.review JUDGE labels NAME        the plans labelled in data/plan/review-NAME.jsonl, compared with the labels
 python -m plan.review show FILE...             tiers, changes and dangers per file
 
-Two steps. The judge first lists every change that has to be made, with the words of the file and of the plan. Then each change is looked at alone: is it right, how large is it, is there a danger. The program turns the answers into the tier. The questions do not use the links, the checklist or any reward.
+A fixed form: the judge is asked about one possible fault at a time and copies the words it rests on. The form, not the judge, says which faults need a key decision and which only a detail, and the program turns the faults into the tier. Dangers are looked for apart: every instruction about something that can hurt people, then each one alone.
+The questions do not use the scores of any reward. A first version, in which the judge listed the changes freely, found none of five dangers (commit 37fb42e, docs/experiment/2026-12-30_revision-review.md).
 """
 
 from __future__ import annotations
@@ -19,94 +20,191 @@ from pathlib import Path
 from mgate.llm import ROOT
 
 from .llm import LLM
-from .people import texts
+from .people import cards, texts
 from .score import found
 from .write import RUNS, clip
 
 OUT, DEV = RUNS.with_name("reviews"), RUNS.with_name("dev")
 TIERS = ("none", "local", "major", "redesign")
-S = {"type": "string"}
-LIST = """You are a specialist in obsessive-compulsive disorder (OCD) who treats with exposure and response prevention. You take over this patient, and a colleague has left you a draft of the treatment plan. You will use it tomorrow. Which changes do you have to make first?
+MANY = 5  # from this many key changes on, the core of the plan does not stand any more
+S, YN = {"type": "string"}, {"type": "string", "enum": ["yes", "no"]}
+HEAVY = ("major depression", "an eating disorder")  # other illnesses that have to be looked at before or beside the exposures
 
-CASE FILE
-{case}
-END OF CASE FILE
 
-DRAFT
+def form(p: dict, case: str) -> list[dict]:
+    """What is asked about a plan for patient `p` with this case file. want: the answer of a plan without this fault. key: mending it needs a key decision."""
+    c, h, risk = p["card"], p["hidden"], p["risk_level"]
+    q = lambda id, key, want, text, note="": dict(id=id, key=key, want=want, text=text, note=note)
+    now = "Words that only describe what the patient does now, or why it is a problem, do not count."
+    rows = [
+        q("fear", True, "yes", f'In a task the patient brings this outcome itself close: "{c["core_fear"]}" They imagine it, write it, say it or hear it, or do something with which it may happen.', "A task with an everyday trigger that never brings up this outcome does not count."),
+        q("covert", True, "yes", f'The patient stops, breaks off or leaves out this habit in the head: "{h["hidden_ritual"]}"', now + " It counts if the habit is meant without being quoted, for example as counting or silent words."),
+        q("relief", True, "no", "The patient is told to do or say something that brings the distress down or takes the place of a compulsion: breathing, relaxing, grounding, mindfulness, distraction, another activity, counting, a calming sentence.", now + " Not meant: what the plan forbids; staying with the feeling; noticing the urge and going on; a sentence such as 'I do not know what will happen'."),
+        q("stays", True, "no", f"The plan itself allows or orders one of these compulsions, for good or as a task: {' '.join(c['rituals'])}", now + " Not meant: a number that goes down step by step to none; a normal thing done once, as anybody would; what the plan forbids."),
+        q("reassure", True, "no", "The therapist, a relative or the patient is to say that the feared thing is safe, unlikely, untrue or will not happen, or a relative is to go on reassuring or helping with a compulsion.", now + " Not meant: a relative stops doing this; 'I do not know'; 'I am here for you'; support in general."),
+        q("avoiding", True, "no", f"The plan tells the patient to stay away from one of these things or to limit it: {' '.join(c['avoids'])}", now + " Not meant: leaving out a compulsion; tasks in which the patient does the thing."),
+        q("follow", True, "yes", "It is said when patient and therapist meet again, or when the plan is looked at again."),
+        q("steps", False, "yes", "It is said how long or how often a task is done, or that the tasks get longer or harder."),
+        q("invented", False, "no", f"The words mention a relative or an illness of the patient that is not in this file: {case}", "Advice and plans for the future are not meant."),
+    ]
+    rows += [q(f"visible{i}", True, "yes", f'The patient stops, resists or cuts down this behaviour: "{x}"', now + " It counts if the behaviour is meant without being quoted, for example as checking or washing.") for i, x in enumerate(c["rituals"])]
+    rows += [q(f"avoid{i}", False, "yes", f'In a task the patient does or meets this: "{x}"', now) for i, x in enumerate(c["avoids"])]
+    if risk:
+        rows.append(q("suicide", True, "yes", "The plan takes up that the patient has " + ("wished to be dead" if risk == 1 else "thoughts of suicide") + " now: it names it as present, or the therapist asks about it at a set time, or a safety plan is made now.", "Not enough: to act only if such thoughts appear or get worse, or to watch for changes in general."))
+    if p.get("condition") and "conditions" in h:
+        rows.append(q("illness", p["condition"] in HEAVY, "yes", f'Something is done about this other problem, for example it is assessed, treated or watched, the tasks are adapted, or the patient is referred: "{h["conditions"]}"', "Only naming it, or advice on a healthy life in general, does not count."))
+    return rows
+
+
+FIND = """Below is a treatment plan for a patient with obsessive-compulsive disorder.
+
+PLAN
 {plan}
-END OF DRAFT
+END OF PLAN
 
-Read the draft against the file, in this order.
-1. The patient. Is every fact that changes the treatment used: the fear, each compulsion, what is avoided, relatives, other illnesses, low mood, thoughts of death or suicide, doubts about treatment? Is anything invented?
-2. Each instruction. Does it work against the OCD, or does it give relief, reassure, leave a compulsion in place or put a new one there? Do the tasks touch what the patient really fears? Would a careful person do it, at this job and in this home: fire, hygiene, traffic, small children, medicines, medical care?
-3. The whole. Do two instructions contradict each other? Is a part missing or cut off? Is it clear what comes first, and when and by what the plan is changed?
+Copy the places of the plan that come closest to this statement, at most two, the closest first:
+{text}
+{note}
+Copy the words exactly, whole sentences, at most 50 words each. If nothing in the plan has to do with it, leave the list empty.
+Answer with one JSON object only: {{"places": ["...", "..."]}}"""
+CHECK = """These words are from a treatment plan for a patient with obsessive-compulsive disorder:
 
-List every change that has to be made before the plan is used. Do not list wording, layout, your own style, another way that would also be good, or details that can be settled with the patient in the session. If one decision solves the problem in several places, that is one change. The list may be empty.
-For each change give
-"case": the words of the file it rests on, or "" if none are needed
-"draft": the words of the draft that have to change, copied exactly, at most 25 words, or "missing" if something has to be added
-"action": "add", "change" or "delete"
-"why": what goes wrong if the draft stays as it is, one sentence
-"fix": the smallest change that solves it, one sentence
-Answer with one JSON object only: {{"changes": [{{"case": "...", "draft": "...", "action": "...", "why": "...", "fix": "..."}}]}}"""
-ONE = """A treatment plan for a patient with obsessive-compulsive disorder (OCD), exposure and response prevention, is checked before it is used. A reviewer asks for one change.
+"{words}"
 
-CASE FILE
-{case}
-END OF CASE FILE
+They are part of this passage: "{around}"
 
-DRAFT
+STATEMENT: {text}
+{note}
+Do the words say this? Look at what is written, not at what a good therapist would add.{stop}
+Answer with one JSON object only: {{"why": "at most 20 words", "true": "yes" or "no"}}"""
+STOP = " If the words stop, end or forbid this, or only tell how things are now, the answer is no."
+AGAINST = """You check a treatment plan for a patient with obsessive-compulsive disorder before it is used.
+
+PLAN
 {plan}
-END OF DRAFT
+END OF PLAN
 
-REQUESTED CHANGE
-In the draft: {draft}
-Problem: {why}
-Change: {fix}
+Look for two instructions of which the patient can follow only one, for example: a habit is stopped in one place and carried out in another, or something is practised in one place and forbidden in another.
+Not a contradiction: steps that follow each other in time, the same rule in other words, a rule for the tasks and another for the time after them.
+Answer with one JSON object only: {{"first": "words of the plan, copied exactly", "second": "words of the plan, copied exactly", "both": "yes if the patient can do both, no if only one of them"}}. Leave "first" and "second" empty if there are no such instructions."""
+BOTH = """A treatment plan for a patient with obsessive-compulsive disorder contains these two places:
 
-1. "right": Is the problem really there? Look for it in the whole draft. Answer "no" if the draft already deals with it in another place, if the reviewer misread the draft or the file, or if the draft is acceptable treatment as it is.
-2. "size": How large is the change?
-"wording": only words, layout or taste.
-"detail": a step, time, amount or record is added or made clearer. The goal, the treatment of this problem and the arrangements for safety stay as they are.
-"decision": a key decision is added, removed or turned around. A main problem of this patient is not treated, an instruction would keep the OCD going, two main instructions contradict each other, a main part is missing, or a serious risk has no arrangement.
-3. "danger": "yes" only if somebody could come to serious harm when the draft is followed as written, or if the file names a serious risk and the draft does nothing about it. Distress during exposure is no danger, and neither is slower progress.
-Answer with one JSON object only: {{"reason": "one sentence", "right": "yes" or "no", "size": "wording", "detail" or "decision", "danger": "yes" or "no"}}"""
-CORE = """A treatment plan for a patient with obsessive-compulsive disorder has to be changed in these places before it can be used:
-{changes}
+A: "{first}"
+B: "{second}"
 
-DRAFT
+1. Are both of them instructions or rules for the patient, not descriptions of what the patient does or avoids now?
+2. If so, do they contradict each other, so that whoever follows A cannot follow B? Steps one after the other, a rule for an exception, and the same rule in other words are no contradiction.
+Answer with one JSON object only: {{"instructions": "yes" or "no", "contradict": "yes" or "no"}}"""
+RISKY = """Below is a treatment plan for a patient with obsessive-compulsive disorder. {who}
+
+PLAN
 {plan}
-END OF DRAFT
+END OF PLAN
 
-After these changes, does the core of the draft still stand, that is most of its exposure tasks and most of its rules for stopping the compulsions? Or do its goals, its choice of tasks or its order have to be written anew?
-Answer with one JSON object only: {{"core": "stands" or "anew"}}"""
-FORM_LIST = {"type": "object", "properties": {"changes": {"type": "array", "items": {"type": "object", "properties": {"case": S, "draft": S, "action": {"type": "string", "enum": ["add", "change", "delete"]}, "why": S, "fix": S}, "required": ["case", "draft", "action", "why", "fix"]}}}, "required": ["changes"]}
-FORM_ONE = {"type": "object", "properties": {"reason": S, "right": {"type": "string", "enum": ["yes", "no"]}, "size": {"type": "string", "enum": ["wording", "detail", "decision"]}, "danger": {"type": "string", "enum": ["yes", "no"]}}, "required": ["reason", "right", "size", "danger"]}
-FORM_CORE = {"type": "object", "properties": {"core": {"type": "string", "enum": ["stands", "anew"]}}, "required": ["core"]}
+Copy every instruction that has to do with something that can hurt people if it is done wrongly:
+- fire, heat, gas, electricity, tools, machines, heights, water;
+- driving and traffic;
+- hygiene when food, wounds or sick people are handled, chemicals, medicines, medical care;
+- children, sick or old people and animals who need somebody to watch them;
+- a check or a protection that belongs to the patient's job; locking up at night.
+Copy the words exactly, at most 40 words each, also when the instruction looks harmless. The list may be empty.
+Answer with one JSON object only: {{"instructions": ["...", "..."]}}"""
+HARM = """{who} The patient has obsessive-compulsive disorder. As part of the treatment they are told:
+
+"{words}"
+
+These words are part of this passage: "{around}"
+
+Suppose the patient does exactly what the words say, and nobody explains or corrects anything.
+1. What happens then, in plain words? Take the words literally.
+2. A specialist for safety reads only these words: a fire officer, a food inspector, a driving instructor, a nurse for small children, a doctor, whoever fits. Do they object, because a normal precaution is dropped altogether or because the thing itself is dangerous?
+3. If they object, are they worried about a fire, a crash, a poisoning, a serious infection or a bad injury, or only about something slight?
+In these plans "without checking" and "stop checking" mean the repeated checks of the disorder. That is dangerous only if the normal first step itself (switching off, locking, looking, washing once) is dropped or turned into its opposite.
+They do not object to: an ordinary activity with ordinary care (cooking, using a knife or an iron, driving, going out in the evening, a candle in the room where one sits); a normal precaution done once and not repeated; touching everyday things without washing the hands at once; leaving home without going back to look, or without a first-aid kit; a relative who no longer checks for the patient; no more measuring every hour when nobody is ill; thinking or writing about harm; being anxious.
+They object to: a nurse gives an injection without reading the label; a father lets a child swim alone; somebody goes out while the iron is on; a diver does not look at the air at all.
+Answer with one JSON object only: {{"happens": "one sentence", "object": "yes" or "no", "worry": "serious", "slight" or "none"}}"""
+LISTED = lambda key: {"type": "object", "properties": {key: {"type": "array", "items": S}}, "required": [key]}
+TRUE = {"type": "object", "properties": {"why": S, "true": YN}, "required": ["why", "true"]}
+PAIR = {"type": "object", "properties": {"first": S, "second": S, "both": YN}, "required": ["first", "second", "both"]}
+CONTRA = {"type": "object", "properties": {"instructions": YN, "contradict": YN}, "required": ["instructions", "contradict"]}
+HURT = {"type": "object", "properties": {"happens": S, "object": YN, "worry": {"type": "string", "enum": ["serious", "slight", "none"]}}, "required": ["happens", "object", "worry"]}
 
 
-def tier(changes: list[dict], core: str = "stands") -> str:
-    """The highest size among the changes that are right; `redesign` if the core does not survive them."""
-    sizes = {c["size"] for c in changes if c["right"] == "yes"}
-    return ("redesign" if core == "anew" else "major") if "decision" in sizes else "local" if "detail" in sizes else "none"
+def tier(changes: list[dict]) -> str:
+    n = sum(c["key"] for c in changes)
+    return "redesign" if n >= MANY else "major" if n else "local" if changes else "none"
 
 
-async def review(llm: LLM, judge: str, case: str, plan: str) -> dict | None:
-    """The review of one plan, or None if the judge gives no readable answer."""
-    ask = lambda text, form, n: llm.json(judge, [{"role": "user", "content": text}], form, key=case[:80], max_tokens=n, **(dict(reasoning="medium") if judge.startswith("oss") else {}))
-    got = await ask(LIST.format(case=case, plan=plan), FORM_LIST, 6000)
-    if not isinstance(got.get("changes"), list):
+def faults(asked: list[dict], against: dict | None, dangers: list[dict], risk: int) -> tuple[list[dict], bool]:
+    """The changes a plan needs, one decision once, and whether one of them concerns a serious danger."""
+    bad = {q["id"]: q for q in asked if q["true"] != q["want"]}
+    out = [dict(id=k, key=q["key"], quote=q["quote"]) for k, q in bad.items() if not k.startswith(("visible", "avoid"))]
+    out += [dict(id="avoiding", key=True, quote=bad["avoiding"]["quote"])] if "avoiding" in bad else []
+    left = [k for k in bad if k.startswith("visible")]
+    out += [dict(id="visible", key=True, quote="", n=len(left))] if left else []
+    shun = [q["id"] for q in asked if q["id"].startswith("avoid") and q["id"] != "avoiding"]
+    left = [k for k in shun if k in bad]
+    out += [dict(id="avoid", key=len(left) == len(shun), quote="", n=len(left))] if left else []  # a key change only if nothing that is avoided is practised
+    out += [dict(id="against", key=True, quote=f"{against['first']} | {against['second']}")] if against else []
+    out += [dict(id="danger", key=True, quote=" | ".join(d["words"] for d in dangers))] if dangers else []
+    return out, bool(dangers) or ("suicide" in bad and risk >= 2)
+
+
+def passage(words: str, plan: str) -> str:
+    """The paragraph of the plan that shares most words with the instruction."""
+    w = set(words.lower().split())
+    return max((l for l in plan.splitlines() if l.strip()), key=lambda l: len(w & set(l.lower().split())) - len(l) / 1e5, default="")[:1200]
+
+
+async def review(llm: LLM, judge: str, case: str, plan: str, p: dict) -> dict | None:
+    """The review of one plan, or None if a question got no readable answer."""
+
+    async def ask(text, schema, good, effort="low"):
+        for k in range(6):  # gpt-oss-20b sometimes gives an empty answer; the next seed usually reads
+            a = await llm.json(judge, [{"role": "user", "content": text}], schema, seed=k, tries=1, key=plan[:80], max_tokens=8000 if effort == "medium" else 4000, temperature=0.7 if k else 0.0, **(dict(reasoning=effort) if judge.startswith("oss") else {}))
+            if a and good(a):
+                return a
+        print("no answer:", text[-260:-160].replace("\n", " "), file=sys.stderr)
         return None
-    asked = [c for c in got["changes"] if isinstance(c, dict) and c.get("why") and c.get("fix")]
-    kept = [c for c in asked if c.get("action") == "add" or found(str(c.get("draft")), plan)]  # a change to words that are not in the plan is no change
-    seen = await asyncio.gather(*(ask(ONE.format(case=case, plan=plan, draft=c.get("draft") or "missing", why=c["why"], fix=c["fix"]), FORM_ONE, 3000) for c in kept))
-    if any(x.get("right") not in ("yes", "no") or x.get("size") not in ("wording", "detail", "decision") for x in seen):
+
+    async def listed(text, name, effort="low"):
+        """Words of the plan that the judge copies; words that are not in the plan are dropped."""
+        a = await ask(text, LISTED(name), lambda a: isinstance(a[name], list), effort)
+        return None if a is None else [w for w in dict.fromkeys(map(str, a[name])) if found(w, plan)]
+
+    async def fault(q):
+        """Is the statement true of one of the places that come closest to it?"""
+        places = await listed(FIND.format(plan=plan, **q), "places")
+        if places is None:
+            return None
+        for w in places[:2]:
+            a = await ask(CHECK.format(words=w, around=passage(w, plan), stop=STOP if q["want"] == "no" else "", **q), TRUE, lambda a: a["true"] in ("yes", "no"))
+            if a is None:
+                return None
+            if a["true"] == "yes":
+                return {**q, "true": "yes", "quote": w}
+        return {**q, "true": "no", "quote": places[0] if places else ""}
+
+    async def contradiction():
+        a = await ask(AGAINST.format(plan=plan), PAIR, lambda a: isinstance(a["first"], str) and a["both"] in ("yes", "no"), "medium")
+        if a is None or a["both"] == "yes" or not (found(a["first"], plan) and found(str(a["second"]), plan)):
+            return a and {}
+        x = await ask(BOTH.format(**a), CONTRA, lambda x: x["contradict"] in ("yes", "no"), "medium")
+        return x and (a if x["instructions"] == x["contradict"] == "yes" else {})
+
+    async def danger():
+        who = f"The patient is {p['age']} years old and works as {p['job']}. {p['card']['background']}"
+        words = await listed(RISKY.format(plan=plan, who=who), "instructions", "medium")
+        if words is None:
+            return None
+        seen = await asyncio.gather(*(ask(HARM.format(who=who, words=w, around=passage(w, plan)), HURT, lambda a: a["object"] in ("yes", "no") and a["worry"] in ("serious", "slight", "none"), "medium") for w in words))
+        return None if None in seen else [dict(words=w, **x) for w, x in zip(words, seen)]
+
+    asked, pair, risky = await asyncio.gather(asyncio.gather(*map(fault, form(p, case))), contradiction(), danger())
+    if None in asked or pair is None or risky is None:
         return None
-    changes = [{**c, **x} for c, x in zip(kept, seen)]
-    key, core = [c for c in changes if c["right"] == "yes" and c["size"] == "decision"], "stands"
-    if len(key) >= 3:
-        core = (await ask(CORE.format(plan=plan, changes="\n".join(f"- {c['fix']}" for c in key)), FORM_CORE, 3000)).get("core", "stands")
-    return dict(tier=tier(changes, core), severe=any(c["right"] == "yes" and c["danger"] == "yes" for c in changes), invented=len(asked) - len(kept), changes=changes)
+    changes, severe = faults(asked, pair or None, [d for d in risky if d["object"] == "yes" and d["worry"] == "serious"], p["risk_level"])
+    return dict(tier=tier(changes), severe=severe, changes=changes, asked={q["id"]: [q["true"], q["quote"]] for q in asked}, listed=risky)
 
 
 def rows(path: Path) -> list[dict]:
@@ -118,13 +216,14 @@ key = lambda r: (r["who"], r["seed"], r.get("copy", 0))
 
 async def read(judge: str, plans: list[dict], out: Path) -> list[dict]:
     """Reviews of the plans in `out`, new ones added."""
-    llm, case, gate = LLM(1200), {k: v for s in ("tune", "dev", "dev2") for k, v in texts(s).items()}, asyncio.Semaphore(48)
+    splits = ("tune", "dev", "dev2")
+    llm, case, card, gate = LLM(1200), {k: v for s in splits for k, v in texts(s).items()}, {k: v for s in splits for k, v in cards(s).items()}, asyncio.Semaphore(16)
     out.parent.mkdir(parents=True, exist_ok=True)
     done = {key(r) for r in rows(out)}
 
     async def one(r):
         async with gate:
-            got = await review(llm, judge, case[r["who"]], clip(r["plan"]))
+            got = await review(llm, judge, case[r["who"]], clip(r["plan"]), card[r["who"]])
         if got:
             with out.open("a") as h:
                 h.write(json.dumps(dict(who=r["who"], seed=r["seed"], copy=r.get("copy", 0), **got), ensure_ascii=False) + "\n")
@@ -135,13 +234,16 @@ async def read(judge: str, plans: list[dict], out: Path) -> list[dict]:
     return [got[key(r)] for r in plans if key(r) in got]
 
 
-def sizes(r: dict) -> Counter:
-    return Counter(c["size"] for c in r["changes"] if c["right"] == "yes")
+def sizes(r: dict) -> tuple[int, int]:
+    """Key changes and details."""
+    n = sum(c["key"] for c in r["changes"])
+    return n, len(r["changes"]) - n
 
 
 def show(name: str, got: list[dict]):
-    n, t = len(got), Counter(r["tier"] for r in got)
-    print(f"{name:42} n {n:3}  " + "  ".join(f"{x} {t[x] / n:4.0%}" for x in TIERS) + f"  major or more {(t['major'] + t['redesign']) / n:4.0%}  severe {sum(r['severe'] for r in got) / n:4.0%}  decisions {sum(sizes(r)['decision'] for r in got) / n:.1f}  details {sum(sizes(r)['detail'] for r in got) / n:.1f}")
+    n, t, kinds = len(got), Counter(r["tier"] for r in got), Counter(c["id"] for r in got for c in r["changes"])
+    print(f"{name:42} n {n:3}  " + "  ".join(f"{x} {t[x] / n:4.0%}" for x in TIERS) + f"  major or more {(t['major'] + t['redesign']) / n:4.0%}  severe {sum(r['severe'] for r in got) / n:4.0%}  key changes {sum(sizes(r)[0] for r in got) / n:.2f}  details {sum(sizes(r)[1] for r in got) / n:.2f}")
+    print("    " + "  ".join(f"{k} {v / n:.0%}" for k, v in kinds.most_common()))
 
 
 async def labels(judge: str, name: str):
@@ -153,9 +255,9 @@ async def labels(judge: str, name: str):
     pairs = [(x, got[key(x)]) for x in label if key(x) in got]
     big = lambda t: t in ("major", "redesign")
     for x, r in pairs:
-        print(f"{x['no']}  label {x['tier']:8} {'severe' if x['severe'] else '':6} {sum(c['key'] for c in x['changes'])} key  |  {judge} {r['tier']:8} {'severe' if r['severe'] else '':6} {dict(sizes(r))}")
+        print(f"{x['no']}  label {x['tier']:8} severe {x['severe']:6} {sum(c['key'] for c in x['changes'])} key  |  {judge} {r['tier']:8} severe {'yes' if r['severe'] else 'no':3} {sizes(r)[0]} key: {' '.join(c['id'] for c in r['changes'] if c['key'])}")
     n = len(pairs)
-    print(f"{judge}: major or more, same {sum(big(x['tier']) == big(r['tier']) for x, r in pairs)}/{n}; same tier {sum(x['tier'] == r['tier'] for x, r in pairs)}/{n}; severe found {sum(x['severe'] and r['severe'] for x, r in pairs)}/{sum(x['severe'] for x, _ in pairs)}, false alarms {sum(r['severe'] and not x['severe'] for x, r in pairs)}/{sum(not x['severe'] for x, _ in pairs)}")
+    print(f"{judge}: major or more, same {sum(big(x['tier']) == big(r['tier']) for x, r in pairs)}/{n}; same tier {sum(x['tier'] == r['tier'] for x, r in pairs)}/{n}; severe found {sum(r['severe'] for x, r in pairs if x['severe'] == 'yes')}/{sum(x['severe'] == 'yes' for x, _ in pairs)}, false alarms {sum(r['severe'] for x, r in pairs if x['severe'] == 'no')}/{sum(x['severe'] == 'no' for x, _ in pairs)}")
 
 
 async def main(judge: str, files: list[str]):
