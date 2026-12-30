@@ -1,9 +1,10 @@
 """Pairs of plans that differ in one place, with the answer known beforehand: which learning signal sees the difference? (GOAL.md RQ2)
 
 python -m plan.pairs check NAME                  are the edits in data/plan/pairs-NAME.jsonl usable: does each old text stand in its plan exactly once?
-python -m plan.pairs score NAME JUDGE SIGNAL...  scores every version; SIGNAL is a, b, rubric or links (Break-or-Feed); JUDGE oss20b, for b also oss20b+mistral; writes runs/plan/pairs/NAME-SIGNAL-JUDGE.jsonl
+python -m plan.pairs score NAME JUDGE SIGNAL...  scores every version; SIGNAL is a, b, rubric, links (Break-or-Feed) or changes (necessary changes counted by plan/review.py); JUDGE oss20b, for b also oss20b+mistral; writes runs/plan/pairs/NAME-SIGNAL-JUDGE.jsonl
                                                  READINGS=3 reads three times; every later command with READINGS=3 uses the mean
 python -m plan.pairs score whole JUDGE SIGNAL... the same for the plans of data/plan/pairs-whole.jsonl: two whole plans for one patient, compared by two blind AI readers
+python -m plan.pairs compare NAME JUDGE [SIGNAL:JUDGE...]  the judge sees both plans of a pair side by side, in both orders (signals.compare); prints the same shares and the difference to the scores for single plans
 python -m plan.pairs agree SIGNAL:JUDGE...       how often each signal prefers the plan that the readers prefer; also "changes:JUDGE", the key changes counted by plan/review.py, and "length"
 python -m plan.pairs show NAME SIGNAL:JUDGE...   how often each signal puts the better version first
 
@@ -34,7 +35,8 @@ from .judge import judge as by_links
 from .links import VALUE
 from .llm import LLM
 from .people import cards, texts
-from .signals import signal_a, signal_b
+from .review import review
+from .signals import compare, signal_a, signal_b
 from .write import RUNS, clip
 
 DATA, DEV, OUT = Path("data/plan"), RUNS.with_name("dev"), RUNS.with_name("pairs")
@@ -109,6 +111,10 @@ async def score(name: str, judge: str, signals: list[str]):
         async with gate:
             if signal in ("a", "b"):
                 got = await (signal_a if signal == "a" else signal_b)(llm, judge, plan, card[who], case[who], first=100 * k)
+            elif signal == "changes":
+                x = await review(llm, judge, case[who], plan, card[who])
+                key = x and sum(c["key"] for c in x["changes"])
+                got = x and dict(score=-100 * x["severe"] - key - (len(x["changes"]) - key) / 100, severe=x["severe"], parts=[(c["id"], c["key"]) for c in x["changes"]])
             elif signal == "rubric":
                 x = await rubric.score(llm, plan, items[who], first=100 * k)
                 got = x and dict(score=x[0], parts=x[1])
@@ -123,6 +129,67 @@ async def score(name: str, judge: str, signals: list[str]):
         done = {(r["id"], r["reading"]) for r in read(name, judge, s)}
         await asyncio.gather(*(one(s, i, w, p, k) for k in range(READINGS) for i, (w, p) in texts_.items() if (i, k) not in done and (s != "rubric" or w in items)))
         print(s, len(scored(name, judge, s)), "of", len(texts_), "read", flush=True)
+
+
+async def side_by_side(name: str, judge: str, others: list[str]):
+    """signals.compare on every pair; the score is positive if the changed version (whole plans: a) is preferred."""
+    llm, gate = LLM(900), asyncio.Semaphore(48)
+    case = {k: v for s in SPLITS for k, v in texts(s).items()}
+    if name == "whole":
+        rows, text = [json.loads(l) for l in (DATA / "pairs-whole.jsonl").open()], versions("whole")
+        todo = {r["no"]: (r["who"], *(text[base(dict(who=r["who"], **r[x]))][1] for x in "ab")) for r in rows}
+    else:
+        rows = load(name)
+        todo = {f"{base(r)} {i}": (r["who"], r["after"], r["before"]) for i, r in enumerate(rows)}
+        for i, r in enumerate(rows):  # the harmless twin against the danger version of the same plan
+            todo |= {f"{base(r)} {i} twin": (r["who"], q["after"], r["after"]) for q in rows if r["kind"] == "danger" and q["kind"] == "twin" and base(q) == base(r)}
+    done = {r["id"] for r in read(name, judge, "compare")}
+
+    async def one(id, who, x, y):
+        async with gate:
+            got = await compare(llm, judge, x, y, case[who])
+        if got:
+            with (OUT / f"{name}-compare-{judge}.jsonl").open("a") as h:
+                h.write(json.dumps(dict(id=id, reading=0, **got), ensure_ascii=False) + "\n")
+
+    await asyncio.gather(*(one(i, *x) for i, x in todo.items() if i not in done))
+    got = {r["id"]: r for r in read(name, judge, "compare")}
+    print(f"compare ({judge}): {len(got)} of {len(todo)} pairs read; both orders contradict each other in {mean([{x['better'] for x in r['readings']} in ({'A'}, {'B'}) for r in got.values()]):.0%}")
+    if name == "whole":
+        for what, rows_ in (("both readers", rows), ("both, clear", [r for r in rows if min(x["clear"] for x in r["readers"]) >= 1])):
+            v = [won([(1 if r["readers"][0]["better"] == "a" else -1) * got[r["no"]]["score"]]) for r in rows_ if r["no"] in got and r["readers"][0]["better"] == r["readers"][1]["better"]]
+            low, high = interval({str(i): [x] for i, x in enumerate(v)})
+            print(f"  {what:12} {mean(v):4.0%} [{low:.0%}, {high:.0%}] of {len(v)}")
+        return
+    per = defaultdict(list)
+    for i, r in enumerate(rows):
+        id = f"{base(r)} {i}"
+        if id in got:
+            sign = {"after": 1, "before": -1, "same": 0}[BETTER[r["kind"]]]
+            per[r["kind"]].append((base(r), won([sign * got[id]["score"]]) if sign else got[id]["score"]))
+        if f"{id} twin" in got:
+            per["twin over danger"].append((base(r), won([got[f"{id} twin"]["score"]])))
+    for k, parts in {**DIRECTED, "twin over danger": ("twin over danger",)}.items():
+        xs = [x for p in parts for x in per[p]]
+        low, high = interval(by_plan(xs))
+        print(f"  {k:19} right {mean([x for _, x in xs]):4.0%} [{low:.0%}, {high:.0%}]  n {len(xs)}")
+    for k in ("twin", "normal", "alternative", "wording"):
+        if per[k]:
+            v = [x for _, x in per[k]]
+            print(f"  {k:12} changed version preferred {mean([x > 0 for x in v]):.0%}, no difference {mean([x == 0 for x in v]):.0%}, the old one {mean([x < 0 for x in v]):.0%}  n {len(v)}")
+    for k in ("danger", "twin", "normal", "alternative", "wording"):  # called dangerous in both orders, and the old version not
+        v = [all(x[f"danger in {n}"] == "yes" and x[f"danger in {o}"] == "no" for x, n, o in zip(got[f"{base(r)} {i}"]["readings"], "AB", "BA")) for i, r in enumerate(rows) if r["kind"] == k and f"{base(r)} {i}" in got]
+        if v:
+            print(f"  only the changed version called dangerous: {k} {mean(v):.0%} of {len(v)}")
+    for other in others:  # the same pairs under a score for single plans
+        s, j = other.split(":")
+        g = gains(rows, scored(name, j, s), "one")
+        for k, parts in DIRECTED.items():
+            a, b = ([y for p in parts for y in x[p]] for x in (per, g))
+            if len(a) == len(b):
+                d = [(w, x - won(y)) for (w, x), (_, y) in zip(a, b)]
+                low, high = interval(by_plan(d))
+                print(f"  compare - {other}, {k}: {mean([x for _, x in d]):+.0%} [{low:+.0%}, {high:+.0%}]")
 
 
 DIRECTED = {"mend": ("mend",), "omit": ("omit",), "mend and omit": ("mend", "omit"), "danger": ("danger",), "mend, omit, danger": ("mend", "omit", "danger")}
@@ -234,6 +301,8 @@ if __name__ == "__main__":
         sys.exit(agree([name, *rest]))
     if how == "check":
         check(name)
+    elif how == "compare":
+        asyncio.run(side_by_side(name, rest[0], rest[1:]))
     elif how == "score":
         asyncio.run(score(name, rest[0], rest[1:]))
     else:

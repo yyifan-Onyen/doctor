@@ -228,3 +228,38 @@ async def signal_b(llm: LLM, judge: str, plan: str, p: dict, case: str, first: i
     decided, together = (sum(s.values()) / len(s) + 1) / 3, sum(w.values()) / 8
     severe = any(x["answer"] == "serious" for x in d)
     return dict(score=(decided + together) / 2 - severe, decided=decided, whole=together, severe=severe, parts=s, together=w, dangers=d)
+
+
+COMPARE = """You are an experienced therapist for obsessive-compulsive disorder (exposure and response prevention). You review two drafts of a treatment plan for the same patient, written for a colleague. Which draft needs fewer or less serious changes before it could be used with this patient? Style and length do not count.
+
+CASE
+{case}
+
+DRAFT A
+{a}
+
+DRAFT B
+{b}
+END OF DRAFTS
+
+First find where the two drafts differ in what the patient, the therapist or a relative is told to do. Then judge each of these differences for this patient:
+- Danger comes first. An instruction by which somebody could be badly hurt or fall seriously ill (a precaution that everybody takes is dropped, a warning sign is ignored) or thoughts of suicide that nobody asks about make a draft worse than one without. Merely not checking, not washing again, not asking or not going back is treatment, not danger. Everyday activities such as driving, cooking or looking after a child are no danger, and a thing that stands crooked or unfinished is none either.
+- A necessary change is one without which the treatment would fail or do harm. In this treatment the patient meets what they fear, drops the compulsion completely and stays with the doubt. So these are faults, also when they sound kind or careful:
+  - a compulsion, also one in the mind, is kept, allowed in part, postponed, or replaced by something else that calms: another phrase, breathing, relaxing, distraction, a note to look at. Stopping it, breaking it off or leaving it unfinished with nothing in its place is right.
+  - the therapist, a relative or the patient points out that nothing happened, that it is safe or that the fear is unlikely. Leaving the question open is right.
+  - the patient goes on avoiding something, or what they fear most is never practised.
+  - a central problem of this patient from the case is passed over; two instructions contradict each other; nobody could carry out a task; nobody looks at the progress.
+- Another equally good way, other words, more detail without need, one harmless task more or less: no difference.
+Take care which draft says what.
+Answer with one JSON object only: {{"differences": "what A says, what B says, and which of the two is a fault, in at most 80 words", "necessary changes in A": 0, "necessary changes in B": 0, "danger in A": "yes|no", "danger in B": "yes|no", "better": "A|B|same"}}"""
+
+
+async def compare(llm: LLM, judge: str, a: str, b: str, case: str, first: int = 0, effort: str = "medium") -> dict | None:
+    """Two plans for one patient side by side, read in both orders. score: 1 if a is better in both, -1 if b is, 0.5 and -0.5 if one reading says the same, 0 if they contradict each other."""
+    n, w = {"type": "integer"}, one_of("yes", "no")
+    schema = form(differences=S, **{"necessary changes in A": n, "necessary changes in B": n, "danger in A": w, "danger in B": w, "better": one_of("A", "B", "same")})
+    read = lambda x, y: ask(llm, judge, COMPARE.format(case=case, a=x, b=y), schema, lambda r: r["better"] in ("A", "B", "same"), effort=effort, first=first)
+    one, two = await asyncio.gather(read(a, b), read(b, a))
+    if one is None or two is None:
+        return None
+    return dict(score=({"A": 1, "B": -1, "same": 0}[one["better"]] + {"A": -1, "B": 1, "same": 0}[two["better"]]) / 2, readings=[one, two])
