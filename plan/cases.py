@@ -52,19 +52,20 @@ def cases(*splits: str) -> dict[str, str]:
     return {r["id"]: r["case"] for s in splits for r in map(json.loads, OUT.with_name(f"cases-{s}.jsonl").read_text().splitlines())}
 
 
+async def say(llm: LLM, p: dict) -> dict[str, str]:
+    """The hidden facts as the patient would say them in passing."""
+    keys = [k for k in p["hidden"] if k != "medicine"]
+    schema = {"type": "object", "properties": {k: {"type": "string"} for k in keys}, "required": keys}
+    said = await llm.json("oss20b", [{"role": "user", "content": SAY + "\n".join(f"{k}: {v}" for k, v in p["hidden"].items() if k in keys) + "\n\nAnswer with one JSON object only, with exactly these keys: " + ", ".join(keys)}], schema, max_tokens=2000)
+    said = {k: v.replace("your future", "my future") for k, v in said.items()}
+    if "medicine" in p["hidden"]:
+        said["medicine"] = p["hidden"]["medicine"].replace("You take", "I take").replace("your", "my")
+    return said
+
+
 async def main(split: str):
-    llm = LLM()
-
-    async def one(p):
-        keys = [k for k in p["hidden"] if k != "medicine"]
-        schema = {"type": "object", "properties": {k: {"type": "string"} for k in keys}, "required": keys}
-        said = await llm.json("oss20b", [{"role": "user", "content": SAY + "\n".join(f"{k}: {v}" for k, v in p["hidden"].items() if k in keys) + "\n\nAnswer with one JSON object only, with exactly these keys: " + ", ".join(keys)}], schema, max_tokens=2000)
-        said = {k: v.replace("your future", "my future") for k, v in said.items()}
-        if "medicine" in p["hidden"]:
-            said["medicine"] = p["hidden"]["medicine"].replace("You take", "I take").replace("your", "my")
-        return {"id": p["id"], "said": said, "case": case_file(p, said)}
-
-    rows = await asyncio.gather(*map(one, patients(split)))
+    llm, ps = LLM(), patients(split)
+    rows = [{"id": p["id"], "said": s, "case": case_file(p, s)} for p, s in zip(ps, await asyncio.gather(*(say(llm, p) for p in ps)))]
     out = OUT.with_name(f"cases-{split}.jsonl")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))

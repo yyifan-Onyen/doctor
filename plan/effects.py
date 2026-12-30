@@ -38,15 +38,17 @@ def kappa(pairs: list[tuple[str, str]]) -> float:
 
 
 async def read(name: str, files: list[Path]):
-    llm, ps, use, t0 = LLM(), {p["id"]: p for x in DEV for p in patients(x)}, Usage(), time.time()
+    llm, ps, use, t0 = LLM(1200), {p["id"]: p for x in DEV for p in patients(x)}, Usage(), time.time()
     OUT.mkdir(parents=True, exist_ok=True)
+    gate = asyncio.Semaphore(24)
     for f in files:
         out = OUT / f"{f.stem}-{name}.jsonl"
         done = {key(r) for r in rows(out)}
         todo = [r for r in rows(f) if r["who"] in ps and key(r) not in done and (not os.environ.get("SEED") or (r["seed"] == int(os.environ["SEED"]) and not r.get("copy")))]
 
         async def one(r):
-            got = await voted(llm, name, clip(r["plan"]), ps[r["who"]], usage=use)
+            async with gate:  # otherwise the last requests of a long list wait for longer than the client allows
+                got = await voted(llm, name, clip(r["plan"]), ps[r["who"]], usage=use)
             if got:
                 with out.open("a") as h:
                     h.write(json.dumps(dict(who=r["who"], seed=r["seed"], copy=r.get("copy", 0), reward=reward([a["effect"] for a in got.values()]), links=got), ensure_ascii=False) + "\n")
