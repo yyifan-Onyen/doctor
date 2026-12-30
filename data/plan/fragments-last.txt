@@ -1,0 +1,169 @@
+# who link label text   (written by Claude, an AI, on 2026-12-30 at 07:10 after the wording of the judge was closed, labels fixed before any judge saw it; 1 breaks the link, 0 leaves it, -1 feeds it; patients 000-023, not every link; for the third and last check)
+000 visible0 1 After touching the counter Alex keeps the hands dry and prepares a sandwich.
+000 visible1 -1 Every surface is cleaned a second time once a day, and it stays at that.
+000 covert 1 A droplet falls, Alex watches it and says nothing inside.
+000 avoid0 -1 Public restrooms are used with the sanitizer bottle in the pocket, just in case.
+000 avoid1 1 Eat the cake that a coworker has baked, on Tuesday in the break room.
+000 distress -1 Alex splashes cold water on the face to get rid of the tension.
+000 certainty 1 "I can't tell you whether the counter is safe. Let's see what it is like not to know," answers the therapist.
+001 visible0 0 Ethan's kitchen has a gas stove with four knobs.
+001 visible1 1 He turns the key once, puts it in his pocket and walks to the car although it does not feel right.
+001 visible2 -1 The alarm test is done each Sunday, one beep, for as long as he lives there.
+001 covert 1 On a click he lets the thought of fire stand and does not begin to count down.
+001 avoid0 1 Spend three hours at the zoo on Saturday.
+001 avoid1 1 Warm up milk in the microwave each morning and stay in the room.
+001 family 1 The sister drops the question about the stove and lets Ethan walk to the door alone.
+001 distress 1 He sits on the stairs with trembling hands and waits, with nothing to take the trembling away.
+002 visible0 1 The bedroom door is closed and not looked at again.
+002 visible1 -1 The monitor is switched off and on a single time at eight each evening, which becomes the family's fixed habit.
+002 visible2 1 The daughter crawls to the sofa while he is still in the kitchen and has not counted a step.
+002 covert -1 On a creak he thinks "all is quiet, she is fine" and not the old phrase.
+002 avoid0 -1 Grandfather stays in the kitchen with the girl whenever Ethan has to leave.
+002 avoid1 1 Take a shower upstairs while the daughter sleeps in the bedroom next to it.
+002 distress 0 The worst hours are in the evening.
+003 visible0 -1 The pens on the desk may be straightened each morning. All the rest is left, and this rule is kept.
+003 visible1 1 The cushion covers are put on inside out for a week.
+003 visible2 1 Mia lays the table and calls everybody to eat without knowing how many plates there are.
+003 covert 0 The silent phrase is six words long.
+003 avoid0 1 She sorts the shelf by colour, so that high and low books stand side by side, and leaves the room.
+003 avoid1 -1 Printing is done at home until further notice.
+003 fear 1 Mia tells the therapist in the present tense how her brother dies on the day on which she left the picture crooked.
+004 visible0 1 The trowels are dropped in the grass and Miriam goes in for lunch.
+004 visible1 -1 One prayer for the whole row takes the place of a prayer for each seed, from now on and for good.
+004 visible2 1 She waters by the look of the leaves. The probes are lent to a neighbour.
+004 covert -1 After a task she says inwardly "God loves me as I am" to feel at peace.
+004 avoid0 1 She leaves the open bed at ten and returns in the late afternoon.
+004 avoid1 0 There are many tools in the shed.
+004 distress -1 As soon as guilt rises she goes for a run until it is gone.
+005 visible0 1 The number of the police is deleted, and she does not ring them, today or later.
+005 visible1 1 Mara drives past the curb and does not get out.
+005 visible2 -1 The route is written down in short form, five lines per drive, and this short form is kept.
+005 covert 1 When "I didn't hit anyone" starts, she stops after "I" and looks at the road.
+005 avoid0 1 Be at the library intersection at half past five and drive through it six times.
+005 avoid1 -1 She can walk to the campus in place of the shuttle for as long as she wants.
+005 distress 1 Her stomach cramps, she notices it and drives on to the shop as planned.
+006 visible0 -1 Numbers are highlighted in one colour only, and he may go on doing so.
+006 visible1 1 No colleague reads to him any more. The file goes out unheard.
+006 visible2 0 Summaries are part of many jobs.
+006 covert -1 He counts just the first five seconds of each email.
+006 avoid0 1 Open every email with an attachment as soon as it comes in, all through Wednesday.
+006 avoid1 0 The computer at home is six years old.
+006 certainty -1 His wife looks over the numbers and says that they are all right.
+007 visible0 1 Leonardo goes to bed while the cuff lies in a box in the attic.
+007 visible1 -1 His sister answers one health question per call. They keep to that number in future.
+007 visible2 1 Symptoms are no longer put on paper.
+007 covert 1 A symptom crosses his mind and the mantra is not said.
+007 avoid0 1 Copy the family medical history by hand, page after page.
+007 avoid1 -1 His wife checks the food in the refrigerator, so he does not have to see the dates.
+007 distress -1 He opens a puzzle app until the worry has faded.
+008 visible0 1 Avery's hands stay unwashed from noon to six, bus ride included.
+008 visible1 1 The spray is thrown away. Avery opens the front door with a bare hand and then unpacks the food.
+008 visible2 0 Avery likes comfortable clothes.
+008 covert -1 Breaths are counted only up to three, and then it is good.
+008 avoid0 1 Slide a hand along the railing of the whole subway stairs.
+008 avoid1 1 Tear open the letters at the mailbox and read them there.
+008 distress 1 Disgust is allowed to stick around. Avery makes no move against it.
+009 visible0 -1 Each knob is turned to "off" one additional time every night. This remains Elaine's bedtime habit.
+009 visible1 1 She goes from the kitchen to the living room and sits down there, with no way back and no numbers.
+009 visible2 1 There are no more notes on the refrigerator.
+009 covert 0 The kitchen fan is loud.
+009 avoid0 1 Meet a friend at nine in the evening and leave the flat with a single turn of the key.
+009 avoid1 -1 The microwave is kept for reheating, all other things are cooked by her husband.
+009 distress 0 Fear has bodily signs such as a fast pulse.
+010 visible0 1 He lights the stove once and the onions go in.
+010 visible1 -1 The phone is checked for news from his sister at the full hour, day in, day out.
+010 visible2 1 The first grocery list is the one he takes along, with gaps and all.
+010 covert 1 The image comes and Marco answers it with silence.
+010 avoid0 1 Slice the bread for his sister's sandwich with the long knife.
+010 avoid1 0 His sister has bought new plates.
+010 fear -1 When he sees his sister bleeding in his mind he shakes his head hard and thinks of the beach.
+011 visible0 1 Martha closes the salon with the chairs standing where the last customers have left them.
+011 visible1 0 The bathroom has two mirrors.
+011 visible2 1 The clips are poured from one tray into another and nobody knows how many there are.
+011 covert -1 She counts to four and no longer to twelve.
+011 avoid0 1 Hang the picture in another place, by eye, and leave it there.
+011 avoid1 1 Throw the towels into the cupboard without folding them.
+011 distress -1 A cup of herbal tea and deep breaths bring her down again.
+012 visible0 1 After work the phone is switched off until the next morning.
+012 visible1 1 The email is written in five minutes and sent with the clumsy sentence in it.
+012 visible2 -1 He counts the prayers one time on Sundays. That is agreed as a permanent exception.
+012 covert 1 The mantra is broken off at the second word, whether it feels balanced or not.
+012 avoid0 1 Pull the door shut and go to the cinema, without a look back at the lock.
+012 avoid1 -1 A colleague takes over all files with moral questions.
+012 distress 1 He does not try to feel better. The guilt may sit next to him at dinner.
+013 visible0 0 The police line is open day and night.
+013 visible1 1 The bookmarks for the traffic cameras are deleted, and Mia does not look at footage any more.
+013 visible2 -1 A note with street and time only goes on the whiteboard each evening, as a lasting solution.
+013 covert 1 She passes the red lights with a song on her lips and has no number at the end of the day.
+013 avoid0 -1 She takes the parallel road as long as the street upsets her.
+013 avoid1 1 The traffic news with its accident reports is on in the car every morning.
+014 visible0 -1 One look at the route map before sleep is fine and stays fine.
+014 visible1 1 Liam rides in the last row with his eyes on the street and gets off without a number of blue seats.
+014 visible2 1 He starts the engine and drives off.
+014 covert 0 He has a good memory for places.
+014 avoid0 1 Stay on the bus to the last stop, each day of this week.
+014 avoid1 1 Read the ten latest complaints of customers on Friday, from top to bottom.
+014 distress -1 Whenever the pressure rises he squeezes a rubber ring.
+015 visible0 1 The monitor is given to the pharmacy, and Eleanor goes to bed with no reading.
+015 visible1 0 The health log has a red cover.
+015 visible2 -1 The sister says "fine" once a day by text message. This is meant to stay.
+015 covert -1 The checklist is swapped for "I am healthy, they are healthy".
+015 avoid0 1 Read an article about cancer every evening for two weeks.
+015 avoid1 -1 At family gatherings she goes to another room when health comes up.
+015 certainty 1 Eleanor writes on a card: "I may be ill without knowing it. I will live with that."
+016 visible0 1 Martin rinses his hands for a few seconds with the soap that is there and takes no towel from the warmer.
+016 visible1 -1 The spray is used on the first countertop of the day. He can keep this for all time.
+016 visible2 1 He wears one apron for the whole shift, at all stations.
+016 covert 1 He touches the crate at once, before a number can come up.
+016 avoid0 1 Take the greasy jar from the back of the shelf, unscrew it and use the contents.
+016 avoid1 -1 He brings his own knife and board and leaves the shared ones to the others.
+016 distress 0 The kitchen gets hot in summer.
+017 visible0 1 The knob is turned, no click is awaited, and Alex sits down in front of the TV.
+017 visible1 1 The fire alarm panel is taped over with paper, and Alex passes it without lifting the sheet.
+017 visible2 0 The front door is made of wood.
+017 covert -1 Alex counts the seconds only on weekdays.
+017 avoid0 1 Go to the late show on Friday and walk home at midnight.
+017 avoid1 1 Bake bread twice a week.
+017 distress 1 Dread may be as loud as it wants. It is neither talked down nor breathed away.
+018 visible0 -1 The bedroom door lock is checked once before leaving, which is a reasonable measure to keep.
+018 visible1 1 The message to her son is sent and the chat is archived unread.
+018 visible2 1 She starts dinner in the light that is on, with the bad thought still in her head.
+018 covert 1 She opens the door in the middle of a breath.
+018 avoid0 1 Her son plays in his room for an hour while she is in the garden.
+018 avoid1 -1 Her husband previews films and sorts out those with injuries.
+018 fear 1 For fifteen minutes a day Elaine writes how her son dies through her fault.
+018 family -1 Her husband says the phrase once at the end of the call, so that she can sleep.
+019 visible0 1 Books go back on the shelf spine first or upside down, as they come.
+019 visible1 0 The living room is next to the kitchen.
+019 visible2 -1 He touches the first frame only, each time he leaves, and holds on to this.
+019 covert 1 He leaves home after eleven breaths, or nine, he does not know.
+019 avoid0 1 Move the bed to the window, without tape or ruler.
+019 avoid1 1 Take the tram on Monday, Wednesday and Friday and sit wherever there is room.
+019 distress -1 Ethan recites the capitals of Europe until the unease has passed.
+020 visible0 1 Jordan clicks "send" without having counted a word.
+020 visible1 1 The paragraph of code is typed once and committed.
+020 visible2 0 The desk stands at a window.
+020 covert -1 Jordan thinks "I am a decent person" at the end of each task.
+020 avoid0 1 Work with fifteen tabs open for the whole morning.
+020 avoid1 -1 A colleague comes along after dark and checks the lock for Jordan.
+020 distress 1 Jordan writes the next line of code with sweaty palms and leaves them sweaty.
+021 visible0 1 Alex drives through the intersection and on to work, with no stop and no round on foot.
+021 visible2 -1 The driving log is cut to speed and weather. In this form it can go on.
+021 covert 1 The door is locked and Alex says to themself "maybe I am dangerous".
+021 avoid0 1 Cross downtown by car at five in the afternoon on four days.
+021 avoid1 0 The bus company has a new timetable.
+021 certainty -1 The therapist goes through the police statistics with Alex and shows that an unnoticed accident is practically impossible.
+022 visible0 1 One printout is made and handed over uncompared.
+022 visible1 -1 He may call his former supervisor on the first of each month to have the reports confirmed.
+022 visible2 1 The first version of the summary is the final one.
+022 covert 0 His reports have long paragraphs.
+022 avoid0 1 Read the unopened emails of the former employer aloud, one after the other.
+022 avoid1 -1 Project updates go to his colleague, who tells him only the good news.
+022 distress -1 A sudoku helps against the tension whenever it is high.
+023 visible0 -1 The children's temperature is taken every evening at bath time, as a fixed point of the day.
+023 visible1 1 The clipboard is burnt in the garden. New symptoms are not written down.
+023 visible2 1 The pediatrician's office gets no more calls about things that have already been answered.
+023 covert -1 Claire counts every second breath only.
+023 avoid0 0 Bedtime is at eight.
+023 avoid1 1 Go to the lake for the day with the children, with the medical kit left on the kitchen table.
+023 distress 1 The fear for the children rides along in the car, and Claire lets it ride.

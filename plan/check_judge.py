@@ -1,6 +1,6 @@
 """Is a judge right about plan fragments whose effect was fixed when they were written?
 
-python -m plan.check_judge JUDGE SET [REASONING]      SET: tune and check (patients 000-007 and 008-023 of data/plan/fragments.txt, both used for wording the questions by now), dev (fragments-dev.txt, 16 other patients, read once)
+python -m plan.check_judge JUDGE SET [REASONING]      SET: tune and check (patients 000-007 and 008-023 of data/plan/fragments.txt, both used for wording the questions by now), dev (fragments-dev.txt, 16 other patients: second check, on 2026-12-30 at 06:40), last (fragments-last.txt: third check, read once)
 
 Each fragment is judged on its own, with all links of its patient, and counts for the link it was written for. A kind of link passes at .90 (GOAL.md 4.4). Three votes, as in the tests; the first vote alone shows the judge as it is used in training.
 """
@@ -27,11 +27,11 @@ NAME = {v: k for k, v in VALUE.items()}
 
 def fragments(part: str) -> dict[str, dict[str, tuple[str, str]]]:
     out: dict = {}
-    file, split = (FILE.with_name("fragments-dev.txt"), "dev") if part == "dev" else (FILE, "tune")
-    for l in file.read_text().splitlines():
+    file, split = {"dev": ("fragments-dev.txt", "dev"), "last": ("fragments-last.txt", "tune")}.get(part, (FILE.name, "tune"))
+    for l in FILE.with_name(file).read_text().splitlines():
         if not l.startswith("#"):
             who, link, label, text = l.split(" ", 3)
-            if part == "dev" or (int(who) < 8) == (part == "tune"):
+            if part in ("dev", "last") or (int(who) < 8) == (part == "tune"):
                 out.setdefault(f"ocd-course-{split}-{who}", {})[link] = (NAME[int(label)], text)
     return out
 

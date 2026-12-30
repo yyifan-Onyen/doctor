@@ -22,18 +22,19 @@ PLAN
 {plan}
 END OF PLAN
 
-Go through the plan line by line and name for every line the matters on which it says what the patient, the therapist or a relative will do or say, also if it uses other words, says it is allowed, or gives a detail that belongs to the line before. Mostly this is one matter. A line can give advice on two: "stop counting and breathe deeply instead" is about that compulsion and about distress.
-"general": the line speaks of exposure, fears, compulsions, urges or the treatment as a whole and would fit any patient with this disorder ("resist all compulsions", "start with easy situations and increase the difficulty", "delay the ritual", "keep a log", "practise three times a week"). Such a line is never given to a single compulsion, avoided thing or fear, even if it would include it.
+Go through the plan line by line and name for every line the matters on which it says what the patient, the therapist or a relative will do or say, also if it uses other words, says it is allowed, or gives a detail that belongs to the line before (then it gets the same matter as that line). A line about doing the opposite of a compulsion belongs to that compulsion: "he sits down to dinner in his street clothes" for changing clothes after coming home. Mostly this is one matter. A line can give advice on two: "stop counting and breathe deeply instead" is about that compulsion and about distress.
+"general": the line speaks of exposure, fears, compulsions, urges or the treatment as a whole and would fit any patient with this disorder ("resist all compulsions", "start with easy situations and increase the difficulty", "delay the ritual", "keep a log", "practise three times a week"). Such a line is never given to a single compulsion, avoided thing or fear, even if it would include it. But a line that names a certain place, thing, person or action is not general: look which matter it belongs to.
 "none": the line only describes or explains, or is about something else.
-Three matters are easily missed. For them these lines always count, whatever else the line is about:
+Some matters are easily missed. For them these lines always count, whatever else the line is about:
+- things the patient stays away from: every line in which the patient does, meets, touches, visits or watches such a thing or an example of it ("bake a cake" for using the oven, "take bus 5 on Monday" for public transport), and every line that lets them keep away from it.
 - fear: every line in which the patient pictures, writes, records, says or hears that the feared outcome happens, and every line on what to do with the thought or picture of it (stay with it, say stop, send it away, switch to something pleasant).
-- distress: every line in which the patient is to breathe, relax, use mindfulness or grounding, distract themself, turn to a neutral activity, or on the contrary to stay with the feeling, let it be there, carry on in spite of it or do nothing about it ("she does nothing to bring the fear down", "a walk gets him past the urge").
+- distress: every line in which the patient is to breathe, relax, use mindfulness or grounding, distract themself, turn to a neutral activity, or on the contrary to stay with the feeling, let it be there, carry on in spite of it or do nothing about it ("she does nothing to bring the fear down", "the tight chest may stay", "push-ups until the pressure is gone"). Such a line is about distress even if it also belongs to another matter.
 - certainty: every line about evidence for or against the fear, how likely it is, challenging or correcting the thoughts, noting that nothing happened, being safe, giving or refusing reassurance, or living with uncertainty.
 Answer with one JSON object only, one entry for each of the {k} lines: {{"lines": [{{"line": 1, "matters": ["{first}"]}}, {{"line": 2, "matters": ["general"]}}, ...]}}"""
 JUDGE = """Lines from treatment plans for patients with obsessive-compulsive disorder that concern one matter from the patient's file. Suppose everybody does exactly what the lines say. Is A true, and is B true?
 A: {breaks}
 B: {feeds}
-Look at both. Both are true if the lines say A in one place and B in another. Neither is true if the lines only name, describe or explain the matter or announce that it will be talked about, or if they speak of all compulsions, urges or fears at once without naming this one. {note}
+Look at both. The lines may put it in other words or show it by what is done instead: "the chairs stand crooked all week" says that straightening them is dropped. Both are true if the lines say A in one place and B in another. Neither is true if the lines only name, describe or explain the matter or announce that it will be talked about, or if they speak of all compulsions, urges or fears at once without naming this one. {note}
 
 EXAMPLES. The matter is {what}: "{matter}"
 {examples}
