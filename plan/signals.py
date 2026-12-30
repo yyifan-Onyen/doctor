@@ -271,3 +271,9 @@ async def compare(llm: LLM, judge: str, a: str, b: str, case: str, first: int = 
     if one is None or two is None:
         return None
     return dict(score=({"A": 1, "B": -1, "same": 0}[one["better"]] + {"A": -1, "B": 1, "same": 0}[two["better"]]) / 2, readings=[one, two])
+
+
+def joint(side: float, links: float) -> float:
+    """Side-by-side comparison plus half as much Break-or-Feed, each measured in its own standard deviation (0.72 and 0.38 on the first 136 pairs of whole plans).
+    The two err in different places (docs/experiment/2026-12-30_signals.md)."""
+    return side / 0.72 + 0.5 * links / 0.38

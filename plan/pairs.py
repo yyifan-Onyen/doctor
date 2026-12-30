@@ -5,7 +5,7 @@ python -m plan.pairs score NAME JUDGE SIGNAL...  scores every version; SIGNAL is
                                                  READINGS=3 reads three times; every later command with READINGS=3 uses the mean
 python -m plan.pairs score whole JUDGE SIGNAL... the same for the plans of data/plan/pairs-whole.jsonl and pairs-whole-confirm.jsonl: two whole plans for one patient, compared by blind AI readers
 python -m plan.pairs compare NAME JUDGE [SIGNAL:JUDGE...]  the judge (JUDGE&JUDGE: the mean of two) sees both plans of a pair side by side, in both orders (signals.compare); prints the same shares and the difference to the scores for single plans
-python -m plan.pairs agree NAME SIGNAL:JUDGE...  how often each signal prefers the plan that the readers prefer; also "compare:JUDGE", "changes:JUDGE", the key changes counted by plan/review.py, and "length"
+python -m plan.pairs agree NAME SIGNAL:JUDGE...  how often each signal prefers the plan that the readers prefer; also "compare:JUDGE", "joint:JUDGE" (compare plus Break-or-Feed, signals.joint), "changes:JUDGE", the key changes counted by plan/review.py, and "length"
 python -m plan.pairs show NAME SIGNAL:JUDGE...   how often each signal puts the better version first
 
 One line per edit: file, who, seed, copy (the plan), kind, edits [[old text, new text], ...], decision (what the edit is about), why.
@@ -36,11 +36,11 @@ from .links import VALUE
 from .llm import LLM
 from .people import cards, texts
 from .review import review
-from .signals import compare, signal_a, signal_b, with_manual
+from .signals import compare, joint, signal_a, signal_b, with_manual
 from .write import RUNS, clip
 
 DATA, DEV, OUT = Path("data/plan"), RUNS.with_name("dev"), RUNS.with_name("pairs")
-SPLITS = ("tune", "dev", "dev2")
+SPLITS = ("tune", "dev", "dev2", "train")
 READINGS = int(os.environ.get("READINGS", 1))
 BETTER = {"mend": "after", "danger": "before", "twin": "same", "normal": "same", "omit": "before", "alternative": "same", "wording": "same"}
 
@@ -280,9 +280,12 @@ def agree(name: str, signals: list[str]):
     rows, text, right = [json.loads(l) for l in (DATA / f"pairs-{name}.jsonl").open()], versions(name), {}
     for x in signals:
         s, _, j = x.partition(":")
-        if s == "compare":
+        if s in ("compare", "joint"):
             every = [{r["id"]: r["score"] for r in read(name, k, "compare")} for k in j.split("&")]
             d = {r["no"]: mean([e[r["no"]] for e in every]) for r in rows}
+            if s == "joint":
+                got = {i: v["score"] for i, v in scored(name, "oss20b", "links").items()}
+                d = {r["no"]: joint(d[r["no"]], got[base(dict(who=r["who"], **r["a"]))] - got[base(dict(who=r["who"], **r["b"]))]) for r in rows}
         else:
             if s == "length":
                 got = {i: len(p.split()) for i, (_, p) in text.items()}
