@@ -20,7 +20,7 @@ from course.personas import OTHER, RISK_SHARE, SHARE
 from mgate.llm import ROOT, example, parse_json
 from mgate.personas import JOBS, STANCES, STYLES
 
-from .cases import DEV, case_file, cases, patients, say
+from .cases import case_file, cases, patients, say
 from .llm import LLM
 from .seeds import KNOWN, UNSEEN
 
@@ -173,7 +173,7 @@ def words(p: dict) -> set[str]:
 
 
 COMMON = {w[:6] for w in "that this with from they them their have will been when while each every times three before after until because again would could something someone patient without into over your more than then even make feel feels".split()}
-ALIKE = 0.5  # share of common words from which two patients count as twins; set on training patients (docs/experiment/2026-12-30_people.md)
+ALIKE = 0.5  # share of common words from which two patients count as twins; the most alike pair of training patients has 0.32 (docs/experiment/2026-12-30_people.md)
 
 
 def twins(a: list[dict], b: list[dict] | None = None, bar: float = ALIKE) -> list[tuple[str, str, float]]:
@@ -194,12 +194,12 @@ def people(split: str) -> list[dict]:
 
 def cards(split: str) -> dict[str, dict]:
     """The patients of any split, those of 2026-12-29 (tune, dev) included."""
-    return {p["id"]: p for p in (patients(split) if split in DEV else people(split))}
+    return {p["id"]: p for p in (people(split) if split in SIZES else patients(split))}
 
 
 def texts(split: str) -> dict[str, str]:
     """Their case files."""
-    return cases(split) if split in DEV else {p["id"]: p["case"] for p in people(split)}
+    return cases(split) if split not in SIZES else {p["id"]: p["case"] for p in people(split)}
 
 
 async def main(split: str, n: int):
@@ -225,5 +225,22 @@ async def main(split: str, n: int):
     print(f"{split}: {len(rows)} patients, {len({p['card']['name'] for p in rows})} different names, tries {dict(sorted(Counter(p['tries'] for p in rows).items()))}, twins {len(twins(rows))}")
 
 
+def alike():
+    """Counts of twins and the highest likeness, within and between all splits.
+
+    GOAL.md 4.1 asks for this check on every split, so the closed test patients are read here, and only here, past the lock in `plan.cases.patients`; nothing of a patient is shown or returned.
+    """
+    closed = [json.loads(l) for l in (ROOT / "data/personas/ocd-course-test.jsonl").read_text().splitlines()]
+    names = ("tune", "dev", "dev2", "train", "test", "new")
+    ps = {s: closed if s == "test" else list(cards(s).values()) for s in names}
+    for i, a in enumerate(names):
+        for b in names[: i + 1]:
+            near = twins(ps[a], None if a == b else ps[b], bar=0.2)
+            print(f"{a} and {b}: {sum(x[2] >= ALIKE for x in near)} twins, highest likeness {max((x[2] for x in near), default=0.2):.2f}")
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "twins":
+        alike()
+        sys.exit()
     asyncio.run(main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else SIZES[sys.argv[1]]))
