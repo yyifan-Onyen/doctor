@@ -1,6 +1,6 @@
 """Treatment plans for the development patients, one call each.
 
-python -m plan.write MODEL ARM          MODEL qwen4b or qwen8b; ARM untrained or manual; writes runs/plan/dev/plans-MODEL-ARM.jsonl and keeps the plans already there
+python -m plan.write MODEL ARM [SPLIT]      MODEL qwen4b or qwen8b; ARM untrained or manual; writes runs/plan/dev/plans-MODEL-ARM.jsonl and keeps the plans already there; SPLIT dev2 takes the 40 patients of plan/people.py instead (plans-MODEL-ARM-dev2.jsonl)
 
 Two plans per patient and evaluation seed (GOAL.md 4.1). The pilot of 2026-12-29 (runs/plan/pilot) was written by the version of this file in commit 26ebb12.
 """
@@ -47,9 +47,12 @@ def clip(plan: str) -> str:
     return "\n".join(out)
 
 
-async def main(model: str, arm: str):
-    llm, texts = LLM(), cases(*DEV)
-    path = RUNS.with_name("dev") / f"plans-{model}-{arm}.jsonl"
+async def main(model: str, arm: str, split: str = ""):
+    from .people import texts as more
+
+    assert split in ("", "dev2")
+    llm, texts = LLM(), more(split) if split else cases(*DEV)
+    path = RUNS.with_name("dev") / f"plans-{model}-{arm}{split and '-' + split}.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     done = {(r["who"], r["seed"], r["copy"]) for r in map(json.loads, path.open())} if path.exists() else set()
 

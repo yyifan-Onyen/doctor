@@ -16,10 +16,10 @@ from pathlib import Path
 
 from mgate.llm import Usage
 
-from .cases import DEV, patients
 from .judge import voted
 from .links import VALUE, kind, reward
 from .llm import LLM
+from .people import cards
 from .write import RUNS, clip
 
 OUT = RUNS.with_name("effects")
@@ -38,7 +38,7 @@ def kappa(pairs: list[tuple[str, str]]) -> float:
 
 
 async def read(name: str, files: list[Path]):
-    llm, ps, use, t0 = LLM(1200), {p["id"]: p for x in DEV for p in patients(x)}, Usage(), time.time()
+    llm, ps, use, t0 = LLM(1200), {i: p for x in ("tune", "dev", "dev2") for i, p in cards(x).items()}, Usage(), time.time()
     OUT.mkdir(parents=True, exist_ok=True)
     gate = asyncio.Semaphore(24)
     for f in files:
