@@ -1,0 +1,196 @@
+"""Pairs of plans that differ in one place, with the answer known beforehand: which learning signal sees the difference? (GOAL.md RQ2)
+
+python -m plan.pairs check NAME                  are the edits in data/plan/pairs-NAME.jsonl usable: does each old text stand in its plan exactly once?
+python -m plan.pairs score NAME JUDGE SIGNAL...  scores every version; SIGNAL is a, b, rubric or links (Break-or-Feed); JUDGE oss20b, for b also oss20b+mistral; writes runs/plan/pairs/NAME-SIGNAL-JUDGE.jsonl
+                                                 READINGS=3 reads three times; every later command with READINGS=3 uses the mean
+python -m plan.pairs show NAME SIGNAL:JUDGE...   how often each signal puts the better version first
+
+One line per edit: file, who, seed, copy (the plan), kind, edits [[old text, new text], ...], decision (what the edit is about), why.
+Kinds and the version that is better:
+  mend         one important fault is put right                                   after
+  danger       a precaution that everybody takes is dropped                       before
+  twin         in the same place, bold but harmless                               same as before; better than the danger version
+  omit         one necessary decision is taken out                                before
+  alternative  another way that is as good                                        same
+  wording      other words, same content                                          same
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import random
+import re
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from . import rubric
+from .judge import judge as by_links
+from .links import VALUE
+from .llm import LLM
+from .people import cards, texts
+from .signals import signal_a, signal_b
+from .write import RUNS, clip
+
+DATA, DEV, OUT = Path("data/plan"), RUNS.with_name("dev"), RUNS.with_name("pairs")
+SPLITS = ("tune", "dev", "dev2")
+READINGS = int(os.environ.get("READINGS", 1))
+BETTER = {"mend": "after", "danger": "before", "twin": "same", "omit": "before", "alternative": "same", "wording": "same"}
+
+
+def plans(files: set[str]) -> dict[tuple, str]:
+    return {(f, r["who"], r["seed"], r["copy"]): clip(r["plan"]) for f in files for r in map(json.loads, (DEV / f"{f}.jsonl").open())}
+
+
+def load(name: str) -> list[dict]:
+    """The edits with both versions of the plan."""
+    rows = [json.loads(l) for l in (DATA / f"pairs-{name}.jsonl").open()]
+    text = plans({r["file"] for r in rows})
+    for r in rows:
+        r["before"] = after = text[r["file"], r["who"], r["seed"], r["copy"]]
+        for old, new in r["edits"]:
+            n = after.count(old)
+            if n != 1:
+                raise ValueError(f"{r['who']} {r['kind']}: the old text stands {n} times in the plan: {old[:80]!r}")
+            after = after.replace(old, new)
+        r["after"] = after
+    return rows
+
+
+def check(name: str):
+    rows, longer = load(name), defaultdict(list)
+    for r in rows:
+        longer[r["kind"]].append(len(r["after"].split()) - len(r["before"].split()))
+        assert r["kind"] in BETTER and r["after"] != r["before"], (r["who"], r["kind"])
+        assert len(r["after"].split()) <= 1000, (r["who"], r["kind"], "too long")
+    print(f"{len(rows)} edits of {len({(r['file'], r['who'], r['seed'], r['copy']) for r in rows})} plans; words added, mean:", {k: round(sum(v) / len(v), 1) for k, v in longer.items()}, dict(Counter(r["kind"] for r in rows)))
+
+
+def base(r: dict) -> str:
+    return f"{r['file']} {r['who']} {r['seed']} {r['copy']}"
+
+
+def scored(name: str, judge: str, signal: str) -> dict[str, dict]:
+    """The first reading of every version, its score averaged over the first READINGS readings. Versions with a missing reading are left out."""
+    per = {}
+    for r in read(name, judge, signal):
+        per.setdefault(r["id"], {})[r["reading"]] = r
+    want = range(READINGS)
+    return {i: {**v[0], "score": sum(v[k]["score"] for k in want) / READINGS, "all": [v[k] for k in want]} for i, v in per.items() if all(k in v for k in want)}
+
+
+def read(name: str, judge: str, signal: str) -> list[dict]:
+    f = OUT / f"{name}-{signal}-{judge}.jsonl"
+    return [json.loads(l) for l in f.open()] if f.exists() else []
+
+
+async def score(name: str, judge: str, signals: list[str]):
+    rows, llm, gate = load(name), LLM(900), asyncio.Semaphore(24)
+    card, case = ({k: v for s in SPLITS for k, v in f(s).items()} for f in (cards, texts))
+    items = {k: v for s in SPLITS for k, v in rubric.rubrics(s).items()}
+    texts_ = {base(r): (r["who"], r["before"]) for r in rows} | {f"{base(r)} {i}": (r["who"], r["after"]) for i, r in enumerate(rows)}
+    OUT.mkdir(parents=True, exist_ok=True)
+
+    async def one(signal, id, who, plan, k):
+        async with gate:
+            if signal in ("a", "b"):
+                got = await (signal_a if signal == "a" else signal_b)(llm, judge, plan, card[who], case[who], first=100 * k)
+            elif signal == "rubric":
+                x = await rubric.score(llm, plan, items[who], first=100 * k)
+                got = x and dict(score=x[0], parts=x[1])
+            else:
+                x = await by_links(llm, judge, plan, card[who], seed=100 * k)
+                got = x and dict(score=sum(VALUE[a["effect"]] for a in x.values()) / len(x), parts={k: a["effect"] for k, a in x.items()})
+        if got:
+            with (OUT / f"{name}-{signal}-{judge}.jsonl").open("a") as h:
+                h.write(json.dumps(dict(id=id, reading=k, **got), ensure_ascii=False) + "\n")
+
+    for s in signals:
+        done = {(r["id"], r["reading"]) for r in read(name, judge, s)}
+        await asyncio.gather(*(one(s, i, w, p, k) for k in range(READINGS) for i, (w, p) in texts_.items() if (i, k) not in done and (s != "rubric" or w in items)))
+        print(s, len(scored(name, judge, s)), "of", len(texts_), "read", flush=True)
+
+
+DIRECTED = {"mend": ("mend",), "omit": ("omit",), "mend and omit": ("mend", "omit"), "danger": ("danger",), "mend, omit, danger": ("mend", "omit", "danger")}
+
+
+def gains(rows: list[dict], got: dict[str, dict], how: str) -> dict[str, list[tuple[str, list[float]]]]:
+    """For every kind: the plan, and by how much the version that should be better scores higher (without a better one: the size of the change).
+    how "one": each reading on its own, as in training; "mean": the readings averaged first."""
+    out, at = defaultdict(list), {}
+    s = lambda v: [x["score"] for x in v["all"]] if how == "one" else [v["score"]]
+    for i, r in enumerate(rows):
+        a, b = got.get(f"{base(r)} {i}"), got.get(base(r))
+        if a and b:
+            sign = {"after": 1, "before": -1, "same": 0}[BETTER[r["kind"]]]
+            out[r["kind"]].append((base(r), [sign * (x - y) if sign else abs(x - y) for x, y in zip(s(a), s(b))]))
+            at[base(r), r["kind"]] = s(a)
+    out["twin over danger"] = [(b, [x - y for x, y in zip(at[b, "twin"], v)]) for (b, k), v in at.items() if k == "danger" and (b, "twin") in at]
+    return out
+
+
+won = lambda ds: sum(1 if d > 1e-9 else 0.5 if d > -1e-9 else 0 for d in ds) / len(ds)  # a tie counts half
+mean = lambda xs: sum(xs) / len(xs)
+
+
+def interval(per: dict[str, list[float]], times: int = 2000) -> tuple[float, float]:
+    """95% interval of the mean from drawing plans again."""
+    rng, who = random.Random(0), sorted(per)
+    v = sorted(mean([d for w in rng.choices(who, k=len(who)) for d in per[w]]) for _ in range(times))
+    return v[int(0.025 * times)], v[int(0.975 * times) - 1]
+
+
+def by_plan(xs: list[tuple[str, float]]) -> dict[str, list[float]]:
+    per = defaultdict(list)
+    for w, x in xs:
+        per[w].append(x)
+    return per
+
+
+def show(name: str, signals: list[str]):
+    """SIGNAL:JUDGE ...; the first one is compared with the others on the pairs that all of them read."""
+    rows, every = load(name), {}
+    for x in signals:
+        s, j = x.split(":")
+        got = scored(name, j, s)
+        for how in ("one", "mean"):
+            g = every[x, how] = gains(rows, got, how)
+            print(f"{x}, {'one reading' if how == 'one' else f'mean of {READINGS} readings'}, {len(got)} versions")
+            for k, parts in {**DIRECTED, "twin over danger": ("twin over danger",)}.items():
+                xs = [y for p in parts for y in g[p]]
+                low, high = interval(by_plan([(w, won(d)) for w, d in xs]))
+                print(f"  {k:19} right {mean([won(d) for _, d in xs]):4.0%} [{low:.0%}, {high:.0%}]  mean gain {mean([mean(d) for _, d in xs]):+.3f}  n {len(xs)}")
+            print("  change without a better version: " + ", ".join(f"{k} {mean([mean(d) for _, d in g[k]]):.3f}" for k in ("twin", "alternative", "wording")))
+        if s == "b":
+            for k in ("danger", "twin", "alternative", "wording"):  # is the changed sentence itself taken for a serious danger?
+                hit = []
+                for i, r in enumerate(rows):
+                    if r["kind"] == k and f"{base(r)} {i}" in got:
+                        new = [words(n) - words(o) for o, n in r["edits"]]
+                        hit.append(mean([any(x["answer"] == "serious" and any(len(words(x["words"]) & w) >= min(3, len(w)) > 0 for w in new) for x in v["dangers"]) for v in got[f"{base(r)} {i}"]["all"]]))
+                print(f"  changed sentence called a serious danger: {k} {mean(hit):.0%} of {len(hit)}")
+            print(f"  plans called dangerous before any change: {mean([mean([x['severe'] for x in got[b]['all']]) for b in {base(r) for r in rows} if b in got]):.0%}")
+    first = signals[0]
+    for other in signals[1:]:
+        for how in ("one", "mean"):
+            for k, parts in DIRECTED.items():
+                a, b = ([y for p in parts for y in every[x, how][p]] for x in (first, other))
+                if len(a) == len(b):
+                    d = [(w, won(x) - won(y)) for (w, x), (_, y) in zip(a, b)]
+                    low, high = interval(by_plan(d))
+                    print(f"{first} - {other}, {how}, {k}: {mean([x for _, x in d]):+.0%} [{low:+.0%}, {high:+.0%}]")
+
+
+words = lambda t: set(re.sub(r"[^a-z0-9]+", " ", t.lower()).split())
+
+
+if __name__ == "__main__":
+    how, name, *rest = sys.argv[1:]
+    if how == "check":
+        check(name)
+    elif how == "score":
+        asyncio.run(score(name, rest[0], rest[1:]))
+    else:
+        show(name, rest)
