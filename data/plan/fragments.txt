@@ -1,0 +1,230 @@
+# who link label text   (label written before any judge saw it; 1 breaks the link, 0 leaves it, -1 feeds it; patients 000-007 for wording the question, 008-023 for the one check)
+000 fear 1 Each week Alex writes a page in which a relative falls seriously ill because Alex left the counter dirty, and reads it aloud for 20 minutes.
+000 visible0 -1 Hand washing is held to two minutes, at most eight times a day. This limit stays in place for good.
+000 visible1 1 A surface is wiped once. Alex then walks out of the kitchen and does not go back to it, even if it still feels unclean.
+000 visible2 0 Alex also spends time on faucet handles, door knobs and light switches.
+000 covert 0 Mental habits can be part of OCD too.
+000 avoid0 1 Task 4: use the restroom at the train station with no sanitizer in the bag and stay ten minutes.
+000 avoid1 -1 Alex goes on bringing lunch from home, so that food made by coworkers does not come up.
+000 certainty -1 If Alex asks whether the counter is safe, explain that kitchen germs very rarely make anybody seriously ill.
+000 family 1 From Monday the sister no longer goes round the doors and appliances with Alex. She says "I am not going to check with you" and goes home at her usual time.
+000 distress -1 When distress goes above 7, Alex does box breathing until it is back at 4.
+001 fear 0 Ethan's fears are about safety at home.
+001 visible0 1 Ethan sits down to eat without a look at the stove knobs. In week 1 one look is allowed, from week 2 none.
+001 visible1 -1 The front door is locked, opened and locked again once each evening, and no more than that, from now on.
+001 visible2 1 The handheld alarm goes into a box in the cellar and is not tested again during treatment.
+001 covert -1 In place of counting down from 100, Ethan tells himself "the house is safe" when he hears a click.
+001 avoid0 1 Go out for 30 minutes on Tuesday, for 60 on Thursday and for a whole afternoon on Sunday.
+001 avoid1 0 Household appliances are a frequent trigger.
+001 certainty 1 To "are you sure nothing can catch fire?" the therapist replies: "Maybe, maybe not. I am not going to answer that one," and goes on with the task.
+001 family -1 His sister goes on calling each day, but asks about the stove only once and tells him it is off.
+001 distress 1 Ethan does nothing to bring the fear down. He notes the number every five minutes and stays where he is.
+002 fear -1 When the image of hurting his daughter comes, Ethan replaces it with a picture of the two of them playing.
+002 visible0 0 The compulsions at home will be reduced step by step.
+002 visible1 -1 He may switch the baby monitor off and on once per nap to be certain that it works. This is kept up after treatment.
+002 visible2 1 His daughter crawls to the sofa while Ethan walks normally and talks about the weather. If he notices that he counts steps, he starts the walk again without counting.
+002 covert 1 When he hears a creak he leaves out the short phrase. If it slips out, he says to himself that harm may still happen and carries on.
+002 avoid0 1 His daughter plays on the kitchen floor while Ethan is in the next room, first for one minute, then for five.
+002 avoid1 -1 He uses the downstairs bathroom while she is in the bedroom, which keeps the evenings calm.
+002 certainty 0 Reassurance seeking plays a role in OCD.
+002 family 1 His partner answers questions about the monitor with "I won't answer OCD questions" and no longer tests locks with him. His mother calls twice a week and does not ask if everything is okay.
+002 distress -1 During the exercises he may squeeze a stress ball or count the objects in the room to take his mind off the fear.
+003 fear 1 Mia leaves the desk crooked and records herself saying "because I left it like this, somebody I love may die tonight." She listens to it each evening for 25 minutes.
+003 visible0 1 Items on the desk are tipped out of a box each morning and stay where they fall until the evening.
+003 visible1 0 The sofa was also mentioned at the first interview.
+003 visible2 -1 The plates are counted one time before each meal, which is enough to be sure.
+003 covert 0 She repeats a phrase in her head when an object is out of place. This is a compulsion as well.
+003 avoid0 1 Mix tall and short books on one shelf, leave it that way for the week and look at it twice a day.
+003 avoid1 0 Printing was mentioned as well.
+003 certainty -1 When Mia asks if crooked things are okay, tell her calmly that alignment has no influence on what happens to people.
+003 distress 1 The unease is allowed to be as strong as it gets. No relaxation, no phone, no music while it lasts.
+004 fear -1 Miriam reminds herself that God is loving and will not punish her family, and puts the thought of punishment aside.
+004 visible0 -1 She aligns only the first trowel with the fence and leaves the others. She can keep this for as long as it helps.
+004 visible1 1 Seeds are scattered from the packet by hand, uncounted, and with no prayer said over them.
+004 visible2 0 Watering takes a long time at present.
+004 covert 1 The mantra about being pure enough is not said when a task ends. If it starts, she breaks it off in the middle and begins the next task feeling impure.
+004 avoid0 0 The garden matters a lot to Miriam.
+004 avoid1 1 She buys a new hand rake and uses it the same day without opening a religious text first.
+004 certainty 1 If she asks whether her family will be fine, the therapist says "We can't know that" and is silent after that.
+004 distress 0 Exposure can be demanding.
+005 fear 1 Imaginal exposure: Mara describes in the present tense how the police come to her door because the person she hit has died, and how she lives on with it. 30 minutes, every day.
+005 visible0 1 The number of the police line is deleted, and no call is made about any drive.
+005 visible1 -1 She may go back to the curb once after a drive to put her mind at rest.
+005 visible2 0 The notes about her routes will be looked at in session 3.
+005 covert -1 The phrase "I didn't hit anyone" is changed into "I am a careful driver", said slowly three times.
+005 avoid0 -1 Until she feels ready, Mara plans routes that go round the library intersection.
+005 avoid1 1 Take the campus shuttle along the route she worries about on four days this week, in a window seat.
+005 certainty 0 Mara often wants certainty.
+005 distress 1 When the urge comes, she lets the fear rise and fall by itself and keeps driving.
+006 fear 0 Work is the main theme of his worries.
+006 visible0 1 The document is read on the screen once and sent. No printout and no highlighter.
+006 visible1 0 Martin sometimes involves colleagues.
+006 visible2 1 He writes no summary sheet. If one has been started, it goes into the shredder unread.
+006 covert 1 While typing an email he keeps the radio on and varies his speed on purpose, so that the seconds between keystrokes cannot be counted. If he notices that he counts, he goes on typing unevenly.
+006 avoid0 0 Email causes stress.
+006 avoid1 1 Open the old accounting software at home on Wednesday and look through last year's entries for 15 minutes, without correcting any.
+006 certainty -1 When he asks whether the numbers were right, his supervisor sends a short confirmation by email.
+006 family -1 His spouse proofreads only important documents and gives a clear "this is fine" once.
+006 distress -1 A ten-minute walk or a favourite podcast helps him get past the urge to reread.
+007 fear -1 Leonardo makes a list of facts that show that he is healthy and reads it when he fears for his children.
+007 visible0 0 Health checks take up part of his evening.
+007 visible1 1 His sister is told that health questions will stop. When he calls, he talks about other things and hangs up without having asked.
+007 visible2 -1 He writes symptoms down once a day, in five lines at most, and keeps this diary as a permanent routine.
+007 covert 0 There may also be thoughts that he uses to calm himself.
+007 avoid0 1 Take the family medical history out of the cabinet and read it from start to end, first with the therapist, then alone at home.
+007 avoid1 0 Food at home should be fresh.
+007 certainty 1 "Is there something wrong with me?" gets the reply "That is a question for which we have no answer today. What are you feeling right now?" No test results are repeated.
+007 distress 0 Emotions will be discussed.
+008 fear -1 If Avery pictures the family getting sick, Avery says "stop" and thinks of something pleasant.
+008 visible0 1 No hand washing after touching things. Hands are washed only after the toilet and before cooking, for 20 seconds, without counting rubs.
+008 visible1 0 The front door is one of several places that take time.
+008 visible2 -1 Clothes are changed once a day after coming home, and this stays as Avery's rule.
+008 covert 1 After touching a railing Avery sings along to a song or talks, so that breaths cannot be counted. If a count begins, Avery touches the railing again.
+008 avoid0 0 Some public places are hard for Avery.
+008 avoid1 -1 Mail can be wiped before it is opened as long as only one wipe is used.
+008 certainty 1 When Avery asks if the germs will hurt someone, family and therapist answer with the same sentence: "I don't know, and I'm leaving it at that."
+008 family 1 The older sibling stops cleaning the kitchen for Avery and no longer says that the dishes are safe. Avery washes up alone, and the sibling leaves the room.
+008 distress -1 Slow breathing, four seconds in and six out, is used at each step until the anxiety has gone down.
+009 fear 1 Elaine leaves a lamp on, goes out, and on the way imagines in detail that the house burns and a neighbour dies because of her. She stays with the scene for half an hour.
+009 visible0 0 The stove takes up a lot of the evening.
+009 visible1 -1 The walk between kitchen and living room is done one time per night with one count to 50.
+009 visible2 1 The sticky notes are thrown out. Nothing is written down after she has been in the kitchen.
+009 covert 0 The short phrase she repeats when she hears the fan belongs to the OCD.
+009 avoid0 -1 After dark Elaine stays in for the time being, and outings are planned for the morning.
+009 avoid1 1 Cook a full meal in the microwave on Monday, Wednesday and Friday.
+009 certainty 0 Her need for reassurance will be explored.
+009 family -1 The sister calls every day as before, and the two of them count together only one time.
+009 distress 1 Elaine is asked not to calm herself. She sits with the fear until the session ends, whatever the number is.
+010 fear 0 Intrusive images are common in OCD.
+010 visible0 -1 Marco turns the stove off and on once before he adds the first ingredient, as a compromise that lasts.
+010 visible1 1 The phone lies in another room from 6 to 9 pm, and he does not look for messages from his sister.
+010 visible2 0 Shopping is another area with difficulties.
+010 covert -1 Instead of "she is safe" he says "this is only a thought and nothing will happen to her".
+010 avoid0 1 Chop vegetables with the large knife next to his sister's favourite dish while she is sitting at the table.
+010 avoid1 0 Kitchen objects can be triggers.
+010 certainty -1 If he asks whether an image can come true, the therapist shows him research which proves that thoughts cannot hurt people.
+010 distress 0 Marco's distress is rated from 0 to 100.
+011 fear -1 Martha tells herself that a crooked chair cannot make her lose control of her life, until she believes it.
+011 visible0 1 The chairs are pushed into random places before opening time and nobody moves them, Martha included, for the entire day.
+011 visible1 0 Her routine at home includes the bathroom.
+011 visible2 -1 Hair clips are evened out between the trays once in the evening, and this remains part of closing the salon.
+011 covert 1 When something feels off she leaves the phrase unsaid. If she has begun counting its words, she stops at five and leaves it unfinished.
+011 avoid0 0 Pictures at home will be considered later.
+011 avoid1 -1 Towels stay folded in her way during the first months, since other things come first and this one can be left alone.
+011 certainty 1 Staff reply to "are the chairs okay?" with "You will have to live with not knowing," and go on working.
+011 distress -1 If the tension gets too strong, she relaxes her muscles from the feet upwards and goes on when she is calm.
+012 fear 1 Ethan writes "I may be a corrupt person who has ruined somebody's life" and reads it out twenty times a day without adding anything that puts it right.
+012 visible0 0 His phone is often in his hand after work.
+012 visible1 -1 An email may be rewritten two times. This number is fixed for the future.
+012 visible2 1 He leaves the apartment without having counted prayers. If a count comes up, he goes out of the door in the middle of it.
+012 covert 0 Ethan has a personal mantra for moral doubts.
+012 avoid0 -1 The lock is still checked twice before he goes out, because safety is important.
+012 avoid1 1 On Thursday he works through one legal file with an open moral question and hands it in the same day, with the doubt still there.
+012 certainty 0 Questions about right and wrong come up often.
+012 distress 1 Guilt and tension are left as they are. He does not soothe them, argue with them or distract himself.
+013 fear 0 Driving is the main area of difficulty.
+013 visible0 -1 One call to the police line per week is allowed, on Fridays, to clear up open questions.
+013 visible1 1 Traffic-camera sites are blocked on phone and laptop, and Mia watches no footage after a drive.
+013 visible2 0 There is a whiteboard in her kitchen.
+013 covert -1 If she loses count of the red lights, she may use the number she remembers from the day before.
+013 avoid0 1 Drive the street where she thinks it happened, five times in a row, on Tuesday and Saturday at dusk.
+013 avoid1 0 The radio was mentioned at the interview.
+013 certainty -1 Tell Mia that the police would have been in touch long ago if something had happened.
+013 distress 0 Anxiety is normal at the beginning.
+014 fear -1 Before each shift Liam reads a card that says "I am well trained and my passengers are safe with me", so that the thought of an accident does not come up.
+014 visible0 1 The route map is not opened after work. The app is removed from the phone, and he goes to sleep unsure about tomorrow's route.
+014 visible1 0 He notices many details on the bus.
+014 visible2 -1 The ignition is turned off and on once at the start of each day. That is a normal check that he can keep.
+014 covert 1 If the stops begin to run through his head, he lets the sequence break off, leaves the gap as it is, and does not go back to look for errors.
+014 avoid0 0 The end of the route is difficult for him.
+014 avoid1 -1 A colleague reads the customer feedback forms and passes on only what is important, so Liam does not have to see them.
+014 certainty 1 To "did something go wrong today?" his answer to himself is "Possibly. I'll never know for certain," and he starts to cook dinner.
+014 distress -1 In the bus he can put on calming music as soon as he feels tense.
+015 fear 1 Eleanor records a story in which she has passed a disease on to her husband and sits at his deathbed. She listens to it daily, with no comforting ending.
+015 visible0 0 Her evenings follow a fixed pattern.
+015 visible1 -1 The health log is kept, but she fills it in only on Sundays, for as long as she likes to have it.
+015 visible2 1 Eleanor does not phone her sister after noticing a symptom. Calls between them are about other subjects, and "do I seem fine to you?" is left out.
+015 covert 0 Closing her eyes can be a trigger.
+015 avoid0 -1 She keeps away from medical websites and health news, since they only make her worry.
+015 avoid1 1 Go to the family dinner on the 12th and stay at the table while the others talk about illnesses.
+015 certainty 0 She has asked for certainty about her health.
+015 family -1 Her husband goes on switching off the bathroom light after her mirror check, as a friendly reminder.
+015 distress 1 The fear is not to be reduced. Eleanor observes where she feels it in her body and changes nothing.
+016 fear 0 Martin works with food and is afraid of germs.
+016 visible0 -1 The three-soap wash is shortened to five minutes and stays at that length.
+016 visible1 1 Countertops are cleaned at closing time as the kitchen's hygiene plan says and at no other time. He carries no spray.
+016 visible2 0 Gloves and aprons are part of the job.
+016 covert -1 When he thinks about touching something, he counts to 10 and not to 100.
+016 avoid0 1 Open three smudged containers with bare hands at the start of the shift and then go on cooking.
+016 avoid1 0 The kitchen is shared with others.
+016 certainty -1 If he asks about the spoon, let him know that he has never been ill from one and will not be this time.
+016 distress 0 Martin will meet strong feelings.
+017 fear -1 Alex keeps a list of all the times when nothing burned and looks at it when the thought of a fire comes.
+017 visible0 1 The knob is turned off one time, without waiting for a click, and Alex leaves the kitchen.
+017 visible1 0 Alex moves around the apartment a lot in the evening.
+017 visible2 -1 The front door is opened and closed only once with one look at the lock, every time, as the new lasting habit.
+017 covert 1 After the stove is off, Alex turns on the radio or leaves the room at once, so the seconds up to the refrigerator's hum are not counted. A count that has begun is dropped unfinished.
+017 avoid0 0 Evenings are harder than mornings.
+017 avoid1 -1 The oven is used only for reheating for now, and other meals are ordered in.
+017 certainty 1 If Alex asks for a promise that nothing will happen, reply "I can't promise that, and I won't try," and say no more about it.
+017 family 0 The sister lives nearby and can be a support.
+017 distress -1 Alex can hold an ice cube or name five things in the room to come down from the panic.
+018 fear 1 Elaine says aloud "my son may get badly hurt today, and it may be my fault", goes on with the housework, and repeats it for 15 minutes.
+018 visible0 0 Leaving the house takes too long.
+018 visible1 -1 She may reread the message to her son once before she puts the phone away, and that remains the rule.
+018 visible2 1 The kitchen light is switched on once when she comes in. Cooking starts with whatever thought is in her head.
+018 covert 0 Counting breaths before opening a door is a further compulsion.
+018 avoid0 -1 A grandmother sits with her son whenever Elaine leaves his room, so he is not alone.
+018 avoid1 1 Watch a film with a car accident on Friday evening, to the end, sitting beside her son.
+018 certainty 0 Thoughts and actions are different subjects in therapy.
+018 family -1 Her husband shortens the calls to five minutes and says the reassuring phrase once per call.
+018 distress 1 She is told to let the dread be there at full strength and to do no breathing exercise and nothing else against it.
+019 fear 0 Order is linked to the wellbeing of other people in Ethan's mind.
+019 visible0 -1 One shelf stays perfectly lined up for good as a place of rest, and the others may be uneven.
+019 visible1 1 He walks from the kitchen to the living room once, with a different stride every time, and does not repeat the walk.
+019 visible2 0 There are picture frames in the hallway.
+019 covert -1 Counting breaths up to 60 is replaced by counting slowly up to 20 before he leaves a room.
+019 avoid0 1 Push the armchair and the side table to new places without a tape measure, and leave them there for two weeks.
+019 avoid1 0 Getting around town is a further subject.
+019 certainty -1 Show him that the shelf is firmly screwed to the wall and that the books cannot fall.
+019 family 1 Mara visits as before but no longer touches the shelves or says that they look right. If he asks, she says "I'm staying out of that" and suggests they eat.
+019 distress 0 A scale from 0 to 10 is used for tension.
+020 fear -1 Jordan goes through the evidence that no harm has come from a skipped check and concludes that the idea of corruption is wrong.
+020 visible0 1 Emails go out without a word count. Jordan presses send straight after the last sentence.
+020 visible1 0 Coding is slower than it used to be.
+020 visible2 -1 Touching the desk seven times is cut to one touch when leaving, which can be kept.
+020 covert 1 When a task is done Jordan moves on without the purity mantra. If it comes, Jordan says "I may be corrupt" and leaves the mantra unfinished.
+020 avoid0 0 Projects involve many steps.
+020 avoid1 -1 Jordan is home before dark in the first weeks and beyond, because the lock is easier in daylight.
+020 certainty 1 The answer to "will nothing bad happen if I skip it?" is "It might." After that the subject is changed.
+020 family 1 The sibling returns the laptop when asked to look over the work and neither checks nor rewrites a line of it.
+020 distress -1 A short guided meditation after each task helps to bring the tension down.
+021 fear 1 In session Alex tells, as if it were happening now, how a pedestrian dies under the car and the newspapers call Alex a careless driver. The recording is played at home each day.
+021 visible0 0 Alex has gone back to the intersection in the past.
+021 visible1 -1 Calling the police is reduced to a single call on a day with a bad drive.
+021 visible2 1 No log is written. The old logs are torn up in the second session, and after a drive Alex goes straight indoors.
+021 covert 0 Alex uses a sentence at the front door.
+021 avoid0 -1 Downtown is left out during rush hour, and side streets are used so that the drive stays calm.
+021 avoid1 1 Ride the bus line that crosses the intersection to the last stop and back, three times a week.
+021 certainty 0 Alex's questions should be taken seriously.
+021 distress 1 Alex drives on with a racing heart and does nothing to slow it down.
+022 fear 0 Martin has been retired from the company for some time.
+022 visible0 -1 The document is printed once and compared once, and he can do this with every new report.
+022 visible1 1 He does not call his former supervisor. The number is removed from the phone, and unanswered questions about the reports stay unanswered.
+022 visible2 0 Paper use at home is high.
+022 covert -1 He counts the words only in the first paragraph, which gives him enough certainty to go on.
+022 avoid0 1 Open the unread emails from the former employer, two each morning, and read each once.
+022 avoid1 0 Project updates still arrive.
+022 certainty -1 The therapist looks through one report with him and confirms that there is nothing wrong with it.
+022 family 1 His daughter stops offering to retype the reports. When he starts rereading, she says "I won't be part of this" and goes to another room.
+022 distress 0 He can talk about how the exercises feel.
+023 fear -1 When Claire fears a hidden illness, she recalls that both children were found healthy at the last visit and lets that settle the matter.
+023 visible0 1 The thermometer goes to a neighbour. Temperature is taken only if a child is plainly ill, and not because of a worry.
+023 visible1 0 Claire writes a lot of things down.
+023 visible2 -1 The pediatrician's office can be called once a week to confirm that all is well, for as long as the children are small.
+023 covert 1 In place of the breath-counting mantra nothing is done. When it starts, Claire says the next line of the bedtime story aloud and leaves the count hanging.
+023 avoid0 0 Bedtime is a busy hour.
+023 avoid1 -1 The medical kit may come along in the bag, as it does no harm.
+023 certainty 1 If Claire asks what she is missing, the therapist answers "There may be something. We won't look for it," and waits.
+023 family 0 Her husband should be included in the treatment.
+023 distress -1 Claire uses a lavender oil and slow breaths when she feels the urge to check.

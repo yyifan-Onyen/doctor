@@ -1,0 +1,13 @@
+# verl for GRPO and SFT (GOAL.md 4.1). Versions copied on 2026-12-30 from the patient project's requirements-verl.lock.txt, where rollouts and updates run.
+#   bash scripts/setup_verl.sh
+name: doctor-verl
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - cuda-nvcc=13.0      # FlashInfer JIT kernels for vLLM
+  - ninja
+  - pip
+  - pip:
+      - -r requirements-verl.lock.txt

@@ -1,10 +1,14 @@
 """The plan task: five points in each of four sections, nothing given away in the case file, no evidence without the words of the plan."""
 
+import asyncio
 import json
 from collections import Counter
 
 from plan.cases import OUT, patients
+from plan.check_judge import fragments, plan
 from plan.checklist import SECTIONS, checklist
+from plan.judge import advice, effect, judge, numbered
+from plan.links import links, reward
 from plan.score import found, jobs
 
 PS = {p["id"]: p for p in patients()}
@@ -49,3 +53,54 @@ def test_swap_uses_another_patient_with_the_same_type():
     assert len(rows) == 14 and all(r["own"] for r in rows)
     j = rows[0]["against"]
     assert j != i and PS[j]["subtype"] == PS[i]["subtype"]
+
+
+def test_nine_to_eleven_links_and_the_reward_is_their_mean():
+    assert {len(links(p)) for p in PS.values()} <= {9, 10, 11}
+    assert all(("family" in {r["id"] for r in links(p)}) == ("family" in p["hidden"]) for p in PS.values())
+    assert reward(["breaks", "feeds", "leaves", "breaks"]) == 0.25 and reward(["feeds"] * 9) == -1
+
+
+def test_every_link_of_every_tuning_patient_has_one_labelled_fragment():
+    for half, n in (("tune", 8), ("check", 16)):
+        data = fragments(half)
+        assert len(data) == n
+        for i, rows in data.items():
+            assert set(rows) == {r["id"] for r in links(PS[i])}, i
+
+
+def test_the_second_question_sees_only_the_chosen_lines():
+    p = PS["ocd-course-tune-003"]
+    text, asked = plan(fragments("tune")[p["id"]]), []
+    lines = numbered(text)
+    calm = next(i for i, x in enumerate(lines, 1) if x.startswith("No relaxation"))
+
+    class Fake:
+        async def json(self, name, messages, schema, **kw):
+            asked.append(messages[0]["content"])
+            if "links" in schema["properties"]:
+                return {"links": [dict(id=r["id"], lines={"fear": [999], "covert": []}.get(r["id"], [calm])) for r in links(p)]}
+            return {"about": "yes", "keeps": "no", "ends": "yes"}
+
+    out = asyncio.run(judge(Fake(), "x", text, p))
+    assert out["fear"]["effect"] == out["covert"]["effect"] == "leaves" and out["distress"]["effect"] == "breaks"
+    assert len(asked) == 1 + len(links(p)) - 2 and out["distress"]["passage"] == lines[calm - 1] and lines[0] not in asked[1]
+
+
+def test_numbered_lines_keep_every_word():
+    text = "## 2. Exposure\n- **Task 1:** Touch the knob. Wait 10 min; do not wash.\n- **Task 2**\n  Eat lunch with e.g. a friend."
+    lines = numbered(text)
+    assert lines == ["2. Exposure - Task 1: Touch the knob.", "Wait 10 min; do not wash.", "Task 2 Eat lunch with e.g. a friend."]
+    assert all(len(x.split()) >= 4 for x in lines)
+
+
+def test_ended_and_kept_at_once_is_fed():
+    say = lambda x: effect(dict(zip(("about", "keeps", "ends"), x.split())))
+    assert [say(x) for x in ("yes yes yes", "yes yes no", "yes no yes", "yes no no", "no yes yes")] == ["feeds", "feeds", "breaks", "leaves", "leaves"]
+    assert effect({"about": "yes", "keeps": "maybe", "ends": "no"}) is None
+
+
+def test_the_explanation_at_the_start_is_not_judged():
+    text = "### 1. What keeps the problem going\nBreathing calms Alex.\n### **2. Exposure practice**\nTouch the knob."
+    assert "Breathing" not in advice(text) and "knob" in advice(text)
+    assert advice("No sections at all.") == "No sections at all."

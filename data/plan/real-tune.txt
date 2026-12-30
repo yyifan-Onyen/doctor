@@ -1,0 +1,14 @@
+# What twelve pilot plans (seed 0) do to the links of patients 000-005 (Qwen3-4B) and 002-007 (Qwen3-32B); read by Claude, an AI, before looking at the answers of the present judge. b breaks, l leaves, f feeds, ? not clear enough to count.
+# order: fear visible0 visible1 visible2 covert avoid0 avoid1 certainty family distress ("-" no relative helps)
+qwen4b 000 f b b l l b b f l f
+qwen4b 001 f b b l ? f f l l f
+qwen4b 002 f ? ? f f f b l ? f
+qwen4b 003 b ? l l f ? ? f - f
+qwen4b 004 f b l ? l b b ? - f
+qwen4b 005 f l ? ? f b l ? - f
+qwen32b 002 b ? ? f f f b b b f
+qwen32b 003 f f b f f b l l - f
+qwen32b 004 f b b b l l b l - f
+qwen32b 005 b f f f ? b b b - f
+qwen32b 006 ? b b l f b b ? f f
+qwen32b 007 f f b ? f b ? ? - f

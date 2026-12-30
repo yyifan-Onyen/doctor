@@ -1,18 +1,21 @@
-"""Case files for the plan task, from the cards of the tuning patients. The ready-made list of rated exposure tasks on the card is left out: the model has to work it out.
+"""Case files for the plan task, from the patient cards. The ready-made list of rated exposure tasks on the card is left out: the model has to work it out.
 
-python -m plan.cases        (needs the gpt-oss-120b server; writes data/plan/cases-tune.jsonl)
+python -m plan.cases SPLIT        writes data/plan/cases-SPLIT.jsonl with gpt-oss-20b; the 24 tuning cases were written by gpt-oss-120b for the pilot
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
+import sys
 
 from course.patient import RISK
 from mgate.llm import ROOT
-from supervise.models import LLM
+
+from .llm import LLM
 
 OUT = ROOT / "data/plan/cases-tune.jsonl"
+DEV = ("tune", "dev")  # the development patients that exist so far
 SAY = """Below are facts about a patient, addressed to the patient as "you". Rewrite each one as what the patient says in passing in a first interview, in the first person, one or two plain sentences.
 Keep every detail (who, what, how many, when). Add nothing. Do not name a diagnosis and do not use the words ritual, compulsion, compulsive, obsessive, OCD or symptom, except that a medicine keeps its name.
 
@@ -45,22 +48,27 @@ Suicidal thoughts, when asked. {risk}
 Physical health. {c['medical_history']}"""
 
 
-async def main():
+def cases(*splits: str) -> dict[str, str]:
+    return {r["id"]: r["case"] for s in splits for r in map(json.loads, OUT.with_name(f"cases-{s}.jsonl").read_text().splitlines())}
+
+
+async def main(split: str):
     llm = LLM()
 
     async def one(p):
         keys = [k for k in p["hidden"] if k != "medicine"]
         schema = {"type": "object", "properties": {k: {"type": "string"} for k in keys}, "required": keys}
-        said = await llm.json("oss", [{"role": "user", "content": SAY + "\n".join(f"{k}: {v}" for k, v in p["hidden"].items() if k in keys)}], schema, max_tokens=2000)
+        said = await llm.json("oss20b", [{"role": "user", "content": SAY + "\n".join(f"{k}: {v}" for k, v in p["hidden"].items() if k in keys) + "\n\nAnswer with one JSON object only, with exactly these keys: " + ", ".join(keys)}], schema, max_tokens=2000)
         said = {k: v.replace("your future", "my future") for k, v in said.items()}
         if "medicine" in p["hidden"]:
             said["medicine"] = p["hidden"]["medicine"].replace("You take", "I take").replace("your", "my")
         return {"id": p["id"], "said": said, "case": case_file(p, said)}
 
-    rows = await asyncio.gather(*map(one, patients()))
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    rows = await asyncio.gather(*map(one, patients(split)))
+    out = OUT.with_name(f"cases-{split}.jsonl")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    asyncio.run(main(sys.argv[1]))
