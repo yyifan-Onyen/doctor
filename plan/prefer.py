@@ -136,8 +136,24 @@ def show(stems: list[str]):
                 print(f"  {m:10} {how:15} prefers the better plan in {got:.0%} [{low:.2f}, {high:.2f}] of {n} pairs; r {corr(centred(groups, f, lambda p, m=m: p['found'][m])):+.2f}")
 
 
+def against(stems: list[str], ours: str = "Break-or-Feed", times: int = 1000):
+    """The difference between our reward and the others on the same pairs, one reading, with intervals from drawing patients again."""
+    per = defaultdict(list)
+    for x in table(stems):
+        per[x["who"]].append(x)
+    rng, who = random.Random(0), sorted(per)
+    draws = [[x for w in rng.choices(who, k=len(who)) for x in per[w]] for _ in range(times)]
+    part = lambda groups, name, m: (lambda w, n: w / n)(*right(groups, lambda p: p[name][0], m))
+    every = [x for v in per.values() for x in v]
+    for other in [x for x in every[0]["plans"][0] if x not in ("found", ours)]:
+        for m in GAP:
+            d = sorted(part(g, ours, m) - part(g, other, m) for g in draws)
+            print(f"{ours} - {other}, {m}: {part(every, ours, m) - part(every, other, m):+.0%} [{d[int(0.025 * times)]:+.2f}, {d[int(0.975 * times) - 1]:+.2f}]")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "read":
         asyncio.run(read(sys.argv[2], [Path(x) for x in sys.argv[3:]]))
     else:
         show([Path(x).stem for x in sys.argv[2:]])
+        against([Path(x).stem for x in sys.argv[2:]])

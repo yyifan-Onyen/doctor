@@ -8,12 +8,30 @@
 
 \subsection{What Does Each Reward Prefer?}
 \label{sec:prefer}
-GRPO learns only from differences between plans for the same patient, so a reward can be examined before any training.
-We take six plans that one untrained model wrote for one patient, find pairs that clearly differ according to the judge that takes no part in the reward, and ask how often a reward gives the better plan the higher score.
-\TODO{Table or figure from the 40 fresh development patients, expectations written before the run; with the rubric whose writer knows the manual.}
-\Room{8}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/prefer}
+\caption{How often a reward gives the better of two plans the higher score, for plans that the same untrained model wrote for the same patient. Which plan is better is decided by Mistral-Small-3.2-24B. Bars are 95\% intervals over 40 development patients.}
+\label{fig:prefer}
+\end{figure}
 
-The rubrics themselves offer one explanation.
+GRPO learns only from differences between plans for the same patient, so a reward can be examined before any training.
+For 40 development patients we sampled six plans per patient from each untrained model with and without the manual, and took all pairs of plans from the same source that clearly differ according to the judge that takes no part in the rewards.
+We then asked how often a reward gives the better plan the higher score, and wrote down what we expected before the readings.
+
+\RR{} does not recognize plans that feed the cycle.
+It prefers the plan with fewer fed links in 45\% of the pairs and the plan with less wrong advice in 45\%, where chance is 50\% (Figure~\ref{fig:prefer}).
+\BoF{} prefers these plans in 71\% and 58\%.
+The second number is the more telling one, since wrong advice is judged with questions that differ from those of our reward.
+The order is reversed for the checklist, where \RR{} finds the better plan in 65\% of the pairs and \BoF{} in 52\%.
+Our reward does not see how complete a plan is, and training has to show what this costs.
+
+The difference is not only a matter of knowledge.
+When the writer of the rubric also reads the treatment manual, the share for fewer fed links rises to 51\% and stays at chance.
+The manual forbids calming techniques during an exposure and when an urge comes up, but 40 of the 41 criteria that the writer derived from this rule mention only the exposure.
+Plans by the untrained Qwen3-4B often tell the patient to breathe deeply when an urge comes up, and this criterion detects calming advice in 26\% of them, whereas the same judge detects it in 86\% when it is asked about the link.
+
+The rubrics of the baseline can even ask for the wrong advice.
 We searched the 3,449 criteria of 300 randomly drawn training patients for criteria that a plan can only meet by giving advice that feeds the cycle.
 Two judge models proposed candidates, and an AI annotator read each of them, because only about half of the proposals were correct.
 For at least 31\% of the patients, a criterion asks for such advice, most often for something that takes the place of a compulsion (21\%), for techniques that calm the patient (8\%), or for a compulsion that stays allowed (6\%).
