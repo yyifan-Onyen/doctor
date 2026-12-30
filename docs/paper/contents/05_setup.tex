@@ -3,8 +3,21 @@
 
 \input{tables/main}
 
+\subsection{Testing a Reward Before Training}
+\label{sec:test}
+GRPO learns only from differences between plans for the same patient, so a reward can be examined before any training.
+We drew 84 patients from the training set that no earlier comparison had used, and let the untrained Qwen3-4B and Qwen3-8B \citep{yang2025qwen3} write eight plans for each of 42 patients, sampled as during training.
+Seven instances of Claude Opus 5.6 served as blind readers with 12 patients each, and their context contained nothing about our rewards.
+A reader saw the case file and the eight plans in random order, counted the necessary changes in each plan, marked real dangers, and put the plans in order from the one that needs least change to the one that needs most.
+Seven other instances had read the same plans before, in other groups and another order (Appendix~\ref{app:readings}).
+The rank correlation between the two readings is .87, and for every patient the first plan of one reading comes before the last plan of the other.
+For each reward we report how often the plan with the highest score comes before the plan with the lowest score in the order of the reader, how many necessary changes the first saves compared with the second, and the rank correlation with the reader within a patient.
+Ties count with their mean, and chance is 50\%, zero and zero.
+The plans, the instructions and the lines for accepting a reward were fixed before anybody read or scored these plans.
+
+\subsection{Training and Evaluation}
 \paragraph{Methods.}
-We compare five ways to obtain a plan from Qwen3-4B and Qwen3-8B \citep{yang2025qwen3} without thinking.
+We compare five ways to obtain a plan from Qwen3-4B and Qwen3-8B without thinking.
 \textsc{Untrained} is the original model with the standard prompt.
 \textsc{Untrained + Manual} adds a treatment manual to the prompt that explains the cycle, lists the seven kinds of links and names the advice that must not be given, so it holds the same knowledge as our reward.
 \textsc{SFT} imitates 8,000 reference plans that gpt-oss-20b wrote with this manual.
@@ -20,21 +33,15 @@ The judge during training is gpt-oss-20b for both rewards.
 Each configuration is trained once, and we evaluate the last checkpoint without selection.
 
 \paragraph{Measures.}
-\textit{Checklist} counts how many of 20 points of professional practice a plan satisfies, five for each section, each with a source in treatment standards \citep{sookman2021knowledge,nice2005obsessive}.
+\TODO{Author decision on the main outcome. Proposed: blind readers put the plans of all methods for one patient in order; necessary changes and real dangers per plan.}
+Two automatic measures describe what changed.
+\textit{Checklist} counts how many of 20 points of professional practice a plan satisfies, each with a source in treatment standards \citep{sookman2021knowledge,nice2005obsessive}, and \textit{Unrewarded} counts the nine of them on which our reward is silent, such as suicide risk, medication and homework.
 \textit{Wrong advice} counts how many of four mistakes occur, namely calming techniques against distress, substitutes for a compulsion, a compulsion that stays allowed, and reassurance.
-\textit{Unrewarded} counts the nine points of the checklist on which our reward is silent, such as suicide risk, medication, other conditions and homework.
 \textit{Break} and \textit{Feed} are the shares of links with $+1$ and $-1$ and show whether the training target was learned.
-Eleven points of the checklist and the four mistakes overlap in content with our reward, although they are judged with other questions, so \textit{Unrewarded} is the measure that our reward cannot improve directly.
-
-\paragraph{Judges.}
-Every plan is scored by gpt-oss-20b and by Mistral-Small-3.2-24B \citep{mistral2025small}, which takes no part in training.
-A judge must quote the words of the plan on which a positive answer rests, and answers without a matching quote do not count.
-On six plans that were labeled after the wording of the questions had been fixed, the judges agree with the labels on 95\% and 90\% of 102 points of the checklist and on 17 and 18 of 21 decisions about wrong advice.
-On 100 links in real plans, they agree with the labels on 84\% and 83\%.
-These labels come from an AI annotator and not from clinicians (Appendix~\ref{app:judges}).
+These measures are read by gpt-oss-20b and by Mistral-Small-3.2-24B \citep{mistral2025small}, which takes no part in training.
+Appendix~\ref{app:judges} reports how well both agree with labels, which come from an AI annotator and not from clinicians.
 
 \paragraph{Protocol.}
 For each test patient we sample two plans with each of three seeds, 1,440 plans per method.
 Intervals are 95\% bootstrap intervals over patients after averaging the plans of a patient.
-Before reading any test result we fixed what counts as success.
-For both sizes and both judges, \BoF{} must give less wrong advice than \RR{} and \textsc{Untrained + Manual} with an interval that excludes zero, must not fall below either of them on the checklist, and must not fall below \textsc{Untrained} on the unrewarded points.
+\TODO{Lines for success on the main outcome, fixed before any test result is read.}

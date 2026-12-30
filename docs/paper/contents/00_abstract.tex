@@ -1,9 +1,11 @@
 \begin{abstract}
-Obsessive-compulsive disorder (OCD) is kept alive by a cycle in which a fear leads to a compulsion, the compulsion brings relief, and the relief makes the fear return.
-A treatment plan is good only if it breaks this cycle for the patient at hand.
-Large language models can explain the cycle, yet the plans they write often feed it, for example when they tell the patient to breathe deeply until an urge has passed.
-We ask how a small model can be rewarded for plans that break it.
-Our reward, \BoF{}, takes the links of the cycle from the file of each patient, such as every compulsion, every avoided situation and the relative who helps, and scores each link with $+1$ if the plan breaks it, $0$ if the plan leaves it and $-1$ if the plan feeds it.
-We train Qwen3-4B and Qwen3-8B with this reward and compare them with a reward from rubrics that a language model writes for each patient, with imitation of reference plans, and with a treatment manual in the prompt.
-\TODO{Result on the 240 test patients: wrong advice, checklist, unrewarded content, in two sentences.}
+A language model can draft a treatment plan within seconds, but a draft helps a therapist only if little of it has to be changed.
+We ask how a model can be trained to write such drafts, and we study plans for patients with obsessive-compulsive disorder (OCD).
+Reinforcement learning can strengthen only what its reward tells apart, so we test rewards before we train with them.
+Blind readers put eight plans for the same patient in order by how much has to be changed, and a reward is useful if it orders the plans in a similar way.
+A reward from rubrics that a language model writes for each patient, a common choice for open-ended tasks, does no better than chance.
+\BoF{} instead takes the links of the cycle that keeps the disorder of a patient going and asks for each link whether the plan breaks it or feeds it.
+For 78\% of the patients, the plan that it scores highest needs less change than the plan that it scores lowest.
+\TODO{Result of training Qwen3-4B and Qwen3-8B on the 240 test patients, in two sentences.}
+The patients are simulated and the readers are language models, so a review by clinicians has to follow.
 \end{abstract}

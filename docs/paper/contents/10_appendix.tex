@@ -30,6 +30,46 @@ The wording was tuned on 12 plans, corrected once after eight further plans, and
 On six new plans, gpt-oss-20b and Mistral-Small-3.2-24B agreed with the labels on 95\% and 90\% of 102 points and on 81\% and 86\% of 21 decisions about wrong advice.
 Between the judges, $\kappa$ is .67 for the checklist and .73 for wrong advice.
 
+\section{Two Readings of the Same Plans}
+\label{app:readings}
+The 84 patients of Section~\ref{sec:order} were read twice.
+After the first reading we found that the software in which the readers ran had added our project notes to their context.
+These notes contained the name \BoF{}, the values $+1$, $0$ and $-1$, and the remark that the method was only a baseline, but no scores.
+We therefore repeated the reading with seven new instances whose context was free of such notes, with new groups of patients and new letters for the plans, and wrote down before this reading that its numbers would replace the first ones whatever they show.
+All numbers in the main text come from this second reading.
+
+In the first reading, the shares of patients for whom the best plan comes before the worst were 85\% [78, 91] for \BoF{}, 50\% [40, 61] for \RR{}, 58\% [49, 67] for the five ratings and 89\% [82, 95] with the search for mistakes, and \BoF{} saved 1.44 [1.17, 1.71] changes.
+The two readings marked 76 and 78 plans as dangerous, 69 of them in common.
+The judge adds noise of its own, since a second pass of \BoF{} over the same plans gives 75\% instead of 78\% on the final reading.
+
+\section{Rewards That We Did Not Keep}
+\label{app:tried}
+\BoF{} was our starting point, and we tried to replace it four times.
+Each test reported here used plans that had played no part in the development of the candidate, and its lines for success were written down before anybody read or scored the plans.
+The blind readers of these tests had our project notes in their context, as described in Appendix~\ref{app:readings}, and in the test with two plans the notes also said that the method scores the links of the cycle.
+
+\paragraph{One judgment for each decision.}
+The first candidate graded for each link whether the plan decides it wrongly, not at all, vaguely or precisely, and asked separately for real dangers.
+We tested it on 192 pairs of plans that differ in one edit, such as a corrected mistake, a removed necessity or an added danger.
+It ordered 68\% of the pairs with a clear answer correctly, against 64\% for \BoF{} and 51\% for \RR{}, but it called 21\% of the harmless edits that resemble a danger dangerous.
+
+\paragraph{Two plans side by side.}
+The second candidate showed two plans and the treatment manual to gpt-oss-20b and Mistral-Small-3.2-24B in both orders and asked which plan needs less change, after a version without the manual had failed on the pairs above.
+On 192 new pairs that differ in one edit it was right in 91\%, against 59\% for \BoF{}.
+On 120 pairs of complete plans that the same model had written for the same patient, it agreed with a blind reader in 50\% [43, 58], which is chance, against 62\% [53, 70] for \BoF{}, and a weighted sum of both reached 58\% [50, 68].
+Two blind readers agreed on 92\% of 40 such pairs, so the plans do differ.
+A judge that recognizes a corrected sentence can thus be of no use for training, and we test on complete plans for this reason.
+
+\paragraph{Eight plans side by side, one link at a time.}
+The third candidate collected what the eight plans of a patient say about one link and graded them next to each other.
+On 60 patients, its best plan came before its worst for 69\% [57, 81], one point below the line that we had set, against 79\% [70, 87] for \BoF{}, 65\% for the five ratings and 53\% for \RR{}.
+The instructions of the readers in this test contained one example of a mistake that is close to our definition of feeding, which may favor \BoF{}, and we removed it afterwards.
+Two further readings of the same plans with \BoF{} gave 69\% each, so a part of the 79\% was luck.
+
+\paragraph{A search for mistakes.}
+The fourth candidate subtracts from \BoF{} the worst instruction that the judge finds for each link anywhere in the plan.
+It is the last row of Table~\ref{tab:order}.
+
 \section{Preferences of the Rewards}
 \label{app:prefer}
 \begin{table}[t]
@@ -40,7 +80,14 @@ Between the judges, $\kappa$ is .67 for the checklist and .73 for wrong advice.
 \label{tab:prefer}
 \end{table}
 
-Table~\ref{tab:prefer} gives the numbers behind Figure~\ref{fig:prefer}.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/prefer}
+\caption{How often a reward gives the better of two plans the higher score, for plans that the same untrained model wrote for the same patient. Which plan is better is decided by Mistral-Small-3.2-24B. Bars are 95\% intervals over 40 development patients.}
+\label{fig:prefer}
+\end{figure}
+
+An earlier comparison used six plans per patient from each untrained model with and without the manual, and took all pairs of plans from the same source that clearly differ on one of four measures (Figure~\ref{fig:prefer} and Table~\ref{tab:prefer}).
 Each reward reads a plan once with gpt-oss-20b, as in training, and Mistral-Small-3.2-24B decides which plan of a pair is better.
 A pair counts when its plans differ by at least two links, one kind of wrong advice or three points of the checklist, and equal rewards count as half.
 Of 960 plans, 15 were left out because one of the readings failed.

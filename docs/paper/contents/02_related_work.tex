@@ -1,22 +1,25 @@
 \section{Related Work}
 \label{sec:related}
 
-\paragraph{Reinforcement learning for therapy and medicine.}
-TherapyGym trains dialogue therapists with a scale of general skills in cognitive behavioral therapy and penalties for unsafe replies \citep{huang2026therapygym}.
-TRACE is closest to our work, since it also starts from what maintains the problem of a client and gives each client a causal graph \citep{tang2026trace}.
-Its policy is rewarded for uncovering the nodes of the graph, and its replies during intervention are rewarded when they were generated with guidance from the graph and penalized when they were not.
-The reward thus depends on how a reply was produced, whereas ours depends on what the advice does to the cycle, and advice about the right node can still receive a negative score.
-In medicine, CLR-voyance scores answers about inpatients with criteria between $-10$ and $+10$ that an LLM derives from the later course of the patient \citep{nagar2026clrvoyance}, ProMedical combines fine-grained criteria with a veto for violations of safety \citep{geng2026promedical}, and \citet{lin2026evidence} improve psychiatric reasoning in small models with a reward model based on published evidence.
-Negative scores are therefore not new, and our contribution lies in where they come from.
+\paragraph{Learning from what experts change.}
+Edits by professionals carry information about quality that ratings do not.
+\citet{yao2023improving} train summarizers of clinical conversations on drafts and their edited versions, and \citet{jeong2026actionable} separate edits that most clinicians would make from personal habits before they learn from them.
+\citet{chakrabarty2025aislop} train a reward model for writing on paragraphs before and after an edit.
+We take from this work that only necessary changes should count, but we use them to choose a reward and not as training data, since no edited treatment plans for OCD are available.
 
-\paragraph{Rubrics as rewards.}
-Rubrics as Rewards lets an LLM write weighted criteria for each prompt, including pitfalls, and trains with the share that a response meets \citep{gunjal2025rubrics}.
-ORBIT applies a similar idea to medical dialogue \citep{wang2025orbit}.
+\paragraph{Reinforcement learning for therapy and medicine.}
+\citet{chen2026colon} train a model to plan the treatment of colon cancer with a judge that compares each plan with the documented decision of a clinician.
+For psychotherapy, TherapyGym rewards general skills in cognitive behavioral therapy and penalizes unsafe replies \citep{huang2026therapygym}, and TRACE gives each client a causal graph of what maintains the problem and rewards a dialogue model for uncovering it \citep{tang2026trace}.
+TRACE is closest to our reward, but its score depends on how a reply was produced, whereas ours depends on what the advice does, so that advice about the right problem can still receive a negative score.
+In medicine, CLR-voyance scores answers with criteria that an LLM derives from the later course of the patient \citep{nagar2026clrvoyance}, ProMedical adds a veto for violations of safety \citep{geng2026promedical}, and \citet{lin2026evidence} improve psychiatric reasoning in small models with a reward model based on published evidence.
+
+\paragraph{Rubrics and tests of rewards.}
+Rubrics as Rewards lets an LLM write weighted criteria for each prompt, including pitfalls, and trains with the share that a response meets \citep{gunjal2025rubrics}, and ORBIT applies a similar idea to medical dialogue \citep{wang2025orbit}.
 \citet{gunjal2025rubrics} find that the pitfall criteria make almost no difference and suspect that effective negative criteria are hard for a model to write.
-We use this approach as our main baseline and test whether negative scores that follow from the principle of a treatment behave differently.
+\citet{wang2026automatically} search for biases of reward models with pairs of answers that differ in one attribute.
+We also compare rewards on pairs, but we find that a judge can recognize a single corrected sentence and still fail to order two complete plans (Appendix~\ref{app:tried}), which is why our test uses plans as the policy writes them.
 
 \paragraph{Language models and OCD.}
 Exposure hierarchies written by ChatGPT have been rated by clinicians, without training a model \citep{bernstein2025feasibility}.
 Because LLMs tend to please their users \citep{sharma2023towards}, they give the reassurance that OCD asks for, which users with OCD report as harmful \citep{barkhuff2026reassurance}, and recent work measures the opposite error of excessive caution toward users with OCD or health anxiety \citep{guo2026overcautious}.
-These studies evaluate existing models.
-We ask how to train a model so that its advice does not serve the disorder.
+These studies evaluate existing models, and we ask how to train one.

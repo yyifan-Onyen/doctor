@@ -1,0 +1,18 @@
+% 84 patients, 672 plans; written by scripts/figure_order.py
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+& \multicolumn{3}{c}{\textbf{Best before worst (\%)}} & \textbf{Changes} & \textbf{Rank} \\
+\cmidrule(lr){2-4}
+\textbf{Reward} & both & 4B & 8B & \textbf{saved} & \textbf{correlation} \\
+\midrule
+Number of words & 43 {\tiny[33, 53]} & 33 & 52 & $-$0.29 {\tiny[$-$0.68, 0.10]} & $-$0.06 {\tiny[$-$0.14, 0.02]} \\
+\RR{} & 48 {\tiny[39, 58]} & 45 & 52 & $-$0.17 {\tiny[$-$0.50, 0.18]} & $-$0.02 {\tiny[$-$0.11, 0.07]} \\
+Five ratings & 64 {\tiny[55, 73]} & 59 & 69 & 0.58 {\tiny[0.23, 0.93]} & 0.17 {\tiny[0.09, 0.27]} \\
+\BoF{} & 78 {\tiny[70, 86]} & 83 & 74 & 1.25 {\tiny[0.95, 1.53]} & 0.34 {\tiny[0.26, 0.41]} \\
+\midrule
+\quad same links for all patients & 62 {\tiny[53, 71]} & 62 & 63 & 0.49 {\tiny[0.14, 0.82]} & 0.16 {\tiny[0.08, 0.24]} \\
+\quad Qwen3-4B as judge & 66 {\tiny[57, 74]} & 68 & 63 & 0.67 {\tiny[0.38, 0.97]} & 0.13 {\tiny[0.05, 0.21]} \\
+\quad Mistral-24B as judge & 73 {\tiny[65, 82]} & 84 & 62 & 1.08 {\tiny[0.69, 1.46]} & 0.28 {\tiny[0.20, 0.36]} \\
+\quad + search for mistakes & 87 {\tiny[80, 93]} & 89 & 85 & 1.73 {\tiny[1.41, 2.02]} & 0.39 {\tiny[0.32, 0.46]} \\
+\bottomrule
+\end{tabular}

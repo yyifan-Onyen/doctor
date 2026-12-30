@@ -11,6 +11,7 @@ from plan.checklist import SECTIONS, UNREWARDED, WRONG, checklist
 from plan.judge import JUDGE, SORT
 from plan.links import QUESTIONS
 from plan.manual import MANUAL
+from plan.pairs import DATA
 from plan.rubric import JUDGE as ITEM
 from plan.rubric import WRITE
 from plan.write import TASK
@@ -48,6 +49,7 @@ def prompts() -> str:
             prompt("What happens to the link?", "judge, step 2", JUDGE),
             prompt("Writing a rubric", "Rubric reward", WRITE),
             prompt("Judging a criterion", "Rubric reward", ITEM),
+            prompt("Ordering eight plans", "blind readers", (Path(__file__).parents[3] / DATA / "eights-instructions.md").read_text().lstrip("# ").replace("{", "{{").replace("}", "}}")),
         ]
     )
 

@@ -4,42 +4,41 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/teaser}
-\caption{One patient, two plans. (a) The cycle that keeps the disorder of Alex going. (b) Advice from two plans that the same untrained Qwen3-4B wrote for Alex. The left plan breaks most links of the cycle, and the right plan feeds several of them. A rubric that a language model wrote for Alex prefers the right plan, while \BoF{} prefers the left one. Alex is a simulated patient of the development set and the pair was selected as an example. Section~\ref{sec:prefer} reports how often this happens.}
+\caption{One patient, two plans. (a) The cycle that keeps the disorder of Alex going. (b) Advice from two plans that the same untrained Qwen3-4B wrote for Alex. The left plan breaks most links of the cycle, and the right plan feeds several of them. A rubric that a language model wrote for Alex prefers the right plan, while \BoF{} prefers the left one. Alex is a simulated patient of the development set and the pair was selected as an example. Section~\ref{sec:order} tests both rewards on 84 other patients.}
 \label{fig:teaser}
 \end{figure*}
 
 Alex fears that an appliance left on will start a fire, and therefore checks the stove knobs three times, calls a relative to confirm that the oven is off, and no longer leaves the house after eight in the evening.
-Each check brings relief for a moment, and each moment of relief makes the next doubt harder to bear.
-This cycle is what keeps obsessive-compulsive disorder (OCD) alive, and exposure and response prevention (ERP), its first-line psychotherapy, works by breaking it \citep{foa2012exposure,hezel2019exposure}.
-Patients face what they fear and hold back the compulsion, so that the fear loses its hold without the relief.
-A treatment plan for Alex is therefore good to the extent that it breaks this cycle in the places where Alex keeps it going.
+Suppose that a therapist asks a large language model (LLM) for a first draft of the treatment plan.
+The draft saves work if the therapist can keep its decisions and adjust a few details, and it costs work if the therapist has to find and replace advice that would harm the treatment.
+How much has to be changed before a plan can be used is therefore a natural measure of how good the plan is, and it leaves room for the many ways in which two good plans can differ.
 
-Large language models (LLMs) are natural candidates for drafting such plans, and clinicians have begun to test them on lists of exposure exercises \citep{bernstein2025feasibility}.
-The models know the principle.
-In its first section, a plan by Qwen3-4B typically explains that compulsions bring short relief and keep the fear going.
+Current models leave much to change.
+For obsessive-compulsive disorder (OCD), the first-line psychotherapy is exposure and response prevention (ERP), in which patients face what they fear and hold back the compulsion \citep{foa2012exposure,hezel2019exposure}.
+Qwen3-4B knows this principle and typically explains in the first section of a plan that compulsions bring short relief and keep the fear going.
 Two sections later, the same plan tells the patient to breathe deeply when an urge comes up, to call the relative only when necessary, or to use the oven less often (Figure~\ref{fig:teaser}).
-Such advice sounds caring and would suit a person under stress, but for Alex it is another way to obtain relief, and clinical guides list it among the common mistakes in ERP \citep{gillihan2012common}.
-\TODO{Test set, both judges: share of plans by untrained Qwen3-4B and Qwen3-8B that explain the cycle correctly and still give advice of this kind (point \texttt{cycle} together with \texttt{w\_soothe} or \texttt{w\_substitute}).}
+Such advice sounds caring, but for Alex it is another way to obtain relief, and clinical guides list it among the common mistakes in ERP \citep{gillihan2012common}.
+When blind readers reviewed 672 plans that Qwen3-4B and Qwen3-8B had written for 84 simulated patients, they found no plan that could be used without a necessary change, and almost five such changes per plan.
 
-Reinforcement learning could correct this behavior if the reward recognized it.
-For open-ended tasks, a common recipe lets an LLM write a rubric for each prompt and rewards the share of criteria that a response meets \citep{gunjal2025rubrics,wang2025orbit}, and related rewards have been used for clinical reasoning \citep{nagar2026clrvoyance,geng2026promedical} and for therapy dialogues \citep{huang2026therapygym,tang2026trace}.
-A rubric of this kind describes how a good answer looks.
-It asks whether the plan has graded exposures, a rule for each compulsion and instructions for the family, and a plan that feeds the cycle can have all of these.
-The rubric may even repeat the mistake.
-For Alex, the rubric requires that one check of the stove remains allowed, and it treats a plan without this check as deficient.
-Among 300 training patients drawn at random, at least 31\% have a rubric with such a criterion (Section~\ref{sec:prefer}).
-What decides between good and bad advice here is its function, that is, what it does to the cycle of this patient when it is followed.
-This leads to our research question: \textit{can a reward that asks what each piece of advice does to the cycle of the patient teach a small model to write plans that break it?}
+This leads to our research question: \textit{how can a language model be trained to write treatment plans that a specialist has to change less?}
+Reinforcement learning is a natural candidate, because it improves a model from comparisons between its own plans and needs no expert to write a perfect plan for every patient.
+Everything then depends on the reward.
+For open-ended tasks, a common recipe lets an LLM write a rubric for each prompt and rewards the share of criteria that a response meets \citep{gunjal2025rubrics,wang2025orbit}, and similar rewards have been used for clinical reasoning \citep{nagar2026clrvoyance,geng2026promedical} and for therapy dialogues \citep{huang2026therapygym,tang2026trace}.
+A higher reward, however, does not have to mean that a specialist has less to change.
 
-We propose \BoF{}, a reward that is built from the cycle and not from the appearance of the answer (Section~\ref{sec:method}).
-From the file of each patient, fixed rules take the nine to eleven links that keep the disorder going, namely the feared outcome, each visible compulsion, the compulsion carried out in the head, each avoided situation, the request for certainty, the relative who helps, and the moment of rising distress.
-A judge model then decides for every link whether the plan breaks it, leaves it, or feeds it, and the reward is the mean of $+1$, $0$ and $-1$ over the links.
-Naming the right technique earns nothing, a template that fits everyone breaks few links of the patient at hand, and kind advice that restores the relief is counted against the plan.
+We test this first.
+For each patient, a policy writes eight plans, a blind reader puts them in order by how much has to be changed, and we ask whether a reward orders them in a similar way.
+The rubric reward does not.
+The plan that it scores highest needs less change than the plan that it scores lowest for only 48\% of the patients, and its mean score is no higher for the best plans of the readers than for the worst.
+A rubric describes how a good answer looks.
+It asks whether the plan has graded exposures, a rule for each compulsion and instructions for the family, and a plan can have all of these and still tell the patient to do the wrong thing.
+The rubric may even repeat the mistake, as for Alex, where it requires that one check of the stove remains allowed.
 
-We train Qwen3-4B and Qwen3-8B with this reward on 2,000 simulated patients and test them on 240 others, half of whom have a type of OCD that never occurs in training.
-The evaluation does not rely on the reward.
-It counts 20 points of professional practice, four kinds of advice that work against ERP, and separately the nine points that our reward says nothing about, such as suicide risk and medication, since a narrow reward could push them out of the plan.
-Two judges score every plan, and one of them takes no part in training.
-\TODO{Main results: wrong advice and checklist against Rubric reward and the manual at both sizes and with both judges; unrewarded points; known and new types of OCD; ablation of the negative score.}
+We propose \BoF{}, a reward that asks what the advice does (Section~\ref{sec:method}).
+From the file of each patient, fixed rules take the nine to eleven links of the cycle that keeps the disorder going, namely the feared outcome, each visible compulsion, the compulsion carried out in the head, each avoided situation, the request for certainty, the relative who helps, and the moment of rising distress.
+A judge model decides for every link whether the plan breaks it, leaves it, or feeds it, and the reward is the mean of $+1$, $0$ and $-1$ over the links.
+This reward finds the plan that needs less change for 78\% of the patients, and more than half of this advantage over chance disappears when the links of the patient are replaced by the same general links for everyone.
 
-In summary, we show that LLMs which can explain the cycle of OCD still write plans that feed it and that rubrics written by an LLM tend to overlook this, we propose a reward that scores what a plan does to each link of the cycle of the patient, and we test under equal training budgets whether this reward improves plans beyond what it measures.
+We then train Qwen3-4B and Qwen3-8B with this reward on 2,000 simulated patients and test them on 240 others, half of whom have a type of OCD that never occurs in training.
+\TODO{Main results: order of the blind readers and necessary changes against the manual, SFT and Rubric reward at both sizes; plans with a real danger; known and new types of OCD.}
+In summary, we define the quality of a treatment plan by the changes it needs, show that a reward can be tested against this definition before any training and that a common reward fails the test, and propose a reward that passes it because it asks what each piece of advice does to the disorder of the patient.

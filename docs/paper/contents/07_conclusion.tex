@@ -1,6 +1,7 @@
 \section{Conclusion}
 \label{sec:conclusion}
-Whether advice for a patient with OCD is good depends on what it does to the cycle that keeps the disorder going, and a reward can ask exactly this.
-\BoF{} takes the links of the cycle from the file of the patient and scores whether a plan breaks or feeds each of them.
+A model can learn to write treatment plans that need fewer changes only from a reward that prefers such plans, and this can be tested before any training.
+A rubric that a language model writes for each patient fails the test, although it sees how complete a plan is.
+\BoF{} passes it because it asks for each link of the cycle of the patient what the advice does to it.
 \TODO{One or two sentences on what the test runs show.}
-The idea applies wherever a treatment follows from a known mechanism, since the mechanism then says which advice should count against a plan.
+The same test applies to other tasks in which experts revise what a model writes, and the same kind of reward applies wherever a treatment follows from a known mechanism.

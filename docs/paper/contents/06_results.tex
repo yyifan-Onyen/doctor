@@ -1,52 +1,78 @@
 \section{Results}
 \label{sec:results}
 
-\subsection{Do Trained Models Break the Cycle?}
-\label{sec:main}
-\TODO{Table~\ref{tab:main}. Order: untrained models feed the cycle; what the manual changes and what it pushes out; Rubric reward; Break-or-Feed; success criteria one by one, also those that fail.}
-\Room{10}
+\subsection{Which Reward Finds the Better Plan?}
+\label{sec:order}
 
-\subsection{What Does Each Reward Prefer?}
-\label{sec:prefer}
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/prefer}
-\caption{How often a reward gives the better of two plans the higher score, for plans that the same untrained model wrote for the same patient. Which plan is better is decided by Mistral-Small-3.2-24B. Bars are 95\% intervals over 40 development patients.}
-\label{fig:prefer}
+\includegraphics[width=\columnwidth]{figures/order}
+\caption{Mean reward of the plans at each place in the order of the blind readers, in standard deviations within a patient. A useful reward falls from left to right. Bars are 95\% intervals over 84 patients.}
+\label{fig:order}
 \end{figure}
 
-GRPO learns only from differences between plans for the same patient, so a reward can be examined before any training.
-For 40 development patients we sampled six plans per patient from each untrained model with and without the manual, and took all pairs of plans from the same source that clearly differ according to the judge that takes no part in the rewards.
-We then asked how often a reward gives the better plan the higher score.
-Appendix~\ref{app:prefer} gives all numbers and what we had expected before the readings.
+\begin{table*}[t]
+\centering\small
+\input{tables/order}
+\caption{Does a reward order eight plans for one patient as a blind reader does? Best before worst is the share of patients for whom the plan with the highest reward needs less change than the plan with the lowest. Changes saved is the difference in necessary changes between these two plans. The lower block varies one part of \BoF{}, and its first three rows were examined after the main result. Small numbers are 95\% intervals over 84 patients, or 82 for the judge Qwen3-4B, which failed to read some plans.}
+\label{tab:order}
+\end{table*}
 
-\RR{} does not recognize plans that feed the cycle.
-It prefers the plan with fewer fed links in 45\% of the pairs and the plan with less wrong advice also in 45\%, which is no better than chance (Figure~\ref{fig:prefer}).
-\BoF{} prefers these plans in 71\% and 58\%.
-The second number is the more telling one, since wrong advice is judged with questions that differ from those of our reward.
-The order is reversed for the checklist, where \RR{} finds the better plan in 65\% of the pairs and \BoF{} in 52\%.
-Our reward does not see how complete a plan is, and training has to show what this costs.
+Untrained models leave much to change.
+The readers counted 5.0 necessary changes in a plan by Qwen3-4B and 4.4 in a plan by Qwen3-8B, and none of the 672 plans was free of them.
+Within the eight plans for one patient, the count rises from 3.0 for the first plan to 6.5 for the last, so a policy already writes plans of quite different quality, and a reward that recognizes the better ones has something to reinforce.
+
+\RR{} does not recognize them.
+The plan with the highest reward comes before the plan with the lowest for 48\% of the patients, and it saves no changes (Table~\ref{tab:order}).
+The reason is not that all plans receive the same score, since the eight plans of a patient have about six different scores on average.
+These scores are unrelated to what the readers would change (Figure~\ref{fig:order}).
+A judge that rates the whole plan on five dimensions, among them clinical correctness and safety, does better and saves 0.58 changes.
+
+\BoF{} puts the better plan first for 78\% of the patients and saves 1.25 changes, 1.42 more than \RR{} with an interval from 0.97 to 1.86.
+Its score falls along the order of the readers, most clearly at the end, where the plans contain the most advice that feeds the cycle.
+It is weaker for plans by Qwen3-8B, where the rank correlation is .23 instead of .45, and it remains far from the agreement of .87 between two readings.
+
+What makes the difference is the patient.
+When the links of the patient are replaced by the names of the same seven kinds of links for everyone, the share falls from 78\% to 62\% and the rank correlation from .34 to .16.
+The judge matters as well, since Qwen3-4B as judge reaches a rank correlation of only .13, whereas Mistral-Small-3.2-24B, which takes no part in training, reaches .28 with the same questions.
+
+A second search through the whole plan for instructions that feed a link saves 0.47 more changes.
+We had decided in advance to adopt it only if it also raised the rank correlation, and this gain of .05 has an interval that just includes zero.
+Since the search takes more than twice as long to judge, we train with the simple reward and leave the longer one as a promising variation.
+Appendix~\ref{app:tried} describes the other rewards that we tried and did not keep.
+
+No reward reduces danger clearly.
+The readers marked a real danger in 78 of the 672 plans, most often because nobody attends to thoughts of suicide, and the plan with the highest \BoF{} score is as often dangerous as the plan with the lowest.
+We therefore report dangers separately after training.
+
+\subsection{Why Does the Rubric Fail?}
+\label{sec:prefer}
+A rubric rewards a plan for being complete.
+In a separate comparison of 945 plans for 40 development patients, \RR{} finds the plan that satisfies more of a professional checklist in 65\% of the pairs, but the plan with less wrong advice in only 45\% (Appendix~\ref{app:prefer}).
+For \BoF{}, the two shares are 52\% and 58\%.
+The two rewards see different sides of a plan, and what the readers want to change lies mostly on the side that the rubric does not see.
 
 The difference is not only a matter of knowledge.
-When the writer of the rubric also reads the treatment manual, the share for fewer fed links rises to 51\% and stays at chance.
+When the writer of the rubric also reads the treatment manual, the share for less wrong advice rises to 50\% and stays at chance.
 The manual forbids calming techniques during an exposure and when an urge comes up, but 40 of the 41 criteria that the writer derived from this rule mention only the exposure.
 Plans by the untrained Qwen3-4B often tell the patient to breathe deeply when an urge comes up, and this criterion detects calming advice in 26\% of them, whereas the same judge detects it in 86\% when it is asked about the link.
 
-The rubrics of the baseline can even ask for the wrong advice.
+The rubrics can even ask for the wrong advice.
 We searched the 3,449 criteria of 300 randomly drawn training patients for criteria that a plan can only meet by giving advice that feeds the cycle.
 Two judge models proposed candidates, and an AI annotator read each of them, because only about half of the proposals were correct.
 For at least 31\% of the patients, a criterion asks for such advice, most often for something that takes the place of a compulsion (21\%), for techniques that calm the patient (8\%), or for a compulsion that stays allowed (6\%).
 Replacing a compulsion is the least clear case, and without it the share is 15\%.
 Criteria that were not proposed were not read, so these shares are lower bounds.
 
-\subsection{Which Links Are Broken?}
-\TODO{Break and Feed for each kind of link, before and after training.}
-\Room{6}
+\subsection{Does Training Reduce the Changes?}
+\label{sec:main}
+\TODO{Table~\ref{tab:main} and the order of the blind readers. Order: untrained models; what the manual changes; SFT; Rubric reward; Break-or-Feed; lines for success one by one, also those that fail; real dangers; known and new types of OCD.}
+\Room{10}
 
-\subsection{Is the Plan About This Patient?}
-\TODO{Score each plan with the checklist of another patient of the same type; the distance to the own checklist.}
-\Room{5}
+\subsection{What Changes in the Plans?}
+\TODO{Break and Feed for each kind of link, before and after training; the checklist and its unrewarded points; whether a plan fits this patient better than another patient of the same type.}
+\Room{8}
 
 \subsection{Ablations}
-\TODO{Qwen3-4B: no negative score; links without the patient; frozen Qwen3-4B as training judge.}
-\Room{8}
+\TODO{Qwen3-4B: no negative score; the same links for all patients; frozen Qwen3-4B as training judge.}
+\Room{6}
