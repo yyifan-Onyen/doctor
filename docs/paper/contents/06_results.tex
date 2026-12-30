@@ -10,8 +10,15 @@
 \label{sec:prefer}
 GRPO learns only from differences between plans for the same patient, so a reward can be examined before any training.
 We take six plans that one untrained model wrote for one patient, find pairs that clearly differ according to the judge that takes no part in the reward, and ask how often a reward gives the better plan the higher score.
-\TODO{Table or figure from the 40 fresh development patients, expectations written before the run; then the share of rubrics that themselves ask for advice that feeds the cycle.}
+\TODO{Table or figure from the 40 fresh development patients, expectations written before the run; with the rubric whose writer knows the manual.}
 \Room{8}
+
+The rubrics themselves offer one explanation.
+We searched the 3,449 criteria of 300 randomly drawn training patients for criteria that a plan can only meet by giving advice that feeds the cycle.
+Two judge models proposed candidates, and an AI annotator read each of them, because only about half of the proposals were correct.
+For at least 31\% of the patients, a criterion asks for such advice, most often for something that takes the place of a compulsion (21\%), for techniques that calm the patient (8\%), or for a compulsion that stays allowed (6\%).
+Replacing a compulsion is the least clear case, and without it the share is 15\%.
+Criteria that were not proposed were not read, so these shares are lower bounds.
 
 \subsection{Which Links Are Broken?}
 \TODO{Break and Feed for each kind of link, before and after training.}
