@@ -53,7 +53,7 @@ def config(size: str, updates: int, file: str, checkpoints: Path):
     s = SETTINGS
     settings = dict(
         data=dict(train_files=file, train_batch_size=BATCH, micro_batch_size_per_gpu=MEMORY[size]["micro"], use_dynamic_bsz=False, max_length=PROMPT + s["length"], num_workers=0, custom_cls=dict(path="pkg://train.sft", name="Plans")),
-        model=dict(path=str(RAID / "models" / MODELS[size]), lora_rank=s["rank"], lora_alpha=s["alpha"], target_modules="all-linear", use_remove_padding=False),
+        model=dict(path=str(RAID / "models" / MODELS[size]), lora_rank=s["rank"], lora_alpha=s["alpha"], target_modules="all-linear", use_remove_padding=False, use_fused_kernels=True, fused_kernel_options=dict(impl_backend="torch")),  # as in GRPO; same loss, 80 instead of 139 seconds per update
         engine=dict(param_offload=False, optimizer_offload=False, seed=s["seed"]),
         optim=dict(lr=s["lr"], lr_scheduler_type="constant"),
         trainer=dict(total_epochs=1000, total_training_steps=updates, save_freq=10 * UPDATES, default_local_dir=str(checkpoints), logger=["console", "file"], resume_mode="disable", project_name="sft", experiment_name=checkpoints.name),
