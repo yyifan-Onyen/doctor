@@ -1,0 +1,26 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{fig_style.tex}
+% Section 6.2, single column. Data: prefer_data.tex, written by scripts/figure_prefer.py. The x axis runs from 36 to 100 percent.
+\definecolor{rubric}{HTML}{D9601A}\definecolor{informed}{HTML}{257DE0}\definecolor{ours}{HTML}{2F8A3A}
+\newcommand{\X}[1]{(80+(#1-36)*2)}
+\newcommand{\rowname}[2]{\node[anchor=east,small] at (76,{40+#1*30}) {#2};}
+% colour, row, offset within the row, share, interval
+\newcommand{\point}[6]{\draw[draw=#1,line width=1.6bp] ({\X{#5}},{40+(#2)*30+(#3)*8}) -- ({\X{#6}},{40+(#2)*30+(#3)*8}); \dotof{#1}{\X{#4}}{40+(#2)*30+(#3)*8}}
+\newcommand{\dotof}[3]{\csname dot#1\endcsname{#2}{#3}}
+\newcommand{\dotrubric}[2]{\path[fill=rubric,draw=white,line width=.8bp] ({#1-3},{#2-3}) rectangle ({#1+3},{#2+3});}
+\newcommand{\dotinformed}[2]{\path[fill=informed,draw=white,line width=.8bp] ({#1},{#2-4.2}) -- ({#1+4.2},{#2}) -- ({#1},{#2+4.2}) -- ({#1-4.2},{#2}) -- cycle;}
+\newcommand{\dotours}[2]{\path[fill=ours,draw=white,line width=.8bp] ({#1},{#2}) circle[radius=3.7bp];}
+\begin{document}
+\begin{tikzpicture}[fig]
+\path[use as bounding box] (0,0) rectangle (219,172);
+\dotrubric{6}{6} \node[small,anchor=west] at (13,6) {Rubric reward};
+\dotinformed{75}{6} \node[small,anchor=west] at (82,6) {Rubric + Manual};
+\dotours{152}{6} \node[small,anchor=west] at (159,6) {Break-or-Feed};
+\foreach \v in {40,60,70,80,90,100} { \draw[draw=greyD!35,line width=.5bp] ({\X{\v}},26) -- ({\X{\v}},147); }
+\draw[draw=greyD,line width=1bp,dash pattern=on 4bp off 3bp] ({\X{50}},26) -- ({\X{50}},147);
+\node[small,text=greyD!80!black] at ({\X{50}},21) {chance};
+\foreach \v in {40,50,60,70,80,90,100} { \node[small] at ({\X{\v}},154) {\v}; }
+\node[small] at ({\X{65}},166) {better plan gets the higher reward (\%)};
+\input{prefer_data}
+\end{tikzpicture}
+\end{document}

@@ -106,14 +106,21 @@ def right(groups: list[dict], f, name: str) -> tuple[int, int]:
     return won, n
 
 
-def interval(groups: list[dict], f, times: int = 2000) -> str:
+def interval(groups: list[dict], f, times: int = 2000) -> tuple[float, float]:
     """95% interval from drawing patients again."""
     per = defaultdict(list)
     for x in groups:
         per[x["who"]].append(x)
     rng, who = random.Random(0), sorted(per)
     drawn = sorted(f([x for w in rng.choices(who, k=len(who)) for x in per[w]]) for _ in range(times))
-    return f"[{drawn[int(0.025 * times)]:.2f}, {drawn[int(0.975 * times) - 1]:.2f}]"
+    return drawn[int(0.025 * times)], drawn[int(0.975 * times) - 1]
+
+
+def share(groups: list[dict], f, name: str) -> tuple[float, float, float, int]:
+    """How often the reward `f` gives the better plan the higher score, with its interval, and the number of pairs."""
+    won, n = right(groups, f, name)
+    part = lambda g: (lambda w, k: w / k if k else 0.5)(*right(g, f, name))
+    return won / n, *interval(groups, part), n
 
 
 def show(stems: list[str]):
@@ -125,9 +132,8 @@ def show(stems: list[str]):
         print(f"\n{name}: two readings of the same plans correlate {same:.2f}; with the number of words {corr(centred(groups, once, lambda p: p['found']['Words'])):+.2f}")
         for m in GAP:
             for how, f in (("one reading", once), ("three readings", three)):
-                won, n = right(groups, f, m)
-                share = lambda g, f=f, m=m: (lambda w, k: w / k if k else 0.5)(*right(g, f, m))
-                print(f"  {m:10} {how:15} prefers the better plan in {won / n:.0%} {interval(groups, share)} of {n} pairs; r {corr(centred(groups, f, lambda p, m=m: p['found'][m])):+.2f}")
+                got, low, high, n = share(groups, f, m)
+                print(f"  {m:10} {how:15} prefers the better plan in {got:.0%} [{low:.2f}, {high:.2f}] of {n} pairs; r {corr(centred(groups, f, lambda p, m=m: p['found'][m])):+.2f}")
 
 
 if __name__ == "__main__":
