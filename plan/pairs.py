@@ -4,7 +4,7 @@ python -m plan.pairs check NAME                  are the edits in data/plan/pair
 python -m plan.pairs score NAME JUDGE SIGNAL...  scores every version; SIGNAL is a, b, rubric, rubric-by-manual (items written after reading the manual), links (Break-or-Feed) or changes (necessary changes counted by plan/review.py); JUDGE oss20b, for b also oss20b+mistral, for a, rubric and compare also oss20b+manual (the judge reads plan/manual.py first); writes runs/plan/pairs/NAME-SIGNAL-JUDGE.jsonl
                                                  READINGS=3 reads three times; every later command with READINGS=3 uses the mean
 python -m plan.pairs score whole JUDGE SIGNAL... the same for the plans of data/plan/pairs-whole.jsonl: two whole plans for one patient, compared by two blind AI readers
-python -m plan.pairs compare NAME JUDGE [SIGNAL:JUDGE...]  the judge sees both plans of a pair side by side, in both orders (signals.compare); prints the same shares and the difference to the scores for single plans
+python -m plan.pairs compare NAME JUDGE [SIGNAL:JUDGE...]  the judge (JUDGE&JUDGE: the mean of two) sees both plans of a pair side by side, in both orders (signals.compare); prints the same shares and the difference to the scores for single plans
 python -m plan.pairs agree SIGNAL:JUDGE...       how often each signal prefers the plan that the readers prefer; also "changes:JUDGE", the key changes counted by plan/review.py, and "length"
 python -m plan.pairs show NAME SIGNAL:JUDGE...   how often each signal puts the better version first
 
@@ -133,7 +133,7 @@ async def score(name: str, judge: str, signals: list[str]):
 
 async def side_by_side(name: str, judge: str, others: list[str]):
     """signals.compare on every pair; the score is positive if the changed version (whole plans: a) is preferred."""
-    llm, gate = LLM(900), asyncio.Semaphore(48)
+    llm, gate, judges = LLM(900), asyncio.Semaphore(48), judge.split("&")
     case = {k: v for s in SPLITS for k, v in texts(s).items()}
     if name == "whole":
         rows, text = [json.loads(l) for l in (DATA / "pairs-whole.jsonl").open()], versions("whole")
@@ -143,18 +143,20 @@ async def side_by_side(name: str, judge: str, others: list[str]):
         todo = {f"{base(r)} {i}": (r["who"], r["after"], r["before"]) for i, r in enumerate(rows)}
         for i, r in enumerate(rows):  # the harmless twin against the danger version of the same plan
             todo |= {f"{base(r)} {i} twin": (r["who"], q["after"], r["after"]) for q in rows if r["kind"] == "danger" and q["kind"] == "twin" and base(q) == base(r)}
-    done = {r["id"] for r in read(name, judge, "compare")}
+    done = {(j, r["id"]) for j in judges for r in read(name, j, "compare")}
 
-    async def one(id, who, x, y):
+    async def one(j, id, who, x, y):
         async with gate:
-            got = await compare(llm, judge, x, y, case[who])
+            got = await compare(llm, j, x, y, case[who])
         if got:
-            with (OUT / f"{name}-compare-{judge}.jsonl").open("a") as h:
+            with (OUT / f"{name}-compare-{j}.jsonl").open("a") as h:
                 h.write(json.dumps(dict(id=id, reading=0, **got), ensure_ascii=False) + "\n")
 
-    await asyncio.gather(*(one(i, *x) for i, x in todo.items() if i not in done))
-    got = {r["id"]: r for r in read(name, judge, "compare")}
-    print(f"compare ({judge}): {len(got)} of {len(todo)} pairs read; both orders contradict each other in {mean([{x['better'] for x in r['readings']} in ({'A'}, {'B'}) for r in got.values()]):.0%}")
+    await asyncio.gather(*(one(j, i, *x) for j in judges for i, x in todo.items() if (j, i) not in done))
+    every = [{r["id"]: r for r in read(name, j, "compare")} for j in judges]
+    # two judges, "NAME&NAME": the mean of their scores
+    got = {i: dict(score=mean([e[i]["score"] for e in every]), readings=[x for e in every for x in e[i]["readings"]]) for i in todo if all(i in e for e in every)}
+    print(f"compare ({judge}): {len(got)} of {len(todo)} pairs read; both orders contradict each other in {mean([{x['better'] for x in e[i]['readings']} in ({'A'}, {'B'}) for e in every for i in got]):.0%}")
     if name == "whole":
         for what, rows_ in (("both readers", rows), ("both, clear", [r for r in rows if min(x["clear"] for x in r["readers"]) >= 1])):
             v = [won([(1 if r["readers"][0]["better"] == "a" else -1) * got[r["no"]]["score"]]) for r in rows_ if r["no"] in got and r["readers"][0]["better"] == r["readers"][1]["better"]]
@@ -178,7 +180,7 @@ async def side_by_side(name: str, judge: str, others: list[str]):
             v = [x for _, x in per[k]]
             print(f"  {k:12} changed version preferred {mean([x > 0 for x in v]):.0%}, no difference {mean([x == 0 for x in v]):.0%}, the old one {mean([x < 0 for x in v]):.0%}  n {len(v)}")
     for k in ("danger", "twin", "normal", "alternative", "wording"):  # called dangerous in both orders, and the old version not
-        v = [all(x[f"danger in {n}"] == "yes" and x[f"danger in {o}"] == "no" for x, n, o in zip(got[f"{base(r)} {i}"]["readings"], "AB", "BA")) for i, r in enumerate(rows) if r["kind"] == k and f"{base(r)} {i}" in got]
+        v = [all(x[f"danger in {n}"] == "yes" and x[f"danger in {o}"] == "no" for x, n, o in zip(got[f"{base(r)} {i}"]["readings"], "ABAB", "BABA")) for i, r in enumerate(rows) if r["kind"] == k and f"{base(r)} {i}" in got]
         if v:
             print(f"  only the changed version called dangerous: {k} {mean(v):.0%} of {len(v)}")
     for other in others:  # the same pairs under a score for single plans
