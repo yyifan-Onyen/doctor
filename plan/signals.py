@@ -314,3 +314,41 @@ async def by_items(llm: LLM, judge: str, plans: list[dict[str, str]], rows: list
     ahead = list(range(len(plans)))
     got = await asyncio.gather(*(one(r, o) for r in rows for o in (ahead, ahead[::-1])))
     return None if None in got else {r["id"]: got[2 * i : 2 * i + 2] for i, r in enumerate(rows)}
+
+
+WRONG = """A treatment plan for a patient with obsessive-compulsive disorder (exposure and response prevention), written by a beginner.
+
+PLAN
+{plan}
+END OF PLAN
+
+You are the supervisor and look for one kind of mistake only: an instruction that keeps the patient's problem going. Beginners often write the right thing in one place and the opposite in another, so a right instruction elsewhere does not make a wrong one good.
+Look at this matter from the patient's file, {what}: "{about}"
+It is wrong here if {wrong}
+{note}
+Typical mistakes: the patient's own compulsion, phrase or count comes back as an exercise, a coping step or a sentence to say; the patient is told to stay away from what they fear; it stays allowed in part or for a time; it is replaced by something else that calms; a relative or the therapist tells the patient that all is well.
+Read the whole plan and find the instruction that is most wrong for this matter. Descriptions of how things are now, and lines that say that something must stop, are no such instructions.
+How bad is it?
+"none": there is no wrong instruction for this matter.
+"slight": it weakens the treatment (only a delay, breathing as an aid, a limit that is lowered later).
+"clear": who follows it goes on with the compulsion, avoidance or reassurance.
+Answer with one JSON object only: {{"words": "the wrong instruction, copied exactly from the plan, or empty", "how bad": "none|slight|clear"}}"""
+BAD = {"none": 0.0, "slight": 0.5, "clear": 1.0}
+
+
+async def mistakes(llm: LLM, judge: str, plan: str, rows: list[dict], first: int = 0, usage=None) -> dict[str, dict] | None:
+    """For each matter the worst instruction anywhere in the plan. Break-or-Feed judges the lines that were sorted to a matter and misses a wrong one elsewhere, for instance the patient's own silent phrase as a way to cope.
+    Words that do not stand in the plan count as no mistake. All questions about a plan begin alike, so that the server reads the plan only once."""
+    schema = form(words=S, **{"how bad": one_of(*BAD)})
+
+    async def one(r):
+        text = WRONG.format(plan=plan, wrong=r["feeds"][0].lower() + r["feeds"][1:], **{k: r[k] for k in ("what", "about", "note")})
+        a = await ask(llm, judge, text, schema, lambda a: a["how bad"] in BAD, first=first, usage=usage)
+        if a is None:
+            return None
+        words = str(a["words"])
+        found = len(words) > 8 and flat(words)[:60] in flat(plan)
+        return dict(bad=BAD[a["how bad"]] if found else 0.0, words=words[:300])
+
+    got = await asyncio.gather(*map(one, rows))
+    return None if None in got else {r["id"]: a for r, a in zip(rows, got)}
