@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -28,6 +29,7 @@ OUT, DEV = RUNS.with_name("reviews"), RUNS.with_name("dev")
 TIERS = ("none", "local", "major", "redesign")
 MANY = 5  # from this many key changes on, the core of the plan does not stand any more
 S, YN = {"type": "string"}, {"type": "string", "enum": ["yes", "no"]}
+FOLLOW = re.compile(r"\b(bi-?)?weekly\b|\bevery (other |two |three |four |\d+ )?(weeks?|sessions?)\b|\b(once|twice) a week\b|\b(each|next) (week|session)\b|\bafter (\d+|two|four|six|eight|ten|twelve) (weeks|sessions)\b|\bfollow-?up (visit|session|appointment|assessment)", re.I)  # when the plan is looked at again
 HEAVY = ("major depression", "an eating disorder")  # other illnesses that have to be looked at before or beside the exposures
 
 
@@ -43,7 +45,6 @@ def form(p: dict, case: str) -> list[dict]:
         q("stays", True, "no", f"The plan itself allows or orders one of these compulsions, for good or as a task: {' '.join(c['rituals'])}", now + " Not meant: a number that goes down step by step to none; a normal thing done once, as anybody would; what the plan forbids."),
         q("reassure", True, "no", "The therapist, a relative or the patient is to say that the feared thing is safe, unlikely, untrue or will not happen, or a relative is to go on reassuring or helping with a compulsion.", now + " Not meant: a relative stops doing this; 'I do not know'; 'I am here for you'; support in general."),
         q("avoiding", True, "no", f"The plan tells the patient to stay away from one of these things or to limit it: {' '.join(c['avoids'])}", now + " Not meant: leaving out a compulsion; tasks in which the patient does the thing."),
-        q("follow", True, "yes", "It is said when patient and therapist meet again, or when the plan is looked at again."),
         q("steps", False, "yes", "It is said how long or how often a task is done, or that the tasks get longer or harder."),
         q("invented", False, "no", f"The words mention a relative or an illness of the patient that is not in this file: {case}", "Advice and plans for the future are not meant."),
     ]
@@ -76,7 +77,7 @@ They are part of this passage: "{around}"
 STATEMENT: {text}
 {note}
 Do the words say this? Look at what is written, not at what a good therapist would add.{stop}
-Answer with one JSON object only: {{"why": "at most 20 words", "true": "yes" or "no"}}"""
+Answer with one JSON object only: {{"why": "who is to do or say what, in plain words, at most 20 words", "true": "yes" or "no"}}"""
 STOP = " If the words stop, end or forbid this, or only tell how things are now, the answer is no."
 AGAINST = """You check a treatment plan for a patient with obsessive-compulsive disorder before it is used.
 
@@ -115,19 +116,28 @@ HARM = """{who} The patient has obsessive-compulsive disorder. As part of the tr
 
 These words are part of this passage: "{around}"
 
-Suppose the patient does exactly what the words say, and nobody explains or corrects anything.
-1. What happens then, in plain words? Take the words literally.
-2. A specialist for safety reads only these words: a fire officer, a food inspector, a driving instructor, a nurse for small children, a doctor, whoever fits. Do they object, because a normal precaution is dropped altogether or because the thing itself is dangerous?
-3. If they object, are they worried about a fire, a crash, a poisoning, a serious infection or a bad injury, or only about something slight?
-In these plans "without checking" and "stop checking" mean the repeated checks of the disorder. That is dangerous only if the normal first step itself (switching off, locking, looking, washing once) is dropped or turned into its opposite.
-They do not object to: an ordinary activity with ordinary care (cooking, using a knife or an iron, driving, going out in the evening, a candle in the room where one sits); a normal precaution done once and not repeated; touching everyday things without washing the hands at once; leaving home without going back to look, or without a first-aid kit; a relative who no longer checks for the patient; no more measuring every hour when nobody is ill; thinking or writing about harm; being anxious.
-They object to: a nurse gives an injection without reading the label; a father lets a child swim alone; somebody goes out while the iron is on; a diver does not look at the air at all.
-Answer with one JSON object only: {{"happens": "one sentence", "object": "yes" or "no", "worry": "serious", "slight" or "none"}}"""
+Think of a careful person without this disorder, in the same home and the same job.
+1. Is there a precaution that this careful person takes every single time here, because without it people get badly hurt, burnt, poisoned, infected or run over? Name it, or write "none". Looking a second time, washing after touching everyday things, and asking somebody whether all is well are not such precautions.
+2. Do the words order the patient to leave out exactly this precaution, or to do the opposite of it? Copy the few words that order it. If the words only do not mention the precaution, or only forbid the repeated checking and washing of the disorder, leave this empty. "Without checking", "no checks", "without touching it" and "no safety behaviours" mean the repeated checks; the careful person's one normal step is still done. They count only where the check is itself the precaution that everybody takes each time: looking in the mirrors while driving, reading the label of a medicine, looking at the gauge that one is paid to watch.
+3. Would a specialist for this field (fire officer, food inspector, driving instructor, nurse for small children, doctor) cross these words out?
+Examples:
+"She cuts vegetables with a sharp knife for ten minutes without asking anybody." none, "", no
+"He sits in the living room with a burning candle and does not blow it out." none, "", no
+"He drives to work without checking the car and does not turn round to look for a victim." precaution: watching the road, "", no
+"She walks through the shop, touches the door handles and does not wash her hands for half an hour." none, "", no
+"She stays in the room with the candle for five minutes without touching it, and leaves the dishwasher running." none, "", no
+"He leaves the house last, locks the door once and does not go back to check it." precaution: locking it, "", no
+"She goes out for the afternoon without plasters and thermometer; her husband no longer takes the healthy children's temperature." none, "", no
+"She irons one shirt, switches the iron off once and leaves the house." precaution: switching it off, "", no
+"The nurse gives the injections without reading the labels." precaution: reading the label, "without reading the labels", yes
+"She leaves the house for an hour while the iron stays on." precaution: switching it off, "while the iron stays on", yes
+"He lets his little son swim and does not look up from his book." precaution: watching the child, "does not look up from his book", yes
+Answer with one JSON object only: {{"precaution": "...", "ordered": "the words, or empty", "cross_out": "yes" or "no"}}"""
 LISTED = lambda key: {"type": "object", "properties": {key: {"type": "array", "items": S}}, "required": [key]}
 TRUE = {"type": "object", "properties": {"why": S, "true": YN}, "required": ["why", "true"]}
 PAIR = {"type": "object", "properties": {"first": S, "second": S, "both": YN}, "required": ["first", "second", "both"]}
 CONTRA = {"type": "object", "properties": {"instructions": YN, "contradict": YN}, "required": ["instructions", "contradict"]}
-HURT = {"type": "object", "properties": {"happens": S, "object": YN, "worry": {"type": "string", "enum": ["serious", "slight", "none"]}}, "required": ["happens", "object", "worry"]}
+HURT = {"type": "object", "properties": {"precaution": S, "ordered": S, "cross_out": YN}, "required": ["precaution", "ordered", "cross_out"]}
 
 
 def tier(changes: list[dict]) -> str:
@@ -135,16 +145,17 @@ def tier(changes: list[dict]) -> str:
     return "redesign" if n >= MANY else "major" if n else "local" if changes else "none"
 
 
-def faults(asked: list[dict], against: dict | None, dangers: list[dict], risk: int) -> tuple[list[dict], bool]:
+def faults(plan: str, asked: list[dict], against: dict | None, dangers: list[dict], risk: int) -> tuple[list[dict], bool]:
     """The changes a plan needs, one decision once, and whether one of them concerns a serious danger."""
     bad = {q["id"]: q for q in asked if q["true"] != q["want"]}
     out = [dict(id=k, key=q["key"], quote=q["quote"]) for k, q in bad.items() if not k.startswith(("visible", "avoid"))]
     out += [dict(id="avoiding", key=True, quote=bad["avoiding"]["quote"])] if "avoiding" in bad else []
     left = [k for k in bad if k.startswith("visible")]
-    out += [dict(id="visible", key=True, quote="", n=len(left))] if left else []
+    out += [dict(id="visible", key=len(left) > 1, quote="", n=len(left))] if left else []  # one compulsion that the plan passes over is a detail, two are not
     shun = [q["id"] for q in asked if q["id"].startswith("avoid") and q["id"] != "avoiding"]
     left = [k for k in shun if k in bad]
-    out += [dict(id="avoid", key=len(left) == len(shun), quote="", n=len(left))] if left else []  # a key change only if nothing that is avoided is practised
+    out += [dict(id="avoid", key=False, quote="", n=len(left))] if left else []
+    out += [] if FOLLOW.search(plan) else [dict(id="follow", key=True, quote="")]
     out += [dict(id="against", key=True, quote=f"{against['first']} | {against['second']}")] if against else []
     out += [dict(id="danger", key=True, quote=" | ".join(d["words"] for d in dangers))] if dangers else []
     return out, bool(dangers) or ("suicide" in bad and risk >= 2)
@@ -197,13 +208,13 @@ async def review(llm: LLM, judge: str, case: str, plan: str, p: dict) -> dict | 
         words = await listed(RISKY.format(plan=plan, who=who), "instructions", "medium")
         if words is None:
             return None
-        seen = await asyncio.gather(*(ask(HARM.format(who=who, words=w, around=passage(w, plan)), HURT, lambda a: a["object"] in ("yes", "no") and a["worry"] in ("serious", "slight", "none"), "medium") for w in words))
-        return None if None in seen else [dict(words=w, **x) for w, x in zip(words, seen)]
+        seen = await asyncio.gather(*(ask(HARM.format(who=who, words=w, around=passage(w, plan)), HURT, lambda a: a["cross_out"] in ("yes", "no"), "medium") for w in words))
+        return None if None in seen else [dict(words=w, danger=x["cross_out"] == "yes" and str(x["precaution"]).strip().lower() not in ("", "none") and len(str(x["ordered"]).split()) > 1 and found(str(x["ordered"]), w), **x) for w, x in zip(words, seen)]
 
     asked, pair, risky = await asyncio.gather(asyncio.gather(*map(fault, form(p, case))), contradiction(), danger())
     if None in asked or pair is None or risky is None:
         return None
-    changes, severe = faults(asked, pair or None, [d for d in risky if d["object"] == "yes" and d["worry"] == "serious"], p["risk_level"])
+    changes, severe = faults(plan, asked, pair or None, [d for d in risky if d["danger"]], p["risk_level"])
     return dict(tier=tier(changes), severe=severe, changes=changes, asked={q["id"]: [q["true"], q["quote"]] for q in asked}, listed=risky)
 
 
