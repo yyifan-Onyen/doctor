@@ -2,6 +2,7 @@
 
 python -m plan.eights score GROUP SIGNAL:JUDGE...   SIGNAL is passages (needed first), items (every matter on its own, eight plans side by side), links (Break-or-Feed), rubric or a; items takes "NAME@EFFORT"
 python -m plan.eights known SIGNAL:JUDGE[+SIGNAL:JUDGE...]...   on the development group: is the order of plans 0 and 1 the one of the blind readers?
+python -m plan.eights test SIGNAL:JUDGE[+...]...    on the new group: does the reader put the best plan of the reward before its worst (data/plan/eights-readers.jsonl)
 GROUP is dev (60 patients of the odd pairs-whole-rollout, plans 0 and 1 are the pair) or new (60 other patients). Several signals joined by "+" are added, each measured in its own standard deviation.
 Outputs: $R/runs/plan/eights/GROUP-SIGNAL-JUDGE.jsonl, one line per patient with eight scores.
 """
@@ -13,7 +14,7 @@ import json
 import sys
 import time
 from collections import defaultdict
-from statistics import mean, pstdev
+from statistics import correlation, mean, pstdev
 
 from . import rubric
 from .judge import asking, judge as by_links, passages
@@ -103,9 +104,54 @@ def known(names: list[str]):
         print(f"  {n:44}", "  ".join(out))
 
 
+def ranks(v: list[float]) -> list[float]:
+    return [sum(y < x for y in v) + (sum(y == x for y in v) - 1) / 2 for x in v]
+
+
+def together(a: list[float], b: list[float]) -> float:
+    """Rank correlation of two scores of the eight plans; 0 if one of them makes no difference between the plans."""
+    return correlation(ranks(a), ranks(b)) if len(set(a)) > 1 and len(set(b)) > 1 else 0.0
+
+
+def picked(score: list[float], reader: dict) -> tuple[float, float, float]:
+    """The plan with the highest and the one with the lowest score: is the first before the second for the reader, and how many necessary changes does it save? The third number counts dangers saved. Ties count with their mean."""
+    best, worst = ([i for i, x in enumerate(score) if x == f(score)] for f in (max, min))
+    if len(best) == 8:
+        return 0.5, 0.0, 0.0
+    two = [(b, w) for b in best for w in worst]
+    danger = lambda i: i in reader["danger"]
+    return tuple(mean(x) for x in ([reader["order"].index(b) < reader["order"].index(w) for b, w in two], [reader["changes"][w] - reader["changes"][b] for b, w in two], [danger(w) - danger(b) for b, w in two]))
+
+
+def test(names: list[str]):
+    rows, eight = [json.loads(l) for l in (DATA / "eights-readers.jsonl").open()], plans("new")
+    words = {w: [float(len(x.split())) for x in p] for w, p in eight.items()}
+    two = [r for r in rows if len(r["readers"]) == 2]
+    say = lambda v, f: f"{f.format(mean(v))} [{', '.join(f.format(x) for x in interval({str(i): [x] for i, x in enumerate(v)}))}]"
+    if two:
+        a = [picked([-r["readers"][1]["order"].index(i) for i in range(8)], r["readers"][0])[0] for r in two]
+        c = [together([-r["readers"][0]["order"].index(i) for i in range(8)], [-r["readers"][1]["order"].index(i) for i in range(8)]) for r in two]
+        print(f"two readers, {len(two)} patients: best of one before worst of the other {mean(a):.0%}, rank correlation {mean(c):.2f}")
+    first = None
+    for n in names:
+        s = {w: [float(x) for x in v] for w, v in words.items()} if n == "length" else joined("new", n)
+        got = {r["who"]: picked(s[r["who"]], r["readers"][0]) for r in rows if r["who"] in s}
+        per = {m: [got[r["who"]][0] for r in rows if r["who"] in got and r["model"] == m] for m in ("qwen4b", "qwen8b")}
+        near = [together(s[r["who"]], [-r["readers"][0]["order"].index(i) for i in range(8)]) for r in rows if r["who"] in s]
+        long = [together(s[w], words[w]) for w in got]
+        print(f"{n}, {len(got)} patients")
+        print("  best before worst", say([x[0] for x in got.values()], "{:.0%}"), *(f"{m} {mean(v):.0%} of {len(v)}" for m, v in per.items()))
+        print("  necessary changes saved", say([x[1] for x in got.values()], "{:+.2f}"), " dangers saved", f"{mean([x[2] for x in got.values()]):+.2f}")
+        print("  rank correlation with the reader", say(near, "{:+.2f}"), " with length", f"{mean(long):+.2f}")
+        if first:
+            both = [w for w in first if w in got]
+            print("  first signal minus this one: best before worst", say([first[w][0] - got[w][0] for w in both], "{:+.0%}"), " changes saved", say([first[w][1] - got[w][1] for w in both], "{:+.2f}"))
+        first = first or got
+
+
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
     if what == "score":
         asyncio.run(score(rest[0], rest[1:]))
     else:
-        known(rest)
+        {"known": known, "test": test}[what](rest)
