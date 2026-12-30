@@ -6,10 +6,11 @@ from collections import Counter
 
 from plan.cases import OUT, patients
 from plan.check_judge import fragments, plan
-from plan.checklist import SECTIONS, checklist
+from plan.checklist import SECTIONS, UNREWARDED, WRONG, checklist
 from plan.judge import SAID, advice, effect, judge, judging, majority, numbered
 from plan.links import links, reward
-from plan.score import found, jobs
+from plan.report import measures, paired
+from plan.score import found, points
 
 PS = {p["id"]: p for p in patients()}
 ALL = {**PS, **{p["id"]: p for p in patients("dev")}}
@@ -50,10 +51,19 @@ def test_a_quote_must_be_in_the_plan():
 
 def test_swap_uses_another_patient_with_the_same_type():
     i = next(iter(PS))
-    rows = [j for j in jobs([dict(kind="case", who=i, seed=0, plan="")]) if j["test"] == "swap"]
-    assert len(rows) == 14 and all(r["own"] for r in rows)
-    j = rows[0]["against"]
-    assert j != i and PS[j]["subtype"] == PS[i]["subtype"]
+    own, other = points(PS[i], PS), points(PS[i], PS, swap=True)
+    assert len(own) == 24 and len(other) == 14 and all(c["own"] for c in other)
+    kin = [p for p in PS.values() if p["id"] != i and p["subtype"] == PS[i]["subtype"]]
+    assert any([c["point"] for c in checklist(p) if c["own"]] == [c["point"] for c in other] for p in kin)
+
+
+def test_nine_points_are_not_rewarded_and_the_tables_add_up():
+    ids = [c["id"] for c in checklist(next(iter(PS.values())))]
+    assert len(UNREWARDED) == 9 and set(UNREWARDED) <= set(ids)
+    row = {"who": "a", "words": 10, "points": {i: {"yes": True} for i in [*ids, *(w["id"] for w in WRONG)]}}
+    assert measures(row) == {"Checklist": 20, "Wrong": 4, "Unrewarded": 9, "Words": 10}
+    a, b = {str(i): {"x": i + 1.0} for i in range(9)}, {str(i): {"x": float(i)} for i in range(9)}
+    assert paired(a, b, "x", times=100) == (1, 1, 1)
 
 
 def test_nine_to_eleven_links_and_the_reward_is_their_mean():

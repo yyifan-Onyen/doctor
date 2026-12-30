@@ -36,7 +36,7 @@ def usable(plan: str) -> str | None:
 
 def references(split: str) -> list[dict]:
     f = OUT / f"{split}.jsonl"
-    return [json.loads(l) for l in f.read_text().splitlines()] if f.exists() else []
+    return [json.loads(l) for l in f.open()] if f.exists() else []
 
 
 async def main(split: str, copies: int):

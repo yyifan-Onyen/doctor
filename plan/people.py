@@ -189,7 +189,7 @@ def file(split: str) -> Path:
 
 def people(split: str) -> list[dict]:
     f = file(split)
-    return [json.loads(l) for l in f.read_text().splitlines()] if f.exists() else []
+    return [json.loads(l) for l in f.open()] if f.exists() else []
 
 
 def cards(split: str) -> dict[str, dict]:

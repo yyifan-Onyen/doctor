@@ -48,3 +48,14 @@ def test_the_rubric_reward_is_the_weighted_share():
     items = [{"category": "Essential"}, {"category": "Optional"}, {"category": "Pitfall"}]
     assert value(items, [True, True, False]) == 1 and value(items, [False, False, True]) == 0
     assert abs(value(items, [True, False, True]) - 1.0 / 2.2) < 1e-9
+
+
+def test_every_patient_has_a_checklist_and_links():
+    from course.personas import OTHER as CONDITIONS
+    from plan.checklist import OTHER, checklist
+    from plan.people import cards
+
+    assert set(CONDITIONS) <= OTHER.keys()
+    for split in ("tune", "dev", "dev2", "train", "new"):
+        for p in cards(split).values():
+            assert len(checklist(p)) == 20 and len(links(p)) >= 7, split

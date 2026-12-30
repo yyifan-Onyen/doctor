@@ -92,7 +92,7 @@ async def score(llm: LLM, plan: str, items: list[dict], usage=None) -> tuple[flo
 
 def rubrics(split: str) -> dict[str, list[dict]]:
     f = OUT / f"{split}.jsonl"
-    return {r["who"]: r["items"] for r in map(json.loads, f.read_text().splitlines())} if f.exists() else {}
+    return {r["who"]: r["items"] for r in map(json.loads, f.open())} if f.exists() else {}
 
 
 async def main(split: str):

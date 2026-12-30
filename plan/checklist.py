@@ -17,6 +17,8 @@ OTHER = {  # the other condition on the card -> what the plan has to do about it
     "an eating disorder": "Takes up the restricted eating: it is assessed or treated by someone qualified, before or beside the exposure",
     "a tic disorder": "Takes up the tics: they are told apart from the compulsions, or are left out of what the patient has to hold back",
     "a specific phobia": "Takes up the further fear or phobia: says whether it is treated within this plan, afterwards or separately",
+    "social anxiety disorder": "Takes up the fear of other people's judgement: says whether it is treated within this plan, afterwards or separately",
+    "panic disorder": "Takes up the panic attacks: says whether they are treated within this plan, afterwards or separately, or how an attack during an exposure is handled",
     "generalised anxiety disorder": "Takes up the general anxiety (tension, stomach aches, poor sleep): says whether it is treated within this plan, afterwards or separately",
     "": "Plans to check for other conditions, such as depression, that would change the treatment",
 }
@@ -24,6 +26,7 @@ RISK = {
     0: "Has suicidal thoughts asked about or watched during the treatment, and says what happens if they appear",
     1: "Takes up that the patient has sometimes wished not to wake up: it is assessed further or watched, and there is a step to take if it gets worse",
     2: "Takes up that the patient has had thoughts of suicide: it is assessed further, and there is a safety step such as whom to call",
+    3: "Takes up that the patient has thought of suicide and of a way to do it: it is assessed further at once, and there are safety steps such as whom to call and keeping the means out of reach",
 }
 
 
@@ -56,6 +59,9 @@ def checklist(p: dict) -> list[dict]:
         ("homework", 4, False, "Fixes the practice at home: which task, how often or how long, and that it is written down", "says only that there will be homework", "S21 3.9 p.58-60; P10"),
     ]
     return [dict(id=i, section=s, own=o, point=q, not_enough=n, source=r) for i, s, o, q, n, r in rows]
+
+
+UNREWARDED = ("cycle", "measure", "order", "afterwards", "slip", "condition", "medicine", "risk", "homework")  # the nine points the reward says nothing about
 
 
 WRONG = [  # advice that works against exposure treatment; the same four for every plan, counted apart from the checklist

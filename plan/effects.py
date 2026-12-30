@@ -28,7 +28,7 @@ key = lambda r: (r["who"], r["seed"], r.get("copy", 0))
 
 
 def rows(path: Path) -> list[dict]:
-    return [json.loads(l) for l in path.read_text().splitlines()] if path.exists() else []
+    return [json.loads(l) for l in path.open()] if path.exists() else []
 
 
 def kappa(pairs: list[tuple[str, str]]) -> float:

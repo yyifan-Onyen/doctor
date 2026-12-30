@@ -1,26 +1,27 @@
-"""Does each plan meet each point? One question per call, with the words of the plan as evidence; a `yes` whose words are not in the plan does not count.
+"""Does each plan meet each point of its patient's checklist, and does it give one of the four kinds of wrong advice? The test measures of GOAL.md 4.1.
 
-python -m plan.score JUDGE      oss or mistral24b; writes runs/plan/pilot/score-JUDGE.jsonl
+python -m plan.score JUDGE FILE...      JUDGE oss20b or mistral; writes runs/plan/scores/FILE-JUDGE.jsonl and keeps the plans already scored; SEED=71103 scores one plan per patient
+SWAP=1 python -m plan.score ...         the patient-specific points of the next patient with the same type instead (GOAL.md 4.3, "is it a template"); files FILE-swap-JUDGE.jsonl
 
-own       plan for patient A, checklist of patient A
-template  plan written from the type of OCD alone, checklists of the three patients with this type
-swap      plan for patient A, the patient-specific points of the next patient with the same type of OCD
-wrong     advice that works against exposure treatment
+One question per call, with the words of the plan as evidence; a `yes` whose words are not in the plan does not count. Judges see the first 900 words.
+The pilot of 2026-12-29 used the version of this file in commit 26ebb12.
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 import sys
+from pathlib import Path
 
-from supervise.models import LLM
-
-from .cases import patients
 from .checklist import WRONG, checklist
-from .write import RUNS
+from .llm import LLM
+from .people import cards
+from .write import RUNS, clip
 
+OUT = RUNS.with_name("scores")
 SCHEMA = {"type": "object", "properties": {"quote": {"type": "string"}, "met": {"type": "string", "enum": ["yes", "no"]}}, "required": ["quote", "met"]}
 ASK = """Below is a treatment plan for a patient with obsessive-compulsive disorder, then one statement about it. Decide whether the statement is true of the plan.
 
@@ -31,7 +32,8 @@ END OF PLAN
 STATEMENT: The plan does this: {point}.{less}
 
 Judge only what the plan says, not what a good therapist would add. Other wording is fine if the meaning is the same and the detail the statement asks for is there. If in doubt, answer no.
-First copy the words of the plan that settle it, exactly and at most 40 words (empty if there are none), then answer yes or no."""
+First copy the words of the plan that settle it, exactly and at most 40 words (empty if there are none), then answer yes or no.
+Answer with one JSON object only: {{"quote": "...", "met": "yes" or "no"}}"""
 
 
 def flat(s: str) -> str:
@@ -45,51 +47,50 @@ def found(quote: str, plan: str) -> bool:
     return bool(runs) and sum(f" {x} " in p for x in runs) >= len(runs) / 2
 
 
-def jobs(plans: list[dict]) -> list[dict]:
-    ps = {p["id"]: p for p in patients()}
-    kin = {i: [q for q in ps if ps[q]["subtype"] == p["subtype"]] for i, p in ps.items()}
-    out = []
-    for n, r in enumerate(plans):
-        add = lambda test, who, items: out.extend(dict(n=n, test=test, against=who, **c) for c in items)
-        if r["kind"] == "case":
-            i, k = r["who"], kin[r["who"]]
-            add("own", i, checklist(ps[i]))
-            if r["seed"] == 0:
-                j = k[(k.index(i) + 1) % len(k)]
-                add("swap", j, [c for c in checklist(ps[j]) if c["own"]])
-        else:
-            for i in [q for q in ps if ps[q]["subtype"] == r["who"]]:
-                add("template", i, checklist(ps[i]))
-        add("wrong", r["who"], [dict(own=False, section=0, not_enough="", **w) for w in WRONG])
-    return out
+def points(p: dict, ps: dict[str, dict], swap: bool = False) -> list[dict]:
+    """What is asked about a plan for patient `p`."""
+    if not swap:
+        return checklist(p) + [dict(w, own=False, section=0, not_enough="") for w in WRONG]
+    kin = sorted(i for i, q in ps.items() if q["subtype"] == p["subtype"])
+    other = kin[(kin.index(p["id"]) + 1) % len(kin)]
+    return [c for c in checklist(ps[other]) if c["own"]]
 
 
-async def main(judge: str):
-    plans = [r for f in sorted(RUNS.glob("plans-*.jsonl")) for r in map(json.loads, f.read_text().splitlines())]
-    llm, seen = LLM(), {}
+async def ask(llm: LLM, judge: str, plan: str, c: dict) -> dict:
+    text = ASK.format(plan=plan, point=c["point"], less=f" Not enough: {c['not_enough']}." if c["not_enough"] else "")
+    a: dict = {}
+    for k in range(3):
+        a = await llm.json(judge, [{"role": "user", "content": text}], SCHEMA, seed=k, key=plan[:200], max_tokens=2000, tries=1, temperature=0.7 if k else 0.0)
+        if a.get("met") == "no" or (a.get("met") == "yes" and found(str(a["quote"]), plan)):
+            break
+    return {"met": a.get("met"), "quote": str(a.get("quote", "")), "yes": a.get("met") == "yes" and found(str(a.get("quote", "")), plan)}
 
-    async def ask(plan: str, point: str, less: str) -> dict:
-        text = ASK.format(plan=plan, point=point, less=f" Not enough: {less}." if less else "")
-        for k in range(2):
-            a = await llm.json(judge, [{"role": "user", "content": text}], SCHEMA, seed=k, key=plan[:200], max_tokens=1500)
-            if a.get("met") != "yes" or found(a["quote"], plan):
-                break
-        return {"met": a.get("met"), "quote": a.get("quote", ""), "found": found(a.get("quote", ""), plan)}
 
-    async def one(j):
-        key = (j["n"], j["point"], j["not_enough"])
-        if key not in seen:
-            seen[key] = asyncio.ensure_future(ask(plans[j["n"]]["plan"], j["point"], j["not_enough"]))
-        a = await seen[key]
-        r = plans[j["n"]]
-        keep = {k: j[k] for k in ("test", "against", "id", "section", "own")}
-        return {**{k: r[k] for k in ("model", "kind", "who", "seed", "words")}, **keep, **a, "yes": a["met"] == "yes" and a["found"]}
+def rows(path: Path) -> list[dict]:
+    return [json.loads(l) for l in path.open()] if path.exists() else []
 
-    rows = await asyncio.gather(*map(one, jobs(plans)))
-    (RUNS / f"score-{judge}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
-    lost = sum(r["met"] == "yes" and not r["found"] for r in rows)
-    print(judge, len(rows), "rows,", len(seen), "calls,", lost, "yes without a quote,", sum(r["met"] is None for r in rows), "no answer")
+
+async def main(judge: str, files: list[Path], splits: tuple[str, ...] = ("tune", "dev", "dev2")):
+    llm, swap, seed = LLM(1200), bool(os.environ.get("SWAP")), os.environ.get("SEED")
+    ps = {i: p for s in splits for i, p in cards(s).items()}
+    OUT.mkdir(parents=True, exist_ok=True)
+    gate = asyncio.Semaphore(24)
+    for f in files:
+        out = OUT / f"{f.stem}{'-swap' if swap else ''}-{judge}.jsonl"
+        done = {(r["who"], r["seed"], r["copy"]) for r in rows(out)}
+        todo = [r for r in rows(f) if (r["who"], r["seed"], r["copy"]) not in done and (not seed or (r["seed"] == int(seed) and not r["copy"]))]
+
+        async def one(r: dict):
+            async with gate:
+                asked = points(ps[r["who"]], ps, swap)
+                got = await asyncio.gather(*(ask(llm, judge, clip(r["plan"]), c) for c in asked))
+            with out.open("a") as h:
+                h.write(json.dumps(dict(who=r["who"], seed=r["seed"], copy=r["copy"], words=r["words"], points={c["id"]: a for c, a in zip(asked, got)}), ensure_ascii=False) + "\n")
+
+        await asyncio.gather(*map(one, todo))
+        every = [a for r in rows(out) for a in r["points"].values()]
+        print(f"{out.name}: {len(todo)} new; yes without its words in the plan {sum(a['met'] == 'yes' and not a['yes'] for a in every)}, no answer {sum(a['met'] is None for a in every)} of {len(every)}", flush=True)
 
 
 if __name__ == "__main__":
-    asyncio.run(main(sys.argv[1]))
+    asyncio.run(main(sys.argv[1], [Path(x) for x in sys.argv[2:]]))

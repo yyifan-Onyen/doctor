@@ -51,7 +51,7 @@ async def main(model: str, arm: str):
     llm, texts = LLM(), cases(*DEV)
     path = RUNS.with_name("dev") / f"plans-{model}-{arm}.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
-    done = {(r["who"], r["seed"], r["copy"]) for r in map(json.loads, path.read_text().splitlines())} if path.exists() else set()
+    done = {(r["who"], r["seed"], r["copy"]) for r in map(json.loads, path.open())} if path.exists() else set()
 
     async def one(who, seed, copy):
         plan = await llm.chat(model, [{"role": "user", "content": prompt(texts[who], arm)}], seed=seed * 10 + copy, key=who, **SAMPLING)
@@ -60,7 +60,7 @@ async def main(model: str, arm: str):
 
     todo = [(w, s, c) for w in texts for s in SEEDS for c in range(2) if (w, s, c) not in done]
     await asyncio.gather(*(one(*j) for j in todo))
-    n = sorted(json.loads(l)["words"] for l in path.read_text().splitlines())
+    n = sorted(json.loads(l)["words"] for l in path.open())
     print(f"{path.name}: {len(todo)} new, {len(n)} in all, words median {n[len(n) // 2]}, over {WORDS}: {sum(x > WORDS for x in n)}")
 
 
