@@ -17,7 +17,7 @@ from pathlib import Path
 from mgate.llm import Usage
 
 from .cases import DEV, patients
-from .judge import judge
+from .judge import voted
 from .links import VALUE, kind, reward
 from .llm import LLM
 from .write import RUNS, clip
@@ -46,7 +46,7 @@ async def read(name: str, files: list[Path]):
         todo = [r for r in rows(f) if r["who"] in ps and key(r) not in done and (not os.environ.get("SEED") or (r["seed"] == int(os.environ["SEED"]) and not r.get("copy")))]
 
         async def one(r):
-            got = await judge(llm, name, clip(r["plan"]), ps[r["who"]], usage=use)
+            got = await voted(llm, name, clip(r["plan"]), ps[r["who"]], usage=use)
             if got:
                 with out.open("a") as h:
                     h.write(json.dumps(dict(who=r["who"], seed=r["seed"], copy=r.get("copy", 0), reward=reward([a["effect"] for a in got.values()]), links=got), ensure_ascii=False) + "\n")

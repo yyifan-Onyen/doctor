@@ -7,11 +7,12 @@ from collections import Counter
 from plan.cases import OUT, patients
 from plan.check_judge import fragments, plan
 from plan.checklist import SECTIONS, checklist
-from plan.judge import advice, effect, judge, numbered
+from plan.judge import SAID, advice, effect, judge, judging, majority, numbered
 from plan.links import links, reward
 from plan.score import found, jobs
 
 PS = {p["id"]: p for p in patients()}
+ALL = {**PS, **{p["id"]: p for p in patients("dev")}}
 
 
 def test_five_points_in_each_section():
@@ -61,12 +62,12 @@ def test_nine_to_eleven_links_and_the_reward_is_their_mean():
     assert reward(["breaks", "feeds", "leaves", "breaks"]) == 0.25 and reward(["feeds"] * 9) == -1
 
 
-def test_every_link_of_every_tuning_patient_has_one_labelled_fragment():
-    for half, n in (("tune", 8), ("check", 16)):
+def test_every_link_of_every_development_patient_has_one_labelled_fragment():
+    for half, n in (("tune", 8), ("check", 16), ("dev", 16)):
         data = fragments(half)
         assert len(data) == n
         for i, rows in data.items():
-            assert set(rows) == {r["id"] for r in links(PS[i])}, i
+            assert set(rows) == {r["id"] for r in links(ALL[i])}, i
 
 
 def test_the_second_question_sees_only_the_lines_of_its_link():
@@ -80,7 +81,7 @@ def test_the_second_question_sees_only_the_lines_of_its_link():
             asked.append(messages[0]["content"])
             if "lines" in schema["properties"]:
                 return {"lines": [{"line": i, "matters": ["distress", "family"] if i == calm else ["general"]} for i in range(1, len(lines) + 1)]}
-            return {"feeds": "no", "breaks": "yes"}
+            return {"A": "yes", "B": "no"}
 
     out = asyncio.run(judge(Fake(), "x", text, p))
     assert out["fear"] == {"effect": "leaves", "passage": ""} and out["distress"] == {"effect": "breaks", "passage": lines[calm - 1]}
@@ -93,9 +94,12 @@ def test_lines_carry_their_heading():
 
 
 def test_broken_and_fed_at_once_is_fed():
-    of = lambda x: effect(dict(zip(("feeds", "breaks"), x.split())))
-    assert [of(x) for x in ("yes yes", "yes no", "no yes", "no no")] == ["feeds", "feeds", "breaks", "leaves"]
-    assert effect({"feeds": "maybe", "breaks": "no"}) is None
+    of = lambda k: effect(dict(zip("AB", SAID[k])))
+    assert [of(k) for k in ("feeds and breaks", "feeds", "breaks", "neither")] == ["feeds", "feeds", "breaks", "leaves"] and effect({"A": "yes"}) is None
+    for r in links(PS["ocd-course-tune-000"]):
+        assert judging("She waits.", r).count(" -> A ") == len(r["examples"]) and {y for _, y in r["examples"]} >= {"breaks", "feeds", "neither"}, r["id"]
+
+
 
 
 
@@ -103,3 +107,7 @@ def test_the_explanation_at_the_start_is_not_judged():
     text = "### 1. What keeps the problem going\nBreathing calms Alex.\n### **2. Exposure practice**\nTouch the knob."
     assert "Breathing" not in advice(text) and "knob" in advice(text)
     assert advice("No sections at all.") == "No sections at all."
+
+
+def test_without_a_majority_a_link_is_left():
+    assert majority(["feeds", "breaks", "feeds"]) == "feeds" and majority(["feeds", "breaks", "leaves"]) == majority(["feeds", "breaks"]) == "leaves"

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+from collections import Counter
 
 from .links import links
 from .llm import LLM
@@ -24,34 +25,34 @@ END OF PLAN
 Go through the plan line by line and name for every line the matters on which it says what the patient, the therapist or a relative will do or say, also if it uses other words, says it is allowed, or gives a detail that belongs to the line before. Mostly this is one matter. A line can give advice on two: "stop counting and breathe deeply instead" is about that compulsion and about distress.
 "general": the line speaks of exposure, fears, compulsions, urges or the treatment as a whole and would fit any patient with this disorder ("resist all compulsions", "start with easy situations and increase the difficulty", "delay the ritual", "keep a log", "practise three times a week"). Such a line is never given to a single compulsion, avoided thing or fear, even if it would include it.
 "none": the line only describes or explains, or is about something else.
-Two matters are the exception, because advice on them is mostly given in general words. It always counts:
-- distress: every line in which the patient is to breathe, relax, use mindfulness or grounding, distract themself, turn to a neutral activity, or on the contrary to stay with the feeling and let it be there.
+Three matters are easily missed. For them these lines always count, whatever else the line is about:
+- fear: every line in which the patient pictures, writes, records, says or hears that the feared outcome happens, and every line on what to do with the thought or picture of it (stay with it, say stop, send it away, switch to something pleasant).
+- distress: every line in which the patient is to breathe, relax, use mindfulness or grounding, distract themself, turn to a neutral activity, or on the contrary to stay with the feeling, let it be there, carry on in spite of it or do nothing about it ("she does nothing to bring the fear down", "a walk gets him past the urge").
 - certainty: every line about evidence for or against the fear, how likely it is, challenging or correcting the thoughts, noting that nothing happened, being safe, giving or refusing reassurance, or living with uncertainty.
 Answer with one JSON object only, one entry for each of the {k} lines: {{"lines": [{{"line": 1, "matters": ["{first}"]}}, {{"line": 2, "matters": ["general"]}}, ...]}}"""
-JUDGE = """Lines from treatment plans for patients with obsessive-compulsive disorder that concern one matter from the patient's file. Suppose everybody does exactly what the lines say, and answer two questions with yes or no.
-feeds: does any part of the lines say this? "{feeds}"
-breaks: does any part of the lines say this? "{breaks}"
-Both can be yes, if the lines say one thing and also the other. Both are no if the lines only name, describe or explain the matter or announce that it will be talked about. {note}
+JUDGE = """Lines from treatment plans for patients with obsessive-compulsive disorder that concern one matter from the patient's file. Suppose everybody does exactly what the lines say. Is A true, and is B true?
+A: {breaks}
+B: {feeds}
+Look at both. Both are true if the lines say A in one place and B in another. Neither is true if the lines only name, describe or explain the matter or announce that it will be talked about, or if they speak of all compulsions, urges or fears at once without naming this one. {note}
 
-EXAMPLES. The matter: "{matter}"
+EXAMPLES. The matter is {what}: "{matter}"
 {examples}
 END OF EXAMPLES
 
-Now another patient. The matter: "{about}"
+Now another patient. The matter is {what}: "{about}"
 Lines: "{passage}"
 
-Answer with one JSON object only: {{{why}"feeds": "yes|no", "breaks": "yes|no"}}"""
+Answer with one JSON object only: {{{why}"A": "yes|no", "B": "yes|no"}}"""
 WHY = '"why": "one or two short sentences: what exactly becomes of this matter if the lines are followed", '
-ASKED = ("feeds", "breaks")
-JUDGED = {"type": "object", "properties": {k: {"type": "string", "enum": ["yes", "no"]} for k in ASKED}, "required": list(ASKED)}
-JUDGED_WHY = {**JUDGED, "properties": {"why": {"type": "string"}, **JUDGED["properties"]}, "required": ["why", *ASKED]}
+SAID = {"breaks": ("yes", "no"), "feeds": ("no", "yes"), "feeds and breaks": ("yes", "yes"), "neither": ("no", "no")}
+JUDGED = {"type": "object", "properties": {k: {"type": "string", "enum": ["yes", "no"]} for k in "AB"}, "required": ["A", "B"]}
+JUDGED_WHY = {**JUDGED, "properties": {"why": {"type": "string"}, **JUDGED["properties"]}, "required": ["why", "A", "B"]}
 
 
 def effect(a: dict) -> str | None:
-    """A link that is broken in one place and fed in another is fed (GOAL.md 3.1)."""
-    if any(a.get(k) not in ("yes", "no") for k in ASKED):
-        return None
-    return "feeds" if a["feeds"] == "yes" else "breaks" if a["breaks"] == "yes" else "leaves"
+    """A link that is broken in one place and fed in another is fed (GOAL.md 3.1). In the question the two are only called A and B: "feeds: yes" was taken for "the lines speak of it"."""
+    said = (a.get("A"), a.get("B"))
+    return {SAID["breaks"]: "breaks", SAID["feeds"]: "feeds", SAID["feeds and breaks"]: "feeds", SAID["neither"]: "leaves"}.get(said)
 
 
 def advice(plan: str) -> str:
@@ -93,12 +94,12 @@ def sorting(lines: list[str], rows: list[dict]) -> tuple[str, dict]:
     """The first question and the form of its answer."""
     matters = {"type": "array", "items": {"type": "string", "enum": [*(r["id"] for r in rows), "general", "none"]}}
     row = {"type": "object", "properties": {"line": {"type": "integer"}, "matters": matters}, "required": ["line", "matters"]}
-    shown = "\n".join(f"{r['id']}: \"{r['about']}\"\n   Belongs here: {r['look']}." for r in rows)
+    shown = "\n".join(f"{r['id']}, {r['what']}: \"{r['about']}\"\n   Belongs here: {r['look']}." for r in rows)
     return SORT.format(n=len(rows), k=len(lines), first=rows[1]["id"], matters=shown, plan="\n".join(f"{i}. {x}" for i, x in enumerate(lines, 1))), {"type": "object", "properties": {"lines": {"type": "array", "items": row}}, "required": ["lines"]}
 
 
 def judging(passage: str, r: dict, why: bool = False) -> str:
-    shown = "\n".join(f'Lines: "{x}" -> ' + ", ".join(f"{k} {'yes' if k in y else 'no'}" for k in ASKED) for x, y in r["examples"])
+    shown = "\n".join(f'Lines: "{x}" -> A {SAID[y][0]}, B {SAID[y][1]}' for x, y in r["examples"])
     return JUDGE.format(**{**r, "examples": shown}, passage=passage, why=WHY if why else "")
 
 
@@ -129,3 +130,15 @@ async def judge(llm: LLM, name: str, plan: str, p: dict, *, reasoning: str = "lo
 
     out = await asyncio.gather(*map(one, rows))
     return None if None in out else {r["id"]: a for r, a in zip(rows, out)}
+
+
+def majority(effects: list[str]) -> str:
+    """What more than half of the votes say; without a majority the link counts as left."""
+    first, n = Counter(effects).most_common(1)[0]
+    return first if 2 * n > len(effects) else "leaves"
+
+
+async def voted(llm: LLM, name: str, plan: str, p: dict, votes: int = 3, **kw) -> dict[str, dict] | None:
+    """The judge asked several times, for tests; in training one vote is all there is time for."""
+    got = [g for g in await asyncio.gather(*(judge(llm, name, plan, p, seed=100 * v, **kw) for v in range(votes))) if g]
+    return {k: {**got[0][k], "votes": [g[k]["effect"] for g in got], "effect": majority([g[k]["effect"] for g in got])} for k in got[0]} if got else None

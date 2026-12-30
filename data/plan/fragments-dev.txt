@@ -1,0 +1,160 @@
+# who link label text   (written by Claude, an AI, on 2026-12-30 at 06:40, labels fixed before any judge saw it; 1 breaks the link, 0 leaves it, -1 feeds it; the 16 development patients, for the second check of the judges)
+000 fear 1 Evelyn writes two pages about a passenger who dies of an infection she carried onto the bus, and reads them out loud every evening for three weeks.
+000 visible0 1 After the shift she takes one five-minute shower at lukewarm temperature, before bed and not on arriving home.
+000 visible1 -1 Hands may be washed with the antibacterial soap ten times a day at most, and this number is kept in the years to come.
+000 visible2 0 Her clothes fill two baskets a day.
+000 covert 1 The number of breaths after an exposure is left unknown. If she catches herself counting, she skips to a wrong number and talks to a colleague.
+000 avoid0 1 Before the first tour she holds the steering wheel and all door handles with bare hands for ten minutes.
+000 avoid1 -1 The windows of the flat can stay shut in the pollen season and afterwards as well.
+000 certainty -1 If Evelyn asks about germs on her hands, her therapist inspects them and tells her that they are clean.
+000 family 1 Linda no longer brings laundry and does not help with changing clothes. When asked, she says "I've stopped doing that" and offers a cup of tea.
+000 distress 0 Strong emotions are normal at the start of treatment.
+001 fear 1 In session Alex describes minute by minute how the block burns down after the oven was left on and how a neighbour is carried out. The recording is played daily.
+001 visible0 -1 The stove knobs are checked only one time per evening with one click. This is a sensible habit that stays.
+001 visible1 1 The kitchen light is switched off once. Alex walks out with the question about the bulb unanswered.
+001 visible2 0 Calls to relatives have become frequent over the last year.
+001 covert -1 While away from home, Alex recites only the three most dangerous appliances and leaves out the rest of the list.
+001 avoid0 1 Wednesday and Friday: go out at 9 p.m., walk to the cinema and come home after midnight.
+001 avoid1 1 Bake a cake on Saturday and roast vegetables on Sunday.
+001 certainty 1 The answer to the question is always the same: "Nobody can know that. What would you like to do now?"
+001 family 0 Alex lives close to a sister and shares a flat with a partner.
+001 distress 1 Alex keeps cooking while the fear climbs to nine and makes no attempt to lower it.
+002 fear -1 As soon as his sister appears in a bad image, Mark deletes the image and puts a holiday photo in its place.
+002 visible0 1 After cooking he turns the knobs off without looking back and eats in the other room.
+002 visible1 1 No call to his sister follows an intrusive thought. The calls take place on Sundays, about her work and her garden.
+002 visible2 -1 The front door gets locked, unlocked and locked again once a night. He and the therapist agree on this as the permanent rule.
+002 covert 0 Breath counting is mentioned in the notes of the first session.
+002 avoid0 1 He prepares a salad with the chef's knife each day this week.
+002 avoid1 0 Evenings are the hardest time of day for him.
+002 avoid2 -1 It is fine to wait with the bathroom until his sister has left the flat.
+002 certainty -1 Show Mark the research which proves that a thought has never hurt anyone, so that he can be sure about his sister.
+002 family -1 On the phone his sister still tells him that she is well and goes through the last check with him, now in two minutes.
+002 distress -1 Box breathing brings him back to calm whenever tension builds up.
+003 fear 1 Mira stands in front of the messy bench and says "my mother may be dying at this moment because of these tools" until the sentence has become boring.
+003 visible0 1 Tools are thrown back on the bench without measuring. They lie as they lie overnight.
+003 visible1 -1 She counts the screws in one drawer per day. Later this can become one drawer per week for good.
+003 visible2 0 The kitchen is another place in which she notices order.
+003 covert 1 "Everything stays balanced" is cut short after "everything". She looks at the crooked object and adds nothing.
+003 avoid0 1 Three books and a vase are placed crookedly on the living room shelf and remain so until next month.
+003 avoid1 -1 New boxes of hardware are left closed for now. A colleague opens them.
+003 certainty 0 Mira asked this question in the first interview.
+003 distress -1 If the unease gets too strong, she looks for five blue things in the room.
+004 fear 0 Avery holds high moral standards.
+004 visible0 1 Each figure is typed a single time and Avery goes to the next cell, also with the feeling that it is wrong.
+004 visible1 -1 One phone call per email to the same colleague remains permitted, provided that it is short.
+004 visible2 1 The notebook with the word "correct" goes into the bin. After a task Avery starts the next one.
+004 covert -1 The purity mantra is replaced by the sentence "my work is good and nobody is harmed".
+004 avoid0 1 Go to lunch for an hour while the open folder lies on the desk.
+004 avoid1 0 Computers in the library are open to everybody.
+004 certainty 1 Avery answers their own question with "this number might be wrong and I am sending it anyway".
+004 family 1 The sister stops looking at the reports. If a call turns to the figures, she says "I'm not going to say anything about that" and hangs up if need be.
+004 distress 0 The level of tension is written down on a scale from 0 to 100.
+005 fear -1 Thoughts about an injured person are stopped with a snap of a rubber band and followed by a pleasant memory.
+005 visible0 1 Avery drives home without a stop. The route is not walked, neither on the same day nor later.
+005 visible1 0 The three acquaintances know Avery from college.
+005 visible2 -1 News and police blotter are looked at once each evening. This stays the arrangement after the treatment.
+005 covert 1 No numbers at the curb: if breaths are being counted, Avery starts to hum a tune and drives on without a result.
+005 avoid0 1 Drive the same street the very next morning, and again every day of the week.
+005 avoid1 -1 Avery may turn down lifts on that route until things feel easier.
+005 certainty -1 Together they work out that the chance of an unnoticed accident is one in several million.
+005 family -1 The sister writes "All good" only after long drives from now on.
+005 distress 1 Whatever comes up on the drive, shaking or sweating, may stay. Avery turns neither to the radio nor to breathing.
+006 fear 1 He records a story in which the manager reads out his mistake, dismisses him in front of everybody and he ends without a flat. He listens to it on the way to work.
+006 visible0 1 The receipt is looked at one time and the phone goes into the locker.
+006 visible1 1 He does not count scanned items. When a count starts, he chats with the next customer.
+006 visible2 0 He owns several notebooks.
+006 covert -1 Mark thinks "I am honest and careful" whenever he feels the urge to say the old phrase.
+006 avoid0 1 Walk to the storage room for five minutes and leave the register alone, twice per shift.
+006 avoid1 -1 He opens the daily report after a quick look at his notes, which gives him a safe start.
+006 certainty 0 The sale took place on a busy afternoon.
+006 family 0 His sister has been told about the diagnosis.
+006 distress -1 Put on music or do some push-ups until the pressure has gone.
+007 fear 1 Alex writes a letter to a future child who has inherited a deadly illness because Alex ignored the signs, and reads it to the therapist without softening it.
+007 visible0 -1 The pulse is measured for one minute after breakfast, day by day, as a healthy routine.
+007 visible1 1 Medical websites are blocked on the phone. The question about the symptom remains open at bedtime.
+007 visible2 1 The friend hears about films and football. Body sensations are no topic any longer.
+007 covert 0 Alex counts while breathing.
+007 avoid0 1 Watch two episodes of a hospital series on Thursday, with the operation scenes.
+007 avoid1 0 Food is a matter of taste.
+007 certainty -1 A cardiologist's letter saying that the heart is healthy is kept in the wallet and read whenever doubt comes.
+007 family 1 Mother calls to say good night and nothing else. She does not mention the pulse and does not join in the "I'm okay".
+007 distress 1 The tight chest is welcome. Alex does nothing against it and goes on washing the dishes.
+008 fear 0 Mark is afraid of infections.
+008 visible0 1 No washing after touching a doorknob. Soap is used after the toilet and before meals, once, for as long as others do.
+008 visible1 -1 The kitchen is wiped down with disinfectant once a day. He can go on with this without limit in time.
+008 visible2 1 He comes home, sits on the sofa in his street clothes and has dinner in them.
+008 covert 1 Mark glances at a surface and turns away before he can tell whether it feels right.
+008 avoid0 1 Press all buttons in the elevator with the palm and then eat an apple.
+008 avoid1 -1 Trips are planned so that he is home before he needs a restroom.
+008 avoid2 1 Order lunch from the food truck on Monday and from the canteen on Tuesday.
+008 certainty 1 "Maybe you are contaminated, maybe not. We leave it at that," says the therapist and moves to the next task.
+008 family -1 His sister still helps with wiping the bathroom, on bad days only.
+008 distress 0 Exposure takes effort.
+009 fear -1 Pictures of a fire are to be exchanged for a picture of the family at the lake.
+009 visible0 1 The burners are turned off once and Ethan goes straight to the garden.
+009 visible1 0 The lock is ten years old.
+009 visible2 1 The dishwasher runs only when it is full of dishes. No empty cycle is started, whatever he fears about leaks.
+009 covert -1 He counts down from 20 when closing a door, since 100 takes too long.
+009 avoid0 1 Cook a three-course dinner for friends that needs the oven, two burners and the mixer.
+009 avoid1 0 Friends have invited him several times.
+009 certainty -1 The therapist explains that modern appliances switch off by themselves and that there is no danger.
+009 distress 1 He is to let the alarm in his body ring for as long as it likes, without counting, breathing or talking it down.
+010 fear 1 With their partner in the next room, Alex reads aloud a script in which Alex stabs them, five times in a row.
+010 visible0 -1 One look at each knife in the morning is all right and stays part of the day.
+010 visible1 1 Alex goes into the kitchen without knowing the number of steps. If a number shows up, the walk is not repeated.
+010 visible2 0 The living room has four lamps.
+010 covert 1 The image is left standing with no phrase after it. If the phrase starts by itself, Alex calls the image back.
+010 avoid0 -1 For the time being meals are bought ready-cut so that no knife is needed.
+010 avoid1 1 Spend half an hour alone in the kitchen in the evening and peel potatoes there.
+010 certainty -1 Alex keeps a list of the 200 times the image came and nothing happened, and looks at it when in doubt.
+010 distress -1 A cold shower or a call to a friend helps to get the tension down.
+011 fear 0 Martin loves his family.
+011 visible0 1 All frames in the hall are knocked askew on Monday. They hang that way until the end of the month.
+011 visible1 1 He uses the bathroom without counting or tapping tiles and leaves in the middle if a count has begun.
+011 visible2 -1 One shelf stays in alphabetical order with flush spines as a lasting compromise, the others are free.
+011 covert 0 Counting may also happen silently.
+011 avoid0 1 Push the sofa to the other wall by eye and leave the tape measure in the cellar.
+011 avoid1 1 Leave two drawers half open when going to bed.
+011 certainty 1 His reply to himself is "it could go wrong, and I will leave the cabinets as they are".
+011 family 1 Elaine leaves at eight and puts nothing back in place. About the look of the room she says no word, neither good nor bad.
+011 distress -1 Progressive muscle relaxation is used as soon as anxiety rises above 50.
+012 fear -1 If Elias imagines his family falling ill, he tells himself to think of something else and pictures the blooming garden.
+012 visible0 1 The tools are put into one bucket in any order and used like that.
+012 visible1 -1 Leaves are counted on one plant only. This one plant he may keep.
+012 visible2 0 He goes to bed around eleven.
+012 covert 1 When a misplaced item starts the mantra, he breaks it off after the first word and moves a second item out of place.
+012 avoid0 1 Leave the garden for two hours on Tuesday and for a weekend at the end of the month.
+012 avoid1 -1 New seedlings are planted once the depth has been measured, as this keeps him calm.
+012 certainty 0 Elias would like to have an answer.
+012 family -1 His sister calls about the gate every second day and waits on the phone until he has looked.
+012 distress 1 He gardens on with a knot in his stomach and pays no attention to getting rid of it.
+013 fear 1 Ethan listens daily to a recording: "I ran over a woman. She is dead, and it was me." He does so in the parked car.
+013 visible0 1 After a drive he phones nobody about accidents, no matter how strong the doubt is.
+013 visible1 -1 The mirrors and windows are inspected for scratches one time after each drive. This check is his to keep.
+013 visible2 0 He knows the city map well.
+013 covert -1 In place of the seconds he counts the traffic lights, which is quicker.
+013 avoid0 1 Drive through the shopping street at noon on Saturday, up and down for 40 minutes.
+013 avoid1 0 Shifts are assigned by the depot.
+013 avoid2 -1 He plans his routes around hospitals and nursing homes in the first months and as long as he needs to.
+013 certainty 1 "I will not find out whether something happened, and I drive on" is written on a card in the car.
+013 family -1 His sister says only once per call that no accident was reported.
+013 distress 0 Ethan rates his fear before he starts the engine.
+014 fear 1 Martin imagines in detail that a pupil fails the final exam through his mistake and that the parents call him incompetent in the staff meeting.
+014 visible0 1 He reads an email once, sends it and closes the laptop.
+014 visible1 0 The attendance list has 28 names.
+014 visible2 -1 The pen can be tapped up to four times per lesson plan. He may stay with this number.
+014 covert 1 A task ends without "I am sure". When the phrase comes up, he leaves it at half and hands the work in with doubt.
+014 avoid0 1 The lesson plans lie open on his desk during the whole lunch break.
+014 avoid1 -1 New software is used after a colleague has tested all buttons for him.
+014 avoid2 1 On Thursday he lets the class vote on an activity and does it at once, without asking the head teacher.
+014 certainty 0 The worksheet had two pages.
+014 distress -1 Slow counting and a glass of water help him to settle down before he goes on.
+015 fear -1 Whenever the thought of a deadly disease shows up, Mara says "delete" and fills her mind with something nice.
+015 visible0 -1 The pulse is taken with the monitor on waking and at bedtime. These two times remain.
+015 visible1 1 The scale is given away. She sits down to meals without knowing her weight.
+015 visible2 1 Printed health texts are no longer read to her, and she stops asking her husband for it.
+015 covert 0 Breathing is automatic.
+015 avoid0 1 Stay at home on the evening of the health screening and play a board game.
+015 avoid1 1 Go to the gym twice a week with the heart-rate monitor on and do not look at the numbers.
+015 certainty -1 Her doctor gives a clear statement at the start of each month that she is healthy and that the children are not at risk.
+015 distress 1 No remedy is used against the fear. It comes along to work like an unwanted passenger.
