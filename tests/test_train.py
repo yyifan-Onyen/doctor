@@ -16,6 +16,7 @@ from plan.write import TASK
 from train import reward as R
 from train.data import rows, schedule
 from train.grpo import MODELS, PROMPT, RAID, SETTINGS
+from train.sft import BATCH, UPDATES, tokens
 from train.timing import steps
 
 
@@ -100,6 +101,17 @@ def test_the_wait_for_the_judge_is_taken_out_of_the_sampling_time():
     m = [dict(step=1, data={"timing_s/step": 100.0, "timing_s/gen": 60.0, "timing_s/update_actor": 30.0})]
     (s,) = steps(m, [dict(index=0, start=5.0, end=9.0, **j), dict(index=3, start=40.0, end=55.0, **j), dict(index=300, start=400.0, end=900.0, **j)], 256)
     assert s["sampling"] == 45.0 and s["wait_for_judge"] == 15.0 and s["judge_busy"] == 50.0 and s["plans"] == 2
+
+
+def test_sft_sees_the_prompt_that_plans_are_written_from():
+    from transformers import AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained(RAID / "models" / MODELS["4b"])
+    q, a = tokens(tok, "Case.", "The plan.")
+    assert tok.decode(q).endswith("<|im_start|>assistant\n<think>\n\n</think>\n\n") and tok.decode(a) == "The plan.<|im_end|>"
+    whole = tok.apply_chat_template([dict(role="user", content="Case."), dict(role="assistant", content="The plan.")], tokenize=False, enable_thinking=False)
+    assert tok.decode(q + a) == whole.rstrip("\n")
+    assert BATCH == 256 and BATCH * UPDATES * SETTINGS["steps"] == 102400  # as many plans and updates as GRPO
 
 
 def test_the_launcher_names_every_reward_it_accepts():
