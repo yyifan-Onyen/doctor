@@ -57,7 +57,7 @@ def scored(name: str, plans: tuple[str, ...]) -> tuple[list[dict], list[dict]]:
     """compute_score with judges that answer from the words of the plan."""
 
     async def judge(llm, judge, plan, p, usage=None, rows=None):
-        assert judge == R.REWARDS[name]["judge"] and len(plan.split()) <= 900 and (len(rows) == 7 if name == "same-links" else rows is None)
+        assert judge == R.JUDGE and len(plan.split()) <= 900 and (len(rows) == 7 if name == "same-links" else rows is None)
         if "broken" in plan:
             raise openai.OpenAIError("no answer")
         return None if "unread" in plan else {k: {"effect": e} for k, e in zip("abcd", ("breaks", "breaks", "feeds", "leaves"))}
@@ -83,9 +83,9 @@ def test_the_reward_is_the_mean_and_an_unreadable_answer_gives_zero_and_is_count
 
 
 def test_each_ablation_changes_one_thing():
-    assert set(R.REWARDS) == {"break-or-feed", "rubric", "no-minus", "same-links", "small-judge"}
+    assert set(R.REWARDS) == {"break-or-feed", "rubric", "no-minus", "same-links"}
     assert scored("no-minus", ("plan",))[0][0]["score"] == 0.5  # two of four links broken, the fed one costs nothing
-    assert scored("same-links", ("plan",))[0][0]["score"] == scored("small-judge", ("plan",))[0][0]["score"] == 0.25
+    assert scored("same-links", ("plan",))[0][0]["score"] == 0.25
     got, _ = scored("rubric", ("plan", "unread"))
     assert [g["score"] for g in got] == [0.7, 0.0] and len({tuple(g) for g in got}) == 1
 

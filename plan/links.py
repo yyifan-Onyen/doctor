@@ -22,7 +22,7 @@ def links(p: dict) -> list[dict]:
 
 
 def same_for_all() -> list[dict]:
-    """The seven kinds of link by name only, without anything about the patient (ablation b of GOAL.md 4.2)."""
+    """The seven kinds of link by name only, without anything about the patient (an ablation, docs/design/plan/experiments.md)."""
     return [dict(id=k, about=a, **QUESTIONS[k]) for k, a in SAME.items()]
 
 

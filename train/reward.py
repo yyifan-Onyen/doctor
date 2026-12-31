@@ -21,12 +21,12 @@ from plan.links import VALUE, same_for_all
 from plan.llm import LLM
 from plan.write import clip
 
-REWARDS = {  # judge, and what differs from Break-or-Feed (GOAL.md 4.1 and 4.2)
-    "break-or-feed": dict(judge="oss20b"),
-    "rubric": dict(judge="oss20b"),
-    "no-minus": dict(judge="oss20b", value={**VALUE, "feeds": 0}),
-    "same-links": dict(judge="oss20b", rows=same_for_all()),
-    "small-judge": dict(judge="qwen4b"),
+JUDGE = "oss20b"
+REWARDS = {  # what differs from Break-or-Feed; the last two are the ablations (docs/design/plan/experiments.md)
+    "break-or-feed": {},
+    "rubric": {},
+    "no-minus": dict(value={**VALUE, "feeds": 0}),
+    "same-links": dict(rows=same_for_all()),
 }
 
 
@@ -39,14 +39,14 @@ def client(name: str) -> LLM:
 
 
 async def by_links(text: str, truth: dict, how: dict, use: Usage) -> tuple[dict, dict | None]:
-    got = await judge(client(how["judge"]), how["judge"], text, truth["card"], usage=use, rows=how.get("rows"))
+    got = await judge(client(JUDGE), JUDGE, text, truth["card"], usage=use, rows=how.get("rows"))
     e = [a["effect"] for a in got.values()] if got else []
     value, n = how.get("value", VALUE), max(len(e), 1)
     return dict(score=sum(value[x] for x in e) / n, read=float(bool(e)), breaks=e.count("breaks") / n, feeds=e.count("feeds") / n), got
 
 
 async def by_rubric(text: str, truth: dict, how: dict, use: Usage) -> tuple[dict, list | None]:
-    got = await rubric.score(client(how["judge"]), text, truth["items"], use)
+    got = await rubric.score(client(JUDGE), text, truth["items"], use)
     return dict(score=got[0] if got else 0.0, read=float(bool(got))), got and got[1]
 
 
