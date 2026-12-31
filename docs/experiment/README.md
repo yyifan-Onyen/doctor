@@ -6,6 +6,7 @@
 
 | 日期 | 记录 | 问题 | 结局 |
 | --- | --- | --- | --- |
+| 12-31 | [cleanup](2026-12-31_cleanup.md) | 清理代码前后，奖励算出来是否完全一样 | 完全一样 |
 | 12-30 | [signals](2026-12-30_signals.md) | 用什么当奖励：在没训练的方案上，哪种奖励能找出要改得更少的一份 | 做完，选 Break-or-Feed |
 | 12-30 | [revision-review](2026-12-30_revision-review.md) | 现在的方案要改多少才能用 | 做完，自动评委没有通过验收 |
 | 12-30 | [reward-preference](2026-12-30_reward-preference.md) | 两种奖励各自偏向什么样的方案 | 做完 |
@@ -29,7 +30,8 @@
 | 12-28 | [course](2026-12-28_course.md) | 六次会谈的暴露治疗，第一批疗程 | 第一次检查没有通过，停 |
 | 12-28 | [mgate](../exps/2026-12-28_mgate.md) | 第一版 MGate，三次会谈，两个病种 | 做完，预定的支持条件没有满足 |
 
-它们的代码 2026-12-31 从主分支删掉，见标签 `archive/pre-cleanup-2026-12-31`。
+它们的代码 2026-12-31 从主分支删掉，见标签 [`archive/pre-cleanup-2026-12-31`](https://github.com/yyifan-Onyen/doctor/tree/archive/pre-cleanup-2026-12-31)。要重现，就取出标签再跑记录里的命令。
+[FROZEN.sha256](../exps/FROZEN.sha256) 是第一版 MGate 的校验值，也要在标签里核对：`git worktree add ../doctor-old archive/pre-cleanup-2026-12-31`，进去后 `sha256sum -c docs/exps/FROZEN.sha256`。删之前核对过，全部一致。主分支里现在只剩两份测试患者还能对上。
 
 ## 更早的研究
 
