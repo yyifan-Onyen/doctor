@@ -1,6 +1,12 @@
-# E1 第一次结果：AI 督导看得准吗
+# AI 督导能不能看出新手治疗师的错（E1，已停）
 
-2026-12-29 08:20 写。定义见 [metric.md](metric.md)。全部是开发数据（840 段模拟会谈，患者 008–023），不能当论文结果。没有临床人员审核。
+2026-12-29 04:00–08:25 跑，08:20 写，2026-12-31 补上设置、命令和产物。**没有通过，研究停下。** 定义和事先写的继续条件见 [metric.md](../design/supervise/metric.md)。全部是开发数据（840 段模拟会谈，患者 008–023），不能当论文结果。没有临床人员审核。
+
+## 设置
+
+- **数据**：840 段模拟会谈，就是 [自我改进](2026-12-29_evolve.md) 里 A 的七个版本（4B、8B 各 420 段）。患者 008–015 用来调，016–023 只判一次。
+- **督导**：Qwen3-32B、Mistral-Small-3.2-24B、gpt-oss-120b（只作参考）。只看一次会谈的逐字稿。
+- **标签**：由模拟器记录算出；“安慰”由 AI 标注者盲读定案（714 句候选，244 句是，45 句说不准）。
 
 ## 结论
 
@@ -64,3 +70,22 @@
 ## 下一步的建议（要作者决定）
 
 用两处修正后的版本重新锁定，生成一批**从没用过的开发患者**的新会谈，三条条件一个字不改，再评一次：过了才冻结方法、去做 120 位测试患者的正式测试；没过就停。不建议直接拿 120 位测试患者来试，那会用掉唯一一次干净的正式测试。
+
+## 命令和产物
+
+`F` 是 RAID `runs/evolve/A4/qwen4b-*.jsonl` 和 `A8/qwen8b-*.jsonl` 共 14 个文件，`P` 是 `envs/doctor-rsi/bin/python`。
+
+```bash
+$P -m supervise.relabel --judge oss --active 190 $F                                       # 找“安慰”的候选
+$P -m supervise.readers lists|collect|write ...                                           # 标注者盲读，写回标签
+$P -m supervise.review --run E1 --pool mistral24b --kinds bare,manual,skills --half tune --active 100 $F     # oss 用 --active 150，qwen32b 用 48
+$P -m supervise.review --run E1b --pool mistral24b --kinds sheet,skills --half tune --active 100 --max-tokens 6000 $F
+$P -m supervise.review --run E1d --pool qwen32b --kinds sheet --think --half tune --active 24 --max-tokens 6000 $F
+$P -m supervise.review --run E1d-held --pool qwen32b --kinds sheet --think --half held --active 24 --max-tokens 6000 $F
+$P -m supervise.report --run E1d-held --half held --against qwen32b-think-sheet $F         # 上面的表
+```
+
+产物在 RAID `runs/supervise/`：每个 `E1*` 文件夹是一轮督导的回答，`readers.jsonl`、`reassurance-*.jsonl` 是标签，锁定时的成绩单是 `held-report.txt`。
+锁定时的代码是标签 `e1-dev-frozen`，修正后的是 `archive/pre-cleanup-2026-12-31`。**2026-12-31 用这两版代码从产物重算，前两张表和 metric.md 里锁定时的调试半数字全部一致。** “漏掉的是哪一类”那一节的段数没有重算。
+
+没有写进结论的两轮（调试半，420 段）：Mistral 填表的一版（`E1c`）AUC .693、类型 F1 .526，“安慰”一句都没有认出来；更早的一版（`E1b`）表格格式不同，现在的代码读不了，成绩**未找到**。

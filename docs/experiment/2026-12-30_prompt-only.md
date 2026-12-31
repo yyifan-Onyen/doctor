@@ -1,8 +1,8 @@
 # 只写进提示够不够（GOAL.md 4.4 第 2 步）
 
-状态：**现有 40 位开发病人已读完。手册帮助很大，但没到“不必训练”的停止线，所以训练仍值得做。** 另外 40 位新开发病人还没读。注意评委 20B 没有通过单句检查（[judge-check](2026-12-30_judge-check.md)），下面的数字是开发数字，不进论文。
+状态：**做完，先后两批各 40 位开发病人。手册帮助很大，但没到“不必训练”的停止线，所以训练仍值得做。**注意评委 20B 没有通过单句检查（[judge-check](2026-12-30_judge-check.md)），下面的数字是开发数字，不进论文。
 
-- 病人：现有 40 位开发病人（调试 24 人、开发 16 人）。GOAL 里另外 40 位还没造，造好后补上。16 位开发病人的病历由 gpt-oss-20b 改写成第一人称的话（`python -m plan.cases dev`）。
+- 病人：现有 40 位开发病人（调试 24 人、开发 16 人）。GOAL 里另外 40 位造好后补在最后一节。16 位开发病人的病历由 gpt-oss-20b 改写成第一人称的话（`python -m plan.cases dev`）。
 - 每个规模两组：Untrained，Untrained + Manual（手册在 `plan/manual.py`）。每人每个评测种子（71103、71104、71105）两份方案，共 960 份。
 - 采样：temperature .7，top_p .8，top_k 20，最多 1,500 token，关闭 thinking。
 - 命令：`python -m plan.write qwen4b|qwen8b untrained|manual`；产物在 RAID `runs/plan/dev/`。

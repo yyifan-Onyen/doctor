@@ -47,4 +47,15 @@ Qwen3-4B，GOAL 4.1 的全部设置：每步 256 位病人 × 8 份 = 2,048 份�
 - 负责试跑的子代理在 05:33 停住，等一条删除自己测试残留的命令被批准，到 10:13 才发现。残留（`runs/train/launcher-check` 和 `tmp/run-OJZu5h`）没有删，不影响使用。
 - verl 0.10.0 和 vLLM 0.22.1 的几个坑是从 virtual_patient 学来的，写在 `train/grpo.py` 开头。
 
-产物：RAID `runs/train/two-steps-4b/`、`checkpoints/train/two-steps-4b/`。
+产物都在 RAID：
+
+| 试跑 | 文件夹 | 结果 |
+| --- | --- | --- |
+| 两步，每步 256 位 | `runs/train/two-steps-4b/`、`checkpoints/train/two-steps-4b/` | 完成 |
+| 每步 64 位，只计时 | `runs/train/timing-64-4b/`，代码副本 `timing-code/` | 完成 |
+| 8B 和评委同一张卡 | `runs/train/timing-64-8b/` | 启动失败，显存不够 |
+| SFT 更新 4 次、8 次 | `runs/train/sft-trial-4b/`、`sft-trial2-4b/` | 完成 |
+| 新奖励和训练后权重的试读 | `runs/plan/trials/` | 完成 |
+
+2026-12-31 对过日志：两步 1,376 和 1,750 秒，64 位时 376 和 364 秒，SFT 损失 2.23 到 1.45，都一致。
+`small-judge` 这个消融 2026-12-30 晚上按作者的决定去掉，见 [实验清单](../design/plan/experiments.md)。

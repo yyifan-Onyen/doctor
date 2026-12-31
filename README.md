@@ -10,7 +10,7 @@
 - **两个消融，只做 4B**　助长环节不扣分；所有病人用相同的环节。[实验清单](docs/design/plan/experiments.md)
 - **状态**　还没有训练结果，见[当前进度](docs/progress.md)。病人全部由模型编写，标准和标签没有临床人员审核，不能作为疗效的证据。
 
-[研究目标](.agent/GOAL.md) · [当前进度](docs/progress.md) · [实验记录](docs/experiment/) · [环境](docs/environment.md) · [项目约定](.agent/AGENTS.md)
+[研究目标](.agent/GOAL.md) · [当前进度](docs/progress.md) · [实验记录](docs/experiment/README.md) · [环境](docs/environment.md) · [项目约定](AGENTS.md)
 
 ```text
 plan/                       当前研究
@@ -46,7 +46,7 @@ $PY -m plan.references train 4 && $PY -m plan.rubric train
 
 | 研究 | 代码 | 结论 |
 | --- | --- | --- |
-| AI 督导能否看出新手治疗师的错 | `supervise/` | 第一次检查没有通过，[记录](docs/design/supervise/e1.md) |
-| 自我改进的 harness | `evolve/` | 16 个修改，0 个通过，[设计与结果](docs/design/evolve/design.md) |
-| 六次会谈的暴露治疗 | `course/` | 随督导研究一起停下，[设计](docs/design/ocd-v2/design.md) |
+| AI 督导能否看出新手治疗师的错 | `supervise/` | 第一次检查没有通过，[记录](docs/experiment/2026-12-29_supervise.md) |
+| 自我改进的 harness | `evolve/` | 16 个修改，0 个通过，[记录](docs/experiment/2026-12-29_evolve.md) |
+| 六次会谈的暴露治疗 | `course/` | 第一次检查没有通过，[记录](docs/experiment/2026-12-28_course.md) |
 | 第一版 MGate，三次会谈 | `mgate/`（冻结） | 预先定下的支持条件**没有满足**，[实验日志](docs/exps/2026-12-28_mgate.md)，标签 `paper-2026-12-28` |
