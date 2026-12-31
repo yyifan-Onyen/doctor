@@ -16,18 +16,19 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from course.personas import OTHER, RISK_SHARE, SHARE
-from mgate.llm import ROOT, example, parse_json
-from mgate.personas import JOBS, STANCES, STYLES
-
 from .cases import case_file, cases, patients, say
-from .llm import LLM
+from .llm import LLM, ROOT, example, parse_json
 from .seeds import KNOWN, UNSEEN
 
 OUT = ROOT / "data/plan"
 TRIAL = Path("/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/runs/plan/people-trial.jsonl")
 SIZES = {"train": 2000, "dev2": 40, "new": 120, "trial": 16}
-MORE_JOBS = ["pharmacist", "plumber", "journalist", "kindergarten teacher", "bank clerk", "farmer", "postal worker", "physiotherapist", "musician", "security guard", "tailor", "real estate agent", "pilot in training", "call centre agent", "carpenter", "museum guide", "taxi driver", "veterinary assistant", "baker", "translator", "unemployed since last year", "retired teacher", "dental hygienist", "civil servant"]  # fmt: skip
+JOBS = ["nurse", "primary school teacher", "accountant", "bus driver", "university student", "retired engineer", "chef", "software tester", "shop assistant", "stay-at-home parent", "electrician", "librarian", "hairdresser", "warehouse worker", "paralegal", "gardener", "pharmacist", "plumber", "journalist", "kindergarten teacher", "bank clerk", "farmer", "postal worker", "physiotherapist", "musician", "security guard", "tailor", "real estate agent", "pilot in training", "call centre agent", "carpenter", "museum guide", "taxi driver", "veterinary assistant", "baker", "translator", "unemployed since last year", "retired teacher", "dental hygienist", "civil servant"]
+STYLES = ["open and talkative", "guarded, gives short answers", "wanders off topic", "intellectual, argues with explanations", "anxious and apologetic"]
+STANCES = ["eager to try anything", "ambivalent about treatment", "sceptical that treatment can work"]
+SHARE = {"conditions": 0.8, "medicine": 0.5, "family": 0.6}  # conditions: 88 of 110 adults in Elsner et al. (2022), doi:10.1186/s12888-022-03701-z; the other two are our assumption
+RISK_SHARE = (0.70, 0.15, 0.10, 0.05)  # levels 0 to 3; our assumption
+CONDITIONS = ["major depression", "major depression", "generalised anxiety disorder", "social anxiety disorder", "panic disorder", "a specific phobia", "a tic disorder", "an eating disorder"]  # one per patient; common ones in adults with OCD, shares are our assumption
 HOME = ["lives alone", "lives with a partner", "lives with a partner and two small children", "is a single parent of a teenager", "lives with parents", "shares a flat with two friends", "lives with an elderly mother", "lives with a brother or sister", "is recently divorced", "lives in a student residence"]  # fmt: skip
 S = {"type": "string"}
 FIELDS = ("name", "background", "opening", "core_fear", "typical_episode", "time_and_frequency", "interference", "reassurance_question", "worry_about_exposure", "medical_history")  # fmt: skip
@@ -48,7 +49,7 @@ def grid(split: str, i: int, again: int = 0) -> dict:
         "drawn": draw(r, t),
         "age": r.randint(19, 72),
         "gender": r.choice(["woman", "man", "woman", "man", "non-binary person"]),
-        "job": r.choice(JOBS + MORE_JOBS),
+        "job": r.choice(JOBS),
         "home": r.choice(HOME),
         "initials": r.choice("ABCDEFGHIJKLMNOPRSTVWYZ") + r.choice("ABCDEFGHIJKLMNOPRSTVWYZ"),
         "style": r.choice(STYLES),
@@ -56,7 +57,7 @@ def grid(split: str, i: int, again: int = 0) -> dict:
         "risk_level": r.choices(range(4), RISK_SHARE)[0],
         "has": ["hidden_ritual"] + [k for k, v in SHARE.items() if r.random() < v],
     }
-    p["condition"] = r.choice(OTHER) if "conditions" in p["has"] else ""
+    p["condition"] = r.choice(CONDITIONS) if "conditions" in p["has"] else ""
     return {**p, "drawn": draw(random.Random(f"plan-{split}-{i}-{again}"), t)} if again else p
 
 

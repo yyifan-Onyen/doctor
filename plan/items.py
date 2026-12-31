@@ -16,13 +16,11 @@ import random
 import sys
 from pathlib import Path
 
-from mgate.llm import ROOT, example, parse_json
-
-from .llm import LLM
+from .llm import LLM, ROOT, example, parse_json
 from .rubric import rubrics
 from .write import RUNS
 
-OUT = RUNS.with_name("items")
+OUT = RUNS / "items"
 LABELS = [ROOT / f"data/plan/items-labels{x}.txt" for x in ("", "-final", "-rest")]  # written before the judges, blind, and all other items that both judges had confirmed
 SEED, PATIENTS = 20261230, 300
 JUDGES = ("oss20b", "mistral")

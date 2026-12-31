@@ -9,8 +9,8 @@ from pathlib import Path
 
 import openai
 
-from mgate.llm import ROOT
 from plan.links import links
+from plan.llm import ROOT
 from plan.people import cards, texts
 from plan.write import TASK
 from train import reward as R

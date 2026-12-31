@@ -1,4 +1,4 @@
-# Runtime environment of MGate: vLLM servers for all models, the course runner, the judges, tables and figures.
+# Runtime environment: vLLM servers for all models, plan/, tests, tables and figures. Training has its own, environment-verl.yml.
 #   conda env create -p <prefix> -f environment.yml      # or: -n doctor-rsi
 name: doctor-rsi
 channels:

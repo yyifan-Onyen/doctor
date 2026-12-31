@@ -104,8 +104,8 @@ def judging(passage: str, r: dict, why: bool = False) -> str:
     return JUDGE.format(**{**r, "examples": shown}, passage=passage, why=WHY if why else "")
 
 
-def asking(llm: LLM, name: str, plan: str, reasoning: str = "low", seed: int = 0, usage=None):
-    return lambda text, schema, k: llm.json(name, [{"role": "user", "content": text}], schema, seed=seed + k, key=plan[:200], max_tokens=8000, reasoning=reasoning, tries=1, usage=usage, temperature=0.7 if seed or k else 0.0)
+def asking(llm: LLM, name: str, reasoning: str = "low", seed: int = 0, usage=None):
+    return lambda text, schema, k: llm.json(name, [{"role": "user", "content": text}], schema, seed=seed + k, max_tokens=8000, reasoning=reasoning, tries=1, usage=usage, temperature=0.7 if seed or k else 0.0)
 
 
 async def passages(ask, plan: str, rows: list[dict]) -> dict[str, str] | None:
@@ -124,7 +124,7 @@ async def passages(ask, plan: str, rows: list[dict]) -> dict[str, str] | None:
 async def judge(llm: LLM, name: str, plan: str, p: dict, *, reasoning: str = "low", seed: int = 0, usage=None, rows: list[dict] | None = None) -> dict[str, dict] | None:
     """The effect of the plan on every link of the patient (or on `rows`), with the words it rests on. None if the judge gives no readable answer."""
     rows, why = rows or links(p), not name.startswith("oss")  # a model without a reasoning mode writes its reason down first
-    ask = asking(llm, name, plan, reasoning, seed, usage)
+    ask = asking(llm, name, reasoning, seed, usage)
     said = await passages(ask, plan, rows)
     if said is None:
         return None

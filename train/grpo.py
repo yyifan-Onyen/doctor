@@ -13,7 +13,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from mgate.llm import ROOT
+from plan.llm import ROOT
 from train.data import parquet, rows
 from train.reward import REWARDS
 

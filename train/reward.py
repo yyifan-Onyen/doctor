@@ -14,11 +14,10 @@ from pathlib import Path
 
 import openai
 
-from mgate.llm import Usage
 from plan import rubric
 from plan.judge import judge
 from plan.links import VALUE, same_for_all
-from plan.llm import LLM
+from plan.llm import LLM, Usage
 from plan.write import clip
 
 JUDGE = "oss20b"

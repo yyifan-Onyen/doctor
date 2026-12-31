@@ -17,10 +17,12 @@ from collections import defaultdict
 from statistics import correlation, mean, pstdev
 
 from . import rubric
-from .judge import asking, judge as by_links, passages
+from .judge import asking, passages
+from .judge import judge as by_links
 from .links import VALUE, same_for_all
 from .llm import LLM
-from .pairs import DATA, DEV, OUT as PAIRS, against, interval
+from .pairs import DATA, DEV, against, interval
+from .pairs import OUT as PAIRS
 from .people import cards, texts
 from .signals import by_items, mistakes, signal_a, table
 from .write import clip
@@ -52,7 +54,7 @@ async def score(group: str, names: list[str]):
         if old:
             return old["said"]
         rows = table(card[who])
-        got = await asyncio.gather(*(passages(asking(llm, "oss20b", p), p, rows) for p in eight[who]))
+        got = await asyncio.gather(*(passages(asking(llm, "oss20b"), p, rows) for p in eight[who]))
         if None in got:
             return None
         with (OUT / f"{group}-passages.jsonl").open("a") as h:

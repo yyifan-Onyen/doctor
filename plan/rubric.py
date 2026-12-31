@@ -15,15 +15,13 @@ import json
 import re
 import sys
 
-from mgate.llm import example, parse_json
-
-from .llm import LLM
+from .llm import LLM, example, parse_json
 from .manual import MANUAL
 from .people import texts
 from .references import references
 from .write import RUNS, TASK
 
-OUT = RUNS.with_name("rubrics")
+OUT = RUNS / "rubrics"
 WEIGHT = {"Essential": 1.0, "Important": 0.7, "Optional": 0.3, "Pitfall": 0.9}
 ITEM = {"type": "object", "properties": {"category": {"type": "string", "enum": list(WEIGHT)}, "title": {"type": "string"}, "description": {"type": "string"}}}
 FORM = {"type": "object", "properties": {"items": {"type": "array", "items": ITEM}}}
@@ -80,7 +78,7 @@ async def ask(llm: LLM, text: str, form: dict, usage=None, **kw) -> dict:
     async with llm.sem["oss20b"]:
         r = await llm.clients["oss20b"].chat.completions.create(model="oss20b", messages=[{"role": "user", "content": text + "\n\nAnswer with one JSON object only, in this form: " + example(form)}], reasoning_effort="low", **kw)
     if usage is not None:
-        usage.add(r.usage, 0)
+        usage.add(r.usage)
     out = parse_json(r.choices[0].message.content or "")
     return out if isinstance(out, dict) else {}
 

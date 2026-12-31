@@ -11,9 +11,7 @@ import json
 import sys
 from collections import Counter
 
-from mgate.llm import ROOT
-
-from .llm import LLM
+from .llm import LLM, ROOT
 from .people import cards
 from .score import ask, points
 from .write import RUNS, clip
@@ -26,7 +24,7 @@ def labelled(part: str = "dev") -> list[tuple[dict, dict[str, bool]]]:
         if not l.startswith("#"):
             head, yes, no = l.split("|")
             model, arm, who, seed, copy = head.split()
-            rows = map(json.loads, (RUNS.with_name("dev") / f"plans-qwen{model}-{arm}.jsonl").open())
+            rows = map(json.loads, (RUNS / "dev" / f"plans-qwen{model}-{arm}.jsonl").open())
             plan = next(r for r in rows if (r["who"], r["seed"], r["copy"]) == ("ocd-course-" + (who if "-" in who else f"dev-{who}"), int(seed), int(copy)))
             out.append((plan, {**dict.fromkeys(yes.split(), True), **dict.fromkeys(no.split(), False)}))
     return out

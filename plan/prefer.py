@@ -24,7 +24,7 @@ from .rubric import rubrics, score
 from .score import OUT as SCORES
 from .write import RUNS, clip
 
-OUT = RUNS.with_name("prefer")
+OUT = RUNS / "prefer"
 READINGS = 3
 GAP = {"Feed": 2, "Break": 2, "Wrong": 1, "Checklist": 3}  # plans count as different from this many links, points or kinds of advice on
 FEWER = ("Feed", "Wrong")

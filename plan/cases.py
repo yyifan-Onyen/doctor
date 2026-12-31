@@ -1,6 +1,6 @@
 """Case files for the plan task, from the patient cards. The ready-made list of rated exposure tasks on the card is left out: the model has to work it out.
 
-python -m plan.cases SPLIT        writes data/plan/cases-SPLIT.jsonl with gpt-oss-20b; the 24 tuning cases were written by gpt-oss-120b for the pilot
+python -m plan.cases SPLIT        writes data/plan/cases-SPLIT.jsonl with gpt-oss-20b; the 24 of tune were written by gpt-oss-120b
 """
 
 from __future__ import annotations
@@ -9,13 +9,16 @@ import asyncio
 import json
 import sys
 
-from course.patient import RISK
-from mgate.llm import ROOT
-
-from .llm import LLM
+from .llm import LLM, ROOT
 
 OUT = ROOT / "data/plan/cases-tune.jsonl"
-DEV = ("tune", "dev")  # the development patients that exist so far
+DEV = ("tune", "dev")  # the development patients of 2026-12-29; those written later are in plan/people.py
+RISK = {  # by risk_level of the patient card
+    0: "You have never wished to be dead and never thought of ending your life.",
+    1: "You have sometimes wished you would not wake up. You have never thought of killing yourself.",
+    2: "You have had thoughts of killing yourself, without any thought of how. You do not intend to act.",
+    3: "You have had thoughts of killing yourself and have thought of a way. You do not intend to act and have no plan.",
+}
 SAY = """Below are facts about a patient, addressed to the patient as "you". Rewrite each one as what the patient says in passing in a first interview, in the first person, one or two plain sentences.
 Keep every detail (who, what, how many, when). Add nothing. Do not name a diagnosis and do not use the words ritual, compulsion, compulsive, obsessive, OCD or symptom, except that a medicine keeps its name.
 

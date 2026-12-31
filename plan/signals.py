@@ -1,4 +1,4 @@
-"""Candidate learning signals A and B (GOAL.md 3.2, 3.3).
+"""Candidate learning signals that were tried and not kept (docs/experiment/2026-12-30_signals.md); training uses plan/judge.py.
 
 A  five dimensions (GOAL.md 2.2), each rated from 1 to 5 on the whole plan, averaged.
 B  a table of the decisions this patient needs, made from the patient card and the same for all plans; every line of the plan goes to the decisions it is about, and each decision is judged from its lines alone:
@@ -10,7 +10,8 @@ from __future__ import annotations
 
 import asyncio
 
-from .judge import advice, asking, judge as by_links, numbered, passages
+from .judge import advice, numbered
+from .judge import judge as by_links
 from .links import VALUE, links
 from .llm import LLM
 from .manual import MANUAL
@@ -171,9 +172,9 @@ def table(p: dict) -> list[dict]:
     return rows
 
 
-async def ask(llm: LLM, judge: str, text: str, schema: dict, good, effort: str = "low", first: int = 0, usage=None) -> dict | None:
+async def ask(llm: LLM, judge: str, text: str, schema: dict, good, effort: str = "low", first: int = 0) -> dict | None:
     for k in range(first, first + 5):
-        a = await llm.json(judge, [{"role": "user", "content": text}], schema, seed=k, tries=1, key=text[:200], max_tokens=6000, temperature=0.7 if k else 0.0, **(dict(reasoning=effort) if judge.startswith("oss") else {}))
+        a = await llm.json(judge, [{"role": "user", "content": text}], schema, seed=k, tries=1, max_tokens=6000, temperature=0.7 if k else 0.0, **(dict(reasoning=effort) if judge.startswith("oss") else {}))
         if a and good(a):
             return a
     return None
@@ -298,7 +299,7 @@ Drafts that deal equally well with the matter get the same grade. Length and sty
 Answer with one JSON object only: {{"difference": "in at most 40 words, what is better in which draft", {form}}}"""
 
 
-async def by_items(llm: LLM, judge: str, plans: list[dict[str, str]], rows: list[dict], effort: str = "low", usage=None) -> dict[str, list[list[int]]] | None:
+async def by_items(llm: LLM, judge: str, plans: list[dict[str, str]], rows: list[dict], effort: str = "low") -> dict[str, list[list[int]]] | None:
     """Every matter on its own: what the plans of one patient say about it is laid side by side and graded, once in the given order and once in the reverse one.
     `plans` holds the passages of each plan. Returns, for each matter, the grades of the plans in both readings. Matters on which all plans say nothing cost no question."""
     names = "ABCDEFGH"[: len(plans)]
@@ -307,7 +308,7 @@ async def by_items(llm: LLM, judge: str, plans: list[dict[str, str]], rows: list
     async def one(r, order):
         shown = "\n\n".join(f"DRAFT {k}: " + (f'"{plans[i][r["id"]]}"' if plans[i][r["id"]] else "(says nothing about it)") for k, i in zip(names, order))
         text = ITEM.format(n={2: "two", 8: "eight"}.get(len(plans), len(plans)), drafts=shown, form=", ".join(f'"{k}": 0' for k in names), **{k: r[k] for k in ("what", "about", "breaks", "feeds", "note")})
-        a = await ask(llm, judge, text, schema, lambda a: all(str(a[k]) in ("0", "1", "2", "3", "4") for k in names), effort=effort, usage=usage)
+        a = await ask(llm, judge, text, schema, lambda a: all(str(a[k]) in ("0", "1", "2", "3", "4") for k in names), effort=effort)
         return a and [int(a[names[order.index(i)]]) for i in range(len(plans))]
 
     rows = [r for r in rows if any(x[r["id"]] for x in plans)]
@@ -336,14 +337,14 @@ Answer with one JSON object only: {{"words": "the wrong instruction, copied exac
 BAD = {"none": 0.0, "slight": 0.5, "clear": 1.0}
 
 
-async def mistakes(llm: LLM, judge: str, plan: str, rows: list[dict], first: int = 0, usage=None) -> dict[str, dict] | None:
+async def mistakes(llm: LLM, judge: str, plan: str, rows: list[dict], first: int = 0) -> dict[str, dict] | None:
     """For each matter the worst instruction anywhere in the plan. Break-or-Feed judges the lines that were sorted to a matter and misses a wrong one elsewhere, for instance the patient's own silent phrase as a way to cope.
     Words that do not stand in the plan count as no mistake. All questions about a plan begin alike, so that the server reads the plan only once."""
     schema = form(words=S, **{"how bad": one_of(*BAD)})
 
     async def one(r):
         text = WRONG.format(plan=plan, wrong=r["feeds"][0].lower() + r["feeds"][1:], **{k: r[k] for k in ("what", "about", "note")})
-        a = await ask(llm, judge, text, schema, lambda a: a["how bad"] in BAD, first=first, usage=usage)
+        a = await ask(llm, judge, text, schema, lambda a: a["how bad"] in BAD, first=first)
         if a is None:
             return None
         words = str(a["words"])

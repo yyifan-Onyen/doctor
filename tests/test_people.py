@@ -51,9 +51,8 @@ def test_the_rubric_reward_is_the_weighted_share():
 
 
 def test_every_patient_has_a_checklist_and_links():
-    from course.personas import OTHER as CONDITIONS
     from plan.checklist import OTHER, checklist
-    from plan.people import cards
+    from plan.people import CONDITIONS, cards
 
     assert set(CONDITIONS) <= OTHER.keys()
     for split in ("tune", "dev", "dev2", "train", "new"):

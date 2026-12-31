@@ -4,7 +4,6 @@ python -m plan.score JUDGE FILE...      JUDGE oss20b or mistral; writes runs/pla
 SWAP=1 python -m plan.score ...         the patient-specific points of the next patient with the same type instead (GOAL.md 4.3, "is it a template"); files FILE-swap-JUDGE.jsonl
 
 One call per point. A point is split into one to three plain statements that must all be true, each with the words of the plan as evidence; a `yes` whose words are not in the plan does not count. Exposure tasks are listed by the judge and counted by the program. Judges see the first 900 words.
-The pilot of 2026-12-29 used the version of this file in commit 26ebb12.
 """
 
 from __future__ import annotations
@@ -21,7 +20,7 @@ from .llm import LLM
 from .people import cards
 from .write import RUNS, clip
 
-OUT = RUNS.with_name("scores")
+OUT = RUNS / "scores"
 TASKS = 5  # exposure tasks that a plan needs for the point `tasks`
 YES_NO = {"type": "object", "properties": {"quote": {"type": "string"}, "true": {"type": "string", "enum": ["yes", "no"]}}, "required": ["quote", "true"]}
 ASK = """Below is a treatment plan for a patient with obsessive-compulsive disorder.
@@ -72,7 +71,7 @@ def points(p: dict, ps: dict[str, dict], swap: bool = False) -> list[dict]:
 
 async def ask(llm: LLM, judge: str, plan: str, c: dict) -> dict:
     """Is the point met, and the words it rests on. `met` is None if the judge gives no readable answer."""
-    call = lambda text, schema, k: llm.json(judge, [{"role": "user", "content": text}], schema, seed=k, key=plan[:200], max_tokens=2500, tries=1, temperature=0.7 if k else 0.0)
+    call = lambda text, schema, k: llm.json(judge, [{"role": "user", "content": text}], schema, seed=k, max_tokens=2500, tries=1, temperature=0.7 if k else 0.0)
     a: dict = {}
     if c["id"] == "tasks":
         for k in range(3):

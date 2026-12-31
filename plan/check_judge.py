@@ -12,12 +12,10 @@ import json
 import sys
 from collections import Counter
 
-from mgate.llm import ROOT, Usage
-
 from .cases import DEV, patients
 from .judge import voted
 from .links import VALUE, kind
-from .llm import LLM
+from .llm import LLM, ROOT, Usage
 from .write import RUNS
 
 FILE = ROOT / "data/plan/fragments.txt"
@@ -45,7 +43,7 @@ async def main(name: str, part: str, reasoning: str = "low"):
     jobs = [(i, link, label, text) for i, r in fragments(part).items() for link, (label, text) in r.items()]
     got = await asyncio.gather(*(voted(llm, name, text, ps[i], reasoning=reasoning, usage=use) for i, _, _, text in jobs))
     rows = [dict(who=i, link=k, label=label, text=text, **(g[k] if g else {"effect": "none", "votes": ["none"], "passage": ""})) for (i, k, label, text), g in zip(jobs, got)]
-    path = RUNS.with_name("judge") / f"{part}-{name}-{reasoning}.jsonl"
+    path = RUNS / "judge" / f"{part}-{name}-{reasoning}.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
     for title, said in (("three votes", lambda r: r["effect"]), ("first vote", lambda r: r["votes"][0])):

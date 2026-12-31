@@ -14,15 +14,13 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from mgate.llm import Usage
-
 from .judge import voted
 from .links import VALUE, kind, reward
-from .llm import LLM
+from .llm import LLM, Usage
 from .people import cards
 from .write import RUNS, clip
 
-OUT = RUNS.with_name("effects")
+OUT = RUNS / "effects"
 JUDGES = ("oss20b", "mistral")
 key = lambda r: (r["who"], r["seed"], r.get("copy", 0))
 

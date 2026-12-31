@@ -18,14 +18,12 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from mgate.llm import ROOT
-
-from .llm import LLM
+from .llm import LLM, ROOT
 from .people import cards, texts
 from .score import found
 from .write import RUNS, clip
 
-OUT, DEV = RUNS.with_name("reviews"), RUNS.with_name("dev")
+OUT, DEV = RUNS / "reviews", RUNS / "dev"
 TIERS = ("none", "local", "major", "redesign")
 MANY = 5  # from this many key changes on, the core of the plan does not stand any more
 S, YN = {"type": "string"}, {"type": "string", "enum": ["yes", "no"]}
@@ -172,7 +170,7 @@ async def review(llm: LLM, judge: str, case: str, plan: str, p: dict) -> dict | 
 
     async def ask(text, schema, good, effort="low"):
         for k in range(6):  # gpt-oss-20b sometimes gives an empty answer; the next seed usually reads
-            a = await llm.json(judge, [{"role": "user", "content": text}], schema, seed=k, tries=1, key=plan[:80], max_tokens=8000 if effort == "medium" else 4000, temperature=0.7 if k else 0.0, **(dict(reasoning=effort) if judge.startswith("oss") else {}))
+            a = await llm.json(judge, [{"role": "user", "content": text}], schema, seed=k, tries=1, max_tokens=8000 if effort == "medium" else 4000, temperature=0.7 if k else 0.0, **(dict(reasoning=effort) if judge.startswith("oss") else {}))
             if a and good(a):
                 return a
         print("no answer:", text[-260:-160].replace("\n", " "), file=sys.stderr)

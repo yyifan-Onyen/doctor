@@ -1,12 +1,11 @@
 [project]
-name = "mgate"
-version = "2.0.0"
-description = "Does an LLM therapist carry out a course of exposure treatment, and what has to be controlled outside the model?"
+name = "break-or-feed"
+version = "3.0.0"
+description = "Training a model to write treatment plans that need fewer changes"
 requires-python = ">=3.11"
 
 [tool.ruff]
 line-length = 110
-extend-exclude = ["mgate"]  # frozen with version 1 of the paper (docs/exps/FROZEN.sha256)
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RUF100"]
@@ -14,7 +13,7 @@ ignore = [
     "E501",  # prompts are long strings
     "E731", "E741",
     "B905",  # the zipped lists have equal length by construction
+    "B023",  # small functions, used inside the loop that defines them
+    "C408",  # dict(...) for records
+    "SIM905",
 ]
-
-[tool.ruff.lint.per-file-ignores]
-"docs/*" = ["B023"]  # small lambdas, used inside the loop that defines them

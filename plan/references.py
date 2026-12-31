@@ -17,7 +17,7 @@ from .llm import LLM
 from .people import texts
 from .write import RUNS, WORDS, prompt
 
-OUT = RUNS.with_name("references")
+OUT = RUNS / "references"
 SHORT = "\n\nWrite about 600 words. Use the four section titles exactly as given, each on its own line, with sentences and short bullet lists under them. No tables, no other headings."  # without this gpt-oss-20b wrote tables and 1,050 to 1,700 words
 
 

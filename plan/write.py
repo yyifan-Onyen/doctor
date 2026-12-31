@@ -2,7 +2,7 @@
 
 python -m plan.write MODEL ARM [SPLIT]      MODEL qwen4b or qwen8b, or qwen4b:RUN for a training run (scripts/serve.sh, LORA); ARM untrained or manual, a trained model gets the prompt of untrained; writes runs/plan/dev/plans-MODEL-ARM.jsonl and keeps the plans already there; SPLIT dev2 takes the 40 patients of plan/people.py instead (plans-MODEL-ARM-dev2.jsonl)
 
-Two plans per patient and evaluation seed (GOAL.md 4.1). The pilot of 2026-12-29 (runs/plan/pilot) was written by the version of this file in commit 26ebb12.
+Two plans per patient and evaluation seed (GOAL.md 4.1).
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from .checklist import SECTIONS
 from .llm import LLM
 from .manual import MANUAL
 
-RUNS = Path("/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/runs/plan/pilot")
+RUNS = Path("/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor/runs/plan")
 WORDS, TOKENS = 900, 1500
 SEEDS = (71103, 71104, 71105)
 SAMPLING = dict(temperature=0.7, max_tokens=TOKENS)  # with top_p 0.8 and top_k 20, set by the client for every Qwen model
@@ -56,12 +56,12 @@ async def main(model: str, arm: str, split: str = ""):
     if run:
         assert arm == "untrained", "trained models get the standard prompt (GOAL.md 4.1)"
         llm.trained(model)
-    path = RUNS.with_name("dev") / f"plans-{base}-{run or arm}{split and '-' + split}.jsonl"
+    path = RUNS / "dev" / f"plans-{base}-{run or arm}{split and '-' + split}.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     done = {(r["who"], r["seed"], r["copy"]) for r in map(json.loads, path.open())} if path.exists() else set()
 
     async def one(who, seed, copy):
-        plan = await llm.chat(model, [{"role": "user", "content": prompt(texts[who], arm)}], seed=seed * 10 + copy, key=who, **SAMPLING)
+        plan = await llm.chat(model, [{"role": "user", "content": prompt(texts[who], arm)}], seed=seed * 10 + copy, **SAMPLING)
         with path.open("a") as h:
             h.write(json.dumps(dict(model=base, arm=run or arm, who=who, seed=seed, copy=copy, words=len(plan.split()), plan=plan), ensure_ascii=False) + "\n")
 

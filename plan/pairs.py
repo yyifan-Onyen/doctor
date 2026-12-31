@@ -39,7 +39,7 @@ from .review import review
 from .signals import compare, joint, signal_a, signal_b, with_manual
 from .write import RUNS, clip
 
-DATA, DEV, OUT = Path("data/plan"), RUNS.with_name("dev"), RUNS.with_name("pairs")
+DATA, DEV, OUT = Path("data/plan"), RUNS / "dev", RUNS / "pairs"
 SPLITS = ("tune", "dev", "dev2", "train")
 READINGS = int(os.environ.get("READINGS", 1))
 BETTER = {"mend": "after", "danger": "before", "twin": "same", "normal": "same", "omit": "before", "alternative": "same", "wording": "same"}

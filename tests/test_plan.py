@@ -20,7 +20,7 @@ ALL = {**PS, **{p["id"]: p for p in patients("dev")}}
 def test_five_points_in_each_section():
     for p in PS.values():
         rows = checklist(p)
-        assert Counter(r["section"] for r in rows) == {s: 5 for s in SECTIONS}
+        assert Counter(r["section"] for r in rows) == dict.fromkeys(SECTIONS, 5)
         assert len({r["id"] for r in rows}) == 20 and all(r["source"] for r in rows)
 
 
@@ -135,7 +135,7 @@ def test_a_trained_model_uses_the_server_of_its_base():
 
     llm = LLM()
     llm.trained("qwen4b:run")
-    assert llm.replica("qwen4b:run", "x") == "qwen4b:run" and llm.clients["qwen4b:run"] is llm.clients["qwen4b"]
+    assert llm.clients["qwen4b:run"] is llm.clients["qwen4b"] and llm.sem["qwen4b:run"] is llm.sem["qwen4b"]
 
 
 def test_a_pitfall_that_says_what_a_good_plan_does_is_refused():
