@@ -1,14 +1,13 @@
 \documentclass[tikz,border=0pt]{standalone}
 \input{fig_style.tex}
-% Section 6.1, single column. Data: order_data.tex, written by scripts/figure_order.py. The y axis runs from -1 to 1 standard deviation.
-\definecolor{rubric}{HTML}{D9601A}\definecolor{informed}{HTML}{257DE0}\definecolor{ours}{HTML}{2F8A3A}
+% Section 4.4, single column. Data: order_data.tex, written by scripts/figure_order.py. The y axis runs from -1 to 1 standard deviation.
+\definecolor{rubric}{HTML}{D9601A}\definecolor{ours}{HTML}{2F8A3A}
 \newcommand{\X}[1]{(26+(#1-1)*25)}
 \newcommand{\Y}[1]{(90-(#1)*64)}
 \newcommand{\dotrubric}[2]{\path[fill=rubric,draw=white,line width=.8bp] ({#1-3},{#2-3}) rectangle ({#1+3},{#2+3});}
-\newcommand{\dotinformed}[2]{\path[fill=informed,draw=white,line width=.8bp] ({#1},{#2-4.2}) -- ({#1+4.2},{#2}) -- ({#1},{#2+4.2}) -- ({#1-4.2},{#2}) -- cycle;}
 \newcommand{\dotours}[2]{\path[fill=ours,draw=white,line width=.8bp] ({#1},{#2}) circle[radius=3.7bp];}
 % colour, list of place/mean/low/high
-\def\shiftrubric{-3}\def\shiftinformed{3}\def\shiftours{0}
+\def\shiftrubric{-2}\def\shiftours{2}
 \newcommand{\curve}[2]{\edef\S{\csname shift#1\endcsname}%
   \foreach \p/\m/\l/\h [remember=\p as \pp (initially 0),remember=\m as \mm (initially 0)] in {#2} {
     \ifnum\pp>0 \draw[draw=#1,line width=1.5bp] ({\X{\pp}+\S},{\Y{\mm}}) -- ({\X{\p}+\S},{\Y{\m}}); \fi
@@ -18,7 +17,6 @@
 \begin{tikzpicture}[fig]
 \path[use as bounding box] (0,0) rectangle (219,186);
 \dotrubric{8}{6} \node[small,anchor=west] at (15,6) {Rubric reward};
-\dotinformed{84}{6} \node[small,anchor=west] at (91,6) {Five ratings};
 \dotours{150}{6} \node[small,anchor=west] at (157,6) {Break-or-Feed};
 \foreach \v in {-1,-0.5,0.5,1} { \draw[draw=greyD!30,line width=.5bp] (18,{\Y{\v}}) -- (210,{\Y{\v}}); }
 \draw[draw=greyD,line width=.8bp] (18,{\Y{0}}) -- (210,{\Y{0}});

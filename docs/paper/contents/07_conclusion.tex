@@ -1,7 +1,6 @@
 \section{Conclusion}
 \label{sec:conclusion}
-A model can learn to write treatment plans that need fewer changes only from a reward that prefers such plans, and this can be tested before any training.
-A rubric that a language model writes for each patient fails the test, although it sees how complete a plan is.
-\BoF{} passes it because it asks for each link of the cycle of the patient what the advice does to it.
-\TODO{One or two sentences on what the test runs show.}
-The same test applies to other tasks in which experts revise what a model writes, and the same kind of reward applies wherever a treatment follows from a known mechanism.
+A treatment plan is good if little of it has to be changed, and what has to be changed depends on what the advice does to the disorder of the patient.
+\BoF{} turns this into a reward by asking for each link of the cycle of the patient whether the plan breaks it or feeds it.
+\TODO{One or two sentences on what the test runs show, and what they do not show.}
+The same kind of reward can be tried wherever a treatment follows from a known mechanism.

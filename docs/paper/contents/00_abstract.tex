@@ -1,11 +1,10 @@
 \begin{abstract}
 A language model can draft a treatment plan within seconds, but a draft helps a therapist only if little of it has to be changed.
-We ask how a model can be trained to write such drafts, and we study plans for patients with obsessive-compulsive disorder (OCD).
-Reinforcement learning can strengthen only what its reward tells apart, so we test rewards before we train with them.
-Blind readers put eight plans for the same patient in order by how much has to be changed, and a reward is useful if it orders the plans in a similar way.
-A reward from rubrics that a language model writes for each patient, a common choice for open-ended tasks, does no better than chance.
-\BoF{} instead takes the links of the cycle that keeps the disorder of a patient going and asks for each link whether the plan breaks it or feeds it.
-For 78\% of the patients, the plan that it scores highest needs less change than the plan that it scores lowest.
-\TODO{Result of training Qwen3-4B and Qwen3-8B on the 240 test patients, in two sentences.}
+We ask how a model can be trained to write such drafts, and we study plans for patients with obsessive-compulsive disorder (OCD), whose own attempts to find relief keep the disorder going.
+A common reward for open-ended tasks checks whether a plan contains what a good plan should contain, but a plan can contain all of it and still advise the wrong thing.
+We propose \BoF{}, a reward that asks what the advice does.
+It takes the links of the cycle that keeps the disorder of a patient going, such as a compulsion or a relative who reassures, and a judge model decides for each link whether the plan breaks it or feeds it.
+Before any training, the plan that \BoF{} scores highest needs less change than the plan that it scores lowest for 78\% of the patients, while a rubric written for each patient does no better than chance.
+\TODO{Result of training Qwen3-4B and Qwen3-8B on the 240 test patients, in two sentences, and the two ablations in one.}
 The patients are simulated and the readers are language models, so a review by clinicians has to follow.
 \end{abstract}

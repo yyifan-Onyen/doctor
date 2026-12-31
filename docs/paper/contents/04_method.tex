@@ -8,7 +8,7 @@
 \label{fig:method}
 \end{figure*}
 
-In the reasons that blind readers give for placing a plan last, two faults recur, namely that the plan prescribes the ritual, the avoidance or the reassurance of the patient as treatment, and that its exposures never reach what the patient fears.
+In the reasons that blind readers give for placing a plan last, two faults recur, namely that the plan prescribes the compulsion, the avoidance or the reassurance of the patient as treatment, and that its exposures never reach what the patient fears.
 Whether advice does so cannot be read from its wording, since the same breathing exercise can be harmless for one person and a compulsion for another.
 \BoF{} therefore scores what a plan does to the cycle that keeps the disorder of this patient going (Figure~\ref{fig:method}).
 
@@ -42,11 +42,11 @@ The reward of a plan is the mean over the links of the patient,
 r(y \mid p)=\frac{1}{|L(p)|}\sum_{\ell\in L(p)} z_\ell(y)\in[-1,1].
 \label{eq:reward}
 \end{equation}
-Three properties follow from this definition.
-First, the reward is about this patient, because a task breaks a link only if it concerns something that the patient fears, does or avoids.
-Second, correct terms are worth nothing unless they lead to advice that can be followed.
-Third, the reward separates silence from harm.
-A plan that forgets the relative receives $0$ for this link, and a plan that asks the relative to go on checking receives $-1$, whereas a share of satisfied criteria treats both as the same failure.
+Two properties follow from this definition.
+First, the reward is about this patient, because a task breaks a link only if it concerns something that the patient fears, does or avoids, and correct terms alone are worth nothing.
+Second, the reward separates silence from harm.
+A plan that forgets the relative receives $0$ for this link, and a plan that asks the relative to go on checking receives $-1$, whereas a criterion that asks for instructions to the relative is missed in both cases.
+Section~\ref{sec:ablation} removes each of the two properties in turn.
 
 \subsection{Training}
 \label{sec:training}
@@ -58,3 +58,24 @@ A_i=\frac{r_i-\operatorname{mean}_{j\in G} r_j}{\operatorname{std}_{j\in G} r_j+
 \end{equation}
 Since plans compete only with other plans for the same patient, differences in difficulty between patients cancel out.
 Every method that uses GRPO in this paper shares the data, the budget and the judge model, and differs only in $r$.
+
+\subsection{A Check Before Training}
+\label{sec:order}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/order}
+\caption{Mean reward of the plans at each place in the order of the blind readers, in standard deviations within a patient. A useful reward falls from left to right. Bars are 95\% intervals over 84 patients.}
+\label{fig:order}
+\end{figure}
+
+GRPO learns only from differences between plans for the same patient, so we can ask before any training whether a reward prefers the plan that needs less change.
+For 84 patients, the untrained Qwen3-4B or Qwen3-8B wrote eight plans each, and blind readers counted the necessary changes in every plan and put the eight plans in order.
+The readers are instances of Claude Opus 5.6 whose context contained nothing about our rewards, and Appendix~\ref{app:order} describes how they worked.
+
+Within the eight plans for one patient, the number of necessary changes rises from 3.0 for the first plan to 6.5 for the last, so a policy already writes better and worse plans, and a reward that recognizes the better ones has something to reinforce.
+\RR{} does not recognize them.
+The plan that it scores highest comes before the plan that it scores lowest for 48\% [39, 58] of the patients, which is chance, although it does give the plans different scores (Figure~\ref{fig:order}).
+It tends to prefer the more complete plan (Appendix~\ref{app:prefer}), and this is not the plan that needs less change.
+\BoF{} puts the better plan first for 78\% [70, 86] of the patients, and the plan that it prefers needs 1.25 [0.95, 1.53] fewer changes than the one that it likes least.
+It is less accurate for plans by Qwen3-8B, and it does not recognize plans that contain a real danger, which we therefore report separately after training.

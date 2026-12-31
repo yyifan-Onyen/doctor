@@ -1,12 +1,13 @@
-# Digital Doctor｜Break or Feed? 用治疗原理当奖励，写强迫症治疗方案
+# Digital Doctor｜Break or Feed? 训练模型写出要改得更少的治疗方案
 
 强迫症靠一个循环维持：害怕，做强迫行为，暂时好受，下次更怕。大模型说得出这个原理，写方案时却常常违背它。例如 Alex 怕细菌让家人得重病，反复洗手；Qwen3-4B 让 Alex 一有冲动就深呼吸、听音乐，等于换一种办法求缓解。
 
-本项目问：**大模型写的强迫症治疗方案会不会反过来维持强迫症？怎样设计奖励，让小模型写出真正打断这个病人循环的方案？**
+本项目问：**怎样训练模型，让它写的治疗方案，专业人员需要改得更少？** 我们要检验的观点是：奖励去问“这条建议对这位病人的循环做了什么”，训练出的方案需要的必要修改更少。
 
 - **任务**　一位病人，一次 inference，一份不超过 900 词的方案。
 - **奖励（Break-or-Feed）**　把病人的循环拆成 9–11 个环节，方案打断一个记 +1，没提记 0，在维持它记 −1，取平均。
-- **比较**　Untrained、Untrained + Manual、SFT、Rubric reward、Break-or-Feed；Qwen3-4B 与 8B，用 verl 训练。
+- **主实验**　Untrained、Untrained + Manual、SFT、Rubric reward、Break-or-Feed；Qwen3-4B 与 8B，用 verl 训练。
+- **两个消融，只做 4B**　助长环节不扣分；所有病人用相同的环节。[实验清单](docs/design/plan/experiments.md)
 - **状态**　还没有训练结果，见[当前进度](docs/progress.md)。病人全部由模型编写，标准和标签没有临床人员审核，不能作为疗效的证据。
 
 [研究目标](.agent/GOAL.md) · [当前进度](docs/progress.md) · [实验记录](docs/experiment/) · [环境](docs/environment.md) · [项目约定](.agent/AGENTS.md)

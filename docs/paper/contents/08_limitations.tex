@@ -3,7 +3,7 @@
 All patients are simulated and all judgments come from language models, so our results concern the content of plans and say nothing about clinical benefit.
 The blind readers are instances of one model with the same instructions, and their high agreement shows that the order is reproducible, not that it is right.
 No clinician has reviewed the order of the readers, the links or the labels with which we checked the judges, and a blind review by clinicians is the most important next step.
-The patients of the reward test belong to the training set, where they serve as input only, and the test compares plans of untrained models, whose mistakes may differ from those that appear during training.
+The check before training compares plans of untrained models for patients of the training set, and the mistakes that appear during training may be different ones.
 \BoF{} overlooks real dangers and the response to thoughts of suicide, and it orders plans of the larger model less well.
 The training judge makes errors on about one link in six, mostly by overlooking advice, and such noise limits what a policy can learn.
 Each configuration is trained once, so our intervals describe variation between patients and samples, not between training runs.

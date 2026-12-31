@@ -1,4 +1,4 @@
-"""Figure and table of Section 6.1: does a reward order eight plans of one patient as a blind reader does?
+"""Figure of Section 4.4 and table of Appendix E: does a reward order eight plans of one patient as a blind reader does?
 
 PYTHONPATH=. python docs/paper/scripts/figure_order.py      reads data/plan/eights-readers-clean.jsonl and the scores of plan.eights; writes figures/src/order_data.tex and tables/order.tex, then compile.sh --figures draws figures/order.pdf
 """
@@ -11,9 +11,10 @@ from plan.eights import joined, picked, plans, together
 from plan.pairs import DATA, interval
 
 PAPER = Path(__file__).parents[1]
-LINES = {"rubric:oss20b": ("rubric", r"\RR{}"), "a:oss20b": ("informed", "Five ratings"), "links:oss20b": ("ours", r"\BoF{}")}
+LINES = {"rubric:oss20b": "rubric", "links:oss20b": "ours"}  # signal: colour in order.tex
 TABLE = [
     ("length", "Number of words"), ("rubric:oss20b", r"\RR{}"), ("a:oss20b", "Five ratings"), ("links:oss20b", r"\BoF{}"), None,
+    ("links:oss20b-again", r"\quad second pass of the judge"), ("only breaks", r"\quad no penalty, second pass"),
     ("same-links:oss20b", r"\quad same links for all patients"), ("links:qwen4b", r"\quad Qwen3-4B as judge"), ("links:mistral", r"\quad Mistral-24B as judge"), ("corrected", r"\quad + search for mistakes"),
 ]
 rows = [json.loads(l) for l in (DATA / "eights-readers-clean.jsonl").open()]
@@ -30,7 +31,7 @@ def say(v: list[float], form: str, scale: float = 1) -> str:
 
 
 out = ["% 84 patients, 672 plans; written by scripts/figure_order.py"]
-for name, (style, _) in LINES.items():
+for name, style in LINES.items():
     s, points = score(name), []
     for place in range(8):  # each patient's eight scores in units of their own spread, so that the rewards share one axis
         v = [(x[r["readers"][0]["order"][place]] - mean(x)) / (pstdev(x) or 1) for r in rows for x in [s[r["who"]]]]

@@ -1,9 +1,9 @@
-"""The result tables of the paper and the success criteria of GOAL.md 4.1, from the scores and readings of the plans.
+"""The automatic measures of the test plans (Appendix H of the paper), from the scores and readings of the two judges.
 
-PYTHONPATH=. python docs/paper/scripts/make_results.py                      the test runs: writes tables/main.tex and tables/main_oss20b.tex
+PYTHONPATH=. python docs/paper/scripts/make_results.py                      the test runs: writes tables/automatic.tex and tables/automatic_oss20b.tex
 PYTHONPATH=. python docs/paper/scripts/make_results.py --split dev2 --out DIR    trial on development patients, never for the paper: refuses to write into it
 
-A cell is the mean over the patients and, small, the standard deviation over the three evaluation seeds. A method without plans leaves its row empty.
+A cell is the mean over the patients and, small, the standard deviation over the three evaluation seeds. A method without plans leaves its row empty. The main table, necessary changes counted by blind readers, does not come from here.
 """
 
 import argparse
@@ -58,12 +58,12 @@ def table(split: str, judge: str) -> str:
         "\\begin{table*}[t]\n\\centering\\small\n\\setlength{\\tabcolsep}{3pt}\n\\begin{tabular}{@{}lcccccccccc@{}}\n\\toprule\n"
         f"& {head} \\\\\n\\cmidrule(lr){{2-6}}\\cmidrule(l){{7-11}}\n\\textbf{{Method}} & " + " & ".join([*COLUMNS.values()] * 2) + f" \\\\\n\\midrule\n{body}\n\\bottomrule\n\\end{{tabular}}\n"
         f"\\caption{{Results on the test set, scored by {JUDGES[judge]}. Checklist out of 20, wrong advice out of 4, unrewarded points out of 9, links in percent. Small numbers are standard deviations over three evaluation seeds of the same weights.}}\n"
-        f"\\label{{tab:{'main' if judge == 'mistral' else 'oss'}}}\n\\end{{table*}}\n"
+        f"\\label{{tab:{'automatic' if judge == 'mistral' else 'automatic-oss'}}}\n\\end{{table*}}\n"
     )
 
 
 def criteria(split: str):
-    """What counts as success, fixed before any test result was read. All lines have to say yes, for both sizes and both judges."""
+    """The lines of the first version of GOAL.md, kept only to check its hypothesis; the claim of the paper is judged by the lines in docs/design/plan/experiments.md."""
     for model in SIZES:
         for judge in JUDGES:
             per = {m: patients(rows(model, m, split, judge)) for m in METHODS}
@@ -82,6 +82,6 @@ if __name__ == "__main__":
         raise SystemExit("a trial needs --out outside the paper")
     out = a.out or PAPER / "tables"
     out.mkdir(parents=True, exist_ok=True)
-    for judge, file in (("mistral", "main.tex"), ("oss20b", "main_oss20b.tex")):
+    for judge, file in (("mistral", "automatic.tex"), ("oss20b", "automatic_oss20b.tex")):
         (out / file).write_text(table(a.split, judge))
     criteria(a.split)

@@ -5,7 +5,7 @@
 Edits by professionals carry information about quality that ratings do not.
 \citet{yao2023improving} train summarizers of clinical conversations on drafts and their edited versions, and \citet{jeong2026actionable} separate edits that most clinicians would make from personal habits before they learn from them.
 \citet{chakrabarty2025aislop} train a reward model for writing on paragraphs before and after an edit.
-We take from this work that only necessary changes should count, but we use them to choose a reward and not as training data, since no edited treatment plans for OCD are available.
+We take from this work that only necessary changes should count, but we use them to measure plans and not as training data, since no edited treatment plans for OCD are available.
 
 \paragraph{Reinforcement learning for therapy and medicine.}
 \citet{chen2026colon} train a model to plan the treatment of colon cancer with a judge that compares each plan with the documented decision of a clinician.
@@ -13,11 +13,10 @@ For psychotherapy, TherapyGym rewards general skills in cognitive behavioral the
 TRACE is closest to our reward, but its score depends on how a reply was produced, whereas ours depends on what the advice does, so that advice about the right problem can still receive a negative score.
 In medicine, CLR-voyance scores answers with criteria that an LLM derives from the later course of the patient \citep{nagar2026clrvoyance}, ProMedical adds a veto for violations of safety \citep{geng2026promedical}, and \citet{lin2026evidence} improve psychiatric reasoning in small models with a reward model based on published evidence.
 
-\paragraph{Rubrics and tests of rewards.}
+\paragraph{Rubrics as rewards.}
 Rubrics as Rewards lets an LLM write weighted criteria for each prompt, including pitfalls, and trains with the share that a response meets \citep{gunjal2025rubrics}, and ORBIT applies a similar idea to medical dialogue \citep{wang2025orbit}.
 \citet{gunjal2025rubrics} find that the pitfall criteria make almost no difference and suspect that effective negative criteria are hard for a model to write.
-\citet{wang2026automatically} search for biases of reward models with pairs of answers that differ in one attribute.
-We also compare rewards on pairs, but we find that a judge can recognize a single corrected sentence and still fail to order two complete plans (Appendix~\ref{app:tried}), which is why our test uses plans as the policy writes them.
+Our reward does not ask a model to foresee the mistakes, because the links of the patient already say where they can occur.
 
 \paragraph{Language models and OCD.}
 Exposure hierarchies written by ChatGPT have been rated by clinicians, without training a model \citep{bernstein2025feasibility}.

@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Reward} & Changes $\downarrow$ & Danger $\downarrow$ & Break $\uparrow$ & Feed $\downarrow$ \\
+\midrule
+\textsc{\BoF{}} & \pend & \pend & \pend & \pend \\
+\quad \textsc{No penalty} & \pend & \pend & \pend & \pend \\
+\quad \textsc{Same links} & \pend & \pend & \pend & \pend \\
+\bottomrule
+\end{tabular}
+\caption{\TODO{Ablations with Qwen3-4B on the test patients.} Break and Feed are the shares of links of the patient that a plan breaks or feeds, read by Mistral-Small-3.2-24B.}
+\label{tab:ablation}
+\end{table}

@@ -4,7 +4,7 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/teaser}
-\caption{One patient, two plans. (a) The cycle that keeps the disorder of Alex going. (b) Advice from two plans that the same untrained Qwen3-4B wrote for Alex. The left plan breaks most links of the cycle, and the right plan feeds several of them. A rubric that a language model wrote for Alex prefers the right plan, while \BoF{} prefers the left one. Alex is a simulated patient of the development set and the pair was selected as an example. Section~\ref{sec:order} tests both rewards on 84 other patients.}
+\caption{One patient, two plans. (a) The cycle that keeps the disorder of Alex going. (b) Advice from two plans that the same untrained Qwen3-4B wrote for Alex. The left plan breaks most links of the cycle, and the right plan feeds several of them. A rubric that a language model wrote for Alex prefers the right plan, while \BoF{} prefers the left one. Alex is a simulated patient of the development set and the pair was selected as an example. Section~\ref{sec:order} compares both rewards on 84 other patients.}
 \label{fig:teaser}
 \end{figure*}
 
@@ -24,12 +24,6 @@ This leads to our research question: \textit{how can a language model be trained
 Reinforcement learning is a natural candidate, because it improves a model from comparisons between its own plans and needs no expert to write a perfect plan for every patient.
 Everything then depends on the reward.
 For open-ended tasks, a common recipe lets an LLM write a rubric for each prompt and rewards the share of criteria that a response meets \citep{gunjal2025rubrics,wang2025orbit}, and similar rewards have been used for clinical reasoning \citep{nagar2026clrvoyance,geng2026promedical} and for therapy dialogues \citep{huang2026therapygym,tang2026trace}.
-A higher reward, however, does not have to mean that a specialist has less to change.
-
-We test this first.
-For each patient, a policy writes eight plans, a blind reader puts them in order by how much has to be changed, and we ask whether a reward orders them in a similar way.
-The rubric reward does not.
-The plan that it scores highest needs less change than the plan that it scores lowest for only 48\% of the patients, and its mean score is no higher for the best plans of the readers than for the worst.
 A rubric describes how a good answer looks.
 It asks whether the plan has graded exposures, a rule for each compulsion and instructions for the family, and a plan can have all of these and still tell the patient to do the wrong thing.
 The rubric may even repeat the mistake, as for Alex, where it requires that one check of the stove remains allowed.
@@ -37,8 +31,12 @@ The rubric may even repeat the mistake, as for Alex, where it requires that one 
 We propose \BoF{}, a reward that asks what the advice does (Section~\ref{sec:method}).
 From the file of each patient, fixed rules take the nine to eleven links of the cycle that keeps the disorder going, namely the feared outcome, each visible compulsion, the compulsion carried out in the head, each avoided situation, the request for certainty, the relative who helps, and the moment of rising distress.
 A judge model decides for every link whether the plan breaks it, leaves it, or feeds it, and the reward is the mean of $+1$, $0$ and $-1$ over the links.
-This reward finds the plan that needs less change for 78\% of the patients, and more than half of this advantage over chance disappears when the links of the patient are replaced by the same general links for everyone.
+Two properties matter.
+The links belong to this patient, so advice that would fit anybody earns nothing, and a link that is fed costs as much as a broken link earns, so harm counts as worse than silence.
+Even before any training, this reward can tell better plans from worse ones.
+Among eight plans for the same patient, the plan that it scores highest needs less change than the plan that it scores lowest for 78\% of 84 patients, against 48\% for the rubric.
 
 We then train Qwen3-4B and Qwen3-8B with this reward on 2,000 simulated patients and test them on 240 others, half of whom have a type of OCD that never occurs in training.
-\TODO{Main results: order of the blind readers and necessary changes against the manual, SFT and Rubric reward at both sizes; plans with a real danger; known and new types of OCD.}
-In summary, we define the quality of a treatment plan by the changes it needs, show that a reward can be tested against this definition before any training and that a common reward fails the test, and propose a reward that passes it because it asks what each piece of advice does to the disorder of the patient.
+\TODO{Main result: necessary changes per plan against the untrained model, the manual, SFT and Rubric reward at both sizes; plans with a real danger; known and new types of OCD.}
+\TODO{Two ablations on Qwen3-4B: without the penalty, and with the same links for every patient.}
+In summary, we measure a treatment plan by the changes it needs, propose a reward that asks what each piece of advice does to the disorder of the patient, and test whether training with this reward leaves a specialist less to change.

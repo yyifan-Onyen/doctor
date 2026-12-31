@@ -1,19 +1,19 @@
 \begin{table*}[t]
 \centering\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lcccccccccc@{}}
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-& \multicolumn{5}{c}{\textbf{Qwen3-4B}} & \multicolumn{5}{c}{\textbf{Qwen3-8B}} \\
-\cmidrule(lr){2-6}\cmidrule(l){7-11}
-\textbf{Method} & Check. $\uparrow$ & Wrong $\downarrow$ & Unrew. $\uparrow$ & Break $\uparrow$ & Feed $\downarrow$ & Check. $\uparrow$ & Wrong $\downarrow$ & Unrew. $\uparrow$ & Break $\uparrow$ & Feed $\downarrow$ \\
+& \multicolumn{2}{c}{\textbf{Qwen3-4B}} & \multicolumn{2}{c}{\textbf{Qwen3-8B}} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\textbf{Method} & Changes $\downarrow$ & Danger $\downarrow$ & Changes $\downarrow$ & Danger $\downarrow$ \\
 \midrule
-\textsc{Untrained} & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
-\textsc{Untrained + Manual} & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
-\textsc{SFT} & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
-\textsc{\RR{}} & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
-\textsc{\BoF{}} (ours) & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend & \pend \\
+\textsc{Untrained} & \pend & \pend & \pend & \pend \\
+\textsc{Untrained + Manual} & \pend & \pend & \pend & \pend \\
+\textsc{SFT} & \pend & \pend & \pend & \pend \\
+\textsc{\RR{}} & \pend & \pend & \pend & \pend \\
+\textsc{\BoF{}} (ours) & \pend & \pend & \pend & \pend \\
 \bottomrule
 \end{tabular}
-\caption{\TODO{Main results on the test set, scored by Mistral-Small-3.2-24B, which takes no part in training; the scores of gpt-oss-20b and the split by known and new types of OCD go to the appendix.} Checklist out of 20, wrong advice out of 4, unrewarded points out of 9, links in percent.}
+\caption{\TODO{Main results on the 240 test patients.} Necessary changes per plan and share of plans with a real danger in percent, both marked by blind readers.}
 \label{tab:main}
 \end{table*}

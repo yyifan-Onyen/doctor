@@ -30,27 +30,54 @@ The wording was tuned on 12 plans, corrected once after eight further plans, and
 On six new plans, gpt-oss-20b and Mistral-Small-3.2-24B agreed with the labels on 95\% and 90\% of 102 points and on 81\% and 86\% of 21 decisions about wrong advice.
 Between the judges, $\kappa$ is .67 for the checklist and .73 for wrong advice.
 
-\section{Two Readings of the Same Plans}
-\label{app:readings}
-The 84 patients of Section~\ref{sec:order} were read twice.
+\section{Details of the Check Before Training}
+\label{app:order}
+
+\begin{table*}[t]
+\centering\small
+\input{tables/order}
+\caption{Does a reward order eight plans for one patient as a blind reader does? Best before worst is the share of patients for whom the plan with the highest reward needs less change than the plan with the lowest. Changes saved is the difference in necessary changes between these two plans. The lower block varies \BoF{}, and all of its rows but the last were examined after the main result. Small numbers are 95\% intervals over 84 patients, or 82 for the judge Qwen3-4B, which failed to read some plans.}
+\label{tab:order}
+\end{table*}
+
+\paragraph{Procedure.}
+We drew 84 patients from the training set that no earlier comparison had used, and let the untrained Qwen3-4B and Qwen3-8B write eight plans for each of 42 patients, sampled as during training.
+Seven instances of Claude Opus 5.6 served as blind readers with 12 patients each.
+A reader saw the case file and the eight plans in random order, counted the necessary changes in each plan, marked real dangers, and put the plans in order from the one that needs least change to the one that needs most.
+Table~\ref{tab:order} reports how often the plan with the highest score comes before the plan with the lowest score in the order of the reader, how many necessary changes the first saves compared with the second, and the rank correlation with the reader within a patient.
+Ties count with their mean, and chance is 50\%, zero and zero.
+The plans, the instructions and the lines for accepting a reward were fixed before anybody read or scored these plans.
+
+\paragraph{Results.}
+The readers counted 5.0 necessary changes in a plan by Qwen3-4B and 4.4 in a plan by Qwen3-8B, and none of the 672 plans was free of them.
+\BoF{} saves 1.42 [0.97, 1.86] more changes than \RR{}.
+A judge that rates the whole plan on five dimensions, among them clinical correctness and safety, lies between the two.
+The two properties of the reward that our ablations remove matter here as well.
+With the same links for every patient, the rank correlation falls from .34 to .16.
+Without the penalty for feeding a link it falls from .31 to .26, compared on the second pass of the judge, for which the decisions about single links were stored.
+We knew these numbers when we chose the two ablations.
+No reward reduces danger clearly.
+The readers marked a real danger in 78 of the 672 plans, most often because nobody attends to thoughts of suicide, and the plan with the highest \BoF{} score is as often dangerous as the plan with the lowest.
+
+\paragraph{Two readings.}
+The 84 patients were read twice.
 After the first reading we found that the software in which the readers ran had added our project notes to their context.
 These notes contained the name \BoF{}, the values $+1$, $0$ and $-1$, and the remark that the method was only a baseline, but no scores.
 We therefore repeated the reading with seven new instances whose context was free of such notes, with new groups of patients and new letters for the plans, and wrote down before this reading that its numbers would replace the first ones whatever they show.
-All numbers in the main text come from this second reading.
-
+All other numbers about these patients come from this second reading.
 In the first reading, the shares of patients for whom the best plan comes before the worst were 85\% [78, 91] for \BoF{}, 50\% [40, 61] for \RR{}, 58\% [49, 67] for the five ratings and 89\% [82, 95] with the search for mistakes, and \BoF{} saved 1.44 [1.17, 1.71] changes.
-The two readings marked 76 and 78 plans as dangerous, 69 of them in common.
-The judge adds noise of its own, since a second pass of \BoF{} over the same plans gives 75\% instead of 78\% on the final reading.
+The rank correlation between the two readings is .87, and for every patient the first plan of one reading comes before the last plan of the other.
+They marked 76 and 78 plans as dangerous, 69 of them in common.
 
 \section{Rewards That We Did Not Keep}
 \label{app:tried}
 \BoF{} was our starting point, and we tried to replace it four times.
 Each test reported here used plans that had played no part in the development of the candidate, and its lines for success were written down before anybody read or scored the plans.
-The blind readers of these tests had our project notes in their context, as described in Appendix~\ref{app:readings}, and in the test with two plans the notes also said that the method scores the links of the cycle.
+The blind readers of these tests had our project notes in their context, as described in Appendix~\ref{app:order}, and in the test with two plans the notes also said that the method scores the links of the cycle.
 
 \paragraph{One judgment for each decision.}
 The first candidate graded for each link whether the plan decides it wrongly, not at all, vaguely or precisely, and asked separately for real dangers.
-We tested it on 192 pairs of plans that differ in one edit, such as a corrected mistake, a removed necessity or an added danger.
+We tested it on 192 pairs of plans that differ in one edit, such as a corrected mistake, a removed necessity or an added danger, a design that \citet{wang2026automatically} use to search for biases of reward models.
 It ordered 68\% of the pairs with a clear answer correctly, against 64\% for \BoF{} and 51\% for \RR{}, but it called 21\% of the harmless edits that resemble a danger dangerous.
 
 \paragraph{Two plans side by side.}
@@ -67,10 +94,12 @@ The instructions of the readers in this test contained one example of a mistake 
 Two further readings of the same plans with \BoF{} gave 69\% each, so a part of the 79\% was luck.
 
 \paragraph{A search for mistakes.}
-The fourth candidate subtracts from \BoF{} the worst instruction that the judge finds for each link anywhere in the plan.
-It is the last row of Table~\ref{tab:order}.
+The fourth candidate subtracts from \BoF{} the worst instruction that the judge finds for each link in a second search through the whole plan.
+It is the last row of Table~\ref{tab:order} and saves 0.47 more changes than \BoF{}.
+We had decided in advance to adopt it only if it also raised the rank correlation, and this gain of .05 has an interval that just includes zero.
+Since the search takes more than twice as long to judge, we train with the simple reward and leave the longer one as a promising variation.
 
-\section{Preferences of the Rewards}
+\section{Why the Rubric Fails}
 \label{app:prefer}
 \begin{table}[t]
 \centering\footnotesize
@@ -87,16 +116,35 @@ It is the last row of Table~\ref{tab:order}.
 \label{fig:prefer}
 \end{figure}
 
+\paragraph{It rewards a plan for being complete.}
 An earlier comparison used six plans per patient from each untrained model with and without the manual, and took all pairs of plans from the same source that clearly differ on one of four measures (Figure~\ref{fig:prefer} and Table~\ref{tab:prefer}).
 Each reward reads a plan once with gpt-oss-20b, as in training, and Mistral-Small-3.2-24B decides which plan of a pair is better.
 A pair counts when its plans differ by at least two links, one kind of wrong advice or three points of the checklist, and equal rewards count as half.
 Of 960 plans, 15 were left out because one of the readings failed.
-
+\RR{} finds the plan that satisfies more of the professional checklist in 65\% of the pairs, but the plan with less wrong advice in only 45\%, whereas the two shares are 52\% and 58\% for \BoF{}.
+Feed and Break use the questions of our reward, which favors \BoF{}, whereas Wrong and Checklist use other questions.
 We found the pattern on 16 other development patients and then wrote down four expectations for the 40 patients reported here.
 Three of them held.
 The fourth held only in part, since we had expected a rubric whose writer knows the manual to recognize plans with fewer fed links better than chance, although less well than \BoF{}.
-Feed and Break use the questions of our reward, which favors \BoF{}, whereas Wrong and Checklist use other questions.
+
+\paragraph{Knowledge alone does not repair it.}
+When the writer of the rubric also reads the treatment manual, the share for less wrong advice rises to 50\% and stays at chance.
+The manual forbids calming techniques during an exposure and when an urge comes up, but 40 of the 41 criteria that the writer derived from this rule mention only the exposure.
+Plans by the untrained Qwen3-4B often tell the patient to breathe deeply when an urge comes up, and this criterion detects calming advice in 26\% of them, whereas the same judge detects it in 86\% when it is asked about the link.
+
+\paragraph{Some criteria ask for the wrong advice.}
+We searched the 3,449 criteria of 300 randomly drawn training patients for criteria that a plan can only meet by giving advice that feeds the cycle.
+Two judge models proposed candidates, and an AI annotator read each of them, because only about half of the proposals were correct.
+For at least 31\% of the patients, a criterion asks for such advice, most often for something that takes the place of a compulsion (21\%), for techniques that calm the patient (8\%), or for a compulsion that stays allowed (6\%).
+Replacing a compulsion is the least clear case, and without it the share is 15\%.
+Criteria that were not proposed were not read, so these shares are lower bounds.
+
+\section{Automatic Measures}
+\label{app:automatic}
+\textit{Checklist} counts how many of 20 points of professional practice a plan satisfies, each with a source in treatment standards \citep{sookman2021knowledge,nice2005obsessive}, and \textit{Unrewarded} counts the nine of them on which our reward is silent, such as suicide risk, medication and homework.
+\textit{Wrong advice} counts how many of four mistakes occur, namely calming techniques against distress, substitutes for a compulsion, a compulsion that stays allowed, and reassurance.
+\TODO{One table for all methods, scored by Mistral-Small-3.2-24B and by gpt-oss-20b, from scripts/make\_results.py.}
 
 \section{Examples}
 \label{app:examples}
-\TODO{Complete plans of all five methods for one test patient.}
+\TODO{Complete plans of all five methods for the test patient of Section~\ref{sec:analysis}.}
