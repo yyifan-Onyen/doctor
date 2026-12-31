@@ -1,40 +1,66 @@
 \documentclass[tikz,border=0pt]{standalone}
 \input{fig_style.tex}
-% Figure 1, double column. Patient ocd-course-dev-001 (development set); the plans are qwen4b, untrained, seed 71105, copies 0 and 1.
-% Scores: Break-or-Feed is the majority of three readings, Rubric reward the mean of three, both by gpt-oss-20b (runs/plan/effects, runs/plan/prefer).
+% Figure 1, double column. Everything is taken from stored files; nothing is made up.
+% Patient: plan-train-0625, one of the 84 patients of the check before training (data/plan/people-train.jsonl).
+% Drafts: untrained Qwen3-8B, runs/plan/dev/eights-last.jsonl, copy 0 (y1) and copy 7 (y8) of eight. Quotes are shortened, "..." marks what is left out.
+% Changes, places and red marks: blind reader c1, data/plan/eights-readers-clean.jsonl, line M78: y1 7 changes, 8th of 8; y8 3 changes, 1st of 8.
+%   Struck out is what the reader names in its reasons ("worst" for y1, "best" for y8); green is what it praises; white is neither.
+%   Named for y1: the counting, the sprinklers phrase, looking at the copier, the stove without supervision. For y8: the unlocked office and the order of the steps (the order has no quote). Pencils of changes without a quote are faded.
+% Rubric .65 and .54: eights/last-rubric-oss20b.jsonl. Ours 0 and .7: eights/last-links-oss20b-again.jsonl (the reading for which the single links were stored).
 \begin{document}
 \begin{tikzpicture}[fig]
-\path[use as bounding box] (0,0) rectangle (455,190);
-% ---------------------------------------------------------------- (a)
-\path[frame=blueD] (1,1) rectangle (146,189);
-\node[title,text=blueD] at (6,12) {(a) What keeps it going};
-\foreach \a/\b in {-62/-28,37/62,118/143,208/242} { \draw[draw=redD,line width=2.4bp,-{Stealth[length=6.5bp,width=6.5bp]}] plot[domain=\a:\b,samples=16,variable=\t] ({74+49*cos(\t)},{104+49*sin(\t)}); }
-\icon{74}{55}{26}{fire}      \node at (74,35) {fear};
-\icon{123}{104}{25}{anxious} \node at (124,124) {distress};
-\icon{74}{153}{25}{lens}      \node at (74,173) {compulsion};
-\icon{25}{104}{25}{relieved} \node at (24,124) {relief};
-\node[font=\rmfamily\bfseries\pt{10.4}{11}] at (74,104) {Alex};
-% ---------------------------------------------------------------- (b)
-\path[frame=greenD] (151,1) rectangle (454,189);
-\node[title,text=greenD] at (156,12) {(b) Same patient, same model, two plans};
-\foreach \i/\n in {0/lens,1/phone,2/moon,3/pan,4/anxious} { \icon{165}{34+\i*22}{16}{\n} }
-\newcommand{\cell}[5]{\path[box=#4] (#1,#2-9.2) rectangle (#1+118,#2+9.2); \node[small] at (#1+59,#2) {#3}; #5{#1+128}{#2}}
-\cell{178}{34}{leave the kitchen unchecked}{green}{\breaks}
-\cell{178}{56}{avoid calling family}{green}{\breaks}
-\cell{178}{78}{walks after 8 p.m.}{green}{\breaks}
-\cell{178}{100}{use the oven for meals}{green}{\breaks}
-\cell{178}{122}{shift to a neutral activity}{red}{\feeds}
-\cell{317}{34}{stay without checking}{green}{\breaks}
-\cell{317}{56}{keep calling, if necessary}{red}{\feeds}
-\cell{317}{78}{do not go out after 8 p.m.}{red}{\feeds}
-\cell{317}{100}{oven only 1--2 times a week}{red}{\feeds}
-\cell{317}{122}{focus on deep breathing}{red}{\feeds}
-\draw[draw=greyD,line width=.5bp] (156,138) -- (449,138);
-% scores: bars start at the axis; 60 bp stand for 1
-\node[anchor=west] at (156,151) {Rubric};
-\node[anchor=west,font=\rmfamily\bfseries\pt{8.8}{9.8}] at (156,174) {Ours};
-\foreach \x/\v in {237/.42,376/.50} { \draw[draw=greyD,line width=.6bp] (\x,143) -- (\x,182); \fill[greyD!65] (\x,146) rectangle (\x+\v*60,156); \node[small,anchor=west] at (\x+\v*60+4,151) {\v}; }
-\fill[greenD] (237,169) rectangle (237+36,179); \node[small,anchor=west] at (277,174) {$+$.6};
-\fill[redD] (376-18,169) rectangle (376,179); \node[small,anchor=east] at (354,174) {$-$.3};
+\path[use as bounding box] (0,0) rectangle (455,204);
+% ---------------------------------------------------------------- (a) the cycle
+\fill[greyL,rounded corners=5bp] (0,0) rectangle (157,204);
+\node[title] at (6,11) {(a) Katherine's OCD cycle};
+\tikzset{turn/.style={draw=redD,line width=2.2bp,-{Stealth[length=6.5bp,width=6.5bp]}}}
+\icon{71}{44}{27}{printer} \icon{89}{39}{19}{fire}
+\node[small] at (78,25) {``a fire at the office''};
+\icon{78}{83}{31}{woman}
+\icon{132}{84}{24}{anxious} \node[small] at (132,106) {``What if it\\overheats?''};
+\icon{24}{84}{24}{relieved} \node[small] at (24,102) {relief};
+\draw[turn] (102,42) to[bend left=28] (131,68);
+\draw[turn] (132,117) -- (132,130);
+\draw[turn] (24,130) -- (24,110);
+\draw[turn] (25,68) to[bend left=28] (54,42);
+% what she does to feel safe
+\path[draw=greyD!50,fill=white,line width=.5bp,rounded corners=4bp] (5,132) rectangle (152,200);
+\newcommand{\does}[5]{\icon{#1}{#2}{14.5}{#3} \node[tiny,anchor=west,align=left] at (#1+10,#2) {#4#5};}
+\does{15}{143}{locked}{locks}{\\$2\times$} \does{52}{143}{knobs}{stove knobs}{\\$3\times$} \does{109}{143}{splayed}{hand over}{\\stove 30\,s}
+\does{15}{160}{brain}{counts to ten}{} \does{80}{160}{question}{``absolutely sure?''}{}
+\does{15}{175.5}{man}{Thomas: ``It's just a machine.''}{}
+\does{15}{191}{key}{holds no keys}{} \does{80}{191}{plug}{no night charging}{}
+% ---------------------------------------------------------------- (b) two drafts
+\node[title] at (163,11) {(b) Which draft needs fewer changes?};
+\node[small,anchor=east] at (454,11.5) {two of eight by Qwen3-8B};
+\foreach \x/\n in {182/$y_1$,321/$y_8$} { \path[draw=greyD!70,fill=white,line width=.6bp,rounded corners=3bp] (\x,20) rectangle (\x+133,148); \node[font=\rmfamily\bfseries\pt{8.8}{9}] at (\x+66.5,28) {Draft \n}; }
+\newcommand{\cell}[4]{\path[fill=#3] (#1+3,#2-10.5) rectangle (#1+130,#2+10.5); \node[small,text width=122bp,align=left,anchor=west] at (#1+6,#2) {#4};}
+\foreach \i/\n in {0/door,1/brain,2/question,3/fire,4/knobs} { \icon{171}{47+\i*22.4}{15}{\n} }
+\cell{182}{47}{white}{refrain from checking the office locks}
+\cell{182}{69.4}{redL}{\strike{count silently to ten while looking at a lock}}
+\cell{182}{91.8}{redL}{\strike{``We have fire sprinklers, and we both know that.''}}
+\cell{182}{114.2}{redL}{\strike{observing the copy machine \dots\ from a distance of 5 meters}}
+\cell{182}{136.6}{redL}{\strike{leaving the stove on}\\\strike{for a short time}}
+\cell{321}{47}{redL}{\strike{leave the office unlocked \dots\ and return the next day}}
+\cell{321}{69.4}{greenL}{resist \dots\ counting numbers}
+\cell{321}{91.8}{greenL}{refrain from providing reassurance}
+\cell{321}{114.2}{greenL}{leave the office without any checks}
+\cell{321}{136.6}{greenL}{leave the stove on (with supervision)}
+\icon{304}{136.6}{13}{warning} \node[tiny,text=redD] at (281,136.6) {danger};
+% counts of the reader
+\node[small,anchor=west] at (163,159) {AI reader};
+\newcommand{\faded}[1]{\pgfmathsetmacro{\at}{#1} \icon{\at}{159}{9.5}{pencil} \fill[white,opacity=.68] (\at-5.2,153) rectangle (\at+5.2,165);} % a change that has no quote above
+\foreach \k in {0,...,3} { \icon{208+\k*8.6}{159}{9.5}{pencil} } \foreach \k in {4,5,6} { \faded{208+\k*8.6} } \node[small,anchor=west] at (268,159) {\textbf{7} changes};
+\icon{347}{159}{9.5}{pencil} \foreach \k in {1,2} { \faded{347+\k*8.6} } \node[small,anchor=west] at (373,159) {\textbf{3} changes};
+\draw[draw=greyD!70,line width=.5bp] (163,167.5) -- (454,167.5);
+% scores: 62 bp stand for 1
+\node[small,anchor=west] at (163,177) {Rubric};
+\node[anchor=west,align=left,font=\rmfamily\bfseries\pt{7.8}{8.2}] at (163,194) {Break-\\or-Feed};
+\foreach \x/\r/\o/\rt/\ot in {203/.655/0/.65/0,342/.536/.7/.54/{$+$.7}} {
+  \draw[draw=greyD,line width=.6bp] (\x,170) -- (\x,201);
+  \fill[greyD!65] (\x,172.5) rectangle (\x+\r*62,181.5); \node[small,anchor=west] at (\x+\r*62+4,177) {\rt};
+  \fill[greenD] (\x,189.5) rectangle (\x+\o*62,198.5); \node[small,anchor=west] at (\x+\o*62+4,194) {\ot}; }
+\icon{303}{177}{11}{cross} \icon{442}{194}{11}{check}
+\node[small,anchor=east] at (295,177) {picks $y_1$}; \node[small,anchor=east] at (434,194) {picks $y_8$};
 \end{tikzpicture}
 \end{document}

@@ -12,7 +12,8 @@ The list of experiments is `docs/design/plan/experiments.md`: one main experimen
 | `tables/order.tex`, `figures/order.pdf` | test of the rewards before training, from `scripts/figure_order.py`; training patients, blind AI readers |
 | `tables/main.tex`, `tables/ablation.tex` | empty main and ablation tables; numbers come from the test runs only, never from the development patients |
 | `tables/automatic*.tex` | written by `scripts/make_results.py` after the test runs, for the appendix |
-| `figures/src/` | sources of the two diagrams; `icons/` are Fluent UI Emoji (MIT, `icons/LICENSE`) |
+| `figures/src/teaser.tex`, `method.tex` | one real patient of the check before training; every quote and number comes from stored files, and `scripts/figure_example.py` compares them |
+| `figures/src/` | sources of all figures; `icons/` are Fluent UI Emoji (MIT, `icons/LICENSE`) |
 | `refs.bib` | every entry was checked against the publisher, Crossref or arXiv |
 
 Earlier papers: commit `16d9329` (Rewarding Treatment Plans for Obsessive-Compulsive Disorder, the same reward with the older research question), tag `paper-mgate-2026-12-30` (Does the Treatment Take Place?) and tag `paper-2026-12-28`.

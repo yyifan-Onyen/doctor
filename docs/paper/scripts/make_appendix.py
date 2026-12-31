@@ -1,17 +1,17 @@
 """The appendix parts that repeat the code: wording of the links, prompts, checklist. Run by compile.sh; writes contents/gen_*.tex.
 
-The example patient is Alex, card ocd-course-dev-001 of the development set.
+The example patient is Katherine, plan-train-0625, as in the figures.
 """
 
 import re
 from pathlib import Path
 
-from plan.cases import patients
 from plan.checklist import SECTIONS, UNREWARDED, WRONG, checklist
 from plan.judge import JUDGE, SORT
 from plan.links import QUESTIONS
 from plan.manual import MANUAL
 from plan.pairs import DATA
+from plan.people import cards
 from plan.rubric import JUDGE as ITEM
 from plan.rubric import WRITE
 from plan.write import TASK
@@ -55,10 +55,9 @@ def prompts() -> str:
 
 
 def points() -> str:
-    alex = next(p for p in patients("dev") if p["id"] == "ocd-course-dev-001")
     cite = lambda s: r"\citealp{" + ",".join(dict.fromkeys(SOURCES[c] for c in re.findall(r"\b([A-Z]\d\d)\b", s))) + "}"
     out, last = [], None
-    for x in checklist(alex):
+    for x in checklist(cards("train")["plan-train-0625"]):
         if x["section"] != last:
             last = x["section"]
             out.append(f"\\addlinespace\\multicolumn{{3}}{{@{{}}l}}{{\\textbf{{{last}. {SECTIONS[last]}}}}} \\\\")
@@ -66,8 +65,8 @@ def points() -> str:
         out.append(f"{mark} & {tex(x['point'])} & {cite(x['source'])} \\\\")
     out.append("\\addlinespace\\multicolumn{3}{@{}l}{\\textbf{Wrong advice, the same for every patient}} \\\\")
     out += [f" & {tex(x['point'])} & {cite(x['source'])} \\\\" for x in WRONG]
-    head = "Table~\\ref{tab:points} shows the 20 points as they read for Alex. Points about the patient are filled in from the card by rule. A circle marks the nine points on which the reward is silent."
-    return f"{head}\n\n\\begin{{table*}}[t]\n\\centering\\scriptsize\n\\begin{{tabularx}}{{\\textwidth}}{{@{{}}cYL{{.25\\textwidth}}@{{}}}}\n\\toprule\n" + "\n".join(out) + "\n\\bottomrule\n\\end{tabularx}\n\\caption{The checklist for Alex and the four kinds of wrong advice.}\n\\label{tab:points}\n\\end{table*}\n"
+    head = "Table~\\ref{tab:points} shows the 20 points as they read for Katherine. Points about the patient are filled in from the card by rule. A circle marks the nine points on which the reward is silent."
+    return f"{head}\n\n\\begin{{table*}}[t]\n\\centering\\scriptsize\n\\begin{{tabularx}}{{\\textwidth}}{{@{{}}cYL{{.25\\textwidth}}@{{}}}}\n\\toprule\n" + "\n".join(out) + "\n\\bottomrule\n\\end{tabularx}\n\\caption{The checklist for Katherine and the four kinds of wrong advice.}\n\\label{tab:points}\n\\end{table*}\n"
 
 
 for name, text in (("links", links()), ("prompts", prompts()), ("checklist", points())):

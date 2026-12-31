@@ -1,44 +1,65 @@
 \documentclass[tikz,border=0pt]{standalone}
 \input{fig_style.tex}
-% Figure 2, double column. (a) file -> links, (b) lines -> links -> two questions, (c) reward and GRPO. Bars in (c) are drawn, not measured.
+% Figure 2, double column. Everything is taken from stored files; no value is drawn by hand. The eight drafts come from the untrained Qwen3-8B, not from a training run.
+% Patient plan-train-0625 (Figure 1). (a) phrases of the case file, data/plan/people-train.jsonl, shortened; links by plan/links.py.
+% (b) draft y1 = copy 0 of runs/plan/dev/eights-last.jsonl, lines 16, 20 and 24 of its advice as numbered by plan/judge.py; which line goes to which link: eights/example-0625-trace.jsonl.
+%   Line 16 also sets the silent counting as homework; the judge gave it to that link too, but answered no twice (y1, fifth row). The paper says so in Appendix E.
+% (c) values of all ten links and eight drafts (y1..y8 = copies 0..7) and the rewards: eights/last-links-oss20b-again.jsonl. A = (r - mean) / sample standard deviation, as in verl: mean .3125, s .2100.
 \begin{document}
 \begin{tikzpicture}[fig]
-\path[use as bounding box] (0,0) rectangle (455,176);
-% ---------------------------------------------------------------- (a)
-\path[frame=blueD] (1,1) rectangle (106,175);
-\node[title,text=blueD] at (6,12) {(a) Find the links};
-\icon{22}{95}{30}{memo} \node at (22,119) {case file};
-\draw[flow] (40,95) -- (52,95);
-\foreach \i/\n/\c in {0/fire/yellow,1/lens/blue,2/brain/violet,3/moon/blue,4/question/yellow,5/phone/green,6/anxious/red} {
-  \path[box=\c] (56,{23+\i*21}) rectangle (76,{42+\i*21}); \icon{66}{32.5+\i*21}{14}{\n} }
-\foreach \i/\t in {0/fear,1/acts,2/mind,3/avoids,4/asks,5/family,6/distress} { \node[small,anchor=west] at (79,{32.5+\i*21}) {\t}; }
-% ---------------------------------------------------------------- (b)
-\path[frame=violetD] (111,1) rectangle (304,175);
-\node[title,text=violetD] at (116,12) {(b) Judge each link};
-\foreach \i/\t in {0/{Go for a walk at 9 p.m.},1/{Resist all compulsions.},2/{Breathe until it passes.}} {
-  \path[box=grey] (118,{25+\i*22}) rectangle (226,{43+\i*22}); \node[text=greyD,font=\rmfamily\bfseries\pt{8}{8}] at (126,{34+\i*22}) {\the\numexpr\i+1\relax}; \node[small,anchor=west] at (133,{34+\i*22}) {\t}; }
-\draw[flow] (229,34) -- (262,34); \path[box=blue] (266,24.5) rectangle (286,43.5); \icon{276}{34}{14}{moon}
-\draw[flow,draw=greyD] (229,56) -- (262,56); \icon{276}{56}{14}{bin}
-\draw[flow] (229,78) -- (262,78); \path[box=red] (266,68.5) rectangle (286,87.5); \icon{276}{78}{14}{anxious}
-\draw[draw=greyD,line width=.5bp] (117,95) -- (298,95);
-\node[text=greenD,font=\rmfamily\bfseries\pt{8.8}{9.8}] at (207,106) {breaks?}; \node[text=redD,font=\rmfamily\bfseries\pt{8.8}{9.8}] at (244,106) {feeds?};
-\foreach \y/\n/\c/\t in {121/moon/blue/{line 1},142/phone/green/{no line},163/anxious/red/{line 3}} {
-  \path[box=\c] (118,\y-9.5) rectangle (138,\y+9.5); \icon{128}{\y}{14}{\n} \node[small,anchor=west] at (143,\y) {\t}; }
-\icon{181}{142}{20}{robot}
-\icon{207}{121}{12}{check} \icon{244}{121}{12}{cross} \breaks{280}{121}
-\node[text=greyD] at (207,142) {--}; \node[text=greyD] at (244,142) {--}; \leaves{280}{142}
-\icon{207}{163}{12}{cross} \icon{244}{163}{12}{check} \feeds{280}{163}
-\foreach \y in {121,142,163} { \draw[flow] (255,\y) -- (270,\y); }
-% ---------------------------------------------------------------- (c)
-\path[frame=greenD] (309,1) rectangle (454,175);
-\node[title,text=greenD] at (314,12) {(c) Plans compete};
-\icon{326}{40}{20}{robot} \draw[flow] (339,40) -- (354,40);
-\foreach \i in {0,1,2,3} { \icon{366+\i*24}{40}{19}{memo} }
-\node[small] at (402,58) {eight plans for one patient};
-\draw[draw=greyD,line width=.7bp] (353,98) -- (451,98);
-\foreach \i/\h/\c in {0/24/green,1/-10/red,2/11/green,3/-17/red} { \fill[\c D] (359+\i*24,98) rectangle (373+\i*24,{98-\h}); }
-\node[small] at (330,98) {reward\\mean};
-\draw[flow,line width=1.1bp] (402,122) .. controls (402,138) and (380,145) .. (345,145);
-\icon{327}{146}{24}{robot} \node[small] at (398,158) {breaks more, feeds less};
+\path[use as bounding box] (0,0) rectangle (455,240);
+\tikzset{page/.style={draw=greyD!70,fill=white,line width=.6bp,rounded corners=3bp},chip/.style={draw=greyD!70,fill=greyL,line width=.5bp,rounded corners=2.5bp}}
+% ---------------------------------------------------------------- (a) file -> links; row i stands at y = 42 + 15 i in all three parts
+\node[title] at (2,9) {(a) Find the links};
+\path[page] (1,20) rectangle (103,187);
+\node[tiny] at (52,27) {case file $x$};
+\foreach \i/\t in {0/{a fire at the office},1/{each lock \dots\ twice},2/{stove knobs \dots\ three times},3/{hand over \dots\ 30 seconds},4/{I count silently to ten},5/{holding the keys},6/{charging devices at night},7/{``absolutely sure\,\dots?''},8/{Thomas reassures me}} {
+  \node[small,anchor=west,fill=yellowL,inner xsep=2bp,inner ysep=1.6bp] (p\i) at (4,{42+\i*15}) {\t}; }
+\node[small,anchor=west,draw=greyD,dashed,line width=.5bp,inner xsep=2bp,inner ysep=1.6bp] (p9) at (4,177) {when an urge comes up};
+\foreach \i/\n in {0/fire,1/locked,2/knobs,3/splayed,4/brain,5/key,6/plug,7/question,8/man,9/anxious} { \path[chip] (112,{35.5+\i*15}) rectangle (126,{48.5+\i*15}); \icon{119}{42+\i*15}{10.5}{\n} \draw[draw=ink,line width=.6bp,-{Stealth[length=3bp,width=2.8bp]}] (p\i.east) -- (111,{42+\i*15}); }
+\foreach \y/\t in {42/fear,72/acts,102/mind,124.5/avoids,147/asks,162/family,177/distress} { \node[small,anchor=west] at (131,\y) {\t}; }
+\foreach \a/\b in {57/87,117/132} { \draw[draw=greyD,line width=.6bp] (127.5,\a-4) -- (129.5,\a-4) -- (129.5,\b+4) -- (127.5,\b+4); }
+% ---------------------------------------------------------------- (b) one draft, link by link
+\node[title] at (162,9) {(b) Judge each link};
+\path[page] (162,20) rectangle (238,187);
+\node[tiny] at (200,27) {draft $y_1$};
+\foreach \y in {72,102,132,162} { \draw[draw=greyD!35,line width=.4bp] (166,\y) -- (234,\y); }
+\newcommand{\said}[2]{\node[small,anchor=west,align=left,text width=72bp] at (165.5,#1) {#2};}
+\said{57}{refrain from checking the office locks}
+\said{87}{\textcolor{greyD!90!black}{Weekly progress will be reviewed.}} \draw[flow,draw=greyD] (239.5,87) -- (249,87); \icon{258}{87}{13}{bin} \node[small,text=greyD!90!black,anchor=west] at (269,87) {no link};
+\said{117}{\textit{no line}}
+\said{147}{``We have fire\\sprinklers \dots''}
+\icon{261}{27}{17}{scale}
+\node[text=greenD,font=\rmfamily\bfseries\pt{7.8}{8}] at (254.5,42) {breaks?}; \node[text=redD,font=\rmfamily\bfseries\pt{7.8}{8}] at (281,42) {feeds?}; \node at (301,42) {$z_\ell$};
+\newcommand{\no}{\textcolor{greyD!90!black}{no}}
+\foreach \y/\a/\b in {57/{\textcolor{greenD}{\textbf{yes}}}/{\no},117/{--}/{--},147/{\no}/{\textcolor{redD}{\textbf{yes}}}} {
+  \draw[draw=greyD!70,line width=.6bp] (239.5,\y) -- (245,\y); \node[small] at (254.5,\y) {\a}; \node[small] at (281,\y) {\b}; \draw[draw=ink,line width=.8bp,dash pattern=on 0bp off 2.1bp] (308.5,\y) -- (312.5,\y); }
+\breaks{301}{57} \leaves{301}{117} \feeds{301}{147}
+% ---------------------------------------------------------------- (c) matrix
+\node[title] at (313,9) {(c) Score eight drafts};
+\foreach \k in {1,...,8} { \node[small] at ({337+(\k-1)*15.2},27) {$y_{\k}$}; }
+\foreach \i/\n in {0/fire,1/locked,2/knobs,3/splayed,4/brain,5/key,6/plug,7/question,8/man,9/anxious} { \icon{319}{42+\i*15}{10.5}{\n} }
+\foreach \i/\vals in {0/{0,0,0,0,0,0,0,1},1/{1,1,1,1,1,0,1,1},2/{0,0,1,1,1,1,1,1},3/{0,0,1,1,0,1,1,1},4/{0,0,0,1,0,-1,1,1},5/{0,0,1,-1,1,0,0,1},6/{0,0,1,1,-1,0,0,1},7/{-1,1,-1,1,0,1,-1,0},8/{0,1,-1,1,1,1,1,1},9/{0,-1,0,-1,-1,0,-1,-1}} {
+  \foreach \v [count=\k from 0] in \vals {
+    \ifnum\v=1 \def\c{greenD!80}\def\s{$+$}\fi \ifnum\v=0 \def\c{greyD!22}\def\s{}\fi \ifnum\v=-1 \def\c{redD!85}\def\s{$-$}\fi
+    \path[fill=\c,rounded corners=1.5bp] ({330+\k*15.2},{35.5+\i*15}) rectangle ({344+\k*15.2},{48.5+\i*15});
+    \node[text=white,font=\rmfamily\bfseries\pt{9}{9}] at ({337+\k*15.2},{42+\i*15}) {\s}; } }
+\path[draw=ink,line width=1bp,rounded corners=2bp] (329.2,34.5) rectangle (344.8,184.5);
+% reward and advantage; 8.5 bp stand for 1
+\node[anchor=east] at (322,196) {$r_i=\sum_{\ell} z_\ell(y_i)\,/\,|L|$};
+\foreach \v [count=\k from 0] in {0,.2,.3,.5,.2,.3,.3,.7} { \node[small] at ({337+\k*15.2},196) {\v}; }
+\node[anchor=east] at (322,219) {$A_i=(r_i-\bar r)\,/\,s$};
+\draw[draw=greyD,line width=.6bp] (329,220) -- (451,220);
+\foreach \v/\c/\d/\t [count=\k from 0] in {-1.488/redD/-5/{$-$1.5},-.536/redD/-5/{$-$.5},-.060/redD/-5/{$-$.1},.893/greenD/5.5/{$+$.9},-.536/redD/-5/{$-$.5},-.060/redD/-5/{$-$.1},-.060/redD/-5/{$-$.1},1.845/greenD/5.5/{$+$1.8}} { \fill[\c!85] ({332+\k*15.2},220) rectangle ({342+\k*15.2},{220-\v*8.5}); \node[tiny] at ({337+\k*15.2},220+\d) {\t}; }
+% ---------------------------------------------------------------- policy and update
+\icon{20}{211}{23}{robot} \node[font=\rmfamily\pt{8.8}{9},text=blueD] at (41,202) {$\pi_\theta$};
+\draw[flow] (20,188) -- (20,197);
+\draw[flow] (35,212) -- (64,212);
+\foreach \k in {0,...,7} { \icon{75+\k*8}{212}{16}{memo} }
+\node[tiny] at (103,226) {eight drafts $y_1 \dots y_8$};
+\draw[flow] (142,212) -- (201,212) -- (201,188);
+\foreach \k in {0,...,7} { \draw[draw=blueD,line width=1.1bp] ({337+\k*15.2},236.5) -- ({337+\k*15.2},233.6); }
+\draw[draw=blueD,line width=1.4bp,-{Stealth[length=5.5bp,width=5bp]}] (443.4,236.5) -- (20,236.5) -- (20,225);
+\node[small,text=blueD,fill=white,inner xsep=3bp] at (228,236) {GRPO update: more like $y_8$, less like $y_1$};
 \end{tikzpicture}
 \end{document}

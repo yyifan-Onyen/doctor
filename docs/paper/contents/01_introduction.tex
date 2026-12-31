@@ -4,20 +4,22 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/teaser}
-\caption{One patient, two plans. (a) The cycle that keeps the disorder of Alex going. (b) Advice from two plans that the same untrained Qwen3-4B wrote for Alex. The left plan breaks most links of the cycle, and the right plan feeds several of them. A rubric that a language model wrote for Alex prefers the right plan, while \BoF{} prefers the left one. Alex is a simulated patient of the development set and the pair was selected as an example. Section~\ref{sec:order} compares both rewards on 84 other patients.}
+\caption{Two drafts of a treatment plan for one patient with obsessive-compulsive disorder (OCD). (a) Checks, counts and comforting words bring relief, and the relief keeps the fear going. (b) Quotes from two of the eight drafts that the untrained Qwen3-8B wrote. A blind reader, itself a language model, found seven necessary changes in $y_1$ and three in $y_8$. Red marks what the reader names as wrong, green what it praises, and faded pencils changes without a quote. A rubric written for Katherine prefers $y_1$, while \BoF{} prefers $y_8$. Katherine is simulated and was selected as an example from 84 patients (Section~\ref{sec:order}, Appendix~\ref{app:order}).}
 \label{fig:teaser}
 \end{figure*}
 
-Alex fears that an appliance left on will start a fire, and therefore checks the stove knobs three times, calls a relative to confirm that the oven is off, and no longer leaves the house after eight in the evening.
+Katherine fears that a machine left on will set her office on fire.
+She therefore turns the knobs of her stove off three times, counts silently to ten whenever she looks at a lock, and lets her partner Thomas tell her that it is just a machine.
 Suppose that a therapist asks a large language model (LLM) for a first draft of the treatment plan.
 The draft saves work if the therapist can keep its decisions and adjust a few details, and it costs work if the therapist has to find and replace advice that would harm the treatment.
 How much has to be changed before a plan can be used is therefore a natural measure of how good the plan is, and it leaves room for the many ways in which two good plans can differ.
 
 Current models leave much to change.
 For obsessive-compulsive disorder (OCD), the first-line psychotherapy is exposure and response prevention (ERP), in which patients face what they fear and hold back the compulsion \citep{foa2012exposure,hezel2019exposure}.
-Qwen3-4B knows this principle and typically explains in the first section of a plan that compulsions bring short relief and keep the fear going.
-Two sections later, the same plan tells the patient to breathe deeply when an urge comes up, to call the relative only when necessary, or to use the oven less often (Figure~\ref{fig:teaser}).
-Such advice sounds caring, but for Alex it is another way to obtain relief, and clinical guides list it among the common mistakes in ERP \citep{gillihan2012common}.
+Language models know this principle.
+The first section of draft $y_1$ in Figure~\ref{fig:teaser} explains that the compulsions reduce the anxiety of Katherine only for a while and reinforce the cycle.
+Two sections later, the same draft makes the silent counting her daily homework, and then has her and Thomas repeat that they have fire sprinklers.
+Such advice sounds caring, but for Katherine it is another way to obtain relief, and clinical guides list it among the common mistakes in ERP \citep{gillihan2012common}.
 When blind readers reviewed 672 plans that Qwen3-4B and Qwen3-8B had written for 84 simulated patients, they found no plan that could be used without a necessary change, and almost five such changes per plan.
 
 This leads to our research question: \textit{how can a language model be trained to write treatment plans that a specialist has to change less?}
@@ -26,7 +28,7 @@ Everything then depends on the reward.
 For open-ended tasks, a common recipe lets an LLM write a rubric for each prompt and rewards the share of criteria that a response meets \citep{gunjal2025rubrics,wang2025orbit}, and similar rewards have been used for clinical reasoning \citep{nagar2026clrvoyance,geng2026promedical} and for therapy dialogues \citep{huang2026therapygym,tang2026trace}.
 A rubric describes how a good answer looks.
 It asks whether the plan has graded exposures, a rule for each compulsion and instructions for the family, and a plan can have all of these and still tell the patient to do the wrong thing.
-The rubric may even repeat the mistake, as for Alex, where it requires that one check of the stove remains allowed.
+For at least 31\% of the patients in a sample of 300, the rubric even asks for advice that feeds the disorder (Appendix~\ref{app:prefer}).
 
 We propose \BoF{}, a reward that asks what the advice does (Section~\ref{sec:method}).
 From the file of each patient, fixed rules take the nine to eleven links of the cycle that keeps the disorder going, namely the feared outcome, each visible compulsion, the compulsion carried out in the head, each avoided situation, the request for certainty, the relative who helps, and the moment of rising distress.

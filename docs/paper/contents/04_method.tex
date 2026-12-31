@@ -4,7 +4,7 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/method}
-\caption{Overview of \BoF{}. (a) Fixed rules turn the file of a patient into the links of the cycle. (b) The judge first assigns each line of a plan to the links it gives advice on, and then decides from these lines alone what happens to each link. (c) The mean over the links is the reward, and plans for the same patient compete with each other.}
+\caption{\BoF{} for the patient of Figure~\ref{fig:teaser}, one link per row. (a) Fixed rules turn phrases of the case file into the links $L$ and add the moment of distress for every patient. (b) The judge assigns the lines of a draft to links, sets general lines aside, and decides for each link whether its lines break it or feed it. (c) The decisions for eight drafts of the untrained model, with empty cells for $0$. The reward $r_i$ is the mean of a column, and GRPO compares it with the mean $\bar r$ and the standard deviation $s$ of the eight rewards. The judge makes mistakes, as when it overlooks that $y_1$ sets the counting as homework.}
 \label{fig:method}
 \end{figure*}
 
@@ -32,6 +32,7 @@ z_\ell(y)=
 \label{eq:link}
 \end{equation}
 A link that is broken in one place and fed in another counts as fed, because a patient who stops checking but still asks a sister to look has kept the relief.
+In Figure~\ref{fig:method}b, the sentence about the fire sprinklers feeds the request for certainty, whereas no line concerns the keys, so this link receives $0$.
 The first section of the plan is left out, since it describes the problem and gives no advice.
 
 \subsection{Reward}
@@ -42,6 +43,7 @@ The reward of a plan is the mean over the links of the patient,
 r(y \mid p)=\frac{1}{|L(p)|}\sum_{\ell\in L(p)} z_\ell(y)\in[-1,1].
 \label{eq:reward}
 \end{equation}
+Draft $y_8$ in Figure~\ref{fig:method} breaks eight links, feeds one and leaves one, which gives $.7$, while $y_1$ breaks one and feeds one, which gives $0$.
 Two properties follow from this definition.
 First, the reward is about this patient, because a task breaks a link only if it concerns something that the patient fears, does or avoids, and correct terms alone are worth nothing.
 Second, the reward separates silence from harm.

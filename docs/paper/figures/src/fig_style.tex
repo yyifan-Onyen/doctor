@@ -1,16 +1,18 @@
-% Shared by both figures: serif type as in the text, soft fills (L) with darker outlines (D), pictures before words. 1 bp here is 1 bp in print.
+% Shared by the figures: serif type as in the text, pictures before words. 1 bp here is 1 bp in print; no type below 7.4 bp.
+% One meaning per colour: green breaks or right, red feeds or has to be changed, blue the policy, yellow a phrase marked in the file.
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{times,amsmath}
 \usepackage{graphicx}
+\usepackage[normalem]{ulem}
 \usetikzlibrary{arrows.meta,calc}
 \definecolor{ink}{HTML}{202020}
-\definecolor{blueL}{HTML}{DAE8FC}\definecolor{blueD}{HTML}{4F7CAC}
+\definecolor{blueL}{HTML}{DAE8FC}\definecolor{blueD}{HTML}{3D6FA5}
 \definecolor{violetL}{HTML}{E6DCEE}\definecolor{violetD}{HTML}{86669B}
-\definecolor{redL}{HTML}{F9D5D2}\definecolor{redD}{HTML}{C0504D}
-\definecolor{greenL}{HTML}{D8EBD2}\definecolor{greenD}{HTML}{5F9150}
-\definecolor{yellowL}{HTML}{FFF1CC}\definecolor{yellowD}{HTML}{B98A1E}
-\definecolor{greyL}{HTML}{EEF0F2}\definecolor{greyD}{HTML}{7C8591}
+\definecolor{redL}{HTML}{FBE0DD}\definecolor{redD}{HTML}{BF4540}
+\definecolor{greenL}{HTML}{DFF0DA}\definecolor{greenD}{HTML}{4F8A41}
+\definecolor{yellowL}{HTML}{FFEDB0}\definecolor{yellowD}{HTML}{B98A1E}
+\definecolor{greyL}{HTML}{F3F4F6}\definecolor{greyD}{HTML}{7C8591}
 \newcommand{\pt}[2]{\fontsize{#1bp}{#2bp}\selectfont}
 % Fluent UI Emoji (icons/LICENSE): x, y, width, name.
 \newcommand{\icon}[4]{\node at (#1,#2) {\includegraphics[width=#3bp]{icons/#4.pdf}};}
@@ -19,12 +21,16 @@
 \newcommand{\breaks}[2]{\scoremark{#1}{#2}{greenD}{$\mathbf{+}$1}}
 \newcommand{\feeds}[2]{\scoremark{#1}{#2}{redD}{$\mathbf{-}$1}}
 \newcommand{\leaves}[2]{\scoremark{#1}{#2}{greyD!80}{0}}
+% \strike{text}: crossed out by the reader's red pen, also across lines.
+\renewcommand{\ULthickness}{.7bp}
+\newcommand{\strike}[1]{\bgroup\markoverwith{\textcolor{redD!60}{\rule[.5ex]{2pt}{.6bp}}}\ULon{#1}}
 \tikzset{
   fig/.style={x=1bp,y=-1bp,text=ink,draw=ink,line cap=round,line join=round,
     every node/.style={inner sep=0pt,outer sep=0pt,align=center,font=\rmfamily\pt{8.8}{9.8}}},
-  title/.style={anchor=west,font=\rmfamily\bfseries\pt{10.4}{11}},
-  small/.style={font=\rmfamily\pt{8}{8.8}},
+  title/.style={anchor=west,font=\rmfamily\bfseries\pt{10.2}{11}},
+  small/.style={font=\rmfamily\pt{7.8}{8.6}},
+  tiny/.style={font=\rmfamily\pt{7.4}{8}},
   frame/.style={draw=#1,dashed,line width=.8bp,rounded corners=4bp},
-  box/.style={draw=#1D,fill=#1L,line width=.7bp,rounded corners=3bp},
+  box/.style={draw=#1D,fill=#1L,line width=.6bp,rounded corners=2.5bp},
   flow/.style={draw=ink,line width=.9bp,-{Stealth[length=4bp,width=3.6bp]}},
 }
