@@ -1,6 +1,8 @@
 # 指标定义（先于方法代码提交）
 
-2026-12-28。计算代码是 [`course/measure.py`](../../../course/measure.py)，手写用例在 `tests/test_measure.py`。提交这份文件时，第二版的模拟器和方法都还没有代码。之后若要改定义，只能在冻结之前改，并在文末写明改了什么、为什么。
+> **这项研究已停。** 文中的代码 2026-12-31 从主分支删掉，见标签 [`archive/pre-cleanup-2026-12-31`](https://github.com/yyifan-Onyen/doctor/tree/archive/pre-cleanup-2026-12-31)；结果见 [记录](../../experiment/2026-12-28_course.md)。
+
+2026-12-28。计算代码是 `course/measure.py`，手写用例在 `tests/test_measure.py`。提交这份文件时，第二版的模拟器和方法都还没有代码。之后若要改定义，只能在冻结之前改，并在文末写明改了什么、为什么。
 
 ## 主指标：有效暴露的比例（核心版）
 

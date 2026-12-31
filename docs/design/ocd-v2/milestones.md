@@ -1,6 +1,6 @@
 # OCD 里程碑表 第二版（草案）
 
-由 `build.py` 从 [`course/milestones.json`](../../../course/milestones.json) 生成，请改源文件，不要改这里。证据文字用英文，因为它会原样进入提示和论文。
+由 `build.py` 从 `course/milestones.json` 生成，两个文件都在标签 `archive/pre-cleanup-2026-12-31` 里。证据文字用英文，因为它会原样进入提示和论文。
 
 共 27 个里程碑，其中 3 个只在特定情况下适用。**尚无临床人员审核。** 出处的阅读状态见 [对照表](crosswalk.md)。
 

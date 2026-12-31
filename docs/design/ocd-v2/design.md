@@ -1,5 +1,7 @@
 # 第二版实验设计（草案，第 3 稿）
 
+> **这项研究已停。** 文中的代码 2026-12-31 从主分支删掉，见标签 [`archive/pre-cleanup-2026-12-31`](https://github.com/yyifan-Onyen/doctor/tree/archive/pre-cleanup-2026-12-31)；结果见 [记录](../../experiment/2026-12-28_course.md)。
+
 2026-12-28。前几稿经另一个会话审过；研究问题按作者当晚的意见扩大。写这一稿时，真模型只生成过患者卡，还没有跑过任何疗程。
 第一版（标签 `paper-2026-12-28`）不改，它的测试患者不再使用。
 配套：[指标定义](metric.md)、[里程碑表](milestones.md)、[对照表](crosswalk.md)、[检索记录](related-work.md)、[专家审核表](expert_form.md)。

@@ -1,5 +1,7 @@
 # E1　AI 督导看得准吗：标签、指标和继续条件
 
+> **这项研究已停。** 文中的代码 2026-12-31 从主分支删掉，见标签 [`archive/pre-cleanup-2026-12-31`](https://github.com/yyifan-Onyen/doctor/tree/archive/pre-cleanup-2026-12-31)；结果见 [记录](../../experiment/2026-12-29_supervise.md)。
+
 2026-12-29 04:00 写，此时没有跑过任何督导，也没有算过任何基线。目标见 [GOAL.md](../../../.agent/GOAL.md)。
 
 ## 写之前先查的事（只用模拟器记录，没有用任何督导）

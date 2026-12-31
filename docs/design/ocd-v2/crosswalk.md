@@ -1,6 +1,6 @@
 # 与专业标准的对照
 
-由 `build.py` 生成。
+由 `build.py` 生成（在标签 `archive/pre-cleanup-2026-12-31` 里）。
 
 ## 出处读到什么程度
 
