@@ -14,12 +14,12 @@ def lines(path: Path) -> list[dict]:
     return [json.loads(l) for l in path.open() if l.strip()]
 
 
-def steps(metrics: list[dict], judged: list[dict], per_step: int) -> list[dict]:
+def steps(metrics: list[dict], judged: list[dict], per_step: int, plans: int = 8) -> list[dict]:
     out = []
     t = lambda k: d.get(f"timing_s/{k}", 0.0)
     for m in metrics:
         d = m["data"]
-        mine = [j for j in judged if j["index"] // per_step == m["step"] - 1]
+        mine = sorted((j for j in judged if j["index"] // per_step == m["step"] - 1), key=lambda j: j["start"])[-per_step * plans :]  # a step done again after --resume counts once
         if not mine or "timing_s/step" not in d:
             continue
         first, last, end = min(j["start"] for j in mine), max(j["start"] for j in mine), max(j["end"] for j in mine)
@@ -52,5 +52,5 @@ if __name__ == "__main__":
     from train.grpo import RAID, SETTINGS
 
     folder = RAID / "runs/train" / sys.argv[1]
-    for s in steps(lines(folder / "metrics.jsonl"), [j for f in (folder / "judged").glob("*.jsonl") for j in lines(f)], SETTINGS["patients"]):
+    for s in steps(list({m["step"]: m for f in sorted(folder.glob("metrics*.jsonl"), key=lambda f: f.stat().st_mtime) for m in lines(f)}.values()), [j for f in (folder / "judged").glob("*.jsonl") for j in lines(f)], SETTINGS["patients"], SETTINGS["plans"]):
         print("  ".join(f"{k} {v:.2f}" if isinstance(v, float) else f"{k} {v}" for k, v in s.items()))

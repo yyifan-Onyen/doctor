@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 from plan.llm import ROOT
@@ -25,7 +26,7 @@ PROMPT = 1500  # longest prompt in tokens; tests/test_train.py checks the traini
 JUDGES = 16  # processes that ask the judge
 
 
-def config(size: str, steps: int, folder: Path, checkpoints: Path, bypass: bool):
+def config(size: str, steps: int, folder: Path, checkpoints: Path, bypass: bool = False, rollout: float | None = None):
     from hydra import compose, initialize_config_module
     from omegaconf import OmegaConf, open_dict
 
@@ -45,7 +46,7 @@ def config(size: str, steps: int, folder: Path, checkpoints: Path, bypass: bool)
                 optim=dict(lr=s["lr"], lr_scheduler_type="constant"),
                 fsdp_config=dict(param_offload=False, optimizer_offload=False),
             ),
-            rollout=dict(name="vllm", load_format="auto", n=s["plans"], temperature=1.0, top_p=1.0, tensor_model_parallel_size=1, gpu_memory_utilization=m["rollout"], max_model_len=PROMPT + s["length"], log_prob_micro_batch_size_per_gpu=m["micro"], seed=s["seed"]),
+            rollout=dict(name="vllm", load_format="auto", n=s["plans"], temperature=1.0, top_p=1.0, tensor_model_parallel_size=1, gpu_memory_utilization=rollout or m["rollout"], max_model_len=PROMPT + s["length"], log_prob_micro_batch_size_per_gpu=m["micro"], seed=s["seed"]),
             ref=dict(log_prob_micro_batch_size_per_gpu=m["micro"]),
         ),
         algorithm=dict(adv_estimator="grpo", rollout_correction=dict(bypass_mode=bypass)),
@@ -67,12 +68,14 @@ def config(size: str, steps: int, folder: Path, checkpoints: Path, bypass: bool)
 def prepare(a: argparse.Namespace, files: tuple[str, ...]) -> tuple[Path, Path]:
     """The folders of a new run, with its settings and the version of the code that ran, also when it was not committed."""
     folder, checkpoints = RAID / "runs/train" / a.name, RAID / "checkpoints/train" / a.name
-    if (folder / "metrics.jsonl").exists():
-        raise SystemExit(f"{folder} holds a run; take another name")
+    if (log := folder / "metrics.jsonl").exists():
+        if not a.resume:
+            raise SystemExit(f"{folder} holds a run; take another name, or --resume to go on from its last checkpoint")
+        log.rename(folder / f"metrics-{time.time():.0f}.jsonl")  # verl begins a new log
     (folder / "judged").mkdir(parents=True, exist_ok=True)
     os.environ |= dict(TRAIN_FOLDER=str(folder), VERL_FILE_LOGGER_PATH=str(folder / "metrics.jsonl"))
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    spec = dict(vars(a), settings=SETTINGS, memory=MEMORY[a.size], in_flight=os.environ.get("TRAIN_IN_FLIGHT"), commit=commit, sha256={f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest() for f in files})
+    spec = dict(vars(a), settings=SETTINGS, memory=MEMORY[a.size], in_flight=os.environ.get("TRAIN_IN_FLIGHT"), servers=os.environ.get("TRAIN_SERVERS"), commit=commit, sha256={f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest() for f in files})
     (folder / "spec.json").write_text(json.dumps(spec, indent=1))
     for f in files:
         shutil.copy(ROOT / f, folder / f.replace("/", "-"))
@@ -86,6 +89,8 @@ def main():
     a.add_argument("--size", choices=MODELS, default="4b")
     a.add_argument("--steps", type=int, default=SETTINGS["steps"])
     a.add_argument("--bypass", action="store_true", help="old log-probabilities from the sampler, not computed again")
+    a.add_argument("--rollout", type=float, help="share of the card for the sampler, if MEMORY does not fit next to other jobs")
+    a.add_argument("--resume", action="store_true", help="go on from the last checkpoint of this run")
     a = a.parse_args()
     os.environ |= dict(TRAIN_REWARD=a.reward, TRAIN_JUDGES=str(JUDGES))
     os.environ.setdefault("TRAIN_IN_FLIGHT", "192")
@@ -96,7 +101,7 @@ def main():
     from verl.trainer.ppo.utils import need_critic, need_reference_policy
     from verl.utils.config import validate_config
 
-    c = config(a.size, a.steps, folder, checkpoints, a.bypass)
+    c = config(a.size, a.steps, folder, checkpoints, a.bypass, a.rollout)
     validate_config(c, need_reference_policy(c), need_critic(c))
     run_ppo(c, TaskRunnerV1)
 

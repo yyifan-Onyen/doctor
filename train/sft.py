@@ -56,7 +56,7 @@ def config(size: str, updates: int, file: str, checkpoints: Path):
         model=dict(path=str(RAID / "models" / MODELS[size]), lora_rank=s["rank"], lora_alpha=s["alpha"], target_modules="all-linear", use_remove_padding=False, use_fused_kernels=True, fused_kernel_options=dict(impl_backend="torch")),  # as in GRPO; same loss, 80 instead of 139 seconds per update
         engine=dict(param_offload=False, optimizer_offload=False, seed=s["seed"]),
         optim=dict(lr=s["lr"], lr_scheduler_type="constant"),
-        trainer=dict(total_epochs=1000, total_training_steps=updates, save_freq=10 * UPDATES, default_local_dir=str(checkpoints), logger=["console", "file"], resume_mode="disable", project_name="sft", experiment_name=checkpoints.name),
+        trainer=dict(total_epochs=1000, total_training_steps=updates, save_freq=10 * UPDATES, default_local_dir=str(checkpoints), logger=["console", "file"], resume_mode="auto", project_name="sft", experiment_name=checkpoints.name),
     )
     extra = dict(model=dict(override_config=dict(attn_implementation="sdpa")), checkpoint=dict(save_lora_only=True))
     with initialize_config_module("verl.trainer.config", version_base=None):
@@ -71,6 +71,7 @@ def main():
     a.add_argument("--sft", action="store_true", required=True)
     a.add_argument("--size", choices=MODELS, default="4b")
     a.add_argument("--steps", type=int, default=SETTINGS["steps"], help=f"steps of GRPO; {UPDATES} updates each")
+    a.add_argument("--resume", action="store_true", help="go on from the last checkpoint of this run")
     a = a.parse_args()
     folder, checkpoints = prepare(a, ("plan/write.py", "train/data.py", "train/grpo.py", "train/sft.py"))
     case = texts("train")

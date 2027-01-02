@@ -7,6 +7,7 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
+import httpx
 import openai
 
 from plan.links import links
@@ -80,6 +81,35 @@ def test_the_reward_is_the_mean_and_an_unreadable_answer_gives_zero_and_is_count
     got, log = scored("break-or-feed", ("word " * 1000, "unread", "broken"))
     assert [g["score"] for g in got] == [0.25, 0.0, 0.0] and [g["read"] for g in got] == [1.0, 0.0, 0.0]
     assert [l["error"] for l in log] == ["", "", "OpenAIError"] and len({tuple(g) for g in got}) == 1  # verl needs the same names for every plan
+
+
+def test_a_lost_judge_is_waited_for_and_a_slow_one_is_not():
+    async def run(error, n):
+        calls = []
+
+        async def by(llm, text, truth, how, use):
+            calls.append(llm)
+            if len(calls) <= n:
+                raise error
+            return dict(score=1.0, read=1.0, breaks=1.0, feeds=0.0), None
+
+        async def now(_):
+            pass
+
+        old, folder = (R.by_links, R.client, R.asyncio.sleep), tempfile.mkdtemp()
+        os.environ |= dict(TRAIN_FOLDER=folder, TRAIN_REWARD="break-or-feed", TRAIN_SERVERS="a,b")
+        (Path(folder) / "judged").mkdir()
+        R.by_links, R.client, R.asyncio.sleep = by, lambda s: s, now
+        try:
+            return [(await R.compute_score("plan", "text", "{}", {"index": i, "who": "x"}))["score"] for i in (0, 1)], calls
+        finally:
+            R.by_links, R.client, R.asyncio.sleep = old
+            del os.environ["TRAIN_SERVERS"]
+
+    request = httpx.Request("POST", "http://127.0.0.1")
+    scores, calls = asyncio.run(run(openai.APIConnectionError(request=request), 2))
+    assert scores == [1.0, 1.0] and calls == ["a", "a", "a", "b"]  # patients take turns between the servers
+    assert asyncio.run(run(openai.APITimeoutError(request=request), 1))[0] == [0.0, 1.0]
 
 
 def test_each_ablation_changes_one_thing():

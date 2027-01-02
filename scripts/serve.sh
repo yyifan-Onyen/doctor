@@ -5,9 +5,10 @@
 #                                        LORA="RUN1 RUN2" also serves these training runs (checkpoints/train/RUN/adapter) as NAME:RUN1 and NAME:RUN2
 #   bash scripts/serve.sh down NAME      stop it (only the recorded pid is touched)
 #   bash scripts/serve.sh keep NAME      start it again whenever its recorded pid is gone (same settings in front as for up); ends after `down`
+#   NAME@2 is a second server of the same model under the same model name
 #   bash scripts/serve.sh ls             show recorded servers and whether they answer
 #
-# Only physical GPUs 4-7 may be used, and only after agreeing with virtual_patient, which shares them. Servers listen on 127.0.0.1, load no
+# Only physical GPUs 2-7 may be used, next to the jobs of others, and only after agreeing with virtual_patient, which shares them. Servers listen on 127.0.0.1, load no
 # generation_config defaults (--generation-config vllm): every sampling parameter comes from the client.
 set -euo pipefail
 umask 077
@@ -15,7 +16,7 @@ cd "$(dirname "$0")/.."
 ROOT=/raid/home/CAMCA/yz646/virtual_clinic/digital_doctor
 LOGDIR=$ROOT/runs/servers
 mkdir -p "$LOGDIR"
-ALLOWED=",4,5,6,7,"
+ALLOWED=",2,3,4,5,6,7,"
 
 row() { awk -F'\t' -v n="$1" '$1==n' configs/stack.tsv; }
 
@@ -42,7 +43,7 @@ case "${1:-}" in
     ((${#loras[@]} == 0)) || loras=(--enable-lora --max-lora-rank 16 --max-loras "${#loras[@]}" --lora-modules "${loras[@]}")
     # shellcheck disable=SC2086
     setsid nohup "$runtime/bin/python" -m vllm.entrypoints.cli.main serve "$ROOT/models/$model" \
-      --host 127.0.0.1 --port "$port" --served-model-name "$name" \
+      --host 127.0.0.1 --port "$port" --served-model-name "${name%@*}" \
       --gpu-memory-utilization "$util" --max-model-len "$maxlen" --enable-prefix-caching \
       --generation-config vllm --disable-uvicorn-access-log $extra "${loras[@]}" \
       >"$LOGDIR/$name.log" 2>&1 </dev/null &
@@ -66,5 +67,5 @@ case "${1:-}" in
       curl -sf "http://127.0.0.1:$port/v1/models" >/dev/null 2>&1 && st=ready
       printf '%-12s :%s %s\n' "$name" "$port" "$st"
     done <configs/stack.tsv ;;
-  *) sed -n 2,9p "$0"; exit 2 ;;
+  *) sed -n 2,10p "$0"; exit 2 ;;
 esac

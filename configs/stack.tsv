@@ -3,4 +3,5 @@ qwen4b	Qwen3-4B-1cfa9a72	5	18102	0.38	40960	--dtype bfloat16 --max-num-seqs 256 
 qwen8b	Qwen3-8B-b968826d	5	18103	0.50	40960	--dtype bfloat16 --max-num-seqs 256 --structured-outputs-config {"backend":"xgrammar","disable_any_whitespace":true}
 qwen32b	Qwen3-32B-9216db57	5	18105	0.95	12288	--dtype bfloat16 --reasoning-parser qwen3 --max-num-seqs 48 --structured-outputs-config {"backend":"xgrammar","disable_any_whitespace":true}
 oss20b	gpt-oss-20b-6cee5e81	7	18108	0.25	16384	--max-num-seqs 128
+oss20b@2	gpt-oss-20b-6cee5e81	7	18110	0.22	16384	--max-num-seqs 128
 mistral	Mistral-Small-3.2-24B-95a6d26c	7	18109	0.68	16384	--tokenizer-mode mistral --config-format mistral --load-format mistral --limit-mm-per-prompt {"image":0} --dtype bfloat16 --max-num-seqs 64 --structured-outputs-config {"backend":"xgrammar","disable_any_whitespace":true}
